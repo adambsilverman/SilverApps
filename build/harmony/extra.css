@@ -159,7 +159,12 @@
 .mpd.now { background: #ffb400; border-color: #c07a00; transform: scale(1.15); }
 .mpkind { margin: 0; }
 details.ikbd { margin: 8px auto 0; max-width: 560px; }
-details.ikbd > summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; justify-content: center; }
+details.ikbd { text-align: center; }
+details.ikbd > summary { cursor: pointer; font-weight: 700; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; list-style: none; border: 1.5px solid var(--ink, #222); border-radius: 999px; padding: 4px 16px; background: var(--card, #fff); }
+details.ikbd > summary::-webkit-details-marker { display: none; }
+details.ikbd > summary::before { content: ""; width: 22px; height: 14px; border: 1.5px solid currentColor; border-radius: 2px; background: linear-gradient(90deg, transparent 0 30%, currentColor 30% 40%, transparent 40% 60%, currentColor 60% 70%, transparent 70%) top / 100% 60% no-repeat; }
+details.ikbd[open] > summary { margin-bottom: 6px; }
+details.ikbd .ikbwrap { text-align: left; }
 .ikbwrap { overflow-x: auto; }
 .ikb { position: relative; height: 120px; min-width: 420px; user-select: none; -webkit-user-select: none; }
 .ik { position: absolute; top: 0; padding: 0; border: 1.5px solid var(--ink, #222); cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 10px; }

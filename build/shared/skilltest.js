@@ -89,7 +89,7 @@ window.SAskill = (() => {
     const head = r.mastered ? "Skill mastered" : r.everMastered ? "Not this time, but you've already mastered it" : "Not yet";
     const msg = r.mastered ? `You got ${r.right} of ${r.n} (${r.pct}%): ${s.title} is mastered.${window.parent !== window ? " Your result goes to your course gradebook." : ""}`
       : `You got ${r.right} of ${r.n} (${r.pct}%). Mastery takes ${need(s)} of ${s.count} (${s.pass}%).${r.everMastered ? ` Your best, ${r.best}%, still counts.` : " Look over the explanations, practice a little, and take it again: every try draws new questions."}`;
-    const lesson = s.lesson ? `<a class="btn" href="${esc(s.lesson)}.html">Review the lesson</a>` : "";
+    const lesson = s.lesson && window.parent === window ? `<a class="btn" href="${esc(s.lesson)}.html">Review the lesson</a>` : "";   // not inside a course (LMS): the test stays on its own page
     return `<div class="sk-result ${r.mastered ? "ok" : "no"}" role="status"><h2 tabindex="-1" id="skHead">${head}</h2><p class="sk-big">${r.right}<small> / ${r.n}</small></p><p>${msg}</p>
       <div class="sk-btns"><button class="btn primary" type="button" data-sk-again>${r.mastered ? "Take it again" : "Try again"}</button><button class="btn" type="button" data-sk-report>Report for my professor</button>${lesson}</div></div>`;
   }
@@ -130,6 +130,15 @@ window.SAskill = (() => {
 .sk-result{text-align:center;padding:8px 4px}.sk-result h2{display:block;border:0!important;background:none!important;padding:0!important;box-shadow:none!important;font-size:2rem;margin:.2em 0;text-transform:none;letter-spacing:0}.sk-result.ok h2{color:#1d6b2f}.sk-result.no h2{color:#8a2a14}
 .sk-big{font-size:3.4rem;font-weight:700;margin:.1em 0;line-height:1}.sk-big small{font-size:1.4rem;opacity:.75}
 .sk-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}`;
-  function css() { if (document.getElementById("skCss")) return; const st = document.createElement("style"); st.id = "skCss"; st.textContent = CSS; document.head.appendChild(st); }
+  // inside an LMS (the Skill Mastery package shows the test in a frame): no way out to the rest of the site (Jump to…, lessons, other apps)
+  const LMS_CSS = `.sa-skill-lms #saJump,.sa-skill-lms #saJumpSlot,.sa-skill-lms a.sa-off{display:none!important}.sa-skill-lms a.sa-logo-off{pointer-events:none;cursor:default}`;
+  function lockLinks() {
+    document.querySelectorAll("a[href]:not(.sa-off):not(.sa-logo-off)").forEach(a => { const h = a.getAttribute("href") || "";
+      if (/^(#|mailto:|javascript:)/i.test(h)) return;
+      if (a.querySelector("img")) { a.classList.add("sa-logo-off"); a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }   // the logo stays, but goes nowhere
+      else a.classList.add("sa-off"); });
+  }
+  function css() { if (document.getElementById("skCss")) return; const st = document.createElement("style"); st.id = "skCss"; st.textContent = CSS + (window.parent !== window ? LMS_CSS : ""); document.head.appendChild(st);
+    if (window.parent !== window) { document.body.classList.add("sa-skill-lms"); lockLinks(); let t = 0; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = 0; lockLinks(); }, 50); }).observe(document.body, { childList: true, subtree: true }); } }
   return { SKILLS, PASS, byId, current, plan, finish, status, introHTML, progressHTML, resultHTML, wire, report, css, need };
 })();

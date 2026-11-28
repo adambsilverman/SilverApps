@@ -4,7 +4,11 @@ window.FAM = (() => {
   // divorce (Temperley 2007; Nobile 2015). The lab lets students try all of it. Every example is original or public domain. =====
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tbl = (cap, head, rows) => `<div class="ltable-wrap" tabindex="0" role="region" aria-label="${cap}"><table class="ltable"><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  const sc = (bars, o = {}) => Object.assign({ type: "score", clefs: ["treble"], time: "4/4", vf: "C", sig: {}, bpm: 92, minBar: 170, tagSide: true, bars: bars.map(b => ({ t: [b] })) }, o);
+  const DSIG = { 0: 1, 3: 1 };   // D major: F♯, C♯ (letter indices, C = 0)
+  const sc = (bars, o = {}) => { const grand = bars.some(b => !Array.isArray(b));   // a bar is the melody, or { m: melody, b: chords on a bass staff }
+    return Object.assign({ type: "score", clefs: grand ? ["treble", "bass"] : ["treble"], time: "4/4", vf: "D", sig: DSIG, bpm: 92, minBar: 150, tagSide: true, staffTimbre: { t: "reed" },
+      bars: bars.map(b => Array.isArray(b) ? { t: [b] } : { t: [b.m], b: [b.b] }) }, o); };
+  const ch = (ks, d) => ({ k: ks, d });   // a chord in the bass staff (open voicing: root, 5th or 7th, then the 3rd an octave up)
   const n = (k, d, x = {}) => Object.assign({ k: k ? [k] : [], d }, x);
   const HC = () => window.__harm && window.__harm.H;
   const mod = (a, m) => ((a % m) + m) % m;
@@ -12,7 +16,7 @@ window.FAM = (() => {
   const NCTC = "#b3471b", RUNC = "#b3121f";   // colors: a non-chord tone, and one in a run of three or more
 
   // ---------- keys and chords ----------
-  const HKEYS = ["C", "G", "F", "D", "B♭"];
+  const HKEYS = ["D", "C", "G", "F", "B♭"];
   function hkey(H, name) { const k = H.key(name, "major"); let t = H.N(k.tonic.l, k.tonic.a, 4); if (H.midi(t) > 67) t = H.N(k.tonic.l, k.tonic.a, 3); k.T0 = t; return k; }
   const noteOf = (H, k, d, a) => H.up(k.T0, d, MAJ[mod(d, 7)] + 12 * Math.floor(d / 7) + a);   // scale step d from the tonic (may be negative or above 7), altered by a half steps
   // [id, Roman numeral, family, root scale step, root alteration, quality]
@@ -34,15 +38,15 @@ window.FAM = (() => {
 
   // ---------- the lab's state: 4 bars of 4/4 in eighth notes; a chord can change on beats 1 and 3 ----------
   // mel[slot]: [step, alteration] starts a note; "r" starts a rest; null continues whatever came before. chords[half bar]: an id, or null = keep the last one
-  const HL = { key: "C", bpm: 84, mel: Array(32).fill(null), chords: Array(8).fill(null), div: false, chrom: false, tint: true, acc: "pulse", loop: false, on: false, t0: 0, raf: 0, timer: 0, sug: null, preset: "" };
+  const HL = { key: "D", bpm: 84, mel: Array(32).fill(null), chords: Array(8).fill(null), div: false, chrom: false, tint: true, acc: "pulse", loop: false, on: false, t0: 0, raf: 0, timer: 0, sug: null, preset: "" };
   const P = (H, s) => { const m = [], o = Array(32).fill(null); s.split(" ").forEach(t => m.push(t)); let i = 0;   // "d,a/len" tokens, e.g. "2/2" (step 2 for a quarter), "r/2", "3,1/1"
     m.forEach(t => { const [v, len] = t.split("/"); o[i] = v === "r" ? "r" : v.split(",").map(Number).concat([0]).slice(0, 2); i += +len; }); return o; };
   const PRESETS = {
-    over: { name: "Write a melody over I–vi–IV–V", key: "C", mel: "r/32", chords: ["I", null, "vi", null, "IV", null, "V", null] },
-    under: { name: "Harmonize Beethoven's Ode to Joy", key: "C", mel: "2/2 2/2 3/2 4/2 4/2 3/2 2/2 1/2 0/2 0/2 1/2 2/2 2/3 1/1 1/4", chords: Array(8).fill(null) },
-    sevenths: { name: "Seventh chords: ii7–V7–IM7–I", key: "C", mel: "3/2 5/2 7/4 6/4 8/2 10/2 9/4 6/4 7/8", chords: ["ii7", null, "V7", null, "IM7", null, "I", null] },
-    chrom: { name: "Chromatic: a secondary dominant and a borrowed iv", key: "C", mel: "2/2 4/2 7/4 7,1/4 5/4 5/4 5,-1/4 4/4 7/4", chords: ["I", null, "V7ii", null, "IV", "iv", "V7", "I"] },
-    divorce: { name: "Melodic/harmonic divorce: a pentatonic loop over I–♭VII–IV–I", key: "C", mel: "4/2 2/2 1/2 0/2 4/2 2/2 1/2 0/2 4/2 2/2 1/2 0/2 4/2 2/2 0/4", chords: ["I", null, "bVII", null, "IV", null, "I", null], div: true },
+    over: { name: "Write a melody over I–vi–IV–V", key: "D", mel: "r/32", chords: ["I", null, "vi", null, "IV", null, "V", null] },
+    under: { name: "Harmonize Beethoven's Ode to Joy", key: "D", mel: "2/2 2/2 3/2 4/2 4/2 3/2 2/2 1/2 0/2 0/2 1/2 2/2 2/3 1/1 1/4", chords: Array(8).fill(null) },
+    sevenths: { name: "Seventh chords: ii7–V7–IM7–I", key: "D", mel: "3/2 5/2 7/4 6/4 8/2 10/2 9/4 6/4 7/8", chords: ["ii7", null, "V7", null, "IM7", null, "I", null] },
+    chrom: { name: "Chromatic: a secondary dominant and a borrowed iv", key: "D", mel: "2/2 4/2 7/4 7,1/4 5/4 5/4 5,-1/4 4/4 7/4", chords: ["I", null, "V7ii", null, "IV", "iv", "V7", "I"] },
+    divorce: { name: "Melodic/harmonic divorce: a pentatonic loop over I–♭VII–IV–I", key: "D", mel: "4/2 2/2 1/2 0/2 4/2 2/2 1/2 0/2 4/2 2/2 1/2 0/2 4/2 2/2 0/4", chords: ["I", null, "bVII", null, "IV", null, "I", null], div: true },
   };
   function loadPreset(H, id) {
     const p = PRESETS[id]; if (!p) return; HL.preset = id; HL.key = p.key; HL.mel = P(H, p.mel); HL.chords = p.chords.slice(); HL.div = !!p.div; HL.sug = null;
@@ -124,31 +128,42 @@ window.FAM = (() => {
   }
 
   // ---------- notation ----------
+  const DUR = { 1: "8", 2: "q", 3: "qd", 4: "h", 6: "hd", 8: "w" };
   function spec(H, k, A) {
-    const bars = [];
+    const bars = [], cid = c => c ? c.id : null;
     for (let b = 0; b < 4; b++) {
-      const bar = [], put = (x, s) => { if (s % 4 === 0) { const h = s / 4, c = A.C[h]; if (c && (HL.chords[h] || h === 0)) { x.sym = c.sym; x.lab = c.rn; } } bar.push(x); };
+      const items = [], put = (x, s, len, g) => { if (s % 4 === 0) { const h = s / 4, c = A.C[h]; if (c && (HL.chords[h] || h === 0)) { x.sym = c.sym; x.lab = c.rn; } } items.push({ x, s, len, g }); };
       for (let h = b * 2; h < b * 2 + 2; h++) {
         let s = h * 4; const segs = A.S.filter(g => g.h === h);
-        const rest = (from, to) => { let x = from; while (x < to) { const left = to - x; if (left === 4 && x % 4 === 0) { put(n(null, "h"), x); x += 4; } else if (x % 2 === 0 && left >= 2) { put(n(null, "q"), x); x += 2; } else { put(n(null, "8"), x); x += 1; } } };
+        const rest = (from, to) => { let x = from; while (x < to) { const left = to - x; if (left === 4 && x % 4 === 0) { put(n(null, "h"), x, 4); x += 4; } else if (x % 2 === 0 && left >= 2) { put(n(null, "q"), x, 2); x += 2; } else { put(n(null, "8"), x, 1); x += 1; } } };
         segs.forEach(g => { if (g.s > s) rest(s, g.s);
-          const d = { 1: "8", 2: "q", 3: "qd", 4: "h" }[g.len], nt = spell(H, g.c, g.e), x = n(H.nmO(nt), d);
+          const nt = spell(H, g.c, g.e), x = n(H.nmO(nt), DUR[g.len]);
           if (!g.ct && g.c) { x.tag = g.type; x.color = g.run ? RUNC : NCTC; }
           if (g.next && g.next.e === g.e) x.tie = true;
-          put(x, g.s); s = g.s + g.len; });
+          put(x, g.s, g.len, g); s = g.s + g.len; });
         if (s < h * 4 + 4) rest(s, h * 4 + 4);
       }
-      bars.push(bar);
+      // the same note held on under the same chord: one longer note instead of two tied ones
+      for (let i = 0; i < items.length - 1;) { const a = items[i], c = items[i + 1];
+        if (a.g && c.g && a.g.e === c.g.e && a.s + a.len === c.s && !HL.chords[c.g.h] && cid(a.g.c) === cid(c.g.c) && DUR[a.len + c.len]) { a.len += c.len; a.x.d = DUR[a.len]; a.x.tie = c.x.tie; items.splice(i + 1, 1); }
+        else i++; }
+      // the chords, in open voicing on a bass staff: a whole note, or two halves when the chord changes on beat 3
+      const c0 = A.C[b * 2], c1 = A.C[b * 2 + 1], cn = c => c ? ch(openNotes(H, c).map(H.nmO), null) : null;
+      const bass = cid(c0) === cid(c1)
+        ? [c0 ? Object.assign(cn(c0), { d: "w" }) : n(null, "w")]
+        : [c0 ? Object.assign(cn(c0), { d: "h" }) : n(null, "h"), c1 ? Object.assign(cn(c1), { d: "h" }) : n(null, "h")];
+      bars.push({ m: items.map(i => i.x), b: bass });
     }
-    return sc(bars, { vf: k.vf, sig: k.sig, bpm: HL.bpm, minBar: 190 });
+    return sc(bars, { vf: k.vf, sig: k.sig, bpm: HL.bpm, minBar: 150 });
   }
 
   // ---------- playback: piano chords (block, pulse or broken) under a clarinet-like melody ----------
-  function voicing(H, c) {
-    const bass = H.pc(c.tones[0]); let b = 36 + bass; while (b < 40) b += 12; while (b > 51) b -= 12;
-    const up = c.tones.slice(1).concat(c.tones.length === 3 ? [c.tones[0]] : []).map(t => { let m = 48 + H.pc(t); while (m < 53) m += 12; while (m > 64) m -= 12; return m; }).sort((x, y) => x - y);
-    return { b, up };
+  function openNotes(H, c) {   // root, then the 5th (triads) or 7th (seventh chords) above it, then the 3rd above that: an open voicing
+    const at = (t, lo) => { let o = 1, x = H.N(t.l, t.a, o); while (H.midi(x) < lo) x = H.N(t.l, t.a, ++o); return x; };
+    const r = at(c.tones[0], 38), mid = at(c.tones[c.tones.length === 4 ? 3 : 2], H.midi(r) + 1), third = at(c.tones[1], H.midi(mid) + 1);
+    return [r, mid, third];
   }
+  function voicing(H, c) { const [r, mid, third] = openNotes(H, c).map(H.midi); return { b: r, up: [mid, third, mid + 12] }; }
   function events2(H, k) {
     const A = analyse(H, k), sp = 60 / HL.bpm / 2, ev = [];
     A.C.forEach((c, h) => { if (!c) return; const v = voicing(H, c), t0 = h * 4 * sp;
@@ -254,49 +269,52 @@ window.FAM = (() => {
     document.addEventListener("input", e => { if (e.target.id === "hzBpm") { HL.bpm = +e.target.value; const v = document.getElementById("hzBpmV"); if (v) v.textContent = HL.bpm; } });
   }
 
-  // ---------- lesson figures (C major) ----------
+  // ---------- lesson figures (D major): the melody (played as a reed) over its chords in open voicing on a bass staff ----------
   const T = (k, d, tag) => n(k, d, tag ? { tag, color: NCTC } : {});
+  const V = { D: ["D2", "A2", "F♯3"], A: ["A2", "E3", "C♯4"], A7: ["A2", "G3", "C♯4"], Em: ["E2", "B2", "G3"], Em7: ["E2", "D3", "G3"], G: ["G2", "D3", "B3"], Gm: ["G2", "D3", "B♭3"],
+    Bm: ["B2", "F♯3", "D4"], B7: ["B2", "A3", "D♯4"], DM7: ["D2", "C♯3", "F♯3"], C: ["C3", "G3", "E4"] };
+  const W = c => [ch(V[c], "w")], HH = (a, b) => [ch(V[a], "h"), ch(V[b], "h")];
   const ode = sc([
-    [n("E4", "q", { sym: "C", lab: "I" }), n("E4", "q"), T("F4", "q", "PT"), n("G4", "q")],
-    [n("G4", "q", { sym: "G7", lab: "V7" }), n("F4", "q"), T("E4", "q", "PT"), n("D4", "q")],
-    [n("C4", "q", { sym: "C", lab: "I" }), n("C4", "q"), T("D4", "q", "PT"), n("E4", "q")],
-    [Object.assign(T("E4", "qd", "SUS"), { sym: "G", lab: "V" }), n("D4", "8"), n("D4", "h")]]);
+    { m: [n("F♯4", "q", { sym: "D", lab: "I" }), n("F♯4", "q"), T("G4", "q", "PT"), n("A4", "q")], b: W("D") },
+    { m: [n("A4", "q", { sym: "A7", lab: "V7" }), n("G4", "q"), T("F♯4", "q", "PT"), n("E4", "q")], b: W("A7") },
+    { m: [n("D4", "q", { sym: "D", lab: "I" }), n("D4", "q"), T("E4", "q", "PT"), n("F♯4", "q")], b: W("D") },
+    { m: [Object.assign(T("F♯4", "qd", "SUS"), { sym: "A", lab: "V" }), n("E4", "8"), n("E4", "h")], b: W("A") }]);
   const types = sc([
-    [n("C4", "q", { sym: "C" }), T("D4", "q", "PT"), n("E4", "q"), n("G4", "q")],
-    [n("E4", "q", { sym: "C" }), T("F4", "q", "NT"), n("E4", "q"), n("C4", "q")],
-    [n("C4", "q", { sym: "C" }), T("A4", "q", "APP"), n("G4", "q"), n("E4", "q")],
-    [n("G4", "q", { sym: "C" }), T("A4", "q", "ET"), n("E4", "q"), n("C4", "q")]]);
+    { m: [n("D4", "q", { sym: "D" }), T("E4", "q", "PT"), n("F♯4", "q"), n("A4", "q")], b: W("D") },
+    { m: [n("F♯4", "q", { sym: "D" }), T("G4", "q", "NT"), n("F♯4", "q"), n("D4", "q")], b: W("D") },
+    { m: [n("D4", "q", { sym: "D" }), T("B4", "q", "APP"), n("A4", "q"), n("F♯4", "q")], b: W("D") },
+    { m: [n("A4", "q", { sym: "D" }), T("B4", "q", "ET"), n("F♯4", "q"), n("D4", "q")], b: W("D") }]);
   const run3 = sc([
-    [n("C4", "q", { sym: "C", lab: "I" }), n("D4", "q", { tag: "ET", color: RUNC }), n("F4", "q", { tag: "FREE", color: RUNC }), n("A4", "q", { tag: "APP", color: RUNC })],
-    [n("G4", "h", { sym: "G", lab: "V" }), n(null, "h")],
-    [n("C4", "q", { sym: "C", lab: "I" }), n("D4", "q", { sym: "Dm", lab: "ii" }), n("F4", "q"), n("A4", "q")],
-    [n("G4", "h", { sym: "G", lab: "V" }), n(null, "h")]]);
+    { m: [n("D4", "q", { sym: "D", lab: "I" }), n("E4", "q", { tag: "ET", color: RUNC }), n("G4", "q", { tag: "FREE", color: RUNC }), n("B4", "q", { tag: "APP", color: RUNC })], b: W("D") },
+    { m: [n("A4", "h", { sym: "A", lab: "V" }), n(null, "h")], b: W("A") },
+    { m: [n("D4", "q", { sym: "D", lab: "I" }), n("E4", "q", { sym: "Em", lab: "ii" }), n("G4", "q"), n("B4", "q")], b: [ch(V.D, "q"), ch(V.Em, "hd")] },
+    { m: [n("A4", "h", { sym: "A", lab: "V" }), n(null, "h")], b: W("A") }]);
   const over = sc([
-    [n("G4", "q", { sym: "C", lab: "I" }), n("E4", "q"), T("F4", "q", "PT"), n("G4", "q")],
-    [n("A4", "q", { sym: "Am", lab: "vi" }), n("C5", "q"), T("B4", "q", "PT"), n("A4", "q")],
-    [n("A4", "q", { sym: "F", lab: "IV" }), T("G4", "q", "PT"), n("F4", "q"), n("C5", "q")],
-    [n("B4", "h", { sym: "G", lab: "V" }), n("D5", "h")]]);
+    { m: [n("A4", "q", { sym: "D", lab: "I" }), n("F♯4", "q"), T("G4", "q", "PT"), n("A4", "q")], b: W("D") },
+    { m: [n("B4", "q", { sym: "Bm", lab: "vi" }), n("D5", "q"), T("C♯5", "q", "PT"), n("B4", "q")], b: W("Bm") },
+    { m: [n("B4", "q", { sym: "G", lab: "IV" }), T("A4", "q", "PT"), n("G4", "q"), n("D5", "q")], b: W("G") },
+    { m: [n("C♯5", "h", { sym: "A", lab: "V" }), n("E5", "h")], b: W("A") }]);
   const sev = sc([
-    [n("F4", "q", { sym: "Dm7", lab: "ii7" }), n("A4", "q"), n("C5", "h")],
-    [n("B4", "h", { sym: "G7", lab: "V7" }), n("D5", "q"), n("F5", "q")],
-    [n("E5", "h", { sym: "C△7", lab: "IM7" }), n("B4", "h")],
-    [n("C5", "w", { sym: "C", lab: "I" })]]);
+    { m: [n("G4", "q", { sym: "Em7", lab: "ii7" }), n("B4", "q"), n("D5", "h")], b: W("Em7") },
+    { m: [n("C♯5", "h", { sym: "A7", lab: "V7" }), n("E5", "q"), n("G5", "q")], b: W("A7") },
+    { m: [n("F♯5", "h", { sym: "D△7", lab: "IM7" }), n("C♯5", "h")], b: W("DM7") },
+    { m: [n("D5", "w", { sym: "D", lab: "I" })], b: W("D") }]);
   const chrom = sc([
-    [n("E4", "q", { sym: "C", lab: "I" }), n("G4", "q"), n("C5", "h")],
-    [n("C♯5", "h", { sym: "A7", lab: "V7/ii" }), n("A4", "h")],
-    [n("D5", "h", { sym: "F", lab: "IV" }), n("A♭4", "h", { sym: "Fm", lab: "iv" })],
-    [n("G4", "h", { sym: "G7", lab: "V7" }), n("C5", "h", { sym: "C", lab: "I" })]]);
+    { m: [n("F♯4", "q", { sym: "D", lab: "I" }), n("A4", "q"), n("D5", "h")], b: W("D") },
+    { m: [n("D♯5", "h", { sym: "B7", lab: "V7/ii" }), n("B4", "h")], b: W("B7") },
+    { m: [n("E5", "h", { sym: "G", lab: "IV" }), n("B♭4", "h", { sym: "Gm", lab: "iv" })], b: HH("G", "Gm") },
+    { m: [n("A4", "h", { sym: "A7", lab: "V7" }), n("D5", "h", { sym: "D", lab: "I" })], b: HH("A7", "D") }]);
   const div = sc([
-    [n("G4", "q", { sym: "C", lab: "I" }), n("E4", "q"), T("D4", "q", "PT"), n("C4", "q")],
-    [n("G4", "q", { sym: "B♭", lab: "♭VII", tag: "FREE", color: NCTC }), T("E4", "q", "APP"), n("D4", "q"), T("C4", "q", "ET")],
-    [n("G4", "q", { sym: "F", lab: "IV", tag: "FREE", color: RUNC }), n("E4", "q", { tag: "APP", color: RUNC }), n("D4", "q", { tag: "PT", color: RUNC }), n("C4", "q")],
-    [n("G4", "q", { sym: "C", lab: "I" }), n("E4", "q"), n("C4", "h")]]);
+    { m: [n("A4", "q", { sym: "D", lab: "I" }), n("F♯4", "q"), T("E4", "q", "PT"), n("D4", "q")], b: W("D") },
+    { m: [n("A4", "q", { sym: "C", lab: "♭VII", tag: "FREE", color: NCTC }), T("F♯4", "q", "APP"), n("E4", "q"), T("D4", "q", "ET")], b: W("C") },
+    { m: [n("A4", "q", { sym: "G", lab: "IV", tag: "FREE", color: RUNC }), n("F♯4", "q", { tag: "APP", color: RUNC }), n("E4", "q", { tag: "PT", color: RUNC }), n("D4", "q")], b: W("G") },
+    { m: [n("A4", "q", { sym: "D", lab: "I" }), n("F♯4", "q"), n("D4", "h")], b: W("D") }]);
 
   const lesson = { steps: [
     { title: "What harmonizing means", kick: "Harmonization", render: (H, k, U) => `<p>A melody and its chords are written for each other. You can work in either direction: start from a chord progression and write a <b>melody over the chords</b>, or start from a tune and choose <b>chords under the melody</b>. Either way, the same question comes up again and again: is this melody note one of the notes of the chord sounding with it?</p>
       <p>Notes that belong to the chord are <b>chord tones</b>. The rest are <b>non-chord tones</b>: notes that pass between chord tones, decorate them, or lean on them. A good melody uses both. Chord tones anchor it to the harmony; non-chord tones give it motion.</p>`
-      + U.fig(ode, "Beethoven, “Ode to Joy” (Symphony No. 9), opening phrase with one possible harmonization. Chord symbols above, Roman numerals below; non-chord tones are labeled.")
-      + `<p>In the example, every beat 1 and beat 3 lands on a chord tone except the E at the start of bar 4, a suspension held over from the C chord. The other non-chord tones are passing tones on weak beats.</p>`
+      + U.fig(ode, "Beethoven, “Ode to Joy” (Symphony No. 9), opening phrase in D major with one possible harmonization: the melody (top staff) over its chords (bottom staff). Chord symbols above, Roman numerals below; non-chord tones are labeled.")
+      + `<p>In the example, every beat 1 and beat 3 lands on a chord tone except the F♯ at the start of bar 4, a suspension held over from the D chord. The other non-chord tones are passing tones on weak beats.</p>`
       + H.check("Notes of a melody that belong to the chord sounding with them are called…", "chord tones", ["passing tones", "pedal tones", "tendency tones"], "The others are non-chord tones.") },
     { title: "Chord tones on strong beats", kick: "Where the chord tones go", render: (H, k, U) => `<p>Listeners hear the notes on strong beats (beat 1, and beat 3 in 4/4) and long notes as the melody's skeleton. When those are chord tones, the melody sounds settled against its harmony; weaker beats and short notes are where non-chord tones usually go.</p>
       <p>The common non-chord tones are named for how they are approached and left:</p>`
@@ -307,11 +325,11 @@ window.FAM = (() => {
         ["Escape tone (ET)", "step", "leap, usually the other way", "weak beat"],
         ["Suspension (SUS)", "the same note, held or repeated from the chord before", "step down", "strong beat"],
         ["Anticipation (ANT)", "step or leap", "the same note, which belongs to the next chord", "just before the chord change"]])
-      + U.fig(types, "Over a C chord: a passing tone, a neighbor tone, an appoggiatura and an escape tone.")
+      + U.fig(types, "Over a D chord: a passing tone, a neighbor tone, an appoggiatura and an escape tone.")
       + `<p>For more practice naming them, see <a href="non-chord-tones-lesson.html">Understanding Non-Chord Tones</a>.</p>`
       + H.check("A non-chord tone approached by leap and left by step is…", "an appoggiatura", ["a passing tone", "a neighbor tone", "an escape tone"], "It leans on the chord tone it resolves to.") },
     { title: "No more than two in a row", kick: "A guideline", render: (H, k, U) => `<p>A useful rule of thumb while you work: <b>don't use more than two non-chord tones in a row</b>, unless you're going for a specific effect. After two, the ear starts to hear the melody as outlining a different chord, and the harmony underneath begins to sound wrong rather than colorful.</p>`
-      + U.fig(run3, "Bar 1: D, F and A over C are three non-chord tones in a row, and they spell a D minor chord. Bar 3: the same melody with the chord changed to Dm on beat 2, so they become chord tones.")
+      + U.fig(run3, "Bar 1: E, G and B over D are three non-chord tones in a row, and they spell an E minor chord. Bar 3: the same melody with the chord changed to Em on beat 2, so they become chord tones.")
       + `<p>When you hit a run like this, you have three fixes: make one of the notes a chord tone, change the chord so it contains them (here, ii), or change the harmonic rhythm so the chord changes sooner.</p>
       <p>Some effects deliberately break the guideline: a fast scale run that sweeps past many notes, a chain of appoggiaturas for expressive weight, or a melody that follows its own pattern while the chords move independently. That last one has a name, and you'll meet it later in this lesson: the <b>melodic/harmonic divorce</b>.</p>`
       + H.check("Three non-chord tones in a row often sound wrong because…", "the ear hears them as outlining a different chord", ["they are always too high", "they change the meter", "they are always out of the key"], "Fix it with a chord tone, a different chord, or an earlier chord change.") },
@@ -320,36 +338,36 @@ window.FAM = (() => {
       <li>Connect the skeleton notes with passing and neighbor tones on the weaker beats.</li>
       <li>Vary the rhythm: a few longer notes on chord tones, quicker notes between them.</li>
       <li>End on the tonic (or its 3rd) over the final I chord.</li></ol>`
-      + U.fig(over, "A melody over I–vi–IV–V in C. Each bar starts on a chord tone; the passing tones (PT) connect chord tones on weak beats; the high point is the C in bar 2.")
+      + U.fig(over, "A melody over I–vi–IV–V in D. Each bar starts on a chord tone; the passing tones (PT) connect chord tones on weak beats; the high point is the D in bar 2.")
       + H.check("When writing a melody over chords, which notes should you choose first?", "chord tones on the strong beats", ["passing tones on the weak beats", "the highest note in the range", "the last note only"], "Then connect them with non-chord tones.") },
     { title: "Choosing chords for a melody", kick: "Chords under a melody", render: (H, k, U) => `<p>Going the other way, look at the notes on strong beats and the longest notes in each half bar or bar, and ask which chords contain them. Every note belongs to several chords:</p>`
-      + tbl("Diatonic chords that contain C, in C major", ["Chord", "C is its…"], [["C (I)", "root"], ["Am (vi)", "3rd"], ["F (IV)", "5th"], ["Dm7 (ii7)", "7th"], ["F△7 (IVM7)", "5th"], ["Am7 (vi7)", "3rd"]])
+      + tbl("Diatonic chords that contain D, in D major", ["Chord", "D is its…"], [["D (I)", "root"], ["Bm (vi)", "3rd"], ["G (IV)", "5th"], ["Em7 (ii7)", "7th"], ["G△7 (IVM7)", "5th"], ["Bm7 (vi7)", "3rd"]])
       + `<p>Then choose among the candidates with the larger shape in mind:</p>
       <ul><li><b>Harmonic rhythm</b>: change chords at a steady rate (every bar, or every half bar), and faster toward a cadence.</li>
       <li><b>Cadences</b>: end phrases on V (a half cadence) or V–I (an authentic cadence). The melody's last notes usually point to these.</li>
       <li><b>Strong progressions</b>: roots moving down a 5th (ii–V–I) or down a 3rd (I–vi–IV) sound purposeful.</li>
       <li><b>The bass</b>: the chord's root (or an inversion) should make a good line against the melody, often moving the other way.</li></ul>
       <p>In the lab at the end of this lesson, <b>Suggest chords</b> ranks the chords that fit each half bar, weighting strong beats and long notes, so you can test the options by ear.</p>`
-      + H.check("In C major, which chord has C as its 7th?", "Dm7 (ii7)", ["C△7 (IM7)", "Am7 (vi7)", "G7 (V7)"], "D, F, A, C.") },
+      + H.check("In D major, which chord has D as its 7th?", "Em7 (ii7)", ["D△7 (IM7)", "Bm7 (vi7)", "A7 (V7)"], "E, G, B, D.") },
     { title: "Triads and seventh chords", kick: "Seventh chords", render: (H, k, U) => `<p>Seventh chords add a fourth note, which gives a melody more chord tones to land on and adds color. Two habits are worth knowing:</p>
-      <ul><li>When the melody holds a chord's <b>7th</b> (C over Dm7, F over G7), it usually moves <b>down by step</b> when the chord changes.</li>
-      <li>A <b>major 7th</b> in the melody over I (B over C△7) is a soft, jazzy color rather than a tension that has to resolve.</li></ul>`
-      + U.fig(sev, "ii7–V7–IM7–I in C. The C over Dm7 is the chord's 7th and falls to B over G7; the B over C△7 is a major-7th color note.")
+      <ul><li>When the melody holds a chord's <b>7th</b> (D over Em7, G over A7), it usually moves <b>down by step</b> when the chord changes.</li>
+      <li>A <b>major 7th</b> in the melody over I (C♯ over D△7) is a soft, jazzy color rather than a tension that has to resolve.</li></ul>`
+      + U.fig(sev, "ii7–V7–IM7–I in D. The D over Em7 is the chord's 7th and falls to C♯ over A7; the C♯ over D△7 is a major-7th color note.")
       + `<p>Triads are plainer and sturdier; seventh chords sound richer and lean more strongly toward the next chord. In the lab, try a phrase both ways.</p>`
       + H.check("When the melody holds the 7th of a chord, it usually moves…", "down by step when the chord changes", ["up by leap", "nowhere: it stays", "up an octave"], "The 7th tends to resolve down.") },
     { title: "Chromatic chords", kick: "Beyond the key", render: (H, k, U) => `<p>Chords from outside the key add color, but they bring a note from outside the key with them, and the melody has to agree with it.</p>
-      <ul><li><b>Secondary dominants</b> (V/ii, V/V, V7/vi…) are the dominants of chords other than I. In C, V7/ii is A7: its C♯ leads up to D. A melody note C over A7 clashes; C♯ fits.</li>
-      <li><b>Borrowed chords</b> come from the parallel minor: iv (Fm in C), ♭VI (A♭), ♭VII (B♭), iiø7. Over Fm, the melody's A must become A♭.</li>
-      <li><b>Other chromatic chords</b>: the Neapolitan ♭II (D♭ in C), the fully diminished vii°7, the augmented V+.</li></ul>`
-      + U.fig(chrom, "In C: V7/ii (A7) with C♯ in the melody, then IV changing to the borrowed iv (Fm), with the melody's A lowered to A♭.")
+      <ul><li><b>Secondary dominants</b> (V/ii, V/V, V7/vi…) are the dominants of chords other than I. In D, V7/ii is B7: its D♯ leads up to E. A melody note D over B7 clashes; D♯ fits.</li>
+      <li><b>Borrowed chords</b> come from the parallel minor: iv (Gm in D), ♭VI (B♭), ♭VII (C), iiø7. Over Gm, the melody's B must become B♭.</li>
+      <li><b>Other chromatic chords</b>: the Neapolitan ♭II (E♭ in D), the fully diminished vii°7, the augmented V+.</li></ul>`
+      + U.fig(chrom, "In D: V7/ii (B7) with D♯ in the melody, then IV changing to the borrowed iv (Gm), with the melody's B lowered to B♭.")
       + `<p>A quick test: if the chord you choose contains a ♯ or ♭ that the key doesn't, look for that letter in the melody nearby and make it match.</p>`
-      + H.check("In C major, the melody has C where the chord is A7 (V7/ii). Which note fits the chord?", "C♯", ["C", "D", "B♭"], "A7 is A, C♯, E, G.") },
+      + H.check("In D major, the melody has D where the chord is B7 (V7/ii). Which note fits the chord?", "D♯", ["D", "E", "C"], "B7 is B, D♯, F♯, A.") },
     { title: "The melodic/harmonic divorce", kick: "When the melody goes its own way", render: (H, k, U) => `<p>In much rock and pop, the melody doesn't follow the chords the way the guidelines above describe. The music theorist David Temperley called this the <b>melodic/harmonic divorce</b> (“The Melodic-Harmonic ‘Divorce’ in Rock,” <i>Popular Music</i>, 2007). Its clearest sign is non-chord tones that <b>don't resolve by step</b>. Temperley found it most often in pentatonic melodies and in verses; a chorus often “remarries” melody and harmony.</p>
       <p>Drew Nobile (“Counterpoint in Rock Music: Unpacking the ‘Melodic-Harmonic Divorce’,” <i>Music Theory Spectrum</i>, 2015) describes three kinds:</p>
       <ul><li><b>Hierarchy divorce</b>: the melody stays on notes of a deeper harmony (often the tonic chord) while the surface chords change.</li>
       <li><b>Loop divorce</b>: the melody repeats its own figure over a repeating chord loop, so it fits some chords and rubs against others.</li>
       <li><b>Syntax divorce</b>: melody and chords both head for a cadence, but in incompatible ways.</li></ul>`
-      + U.fig(div, "A loop divorce: the same pentatonic figure (G E D C) over I–♭VII–IV–I in C. Over B♭ and F most of its notes are non-chord tones, and the G leaps in and out without resolving (FREE). Over F, three come in a row.")
+      + U.fig(div, "A loop divorce: the same pentatonic figure (A F♯ E D) over I–♭VII–IV–I in D. Over C and G most of its notes are non-chord tones, and the A leaps in and out without resolving (FREE). Over G, three come in a row.")
       + `<p>Divorce is a choice, not an accident: it works when the melody's own pattern is strong enough that the listener follows it. In the lab, load the divorce example, then switch <b>Going for an effect</b> on and off to compare how the feedback changes. Then try making the same melody “remarry” the chords by changing the chords instead.</p>`
       + H.check("According to Temperley, the clearest sign of a melodic/harmonic divorce is…", "non-chord tones that don't resolve by step", ["a key change", "a slower tempo", "a melody made only of chord tones"], "Popular Music 26/2 (2007).") },
     { title: "Try it: the harmonization lab", kick: "Harmonization lab", render: (H, k, U) => { wireLab(); setTimeout(labDraw, 0); return `<p>Each bar has two chord menus (beat 1 and beat 3) and a grid of eighth notes. Click a square to start a note; it lasts until the next note or rest. Shaded squares are chord tones of the chord at that moment. Every change is checked right away: non-chord tones are named in the notation, runs of three or more are marked in red, and the meter shows how closely the melody follows the chords.</p>
@@ -380,9 +398,9 @@ window.FAM = (() => {
     chrom: [
       ["A secondary dominant is…", "the dominant of a chord other than I", ["any minor chord", "the chord on the 7th degree", "a chord borrowed from another piece"], "V/V, V/ii, V/vi…"],
       ["Chords taken from the parallel minor key are called…", "borrowed chords", ["secondary dominants", "Neapolitan chords", "pedal chords"], "Also called mode mixture."],
-      ["In C major, ♭VII is…", "B♭ major", ["B diminished", "B major", "B♭ minor"], "Borrowed from C minor."],
-      ["The Neapolitan chord in C major is…", "D♭ major (♭II)", ["D minor (ii)", "D major (V/V)", "D♭ minor"], "Usually in first inversion before V."],
-      ["In C major, the borrowed iv chord is F minor. Which melody note has to change to fit it?", "A becomes A♭", ["C becomes C♯", "F becomes F♯", "E becomes E♭"], "F, A♭, C."],
+      ["In D major, ♭VII is…", "C major", ["C♯ diminished", "C♯ major", "C minor"], "Borrowed from D minor."],
+      ["The Neapolitan chord in D major is…", "E♭ major (♭II)", ["E minor (ii)", "E major (V/V)", "E♭ minor"], "Usually in first inversion before V."],
+      ["In D major, the borrowed iv chord is G minor. Which melody note has to change to fit it?", "B becomes B♭", ["D becomes D♯", "G becomes G♯", "F♯ becomes F"], "G, B♭, D."],
     ],
   };
   const NCTNAME = { PT: "passing tone", NT: "neighbor tone", APP: "appoggiatura", ET: "escape tone" };
@@ -424,13 +442,13 @@ window.FAM.quiz = [
   {"s": 3, "q": "Three non-chord tones in a row can be fixed by…", "a": "changing the chord so it contains them", "w": ["playing louder", "slowing the tempo", "adding a rest at the end"], "hint": "Harmony can move too.", "why": "Or make one of them a chord tone, or change chords sooner."},
   {"s": 4, "q": "Writing a melody over chords, the skeleton notes should be…", "a": "chord tones on the strong beats", "w": ["non-chord tones on the strong beats", "all the same pitch", "only leaps"], "hint": "Anchor first.", "why": "Then connect them with passing and neighbor tones."},
   {"s": 4, "q": "A final melody note that sounds most finished over the last I chord is…", "a": "the tonic", "w": ["the 7th degree", "the 4th degree", "the 2nd degree"], "hint": "Home.", "why": "The 3rd also works."},
-  {"s": 5, "q": "In C major, C is the 5th of which chord?", "a": "F (IV)", "w": ["C (I)", "Am (vi)", "G (V)"], "hint": "Count up from the root.", "why": "F, A, C."},
+  {"s": 5, "q": "In D major, D is the 5th of which chord?", "a": "G (IV)", "w": ["D (I)", "Bm (vi)", "A (V)"], "hint": "Count up from the root.", "why": "G, B, D."},
   {"s": 5, "q": "The rate at which chords change is called…", "a": "harmonic rhythm", "w": ["tempo", "meter", "texture"], "hint": "Every bar, every half bar…", "why": "It often speeds up toward a cadence."},
   {"s": 5, "q": "A phrase ending on V is a…", "a": "half cadence", "w": ["authentic cadence", "plagal cadence", "deceptive cadence"], "hint": "Open.", "why": "V–I is an authentic cadence."},
-  {"s": 6, "q": "When the melody holds a chord's 7th, it usually moves…", "a": "down by step at the next chord", "w": ["up by leap", "up by step", "to the bass"], "hint": "The 7th falls.", "why": "C over Dm7 falls to B over G7."},
-  {"s": 6, "q": "B in the melody over C△7 is…", "a": "the chord's major 7th, a color note", "w": ["a wrong note", "the root", "a suspension that must resolve up"], "hint": "C, E, G, B.", "why": "It doesn't need to resolve."},
-  {"s": 7, "q": "In C major, V7/V is…", "a": "D7", "w": ["G7", "A7", "Dm7"], "hint": "The dominant of G.", "why": "D, F♯, A, C."},
-  {"s": 7, "q": "Over a borrowed iv chord in C (F minor), the melody's A should become…", "a": "A♭", "w": ["A♯", "B♭", "G♯"], "hint": "F minor.", "why": "F, A♭, C."},
+  {"s": 6, "q": "When the melody holds a chord's 7th, it usually moves…", "a": "down by step at the next chord", "w": ["up by leap", "up by step", "to the bass"], "hint": "The 7th falls.", "why": "D over Em7 falls to C♯ over A7."},
+  {"s": 6, "q": "C♯ in the melody over D△7 is…", "a": "the chord's major 7th, a color note", "w": ["a wrong note", "the root", "a suspension that must resolve up"], "hint": "D, F♯, A, C♯.", "why": "It doesn't need to resolve."},
+  {"s": 7, "q": "In D major, V7/V is…", "a": "E7", "w": ["A7", "B7", "Em7"], "hint": "The dominant of A.", "why": "E, G♯, B, D."},
+  {"s": 7, "q": "Over a borrowed iv chord in D (G minor), the melody's B should become…", "a": "B♭", "w": ["B♯", "C", "A♯"], "hint": "G minor.", "why": "G, B♭, D."},
   {"s": 7, "q": "Chords from the parallel minor used in a major key are…", "a": "borrowed chords", "w": ["secondary dominants", "pivot chords", "pedal chords"], "hint": "Mode mixture.", "why": "iv, ♭VI, ♭VII, iiø7…"},
   {"s": 8, "q": "Who named the melodic/harmonic divorce in rock?", "a": "David Temperley", "w": ["Leonard Meyer", "Heinrich Schenker", "Walter Piston"], "hint": "Popular Music, 2007.", "why": "Drew Nobile later described three kinds."},
   {"s": 8, "q": "The clearest sign of a melodic/harmonic divorce is…", "a": "non-chord tones that don't resolve by step", "w": ["a melody of chord tones only", "a key change", "a slower harmonic rhythm"], "hint": "Unresolved.", "why": "The melody follows its own logic."},

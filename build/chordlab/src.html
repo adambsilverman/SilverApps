@@ -429,6 +429,18 @@ body.fs .host .result p.small{font-size:clamp(15px,1.15vw,19px)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* optional keyboard for spelling (Show keyboard / Hide keyboard; the choice is remembered) */
+details.skbd{text-align:center;margin:10px auto 0;max-width:560px}
+details.skbd>summary{cursor:pointer;font-weight:700;min-height:40px;display:inline-flex;align-items:center;gap:8px;list-style:none;border:1.5px solid var(--ink,#222);border-radius:999px;padding:4px 16px;background:var(--card,#fff)}
+details.skbd>summary::-webkit-details-marker{display:none}
+details.skbd>summary::before{content:"";width:22px;height:14px;border:1.5px solid currentColor;border-radius:2px;background:linear-gradient(90deg,transparent 0 30%,currentColor 30% 40%,transparent 40% 60%,currentColor 60% 70%,transparent 70%) top/100% 60% no-repeat}
+details.skbd[open]>summary .kbs,details.skbd:not([open])>summary .kbh{display:none}
+.skbwrap{overflow-x:auto;margin-top:6px;text-align:left}.skb{position:relative;height:120px;min-width:420px;user-select:none;-webkit-user-select:none}
+.sk-k{position:absolute;top:0;padding:0;border:1.5px solid var(--ink,#222);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px}
+.sk-k.w{height:100%;background:#fffdf8;color:#333;border-radius:0 0 5px 5px;padding-bottom:3px}.sk-k.b{height:60%;background:#222;color:#fff;z-index:2;border-radius:0 0 4px 4px;padding-bottom:3px}
+.sk-k.on.w{background:#ffd36b}.sk-k.on.b{background:#c0392b}.sk-k i{font-style:normal;font-weight:700;font-size:12px;line-height:1.1}.sk-k:focus-visible{outline:3px solid #c0392b;outline-offset:-3px;z-index:3}
+.skbnote{font-size:.85rem;opacity:.8;text-align:center;margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -796,6 +808,20 @@ function parseNotes(str){
   return {out, bad};
 }
 const typedName = n => L[n.l] + ({'-1':'b','0':'','1':'#'}[n.a] ?? '');
+const SKB_N = ['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'];
+const skbOpen = () => { try { return localStorage.getItem('silverapps-spell-kb') === '1'; } catch (e) { return false; } };
+function skbHTML(){   // two octaves from C4: click a key to hear it and see its name(s); counts half steps for building chords
+  const whites = [], w = 100/14; let h = ''; for (let m = 60; m < 84; m++) if (![1,3,6,8,10].includes(m%12)) whites.push(m);
+  whites.forEach((m,i) => { h += `<button type="button" class="sk-k w" data-skb="${m}" style="left:${i*w}%;width:${w}%" aria-label="${SKB_N[m%12]}"></button>`; });
+  for (let m = 60; m < 84; m++) if ([1,3,6,8,10].includes(m%12)) { const i = whites.indexOf(m-1); h += `<button type="button" class="sk-k b" data-skb="${m}" style="left:${(i+1)*w-w*.3}%;width:${w*.6}%" aria-label="${SKB_N[m%12].replace('/',' or ')}"></button>`; }
+  return `<details class="skbd"${skbOpen()?' open':''}><summary><span class="kbs">Show keyboard</span><span class="kbh">Hide keyboard</span></summary><div class="skbwrap"><div class="skb" role="group" aria-label="Keyboard: click a key to hear it and see its name">${h}</div></div><p class="skbnote">Count half steps from the root (black keys included). Click keys to hear them and see their names.</p><p class="sr-only" aria-live="polite" id="skbLive"></p></details>`;
+}
+let SKB_AC = null;
+document.addEventListener('click', e => { const k = e.target.closest && e.target.closest('[data-skb]'); if (!k) return; const m = +k.dataset.skb;
+  try { const C = window.AudioContext || window.webkitAudioContext; if (C) { if (!SKB_AC) SKB_AC = new C(); if (SKB_AC.state === 'suspended') SKB_AC.resume(); const t = SKB_AC.currentTime + .02, o = SKB_AC.createOscillator(), g = SKB_AC.createGain(); o.type = 'triangle'; o.frequency.value = 440*Math.pow(2,(m-69)/12); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.01); g.gain.setTargetAtTime(0,t+.3,.25); o.connect(g); g.connect(SKB_AC.destination); o.start(t); o.stop(t+1.5); } } catch (x) {}
+  const old = k.querySelector('i'); if (old) old.remove(); clearTimeout(k._t); const nmEl = document.createElement('i'); nmEl.setAttribute('aria-hidden','true'); nmEl.innerHTML = SKB_N[m%12].split('/').join('<br>'); k.appendChild(nmEl); k.classList.add('on');
+  const live = document.getElementById('skbLive'); if (live) live.textContent = SKB_N[m%12].replace('/',' or '); k._t = setTimeout(() => { nmEl.remove(); k.classList.remove('on'); }, 1100); });
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.skbd')) try { localStorage.setItem('silverapps-spell-kb', e.target.open ? '1' : '0'); } catch (x) {} }, true);
 const SPELL = {active:null};   // the spelling answer box that keyboard typing should go to
 const spellLive = () => { const a = SPELL.active; return a && a.typeIn.isConnected && !a.typeIn.disabled && !a.typeIn.closest('[hidden]') ? a : null; };
 document.addEventListener('keydown', e => {
@@ -988,7 +1014,7 @@ function answerWidget(host, q, onSubmit, opts={}){
       <div class="typewrap"><input class="typein" data-type type="text" placeholder="…or type notes, e.g.  Eb G Bb" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the notes"><span class="typemsg" data-typemsg></span></div>
       <div class="keys">${[...L].map((c,i)=>`<button data-l="${i}">${c}</button>`).join('')}</div>
       <div class="accs">${[-1,0,1].map(a=>`<button data-a="${a}" title="${['flat','natural','sharp'][a+1]}">${esc(['♭','♮','♯'][a+1])}</button>`).join('')}<button data-del title="delete">⌫</button></div>
-      <p class="small muted center" style="margin:8px 0 0">Tap a letter, then an accidental — or type with your keyboard: <b>b</b> = ♭, <b>#</b> = ♯, spaces between notes, Enter to lock in.</p>
+      <p class="small muted center" style="margin:8px 0 0">Tap a letter, then an accidental — or type with your keyboard: <b>b</b> = ♭, <b>#</b> = ♯, spaces between notes, Enter to lock in.</p>${skbHTML()}
       <div class="row" style="margin-top:12px"><button class="btn primary big" data-go disabled style="flex:1">Lock in answer</button></div>`;
     const typeIn = host.querySelector('[data-type]'), typeMsg = host.querySelector('[data-typemsg]');
     let typing = false;

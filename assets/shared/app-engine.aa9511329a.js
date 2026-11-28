@@ -321,9 +321,9 @@
     const wNote = wNoteFit;
     const tagW = n => o.tagSide && n.tag ? String(n.tag).length * 11 + 10 : 0;   // a side tag needs room beside its note
     const durN = n => durOf(n.d) * (n.tu ? (n.tuo || 2) / (n.tun || 3) : 1);
-    const propW = bar => {   // the densest note sets pixels per beat; the bar gets that rate times its length (so a half note gets twice a quarter's room)
+    const propW = bar => {   // (a side tag widens only its own note, not every beat) the densest note sets pixels per beat; the bar gets that rate times its length (so a half note gets twice a quarter's room)
       const vs = ids.flatMap(id => bar[id] || []); if (!vs.length) return 0;
-      const rate = Math.max(0, ...vs.flat().filter(n => !n.ghost).map(n => wNote(n) / durN(n))), len = Math.max(...vs.map(v => v.reduce((t, n) => t + durN(n), 0)));
+      const rate = Math.max(0, ...vs.flat().filter(n => !n.ghost).map(n => (wNote(n) - tagW(n)) / durN(n))), len = Math.max(...vs.map(v => v.reduce((t, n) => t + durN(n), 0)));
       return Math.min(rate * len, 640) * .92;
     };
     let evenOK = null;   // evenBars: no bar much narrower than the widest, as long as the whole passage still fits on one line
@@ -639,7 +639,7 @@
           if (n.k.length) {
             if (held && held.k === n.k.join()) held.evs.forEach(e => e[2] += d);
             else { const A = n.art || [], len = A.includes("a.") ? .45 : A.includes("a^") ? .7 : A.includes("a@a") ? 1.9 : A.includes("a-") ? 1 : .95, acc = (A.includes("a^") ? 1.35 : A.includes("a>") ? 1.25 : A.includes("a-") ? 1.05 : 1) * (DF.get(n) ?? 1);   // articulation: length and weight; dynamics: loudness
-              const evs = n.k.map(s => perc ? [76, t, d * len, .9 * acc, "perc"] : [midi(parse(s)), t, d * len, Math.min(1.25, (si === 0 && vi === 0 ? .9 : .6) * acc) / Math.sqrt(n.k.length), undefined, undefined, undefined, s]); ev.push(...evs); held = { k: n.k.join(), evs }; }   // event [7] = the note's spelling (for sung playback)
+              const evs = n.k.map(s => perc ? [76, t, d * len, .9 * acc, "perc"] : [midi(parse(s)), t, d * len, Math.min(1.25, (si === 0 && vi === 0 ? .9 : .6) * acc) / Math.sqrt(n.k.length), undefined, (o.staffTimbre || {})[id], undefined, s]); ev.push(...evs); held = { k: n.k.join(), evs }; }   // event [7] = the note's spelling (for sung playback)
             if (!n.tie) held = null;
           } else held = null;
           t += d;
@@ -783,6 +783,8 @@
   }
   const stopSound = () => { if (bus && AC) { bus.gain.setTargetAtTime(0, AC.currentTime, .03); bus._send.gain.setTargetAtTime(0, AC.currentTime, .03); bus = null; } followClear(); };
   const PLAY_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 1l9 5-9 5z"/></svg>';
+  // a Play button only when there is something to hear beyond what the notation shows at a glance: not for a single note on a staff
+  const notesIn = p => !p || typeof p !== "object" ? 99 : p.ev ? p.ev.filter(e => e[4] !== "say").length : p.chords ? p.chords.flat().length : p.m != null ? 1 : 99;
   const PLAY_BTN = (label, which) => `<div class="play-row"><button class="play" data-play="${which}">${PLAY_SVG}${esc(label)}</button></div>`;
 
   // ---------- Four-part (SATB) voicing and part-writing checks ----------
@@ -1060,7 +1062,7 @@
     h += `<p class="q-text" id="qText">${rich(c.text)}</p>`;
     if (c.fig) h += `<div class="fig-box">${c.fig}</div>`;   // trusted HTML from the content file (e.g. pulse buttons)
     if (c.staff) h += `<div class="staff ${wideOf(c.staff)}" id="promptStaff"></div>`;
-    if (c.playQ) h += PLAY_BTN(c.playQLabel || "Play", "q");
+    if (c.playQ && (!c.staff || notesIn(c.playQ) > 1)) h += PLAY_BTN(c.playQLabel || "Play", "q");
     promptEl.innerHTML = h;
     if (c.staff) drawStaff($("promptStaff"), c.staff);
     renderWork();
@@ -1110,7 +1112,7 @@
     renderWork();
     const A = fmtVal(c.answer, c.fmt);
     fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${A}.` : `You chose ${fmtVal(value, c.fmt)}. The answer is ${A}.`);
-    ansBox.innerHTML = `<div class="answer">${c.staffAns ? `<div class="staff ${wideOf(c.staffAns)}" id="ansStaff"></div>` : ""}${c.play ? PLAY_BTN(c.playLabel || "Play", "a") : ""}<p class="explain">${rich(c.explain)}</p></div>`;
+    ansBox.innerHTML = `<div class="answer">${c.staffAns ? `<div class="staff ${wideOf(c.staffAns)}" id="ansStaff"></div>` : ""}${c.play && (!c.staffAns || notesIn(c.play) > 1) ? PLAY_BTN(c.playLabel || "Play", "a") : ""}<p class="explain">${rich(c.explain)}</p></div>`;
     if (c.staffAns) drawStaff($("ansStaff"), c.staffAns);
     if (S.settings.auto && c.play) play(c.play);
     renderControls(); nextBtn.focus();
@@ -1221,7 +1223,7 @@
     figs = {};
     const fig = (spec, cap, opts = {}) => { if (spec && spec.type === "score" && spec.scale == null) spec = Object.assign({}, spec, { scale: .85 });   // lesson notation at one modest size (drills keep 1.25)
       const id = "f" + Object.keys(figs).length; figs[id] = { spec, follow: !!opts.follow, play: opts.play || (opts.play === false ? null : FAM.sing && spec.type === "score" ? singOf(spec) : playOf(spec)) }; if (opts.count) figs[id + "c"] = { spec, play: withCount(spec) };   // FAM.sing: the lesson's examples are sung (letter names) if (opts.count) figs[id + "c"] = { play: opts.count === true ? withCount(spec) : opts.count };   // opts.count: add a "Play with counting" button (spoken count)
-      return `<figure class="lfig${opts.small ? " small" : ""}"><div class="staff ${wideOf(spec)}" data-lfig="${id}"></div>${cap ? `<figcaption>${richHTML(cap)}</figcaption>` : ""}${figs[id].play ? `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(opts.playLabel || "Play")}</button>` : ""}${opts.count ? `<button class="play" data-lplay="${id}c">${PLAY_SVG}Play with counting</button>` : ""}</figure>`; };
+      return `<figure class="lfig${opts.small ? " small" : ""}"><div class="staff ${wideOf(spec)}" data-lfig="${id}"></div>${cap ? `<figcaption>${richHTML(cap)}</figcaption>` : ""}${figs[id].play && notesIn(figs[id].play) > 1 ? `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(opts.playLabel || "Play")}</button>` : ""}${opts.count ? `<button class="play" data-lplay="${id}c">${PLAY_SVG}Play with counting</button>` : ""}</figure>`; };
     const sound = (p, label) => { const id = "s" + Object.keys(figs).length; figs[id] = { play: p }; return `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(label || "Play")}</button>`; };
     const body = richHTML(st.render(H, k, { fig, sound, rich, rn: rnHTML, sym: symHTML }));
     const keyRow = st.keyed && !(st.nokeys && st.keyed !== "both") ? `<div class="lkeys" role="group" aria-label="${st.nokeys ? "Major or minor" : "Choose a key"}">${st.keyed === "both" ? ["major", "minor"].map(m => `<button class="lk mode" data-lmode="${m}" aria-pressed="${LS.mode === m}">${m}</button>`).join("") + (st.nokeys ? "" : '<span class="lk-sep" aria-hidden="true"></span>') : ""}${st.nokeys ? "" : KEYS[LS.mode].map(n => `<button class="lk" data-lkey="${esc(n)}" aria-pressed="${LS.key === n}"><span aria-hidden="true">${accHTML(n)}</span><span class="sr">${esc(speak(n))} ${LS.mode}</span></button>`).join("")}</div>` : "";
