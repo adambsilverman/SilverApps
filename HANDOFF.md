@@ -808,3 +808,4 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
   - intervals.js: the keyboard toggle is a pill button (extra.css details.ikbd); "write the note" questions show a keyboard spanning a 9th either way of the given note. In a Skill Test (SAskill.current()), no E♯, B♯, F♭, C♭ or double accidentals in questions or answer choices.
   - chordlab/src.html: spelling questions (drill 1 and the Triad/Seventh Spelling Skill Tests) have the same optional keyboard (C4–B5, click to hear and see names; open state remembered in silverapps-spell-kb).
   - skilltest.js: inside a frame (the LMS / Skill Mastery package), body.sa-skill-lms hides Jump to…, every link out (logo kept but inert) and the result's "Review the lesson" button; a MutationObserver keeps late-added links locked.
+  - Intervals Skill Test asks only P, M and m intervals plus the tritone (A4, d5): no other augmented or diminished intervals (intervals.js, skill()).

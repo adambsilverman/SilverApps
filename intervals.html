@@ -148,7 +148,8 @@ window.FAM = (() => {
     for (let g = 0; g < 80; g++) {
       const { i, q, topic } = pick(H), semis = BASE[i] + off(i, q);
       if (semis < 0 || (i === 0 && q === "d") || (i === 0 && topic === "pmm" && (mode !== "name" || Math.random() < .8)) || (i === 7 && topic === "pmm" && (mode === "above" || mode === "below"))) continue;
-      if (mode === "semis" && (semis < 1 || semis > 12)) continue;   // half-step counts 1–12
+      if (mode === "semis" && (semis < 1 || semis > 12)) continue;
+      if (skill() && (q === "A" || q === "d") && !(i === 3 && q === "A") && !(i === 4 && q === "d")) continue;   // a Skill Test asks only everyday intervals: P, M, m, plus the tritone (A4, d5)   // half-step counts 1–12
       if (mode === "name" || mode === "semis") {
         const lo = lowNote(H, clef), hi = H.up(lo, i, semis); if (!okSpell(hi) || Math.abs(hi.a) > 1 && Math.random() < .7 || (skill() && odd(hi))) continue;
         const harm = Math.random() < .4, marks = { [H.midi(lo)]: "1" }; marks[H.midi(hi)] = H.midi(hi) === H.midi(lo) ? "1" : "2";
