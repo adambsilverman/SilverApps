@@ -1164,6 +1164,10 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .callout.lpull{margin:16px 0}
 .callout.lpull p{margin:.5em 0}
 .callout.lpull .lfigs{margin-top:8px}
+.rg .rg-meter > span[role="group"] { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.rg .rg-meter .small { min-width: 9.5em; }
+.rg .rg-what { margin: 2px 0 8px; padding: 6px 10px; border-left: 3px solid var(--accent, #c4242a); background: rgba(0,0,0,.03); }
+.rg .rg-try { margin: 6px 0; }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
