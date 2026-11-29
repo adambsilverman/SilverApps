@@ -809,3 +809,4 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
   - chordlab/src.html: spelling questions (drill 1 and the Triad/Seventh Spelling Skill Tests) have the same optional keyboard (C4–B5, click to hear and see names; open state remembered in silverapps-spell-kb).
   - skilltest.js: inside a frame (the LMS / Skill Mastery package), body.sa-skill-lms hides Jump to…, every link out (logo kept but inert) and the result's "Review the lesson" button; a MutationObserver keeps late-added links locked.
   - Intervals Skill Test asks only P, M and m intervals plus the tritone (A4, d5): no other augmented or diminished intervals (intervals.js, skill()).
+  - Key Signatures Skill Test: "how many sharps or flats" questions use a new widget (scales.js widgets.sigpick): pick 0–7, then sharps or flats (0 = no sharps or flats); no multiple choice. Only in a Skill Test (H.test set); the drills keep their choices.

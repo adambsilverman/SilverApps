@@ -116,6 +116,7 @@ window.FAM = (() => {
         return H.mc(`Which ${minor ? "minor" : "major"} key has this key signature?`, `${name} ${minor ? "minor" : "major"}`, same.map(n => `${n} ${minor ? "minor" : "major"}`), `${c.txt.charAt(0).toUpperCase() + c.txt.slice(1)}: ${sigNames(k).join(" ") || "—"}. ${tip}`, { kicker: "Key signatures", staff: sp, topic: minor ? "minor" : "major" });
       }
       const all = ["no sharps or flats"].concat([1, 2, 3, 4, 5, 6].flatMap(n => [`${n} sharp${n > 1 ? "s" : ""}`, `${n} flat${n > 1 ? "s" : ""}`]));
+      if (H.test) return Object.assign(H.mc(`How many sharps or flats are in the key signature of ${name} ${minor ? "minor" : "major"}? Choose a number (0–7), then sharps or flats.`, c.txt, all.filter(x => x !== c.txt).slice(0, 3), `${name} ${minor ? "minor" : "major"}: ${c.txt}${c.n ? ` (${sigNames(k).join(" ")})` : ""}.`, { kicker: "Key signatures", staffAns: sigStaff(k), topic: minor ? "minor" : "major" }), { widget: "sigpick" });   // a Skill Test: no multiple choice, pick the count (0–7) and sharps or flats
       return H.mc(`How many sharps or flats are in the key signature of ${name} ${minor ? "minor" : "major"}?`, c.txt, all.filter(x => x !== c.txt && (x.startsWith("no") ? c.n <= 2 : Math.abs(parseInt(x) - c.n) <= 2)), `${name} ${minor ? "minor" : "major"}: ${c.txt}${c.n ? ` (${sigNames(k).join(" ")})` : ""}.`, { kicker: "Key signatures", staffAns: sigStaff(k), topic: minor ? "minor" : "major" });
     }
     if (mode === "relpar") {
@@ -299,7 +300,19 @@ window.FAM = (() => {
         `<span class="ssbtns"><button class="btn ssb" data-ssi="${i}" data-ssd="-1" aria-label="Lower degree ${i + 1}, now ${H.speak(nm)}" ${n.a <= -2 ? "disabled" : ""}>♭</button><button class="btn ssb" data-ssi="${i}" data-ssd="1" aria-label="Raise degree ${i + 1}, now ${H.speak(nm)}" ${n.a >= 2 ? "disabled" : ""}>♯</button></span>`}</div>`; }).join("");
   }
   const ssSteps = (H, ns) => ns.slice(1).map((n, i) => stepSay(H.midi(n) - H.midi(ns[i]))).join(", ");
-  const widgets = { scalespell: {
+  const widgets = { sigpick: {   // a key signature's count (0–7) and kind (sharps or flats); 0 needs no kind
+      html(c, q) { const dis = q.done ? " disabled" : "", P = on => `aria-pressed="${on}"`;
+        return `<div class="pick"><div class="pick-row" role="group" aria-label="How many">${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="pk" data-sn="${n}" ${P(q.selN === n)}${dis}>${n}</button>`).join("")}</div>
+          <div class="pick-row" role="group" aria-label="Sharps or flats">${[["sh", "sharps ♯"], ["fl", "flats ♭"]].map(([k, t]) => `<button type="button" class="pk" data-sk="${k}" ${P(q.selK === k)}${dis || (q.selN === 0 ? " disabled" : "")}>${t}</button>`).join("")}</div></div>`; },
+      wire(root, c, q) { const box = root.querySelector(".pick"), btn = root.querySelector("[data-wcheck]");
+        const sync = () => { box.querySelectorAll("[data-sn]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.sn === q.selN)));
+          box.querySelectorAll("[data-sk]").forEach(b => { b.setAttribute("aria-pressed", String(q.selN !== 0 && b.dataset.sk === q.selK)); b.disabled = q.selN === 0 || !!q.done; });
+          btn.disabled = q.selN == null || (q.selN > 0 && !q.selK); };
+        box.onclick = e => { const a = e.target.closest("[data-sn]"), b = e.target.closest("[data-sk]"); if (a) q.selN = +a.dataset.sn; if (b && !b.disabled) q.selK = b.dataset.sk; sync(); };
+        sync(); },
+      value(root) { const n = root.querySelector("[data-sn][aria-pressed=true]"), k = root.querySelector("[data-sk][aria-pressed=true]"); if (!n) return null; const m = +n.dataset.sn;
+        return m === 0 ? "no sharps or flats" : k ? `${m} ${k.dataset.sk === "sh" ? "sharp" : "flat"}${m > 1 ? "s" : ""}` : null; },
+    }, scalespell: {
     html(c, q, H) {
       if (!q.ssA) q.ssA = [0, 0, 0, 0, 0, 0, 0, 0];
       return `<div class="ssbox"><div class="ssstaff" id="ssStaff">${ssSVG(H, c, q)}</div><div class="ssctl" id="ssCtl" role="group" aria-label="Accidentals for each scale degree">${ssCtl(H, c, q)}</div>
