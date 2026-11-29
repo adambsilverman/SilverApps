@@ -387,6 +387,7 @@ label.fld{font-size:12px}
   });
   // the LCD's meter readout follows the Meter menu
   { const lm = () => { const o = $("meter").selectedOptions[0]; $("lcdMeter").textContent = o ? o.textContent.split(" ")[0] : ""; }; $("meter").addEventListener("change", lm); lm(); }
+  { const q = +new URLSearchParams(location.search).get("bpm"); if (q >= 20 && q <= 300) S.bpm = q; }   // a link can set the tempo: metronome.html?bpm=100
   buildBar(true); setBpm(S.bpm);
 })();
 </script>
