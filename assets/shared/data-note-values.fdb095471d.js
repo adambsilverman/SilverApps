@@ -332,15 +332,15 @@ window.FAM = (() => {
   // Each beat is notated on its own: rests before the first attack, then each attack lasts until the next one or the end of the beat.
   // Audio: its own lookahead scheduler on this file's AudioContext; samples → (beatbox: distortion) → dry + convolution reverb → out.
   const RG = { mode: "count", meter: "4/4", on: {}, bb: {}, bpm: 76, click: true, rev: 15, dist: 0, playing: false, timer: 0, next: 0, step: 0, rr: {}, hl: [] };
-  const RG_M = ["2/4", "3/4", "4/4", "5/4", "6/8", "9/8", "12/8"];
+  const RG_M = ["2/4", "3/4", "4/4", "5/4", "6/8", "9/8", "12/8", "15/8"];
   const BB = [["hh", "Hi-hat", "F5", 5], ["sn", "Snare", "C5", 4], ["oo", "Ooh", "B4", 3], ["sw", "Sweep", "A4", 0], ["sh", "Shaker", "G4", 0], ["kk", "Kick", "F4", 4], ["k2", "KKhh 2", "E4", 0], ["k1", "KKhh 1", "D4", 0]];
   const BBF = { hh: "hihat", sn: "snare", oo: "ooh", sw: "sweep", sh: "shaker", kk: "kick", k2: "kkhh-2", k1: "kkhh-1" };
   const bbFiles = r => { const n = BB.find(x => x[0] === r)[3]; return n ? Array.from({ length: n }, (_, i) => `assets/audio/beatbox/${BBF[r]}-${i + 1}.wav`) : [`assets/audio/beatbox/${BBF[r]}.wav`]; };
   const rgInfo = m => { const [n, d] = m.split("/").map(Number), comp = d === 8 && n % 3 === 0; return { comp, beats: comp ? n / 3 : n, per: comp ? 3 : 4, unit: comp ? .5 : .25 }; };
   // meter as two choices: how each beat divides (simple 2 / compound 3) × how many beats in a bar
-  const RG_PAIR = { "2/4": "6/8", "3/4": "9/8", "4/4": "12/8", "6/8": "2/4", "9/8": "3/4", "12/8": "4/4" };
+  const RG_PAIR = { "2/4": "6/8", "3/4": "9/8", "4/4": "12/8", "5/4": "15/8", "6/8": "2/4", "9/8": "3/4", "12/8": "4/4", "15/8": "5/4" };
   const RG_NB = { 2: "duple", 3: "triple", 4: "quadruple", 5: "quintuple" };
-  const rgMeterOf = (comp, beats) => comp ? (beats === 5 ? "12/8" : beats * 3 + "/8") : beats + "/4";
+  const rgMeterOf = (comp, beats) => comp ? beats * 3 + "/8" : beats + "/4";
   function rgWhat(m) { const I = rgInfo(m);
     return `<b>${m}</b> is <b>${I.comp ? "compound" : "simple"} ${RG_NB[I.beats]}</b>: ${I.beats} ${I.comp ? "dotted-quarter" : "quarter-note"} beats in each bar, each dividing into <b>${I.comp ? "three" : "two"}</b> eighth notes (count ${Array.from({ length: Math.min(I.beats, 4) }, (_, b) => I.comp ? `${b + 1} &amp; a` : `${b + 1} &amp;`).join(" ")}${I.beats > 4 ? " …" : ""}).`; }
   // presets in Counting mode: the beats, the divisions (eighth notes), or every box
@@ -378,7 +378,7 @@ window.FAM = (() => {
       <div class="toy-row"><div class="toy-row" role="group" aria-label="Sound"><button class="play" data-rgmode="count" aria-pressed="${!beat}">Counting</button><button class="play" data-rgmode="beat" aria-pressed="${beat}">Beatbox</button></div>
       </div>
       <div class="toy-row rg-meter"><span class="small"><b>Each beat divides into</b></span><span role="group" aria-label="Each beat divides into"><button class="play" data-rgk="0" aria-pressed="${!I.comp}">2 · simple</button><button class="play" data-rgk="1" aria-pressed="${I.comp}">3 · compound</button></span></div>
-      <div class="toy-row rg-meter"><span class="small"><b>Beats in a bar</b></span><span role="group" aria-label="Beats in a bar">${[2, 3, 4, 5].map(n => `<button class="play" data-rgn="${n}" aria-pressed="${I.beats === n}"${n === 5 && I.comp ? " disabled" : ""}>${n} · ${RG_NB[n]}</button>`).join("")}</span></div>
+      <div class="toy-row rg-meter"><span class="small"><b>Beats in a bar</b></span><span role="group" aria-label="Beats in a bar">${[2, 3, 4, 5].map(n => `<button class="play" data-rgn="${n}" aria-pressed="${I.beats === n}">${n} · ${RG_NB[n]}</button>`).join("")}</span></div>
       <p class="rg-what" id="rgWhat" aria-live="polite">${rgWhat(RG.meter)}</p>
       <div class="toy-row" role="group" aria-label="Hear the difference"><span class="small"><b>Hear the difference</b></span><button class="play" data-rgtour="sc" aria-pressed="${RG.tour && RG.tour.id === "sc" ? "true" : "false"}">Simple vs. compound</button><button class="play" data-rgtour="n" aria-pressed="${RG.tour && RG.tour.id === "n" ? "true" : "false"}">Duple, triple, quadruple</button></div>
       <div class="toy-row" role="group" aria-label="Patterns">${beat ? `<button class="play" data-rgp="groove">Basic groove</button>` : `<button class="play" data-rgp="beats">Beats only</button><button class="play" data-rgp="div">Divisions (eighths)</button><button class="play" data-rgp="all">Every box</button>`}<button class="play" data-rgp="rand">Surprise me</button><button class="play" data-rgp="clear">Clear</button></div>
@@ -464,7 +464,7 @@ window.FAM = (() => {
         else if (v === "clear") RG.on = {}; else rgPreset(v, I);
         toy.querySelectorAll("[data-rg]").forEach(x => { const [r, key] = x.dataset.rg.split("|"); x.setAttribute("aria-pressed", String(rgIsOn(r, key))); }); draw(); return; }
       const kb = e.target.closest("[data-rgk], [data-rgn]");
-      if (kb) { const I = rgInfo(RG.meter), comp = kb.dataset.rgk ? kb.dataset.rgk === "1" : I.comp, beats = kb.dataset.rgn ? +kb.dataset.rgn : I.beats, m = rgMeterOf(comp, comp && beats === 5 ? 4 : beats);
+      if (kb) { const I = rgInfo(RG.meter), comp = kb.dataset.rgk ? kb.dataset.rgk === "1" : I.comp, beats = kb.dataset.rgn ? +kb.dataset.rgn : I.beats, m = rgMeterOf(comp, beats);
         if (m !== RG.meter) { RG.tour = null; rgSetMeter(m); RG.step = 0; rebuild(); } return; }
       const tb = e.target.closest("[data-rgtour]");
       if (tb) { const id = tb.dataset.rgtour; if (RG.tour && RG.tour.id === id) { rgStop(); return; } const list = RG_TOURS[id](); RG.tour = { id, list, i: 0, left: 2 }; rgSetMeter(list[0][0], RG.mode === "beat" ? null : list[0][1]); RG.step = 0; rebuild(); if (!RG.playing) rgStart(); return; }
