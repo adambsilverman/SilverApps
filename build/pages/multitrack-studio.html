@@ -584,12 +584,15 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   }
   function noteOn(m, vel = .9) {
     if (!ac()) return; if (live[m]) noteOff(m);
-    const tr = P.tracks[P.sel] && P.tracks[P.sel].type === "synth" ? P.tracks[P.sel] : null, inst = tr ? tr.inst : "piano";
+    const st = P.tracks[P.sel], tr = st && st.type === "synth" ? st : null;
+    if (!tr && P.tracks.length) { keyHint(st); return; }   // the keys (on-screen, computer, MIDI) play only the selected synth track; piano only in an empty project
     const out = liveOut(tr);
     if (arpOn(tr)) { live[m] = { m, arp: true, t: AC.currentTime - T0, vel, rec: recording && recInfo && recInfo.tr === tr }; keyVis(m, true); laStart(tr); return; }
     live[m] = { m, v: vox(AC, tr, m, AC.currentTime, vel, out), t: AC.currentTime - T0, vel, rec: recording && recInfo && recInfo.tr === tr };
     keyVis(m, true);
   }
+  let hintAt = 0;
+  function keyHint(st) { if (Date.now() - hintAt < 4000) return; hintAt = Date.now(); status(st ? `“${st.name}” isn't a synth track, so the keys are silent. Select (●) a synth track to play notes${st.type === "drum" ? ", or play this track's pads" : ""}.` : "Select (●) a synth track to play notes on it."); }
   function noteOff(m) {
     const n = live[m]; if (!n) return; if (n.v) n.v.stop(AC.currentTime); delete live[m]; keyVis(m, false);
     if (n.rec && recInfo) { const t = Math.max(n.t, recInfo.from), d = Math.max(.05, AC.currentTime - T0 - t); if (t >= recInfo.from - .05) recInfo.tr.notes.push({ m, t, d, v: n.vel }); draw(); }
@@ -703,6 +706,10 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("kbd").addEventListener("keydown", e => { const b = e.target.closest("[data-m]"); if (b && (e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); noteOn(+b.dataset.m); } });
   $("kbd").addEventListener("keyup", e => { const b = e.target.closest("[data-m]"); if (b && (e.key === "Enter" || e.key === " ")) noteOff(+b.dataset.m); });
   const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== "range";
+  // space bar: play / stop (except where space plays something itself: the on-screen keys, the pads, the theremin pad)
+  window.addEventListener("keydown", e => { if (e.key !== " " || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; if (e.target.closest && e.target.closest("#kbd, #pads, #thPad, .dmgrid")) return;
+    e.preventDefault(); if (e.repeat) return; if (playing) stopAll(); else play(false); }, true);
+  window.addEventListener("keyup", e => { if (e.key === " " && !typing(e) && e.target.tagName === "BUTTON" && !(e.target.closest && e.target.closest("#kbd, #pads, .dmgrid"))) e.preventDefault(); }, true);
   window.addEventListener("keydown", e => { if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const k = e.key.toLowerCase(), i = KEYMAP.indexOf(k);
     const st = drumTarget(); if (st) { const pi = padKeys(DK[st.kit][1].length).indexOf(k); if (pi >= 0) { e.preventDefault(); padHit(pi); } return; }
     if (i >= 0) { e.preventDefault(); noteOn(P.oct + i); } else if (k === "z") { P.oct = Math.max(24, P.oct - 12); drawKbd(); } else if (k === "x") { P.oct = Math.min(84, P.oct + 12); drawKbd(); } });
@@ -723,7 +730,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const RC = ["#ff6b5e", "#ffb02e", "#ffd84d", "#9be564", "#4fd1c5", "#63b3ff", "#b794f4", "#f687b3", "#e2c08d"];
   // pads sit in two rows: the top row plays from Q W E R T, the bottom from A S D F G (8 pads → 4 + 4, 9 → 5 + 4)
   // the drum track the keys and a MIDI keyboard play: the selected track if it is a drum track, else the open drum machine's
-  const drumTarget = () => { const st = P.tracks[P.sel]; return st && st.type === "drum" ? st : DM.tr && !$("dm").hidden ? DM.tr : null; };
+  const drumTarget = () => { const st = P.tracks[P.sel]; return st ? (st.type === "drum" ? st : null) : DM.tr && !$("dm").hidden ? DM.tr : null; };
   // MIDI note → pad: General MIDI drum notes go to the matching sound (by id, so every kit works); other notes cycle through the pads
   const GM = { 35: "k", 36: "k", 37: "r", 38: "s", 40: "s", 39: "c", 42: "h", 44: "h", 46: "oh", 41: "lt", 43: "lt", 45: "lt", 47: "ht", 48: "ht", 50: "ht", 49: "y", 51: "y", 53: "y", 59: "y", 56: "cb" };
   const ROLE = { k: 0, s: 1, c: 2, r: 3, h: 4, oh: 5, lt: 6, ht: 7, y: 8, cb: 7 };
