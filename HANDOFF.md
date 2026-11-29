@@ -810,3 +810,10 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
   - skilltest.js: inside a frame (the LMS / Skill Mastery package), body.sa-skill-lms hides Jump to…, every link out (logo kept but inert) and the result's "Review the lesson" button; a MutationObserver keeps late-added links locked.
   - Intervals Skill Test asks only P, M and m intervals plus the tritone (A4, d5): no other augmented or diminished intervals (intervals.js, skill()).
   - Key Signatures Skill Test: "how many sharps or flats" questions use a new widget (scales.js widgets.sigpick): pick 0–7, then sharps or flats (0 = no sharps or flats); no multiple choice. Only in a Skill Test (H.test set); the drills keep their choices.
+
+## z234 — Multitrack Studio: hand-in export (2026-11-29)
+- build/pages/multitrack-studio.html: new "Hand it in" row under Export: Your name, Notes (textarea), **Save screenshot (PNG)** and **Export for an assignment**.
+- Screenshot = a white summary panel (name, date, length m:ss from projLen(), BPM, meter, track count, master FX; one line per track: name | kind (Synth: instrument / Drums: kit / Theremin / Audio (source)) | effects | volume, pan, muted/solo; the notes) drawn above an html2canvas capture of `<main>` (iframes skipped). html2canvas 1.4.1 (MIT) vendored as assets/html2canvas.min.js (+ html2canvas-LICENSE.txt), loaded on demand.
+- Export for an assignment: renders the mix (shared renderMix(), also used by Export the mix), MP3 192k, PNG, notes TXT; saves them into a new folder "Multitrack Studio - <name> - <date>" via showDirectoryPicker (Chrome/Edge) or, elsewhere / if that fails, as a .zip of that folder (built-in stored-ZIP writer). window.__lastKit for tests.
+- Audio tracks now carry `src` (Microphone, Audio file, Groove Maker, Turntables, Vocal tuner) for the summary.
+- Made for MTC 110's Week 1 "Sound & Timbre Postcard" (students paste the PNG with Insert image and upload the MP3 with Record Audio > Upload audio in D2L).

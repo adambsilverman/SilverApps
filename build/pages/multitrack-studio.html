@@ -49,6 +49,13 @@
 #lanes{display:block}
 .foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px;background:linear-gradient(#2a2c30,#232428);border-top:1px solid #000}
 .note{font-size:11px;color:var(--mu);margin:0}
+.foot.sub{align-items:flex-end}
+.foot.sub .grow{flex:1 1 320px;display:flex;flex-direction:column;gap:2px}
+.foot.sub label{display:flex;flex-direction:column;gap:2px}
+.foot.sub input[type=text],.foot.sub textarea{font:13px/1.35 system-ui,sans-serif;background:#16171a;color:var(--tx);border:1px solid var(--ln);border-radius:3px;padding:5px 7px}
+.foot.sub textarea{width:100%;resize:vertical;min-height:52px}
+.foot.sub .subbtns{display:flex;gap:6px;flex-wrap:wrap}
+.foot.sub .note{flex-basis:100%}
 /* keyboard drawer */
 .kbwrap{background:var(--pn);border-top:1px solid #000;padding:6px 10px 8px;display:grid;gap:6px}
 .kbd{display:flex;position:relative;height:96px;user-select:none;-webkit-user-select:none;touch-action:none;overflow-x:auto;padding-bottom:2px}
@@ -295,6 +302,13 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <label for="fmt"><span class="lbl">Export</span><select id="fmt"><option value="wav">WAV (16-bit)</option><option value="mp3">MP3 (192 kbps)</option></select></label><button class="tbtn sm" id="export" type="button">Export the mix</button>
       <label for="lat"><span class="lbl">Mic timing (ms)</span><input type="number" id="lat" min="-300" max="600" value="0"></label>
       <span class="note">Timing correction applies to new recordings. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (lamejs, LGPL).</span>
+    </div>
+    <h2 class="sr">Hand it in</h2>
+    <div class="foot sub" id="subRow">
+      <label for="who"><span class="lbl">Your name</span><input type="text" id="who" autocomplete="name" placeholder="First Last"></label>
+      <label for="notes" class="grow"><span class="lbl">Notes</span><textarea id="notes" rows="3" placeholder="Describe your piece: what each track plays, which instruments and effects you chose and why, and what you hear in the result."></textarea></label>
+      <div class="subbtns"><button class="tbtn sm" id="shot" type="button">Save screenshot (PNG)</button><button class="tbtn sm primary" id="kit" type="button">Export for an assignment</button></div>
+      <span class="note" id="subNote">For an assignment: <b>Export for an assignment</b> saves a folder with your mix (MP3), a screenshot of the whole studio with a summary of every track and your notes (PNG), and the notes as text (TXT). The screenshot uses <a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a> (MIT).</span>
     </div>
   </section>
 </main>
@@ -874,7 +888,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("home").onclick = () => { if (playing) stopAll(true); P.pos = 0; document.querySelector(".lanewrap").scrollLeft = 0; draw(); clock(); };
   $("addSynth").onclick = () => addTrack("synth");
   $("addTh").onclick = () => { const t = addTrack("theremin", { takes: [], th: { wave: "classic", lo: 60, span: 24, snap: "off", vib: 12, glide: 40 } }); thOpen(t); };
-  $("addAudio").onclick = () => addTrack("audio");
+  $("addAudio").onclick = () => addTrack("audio", { src: "Microphone" });
   $("addDrum").onclick = () => addDrums();
   // Groove Maker, embedded: it posts its rendered groove back here
   const gmShow = on => { $("gm").hidden = !on; $("addGroove").setAttribute("aria-expanded", String(on)); if (on && !$("gmFrame").src) $("gmFrame").src = "groove-maker.html"; if (on) $("gm").scrollIntoView({ block: "nearest" }); };
@@ -882,9 +896,9 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   window.addEventListener("message", e => { if (e.origin !== location.origin || !e.data || e.data.type !== "sa-groove" || !ac()) return; const x = e.data;
     const buf = AC.createBuffer(2, x.ch[0].length, x.sr); buf.getChannelData(0).set(x.ch[0]); buf.getChannelData(1).set(x.ch[1]);
     if (!P.tracks.some(t => t.buf || (t.notes && t.notes.length) || (t.hits && t.hits.length))) { { const c = x.meter === 6 ? ["6/8", Math.round(x.bpm / 3)] : x.meter === 7 ? ["7/8", x.bpm] : [x.meter + "/4", x.bpm]; P.bpm = c[1]; $("bpm").value = c[1]; setTs(c[0]); } }
-    addTrack("audio", { name: x.name, buf, color: "#555" }); status(`Added “${x.name}” as a track at ${P.bpm} BPM. Record over it, or add drums and a melody.`); });
+    addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker" }); status(`Added “${x.name}” as a track at ${P.bpm} BPM. Record over it, or add drums and a melody.`); });
   $("undo").onclick = () => { if (!undoSnap) return; const t = P.tracks.find(x => x.id === undoSnap.id); if (t) { if (undoSnap.takes) t.takes = undoSnap.takes; if (undoSnap.notes) t.notes = undoSnap.notes; if (undoSnap.hits) t.hits = undoSnap.hits; if (undoSnap.grid) t.grid = undoSnap.grid; if ("buf" in undoSnap) { t.buf = undoSnap.buf; t.start = undoSnap.start || 0; t.peaks = null; } } undoSnap = null; $("undo").disabled = true; drawTracks(); draw(); status("Undone."); };
-  $("file").onchange = async e => { const f = e.target.files[0]; if (!f || !ac()) return; try { const buf = await AC.decodeAudioData(await f.arrayBuffer()); addTrack("audio", { name: f.name.replace(/\.[^.]+$/, ""), buf }); status(`Opened ${f.name}.`); } catch (x) { status("This browser couldn't read that file."); } e.target.value = ""; };
+  $("file").onchange = async e => { const f = e.target.files[0]; if (!f || !ac()) return; try { const buf = await AC.decodeAudioData(await f.arrayBuffer()); addTrack("audio", { name: f.name.replace(/\.[^.]+$/, ""), buf, src: "Audio file" }); status(`Opened ${f.name}.`); } catch (x) { status("This browser couldn't read that file."); } e.target.value = ""; };
   $("bpm").onchange = e => { P.bpm = Math.max(40, Math.min(220, +e.target.value || 100)); draw(); fxRetime(); if (FX.tr) fxDraw(); };
   $("meter").innerHTML = MG.map(([g, l]) => `<optgroup label="${g}">${l.map(m => `<option value="${m}" ${m === P.ts ? "selected" : ""}>${m}</option>`).join("")}</optgroup>`).join("");
   const setTs = ts => { if (!METERS[ts]) return; P.ts = ts; P.meter = METERS[ts][0]; $("meter").value = ts; draw(); if (typeof fxRetime === "function") { fxRetime(); if (FX.tr) fxDraw(); } if (DM.tr) dmDraw(); if (ED.tr) edDraw(); };
@@ -1065,7 +1079,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("vtClose").onclick = vtClose;
   window.addEventListener("message", e => { if (e.origin !== location.origin || !e.data || e.data.type !== "sa-vt" || !ac()) return; const x = e.data, tr = VT.tr; if (x.mode === "h") { $("vtFrame").style.height = Math.ceil(x.h) + "px"; return; } if (!tr && x.mode === "replace") return;
     const buf = AC.createBuffer(x.ch.length, x.ch[0].length, x.sr); x.ch.forEach((d, c) => buf.getChannelData(c).set(d));
-    if (x.mode === "new") { const t = addTrack("audio", { name: (tr ? tr.name : "Vocal") + " (tuned)", buf, start: tr ? tr.start + (tr.nudge || 0) / 1000 : 0 }); status(`Added ${t.name}.`); }
+    if (x.mode === "new") { const t = addTrack("audio", { name: (tr ? tr.name : "Vocal") + " (tuned)", buf, start: tr ? tr.start + (tr.nudge || 0) / 1000 : 0, src: "Vocal tuner" }); status(`Added ${t.name}.`); }
     else { undoSnap = { id: tr.id, notes: null, buf: tr.buf, start: tr.start }; $("undo").disabled = false; tr.buf = buf; tr.peaks = null; status(`${tr.name} now has the tuned clip. Undo take brings back the original.`); }
     drawTracks(); draw(); liveEdit(); });
 
@@ -1076,17 +1090,99 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const lame = () => new Promise((ok, no) => { if (window.lamejs) return ok(); const sc = document.createElement("script"); sc.src = "assets/lame.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function mp3(b) { await lame(); const enc = new lamejs.Mp3Encoder(2, b.sampleRate, 192), I = d => Int16Array.from(d, x => Math.max(-32768, Math.min(32767, x * 32767))), L = I(b.getChannelData(0)), R = I(b.getChannelData(1)), parts = [];
     for (let i = 0; i < L.length; i += 1152) { const x = enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152)); if (x.length) parts.push(new Uint8Array(x)); } const e = enc.flush(); if (e.length) parts.push(new Uint8Array(e)); return new Blob(parts, { type: "audio/mpeg" }); }
+  async function renderMix() {   // the whole song, mixed offline (effects and the mixer included)
+    const keep = { MASTER, NZ };
+    try { const C = new OfflineAudioContext(2, Math.ceil(44100 * (projLen() + 2)), 44100); setup(C); await sampPrep(C); schedule(C, MASTER, 0, 0, { grp: { oscs: [], inst: [] } }); return await C.startRendering(); }
+    finally { ({ MASTER, NZ } = keep); }
+  }
+  const save = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
   $("export").onclick = async () => {
     if (!P.tracks.length) { status("There's nothing to export yet."); return; }
     if (playing) stopAll(true); const btn = $("export"); btn.disabled = true; status("Mixing…");
-    const keep = { MASTER, NZ };
     try {
-      const C = new OfflineAudioContext(2, Math.ceil(44100 * (projLen() + 2)), 44100); setup(C); await sampPrep(C); schedule(C, MASTER, 0, 0, { grp: { oscs: [], inst: [] } });
-      const buf = await C.startRendering(), fmt = $("fmt").value, blob = fmt === "mp3" ? await mp3(buf) : wav(buf), url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = "my-song." + fmt; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); status(`Saved my-song.${fmt} (${(blob.size / 1048576).toFixed(1)} MB).`);
+      const buf = await renderMix(), fmt = $("fmt").value, blob = fmt === "mp3" ? await mp3(buf) : wav(buf);
+      save(blob, "my-song." + fmt); status(`Saved my-song.${fmt} (${(blob.size / 1048576).toFixed(1)} MB).`);
       window.__lastExport = { dur: buf.duration, size: blob.size };
     } catch (e) { status("Export failed: " + e.message); }
-    ({ MASTER, NZ } = keep); btn.disabled = false;
+    btn.disabled = false;
+  };
+
+  // ---------- hand it in: a summary of the project, a screenshot of the whole studio, and a folder with mix + screenshot + notes ----------
+  const mmss = t => Math.floor(t / 60) + ":" + String(Math.round(t % 60)).padStart(2, "0");
+  const fxNames = t => (t.fx || []).filter(f => f.on !== false).map(f => FXD[f.k] ? FXD[f.k][0] : f.k);
+  function trackKind(t) {
+    if (t.type === "synth") return "Synth: " + (INST[t.inst] || t.inst).replace("…", "") + (arpOn(t) ? " (arpeggiator on)" : "");
+    if (t.type === "drum") return "Drums: " + ((DK[t.kit] || [t.kit])[0] || "Drum kit");
+    if (t.type === "theremin") return "Theremin" + (t.takes && t.takes.length ? "" : ", empty");
+    return "Audio" + (t.src ? " (" + t.src + ")" : "") + (t.buf ? ", " + mmss(t.buf.duration) : ", empty");
+  }
+  function summary() {
+    const who = $("who").value.trim(), when = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), len = projLen();
+    const lines = P.tracks.map((t, i) => { const fx = fxNames(t); return `${i + 1}. ${t.name} | ${trackKind(t)} | effects: ${fx.length ? fx.join(", ") : "none"} | volume ${t.vol}, pan ${t.pan > 0 ? "R" + t.pan : t.pan < 0 ? "L" + -t.pan : "center"}${t.mute ? " | MUTED" : ""}${t.solo ? " | solo" : ""}`; });
+    const mfx = fxNames(MT);
+    return { who, when, len, head: `${who || "(no name entered)"} | ${when}`, facts: `Length ${mmss(len)} | ${P.bpm} BPM | ${P.ts} | ${P.tracks.length} track${P.tracks.length === 1 ? "" : "s"}${mfx.length ? " | master effects: " + mfx.join(", ") : ""}`, lines, notes: $("notes").value.trim() };
+  }
+  const h2c = () => new Promise((ok, no) => { if (window.html2canvas) return ok(); const sc = document.createElement("script"); sc.src = "assets/html2canvas.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("couldn't load the screenshot tool")); document.head.appendChild(sc); });
+  function wrap(g, text, w) { const out = []; String(text).split(/\n/).forEach(par => { let line = ""; par.split(/\s+/).forEach(word => { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { out.push(line); line = word; } else line = t; }); out.push(line); }); return out; }
+  async function snapshot() {   // the summary on top, the whole studio page below
+    await h2c(); const S = summary();
+    const page = await html2canvas($("main"), { backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff", scale: 1, logging: false, ignoreElements: el => el.tagName === "IFRAME" });
+    const W = page.width, pad = 24, m = document.createElement("canvas").getContext("2d"), F = "Arial, Helvetica, sans-serif";
+    const rows = []; const add = (txt, font, color, gap) => { m.font = font; wrap(m, txt, W - 2 * pad).forEach((l, k) => rows.push([l, font, color, k ? 0 : gap])); };
+    add("Multitrack Studio: project summary", "bold 22px " + F, "#111", 0);
+    add(S.head, "15px " + F, "#333", 6); add(S.facts, "bold 15px " + F, "#111", 4);
+    add("Tracks", "bold 16px " + F, "#111", 12); (S.lines.length ? S.lines : ["(no tracks)"]).forEach(l => add(l, "15px " + F, "#222", 3));
+    add("Notes", "bold 16px " + F, "#111", 12); add(S.notes || "(no notes written)", "15px " + F, S.notes ? "#222" : "#888", 3);
+    const LH = 21; let H = pad; rows.forEach(r => H += LH + r[3]); H += pad;
+    const c = document.createElement("canvas"); c.width = W; c.height = H + page.height; const g = c.getContext("2d");
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.fillStyle = "#c4242a"; g.fillRect(0, H - 4, W, 4);
+    let y = pad; g.textBaseline = "top"; rows.forEach(([l, font, color, gap]) => { y += gap; g.font = font; g.fillStyle = color; g.fillText(l, pad, y); y += LH; });
+    g.drawImage(page, 0, H); return { canvas: c, S };
+  }
+  const pngOf = c => new Promise(ok => c.toBlob(ok, "image/png"));
+  const slug = s => s.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim();
+  function notesText(S) { return `Multitrack Studio: project summary\n${S.head}\n${S.facts}\n\nTracks\n${S.lines.join("\n") || "(no tracks)"}\n\nNotes\n${S.notes || "(no notes written)"}\n`; }
+  $("shot").onclick = async () => {
+    const btn = $("shot"); btn.disabled = true; status("Taking the screenshot…");
+    try { const { canvas, S } = await snapshot(); save(await pngOf(canvas), slug((S.who ? S.who + " - " : "") + "studio screenshot") + ".png"); status("Saved the screenshot (PNG)."); }
+    catch (e) { status("Screenshot failed: " + e.message); }
+    btn.disabled = false;
+  };
+  // a tiny ZIP writer (stored, no compression) for browsers that can't save a folder
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function zip(files) {   // files: [[path, Blob]]
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0; const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
+    for (const [path, blob] of files) {
+      const name = enc.encode(path), data = new Uint8Array(await blob.arrayBuffer()), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(h, name, data);
+      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      cen.push(c, name); off += 30 + name.length + data.length;
+    }
+    const csz = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, e], { type: "application/zip" });
+  }
+  $("kit").onclick = async () => {
+    if (!P.tracks.length) { status("There's nothing to export yet."); return; }
+    if (playing) stopAll(true); const btn = $("kit"); btn.disabled = true;
+    try {
+      status("Mixing your song…"); const buf = await renderMix(); status("Encoding the MP3…"); const audio = await mp3(buf);
+      status("Taking the screenshot…"); const { canvas, S } = await snapshot(), png = await pngOf(canvas), txt = new Blob([notesText(S)], { type: "text/plain" });
+      const date = new Date().toISOString().slice(0, 10), who = slug(S.who) || "My song", folder = slug(`Multitrack Studio - ${who} - ${date}`);
+      const files = [[`${who} - song.mp3`, audio], [`${who} - screenshot.png`, png], [`${who} - notes.txt`, txt]];
+      let where = "";
+      if (window.showDirectoryPicker) {
+        try { const dir = await showDirectoryPicker({ id: "sa-studio", mode: "readwrite", startIn: "downloads" }), sub = await dir.getDirectoryHandle(folder, { create: true });
+          for (const [n, b] of files) { const fh = await sub.getFileHandle(n, { create: true }), w = await fh.createWritable(); await w.write(b); await w.close(); }
+          where = `the folder “${folder}” inside “${dir.name}”`; }
+        catch (e) { if (e.name === "AbortError") { status("Export cancelled."); btn.disabled = false; return; } }
+      }
+      if (!where) { save(await zip(files.map(([n, b]) => [folder + "/" + n, b])), folder + ".zip"); where = `“${folder}.zip” in your Downloads (open it to get the folder)`; }
+      status(`Saved ${where}: the song (MP3, ${mmss(buf.duration)}), the screenshot (PNG) and your notes (TXT).`);
+      window.__lastKit = { dur: buf.duration, len: S.len, files: files.map(([n, b]) => [n, b.size]), where };
+    } catch (e) { status("Export failed: " + e.message); }
+    btn.disabled = false;
   };
 
   // ---------- turntables (assets/turntables.js): two decks; a take is recorded into a new audio track at the playhead ----------
@@ -1100,7 +1196,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       onRecorded: buf => { if (playing) stopAll(true); P.pos = ttAt;
         // the project starts .12 s after recording does (play() schedules ahead): trim that, so the take lines up with the playhead
         const cut = Math.min(buf.length - 1, Math.round(.12 * buf.sampleRate)), b = AC.createBuffer(2, buf.length - cut, buf.sampleRate); for (let c = 0; c < 2; c++) b.getChannelData(c).set(buf.getChannelData(c).subarray(cut));
-        addTrack("audio", { name: `Turntables take ${++ttN}`, buf: b, start: ttAt }); clock(); status(`Turntables take ${ttN} is on a new audio track at ${$("clock").textContent}.`); } });
+        addTrack("audio", { name: `Turntables take ${++ttN}`, buf: b, start: ttAt, src: "Turntables" }); clock(); status(`Turntables take ${ttN} is on a new audio track at ${$("clock").textContent}.`); } });
     else if (on && TTD) TTD.refresh();
     if (!on && TTD) TTD.stop();
     if (on) $("tt").scrollIntoView({ block: "nearest" });
@@ -1116,7 +1212,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       await idb("readwrite", st => st.delete("incoming"));
       if (!ac()) return; const buf = AC.createBuffer(2, x.ch[0].length, x.sr); buf.getChannelData(0).set(x.ch[0]); buf.getChannelData(1).set(x.ch[1]);
       { const c = x.meter === 6 ? ["6/8", Math.round(x.bpm / 3)] : x.meter === 7 ? ["7/8", x.bpm] : [x.meter + "/4", x.bpm]; P.bpm = c[1]; $("bpm").value = c[1]; setTs(c[0]); }
-      addTrack("audio", { name: x.name, buf, color: "#555" }); addTrack("synth", { name: "Melody", inst: "lead" });
+      addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker" }); addTrack("synth", { name: "Melody", inst: "lead" });
       status("Your progression is the backing track. The new Melody track is selected: press Record and play the keyboard, or add a microphone track to sing.");
     } catch (e) { status("Couldn't load the backing track: " + e.message); }
   }
