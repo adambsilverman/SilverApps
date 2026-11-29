@@ -320,7 +320,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <label for="who"><span class="lbl">Your name</span><input type="text" id="who" autocomplete="name" placeholder="First Last"></label>
       <label for="notes" class="grow"><span class="lbl">Notes</span><textarea id="notes" rows="3" placeholder="Describe your piece: what each track plays, which instruments and effects you chose and why, and what you hear in the result."></textarea></label>
       <div class="subbtns"><button class="tbtn sm" id="shot" type="button">Save screenshot (PNG)</button><button class="tbtn sm primary" id="kit" type="button">Export for an assignment</button></div>
-      <span class="note" id="subNote">For an assignment: <b>Export for an assignment</b> saves a folder with your mix (MP3), a screenshot of the whole studio with a summary of every track and your notes (PNG), and the notes as text (TXT). The screenshot uses <a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a> (MIT).</span>
+      <span class="note" id="subNote">For an assignment: <b>Export for an assignment</b> saves three files to your Downloads folder: your mix (MP3), a screenshot of the whole studio with a summary of every track and your notes (PNG), and the notes as text (TXT). The screenshot uses <a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a> (MIT).</span>
     </div>
   </section>
 </main>
@@ -1204,21 +1204,6 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     catch (e) { status("Screenshot failed: " + e.message); }
     btn.disabled = false;
   };
-  // a tiny ZIP writer (stored, no compression) for browsers that can't save a folder
-  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  async function zip(files) {   // files: [[path, Blob]]
-    const enc = new TextEncoder(), parts = [], cen = []; let off = 0; const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
-    for (const [path, blob] of files) {
-      const name = enc.encode(path), data = new Uint8Array(await blob.arrayBuffer()), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
-      parts.push(h, name, data);
-      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
-      cen.push(c, name); off += 30 + name.length + data.length;
-    }
-    const csz = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
-    return new Blob([...parts, ...cen, e], { type: "application/zip" });
-  }
   $("kit").onclick = async () => {
     if (!P.tracks.length) { status("There's nothing to export yet."); return; }
     if (playing) stopAll(true); const btn = $("kit"); btn.disabled = true;
@@ -1227,15 +1212,10 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       status("Taking the screenshot…"); const { canvas, S } = await snapshot(), png = await pngOf(canvas), txt = new Blob([notesText(S)], { type: "text/plain" });
       const date = new Date().toISOString().slice(0, 10), who = slug(S.who) || "My song", folder = slug(`Multitrack Studio - ${who} - ${date}`);
       const files = [[`${who} - song.mp3`, audio], [`${who} - screenshot.png`, png], [`${who} - notes.txt`, txt]];
-      let where = "";
-      if (window.showDirectoryPicker) {
-        try { const dir = await showDirectoryPicker({ id: "sa-studio", mode: "readwrite", startIn: "downloads" }), sub = await dir.getDirectoryHandle(folder, { create: true });
-          for (const [n, b] of files) { const fh = await sub.getFileHandle(n, { create: true }), w = await fh.createWritable(); await w.write(b); await w.close(); }
-          where = `the folder “${folder}” inside “${dir.name}”`; }
-        catch (e) { if (e.name === "AbortError") { status("Export cancelled."); btn.disabled = false; return; } }
-      }
-      if (!where) { save(await zip(files.map(([n, b]) => [folder + "/" + n, b])), folder + ".zip"); where = `“${folder}.zip” in your Downloads (open it to get the folder)`; }
-      status(`Saved ${where}: the song (MP3, ${mmss(buf.duration)}), the screenshot (PNG) and your notes (TXT).`);
+      // three ordinary downloads (a web page can't be trusted to pick a folder: browsers refuse Downloads, Desktop and other common folders)
+      for (const [n, b] of files) { save(b, `${folder} - ${n.replace(who + " - ", "")}`); await new Promise(r => setTimeout(r, 700)); }
+      const where = "three files in your Downloads folder, each starting “" + folder + "”";
+      status(`Saved ${where}: the song (MP3, ${mmss(buf.duration)}), the screenshot (PNG) and your notes (TXT). If the browser asks whether this site may download multiple files, choose Allow.`);
       window.__lastKit = { dur: buf.duration, len: S.len, files: files.map(([n, b]) => [n, b.size]), where };
     } catch (e) { status("Export failed: " + e.message); }
     btn.disabled = false;
