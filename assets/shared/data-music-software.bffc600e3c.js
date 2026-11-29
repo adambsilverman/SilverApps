@@ -347,7 +347,8 @@ window.FAM = (() => {
   }
   function connectMidi(report) {
     if (!navigator.requestMIDIAccess) { report("This browser can't use MIDI devices. Try Chrome, Edge or Opera on a computer."); return; }
-    navigator.requestMIDIAccess().then(acc => { midiAcc = acc; const hook = () => { let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = ev => { if (ev.data[0] >= 0xF0) return; const b = [...ev.data]; if ($q('[data-toy="synth"]')) synthMidi(b); else if ($q('[data-toy="midi"]')) midiIn(b, true); }; }); return n; };
+    navigator.requestMIDIAccess().then(acc => { midiAcc = acc; const hook = () => { let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = ev => { if (ev.data[0] >= 0xF0) return; if ((ev.data[0] & 0xf0) === 0x90 && ev.data[2] > 0 && (document.hidden || !document.hasFocus())) return;   // only the tab in use plays
+ const b = [...ev.data]; if ($q('[data-toy="synth"]')) synthMidi(b); else if ($q('[data-toy="midi"]')) midiIn(b, true); }; }); return n; };
       const n = hook(); acc.onstatechange = () => hook(); report(n ? `Listening to ${n} MIDI input${n > 1 ? "s" : ""}. Play your keyboard.` : "No MIDI keyboard found. Connect one (USB or Bluetooth) and press the button again."); },
       () => report("MIDI access was blocked. Allow it in the browser's site settings and try again."));
   }

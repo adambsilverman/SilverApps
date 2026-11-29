@@ -326,7 +326,7 @@ window.FAM = (() => {
       else if (cmd === 0xb0 && d1 === 64) { MI.ped = d2 >= 64; if (!MI.ped) { MI.pedHeld.forEach(m => { if (!MI.held.has(m)) syOff(m); }); MI.pedHeld.clear(); } }
       else if (cmd === 0xb0 && (d1 === 123 || d1 === 120)) syAllOff();
     };
-    const miWire = () => { MI.acc.inputs.forEach(i => { i.onmidimessage = miMsg; }); miStatus(); };
+    const miWire = () => { MI.acc.inputs.forEach(i => { i.onmidimessage = ev => { if ((ev.data[0] & 0xf0) === 0x90 && ev.data[2] > 0 && (document.hidden || !document.hasFocus())) return; miMsg(ev); };   // only the tab in use plays }); miStatus(); };
     document.addEventListener("click", e => {
       if (!e.target.closest("#syMidi")) return; const s = document.getElementById("syMidiS");
       if (!navigator.requestMIDIAccess) { s.textContent = "This browser can't use MIDI keyboards (Safari can't). Try Chrome, Edge, Firefox or Opera."; return; }
