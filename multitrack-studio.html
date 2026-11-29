@@ -282,14 +282,15 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
         <label for="dmKit"><span class="lbl">Kit</span><select id="dmKit"></select></label>
         <label for="dmBars"><span class="lbl">Pattern</span><select id="dmBars"><option value="1">1 bar</option><option value="2">2 bars</option></select></label>
         <label for="dmRep"><span class="lbl">Repeat for</span><input type="number" id="dmRep" min="1" max="128" value="8"><span class="lbl">bars</span></label>
-        <button class="tbtn sm" id="dmAud" type="button" aria-pressed="false">▶ Loop</button><button class="tbtn sm" id="dmClr" type="button">Clear pattern</button>
+        <button class="tbtn sm" id="dmAud" type="button" aria-pressed="false">▶ Loop</button><button class="tbtn sm" id="dmRec" type="button" aria-pressed="false" title="Play the pads while the loop runs: each hit is added to the nearest step">● Record loop</button><button class="tbtn sm" id="dmClr" type="button">Clear pattern</button>
         <button class="tbtn sm" id="dmClose" type="button" style="margin-left:auto">Close ✕</button>
       </div>
       <div class="dmcols">
         <div class="dmgrid" id="dmGrid" role="group" aria-label="Step grid: each row is a sound, each button a sixteenth note"></div>
         <div><div class="pads" id="pads" role="group" aria-label="Drum pads"></div></div>
       </div>
-      <p class="note">Click steps to build a loop; it repeats on the track from bar 1. Tap the pads (or press <b>Q W E R</b> / <b>A S D F</b> while a drum track is selected) to play live, and arm the track (●) and press Rec to record what you play.</p>
+      <p class="note">Two ways to build the loop: click steps, or press <b>● Record loop</b> and play the pads while the loop goes round; each hit lands on the nearest step (press it again to stop). The loop repeats on the track from bar 1. Play the pads with the mouse, the computer keys <b>Q W E R</b> / <b>A S D F</b>, or a <b>MIDI keyboard</b> (click <i>MIDI keyboard</i> under the keyboard; General MIDI drum notes: C2 kick, D2 snare, F♯2 closed hat, A♯2 open hat…; other keys cycle through the pads). To record a free performance on the timeline instead, arm the track (●) and press Rec.</p>
+      <p class="sr" id="dmSay" aria-live="polite"></p>
     </section>
     <div class="kbwrap">
       <h2 class="sr">Keyboard</h2>
@@ -714,12 +715,12 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("kbd").addEventListener("keyup", e => { const b = e.target.closest("[data-m]"); if (b && (e.key === "Enter" || e.key === " ")) noteOff(+b.dataset.m); });
   const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== "range";
   window.addEventListener("keydown", e => { if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const k = e.key.toLowerCase(), i = KEYMAP.indexOf(k);
-    const st = P.tracks[P.sel]; if (st && st.type === "drum") { const pi = padKeys(DK[st.kit][1].length).indexOf(k); if (pi >= 0) { e.preventDefault(); padHit(pi); } return; }
+    const st = drumTarget(); if (st) { const pi = padKeys(DK[st.kit][1].length).indexOf(k); if (pi >= 0) { e.preventDefault(); padHit(pi); } return; }
     if (i >= 0) { e.preventDefault(); noteOn(P.oct + i); } else if (k === "z") { P.oct = Math.max(24, P.oct - 12); drawKbd(); } else if (k === "x") { P.oct = Math.min(84, P.oct + 12); drawKbd(); } });
-  window.addEventListener("keyup", e => { const st = P.tracks[P.sel]; if (st && st.type === "drum") return; const i = KEYMAP.indexOf(e.key.toLowerCase()); if (i >= 0) noteOff(P.oct + i); });
+  window.addEventListener("keyup", e => { if (drumTarget()) return; const i = KEYMAP.indexOf(e.key.toLowerCase()); if (i >= 0) noteOff(P.oct + i); });
   $("octDn").onclick = () => { P.oct = Math.max(24, P.oct - 12); drawKbd(); }; $("octUp").onclick = () => { P.oct = Math.min(84, P.oct + 12); drawKbd(); };
   $("midi").onclick = async () => { if (!navigator.requestMIDIAccess) { status("This browser doesn't support MIDI keyboards (try Chrome or Edge)."); return; }
-    try { const acc = await navigator.requestMIDIAccess(); let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = m => { const [s, d1, d2] = m.data, c = s & 0xf0; if (c === 0x90 && d2 > 0) noteOn(d1, d2 / 127); else if (c === 0x80 || (c === 0x90 && d2 === 0)) noteOff(d1); }; }); status(n ? `Connected ${n} MIDI input${n > 1 ? "s" : ""}.` : "No MIDI keyboard found. Plug one in and try again."); }
+    try { const acc = await navigator.requestMIDIAccess(); let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = m => { const [s, d1, d2] = m.data, c = s & 0xf0, dt = drumTarget(); if (dt) { if (c === 0x90 && d2 > 0) padHit(gmPad(d1, dt.kit), Math.max(.15, d2 / 127)); return; } if (c === 0x90 && d2 > 0) noteOn(d1, d2 / 127); else if (c === 0x80 || (c === 0x90 && d2 === 0)) noteOff(d1); }; }); status(n ? `Connected ${n} MIDI input${n > 1 ? "s" : ""}.` : "No MIDI keyboard found. Plug one in and try again."); }
     catch (e) { status("MIDI access was refused."); } };
   $("quant").onchange = e => { const q = +e.target.value; e.target.value = "0"; const t = P.tracks[P.sel];
     if (q && t && t.type === "drum") { undoSnap = { id: t.id, hits: t.hits.map(h => Object.assign({}, h)) }; $("undo").disabled = false; const g = qtr() * 4 / q; t.hits.forEach(h => { h.t = Math.max(0, Math.round(h.t / g) * g); }); draw(); status(`Quantized ${t.name}'s recorded hits.`); return; }
@@ -732,6 +733,13 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     beatbox: ["Beatbox", [["Kick", "bx:kick:4"], ["Snare", "bx:snare:4"], ["KKhh 1", "bx:kkhh-1:0"], ["KKhh 2", "bx:kkhh-2:0"], ["Hi-hat", "bx:hihat:5"], ["Shaker", "bx:shaker:0"], ["Ooh", "bx:ooh:3"], ["Sweep", "bx:sweep:0"]]] };   // rows line up by role with the other kits, so switching kits keeps the beat
   const RC = ["#ff6b5e", "#ffb02e", "#ffd84d", "#9be564", "#4fd1c5", "#63b3ff", "#b794f4", "#f687b3", "#e2c08d"];
   // pads sit in two rows: the top row plays from Q W E R T, the bottom from A S D F G (8 pads → 4 + 4, 9 → 5 + 4)
+  // the drum track the keys and a MIDI keyboard play: the selected track if it is a drum track, else the open drum machine's
+  const drumTarget = () => { const st = P.tracks[P.sel]; return st && st.type === "drum" ? st : DM.tr && !$("dm").hidden ? DM.tr : null; };
+  // MIDI note → pad: General MIDI drum notes go to the matching sound (by id, so every kit works); other notes cycle through the pads
+  const GM = { 35: "k", 36: "k", 37: "r", 38: "s", 40: "s", 39: "c", 42: "h", 44: "h", 46: "oh", 41: "lt", 43: "lt", 45: "lt", 47: "ht", 48: "ht", 50: "ht", 49: "y", 51: "y", 53: "y", 59: "y", 56: "cb" };
+  const ROLE = { k: 0, s: 1, c: 2, r: 3, h: 4, oh: 5, lt: 6, ht: 7, y: 8, cb: 7 };
+  function gmPad(note, kit) { const rows = DK[kit][1], id = GM[note]; if (!id) return ((note - 36) % rows.length + rows.length) % rows.length;
+    const same = rows.findIndex(r => r[1] === id || (id === "k" && r[1] === "k8")); return same >= 0 ? same : Math.min(rows.length - 1, ROLE[id]); }
   const padKeys = n => { const pc = Math.ceil(n / 2); return Array.from({ length: n }, (_, r) => r < pc ? "qwert"[r] : "asdfg"[r - pc]).join(""); };
   // Adam's beatbox samples (assets/audio/beatbox), loudness-matched, round-robin through the takes
   const BXB = {}, BXR = {}; let BXP = null;
@@ -758,7 +766,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     if (kind === "ht") osc(220, 150, .28, .6);
     if (kind === "cb") { osc(800, 790, .25, .18, "square"); osc(540, 535, .25, .18, "square"); }
   }
-  const DM = { tr: null, aud: 0, next: 0, k: 0 };
+  const DM = { tr: null, aud: 0, next: 0, k: 0, t0: 0, rec: false, added: 0 };
   const steps = tr => tr.bars * spb();
   function newGrid(tr) { const n = 48; tr.grid = DK[tr.kit][1].map(() => Array(n).fill(0)); }
   function dmDraw() {
@@ -773,18 +781,20 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   // edits made while the song plays take effect at once: restart from where the playhead is
   function liveEdit() { drawTracks(); draw(); if (playing && !recording) { const pos = AC.currentTime - T0; stopAll(true); P.pos = Math.max(0, pos); play(false); } }
   function padTrack() { const t = P.tracks[P.sel]; return t && t.type === "drum" ? t : DM.tr; }
-  function padHit(r) {
+  function padHit(r, v = .95) {
     if (!ac()) return; const tr = padTrack(), kit = tr ? tr.kit : "kit", row = DK[kit][1][r]; if (!row) return;
     if (kit === "beatbox" && !BXP) bxLoad();
-    drumHit(AC, row[1], AC.currentTime, .95, liveOut(tr), tr.kit);
+    drumHit(AC, row[1], AC.currentTime, v, liveOut(tr), tr.kit);
+    if (DM.rec && DM.aud && tr === DM.tr) { const n = steps(tr), sd = sxt(), k = ((Math.round((AC.currentTime - DM.t0) / sd) % n) + n) % n;   // loop recording: the nearest step
+      if (!tr.grid[r][k]) { tr.grid[r][k] = 1; const b = document.querySelector(`.stp[data-r="${r}"][data-k="${k}"]`); if (b) b.setAttribute("aria-pressed", "true"); DM.added++; $("dmSay").textContent = `${row[0]}, step ${k + 1}`; drawTracks(); } }
     document.querySelectorAll(`#pads [data-pad="${r}"]`).forEach(p => { p.classList.add("hit"); setTimeout(() => p.classList.remove("hit"), 110); });
-    if (recording && recInfo && recInfo.tr === tr) { const t = AC.currentTime - T0; if (t >= recInfo.from - .05) { tr.hits.push({ t: Math.max(0, t), id: row[1], v: .95 }); draw(); } }
+    if (recording && recInfo && recInfo.tr === tr) { const t = AC.currentTime - T0; if (t >= recInfo.from - .05) { tr.hits.push({ t: Math.max(0, t), id: row[1], v }); draw(); } }
   }
   // audition: loop the pattern on its own, with a moving step light
-  function audStop() { clearInterval(DM.aud); DM.aud = 0; $("dmAud").setAttribute("aria-pressed", "false"); $("dmAud").textContent = "▶ Loop"; document.querySelectorAll(".stp.now").forEach(b => b.classList.remove("now")); }
+  function audStop() { if (DM.rec) recLoop(false); clearInterval(DM.aud); DM.aud = 0; $("dmAud").setAttribute("aria-pressed", "false"); $("dmAud").textContent = "▶ Loop"; document.querySelectorAll(".stp.now").forEach(b => b.classList.remove("now")); }
   function audStart() {
     const tr = DM.tr; if (!tr || !ac()) return; if (playing) stopAll(true); if (tr.kit === "beatbox") bxLoad();
-    const out = liveOut(tr); DM.next = AC.currentTime + .08; DM.k = 0;
+    const out = liveOut(tr); DM.next = AC.currentTime + .08; DM.k = 0; DM.t0 = DM.next;
     $("dmAud").setAttribute("aria-pressed", "true"); $("dmAud").textContent = "■ Stop loop";
     DM.aud = setInterval(() => { const sd = sxt(), n = steps(tr), rows = DK[tr.kit][1];
       while (DM.next < AC.currentTime + .12) { const k = DM.k % n, at = DM.next; tr.grid.forEach((row, r) => { if (row[k] && rows[r]) drumHit(AC, rows[r][1], at, .85, out, tr.kit); });
@@ -800,6 +810,12 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("dmBars").onchange = e => { if (!DM.tr) return; DM.tr.bars = +e.target.value; dmDraw(); liveEdit(); };
   $("dmRep").onchange = e => { if (!DM.tr) return; DM.tr.rep = Math.max(1, Math.min(128, Math.round(+e.target.value) || 8)); e.target.value = DM.tr.rep; liveEdit(); };
   $("dmAud").onclick = () => DM.aud ? audStop() : audStart();
+  // record into the loop: the loop plays, and pad hits (mouse, Q W E R / A S D F, MIDI) switch on the nearest step
+  function recLoop(on) { const tr = DM.tr; if (!tr) return;
+    if (on) { undoSnap = { id: tr.id, grid: tr.grid.map(r => r.slice()) }; $("undo").disabled = false; DM.rec = true; DM.added = 0; if (!DM.aud) audStart();
+      $("dmRec").setAttribute("aria-pressed", "true"); $("dmRec").textContent = "■ Stop recording"; status("Recording into the loop: play the pads (Q W E R / A S D F, the mouse or a MIDI keyboard). Each hit lands on the nearest step."); }
+    else { DM.rec = false; $("dmRec").setAttribute("aria-pressed", "false"); $("dmRec").textContent = "● Record loop"; status(DM.added ? `Added ${DM.added} step${DM.added > 1 ? "s" : ""} to the loop. Undo take removes them.` : "Loop recording stopped."); liveEdit(); } }
+  $("dmRec").onclick = () => recLoop(!DM.rec);
   $("dmClr").onclick = () => { if (!DM.tr) return; undoSnap = { id: DM.tr.id, grid: DM.tr.grid.map(r => r.slice()) }; $("undo").disabled = false; newGrid(DM.tr); dmDraw(); liveEdit(); };
   $("dmClose").onclick = dmClose;
   function addDrums() {
@@ -813,15 +829,15 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("rmAdd").onclick = () => rmSet("add"); $("rmRep").onclick = () => rmSet("replace");
 
   // ---------- timeline editor: piano roll (synth), hit lanes (drums), clip (audio) ----------
-  const ED = { tr: null, sel: -1, drag: null, lo: 36, hi: 96 }, NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], nmN = m => NN[m % 12] + (Math.floor(m / 12) - 1);
+  const ED = { tr: null, sel: -1, drag: null, lo: 36, hi: 96, S: new Set() }, NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], nmN = m => NN[m % 12] + (Math.floor(m / 12) - 1);
   const edPps = () => P.pps * +$("edZoom").value, edSnap = () => { const q = +$("edSnap").value; return q ? qtr() * 4 / q : 0; }, snapT = t => { const g = edSnap(); return g ? Math.round(t / g) * g : t; };
   const edRows = tr => tr.type === "synth" ? ED.hi - ED.lo + 1 : tr.type === "drum" ? 8 : 1, edRH = tr => tr.type === "synth" ? 12 : tr.type === "drum" ? 24 : 140;
   const edItems = tr => tr.type === "synth" ? tr.notes : tr.type === "drum" ? tr.hits : [];
   function edOpen(tr) {
-    ED.tr = tr; ED.sel = -1; $("ed").hidden = false; $("edH").textContent = "Editor: " + tr.name;
+    ED.tr = tr; ED.sel = -1; ED.S = new Set(); $("ed").hidden = false; $("edH").textContent = "Editor: " + tr.name;
     if (tr.type === "synth" && tr.notes.length) { const lo = Math.min(...tr.notes.map(n => n.m)), hi = Math.max(...tr.notes.map(n => n.m)); ED.lo = Math.max(21, Math.min(48, lo - 6)); ED.hi = Math.min(108, Math.max(84, hi + 6)); } else { ED.lo = 36; ED.hi = 96; }
-    $("edHelp").textContent = tr.type === "synth" ? "Click an empty spot to add a note (drag right to lengthen it). Drag a note to move it, drag its right edge to resize. Selected note: arrow keys move it, Shift+arrows change its length, + and − change its velocity (paler = softer), Delete removes it."
-      : tr.type === "drum" ? "Recorded hits, one row per sound. Click an empty spot to add a hit, drag to move, + and − change the selected hit's velocity (paler = softer), Delete removes it. Faded blocks are the loop from the drum machine (edit those there)."
+    $("edHelp").textContent = tr.type === "synth" ? "Click an empty spot to add a note (drag right to lengthen it). Drag a note to move it, drag its right edge to resize. Select several: ⌘/Ctrl-click or Shift-click notes, or Shift-drag (⌘/Ctrl-drag) a box around them; ⌘/Ctrl+A selects all, Esc clears. Selected notes: drag or arrow keys move them, Shift+arrows change their length, + and − change velocity (paler = softer), Delete removes them."
+      : tr.type === "drum" ? "Recorded hits, one row per sound. Click an empty spot to add a hit, drag to move. Select several: ⌘/Ctrl-click or Shift-click hits, or Shift-drag (⌘/Ctrl-drag) a box around them; ⌘/Ctrl+A selects all, Esc clears. Selected hits: drag or arrow keys move them, + and − change velocity (paler = softer), Delete removes them. Faded blocks are the loop from the drum machine (edit those there)."
       : "Drag the clip to move it. Drag either end to trim it. Arrow keys move the clip by the snap value.";
     edDraw(); const sc = $("edScroll"); sc.scrollLeft = Math.max(0, P.pos * edPps() - 60);
     if (tr.type === "synth") { const v = $("edV"), y = (ED.hi - (tr.notes.length ? tr.notes[0].m : 72)) * 12 - 120; v.scrollTop = Math.max(0, y); }
@@ -840,13 +856,15 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     const g16 = edSnap() || sxt(); for (let x = 0, i = 0; x < W; i++, x = i * beat() * pps) { g.fillStyle = i % P.meter === 0 ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.1)"; g.fillRect(Math.round(x), 0, 1, H); if (i % P.meter === 0) { g.fillStyle = "#c9ccd2"; g.font = "10px sans-serif"; g.fillText(String(i / P.meter + 1), x + 3, 10); } }
     if (g16 * pps > 6) { g.fillStyle = "rgba(255,255,255,.04)"; for (let x = 0, i = 0; x < W; i++, x = i * g16 * pps) g.fillRect(Math.round(x), 0, 1, H); }
     g.fillStyle = tr.color;
-    if (tr.type === "synth") tr.notes.forEach((n, i) => { const x = n.t * pps, y = (ED.hi - n.m) * rh; g.globalAlpha = .3 + .65 * Math.min(1, n.v == null ? .8 : n.v); g.fillStyle = i === ED.sel ? "#fff" : tr.color; g.fillRect(x, y + 1, Math.max(3, n.d * pps - 1), rh - 2); g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(x + Math.max(3, n.d * pps - 1) - 3, y + 1, 3, rh - 2); });
+    if (tr.type === "synth") tr.notes.forEach((n, i) => { const x = n.t * pps, y = (ED.hi - n.m) * rh; g.globalAlpha = .3 + .65 * Math.min(1, n.v == null ? .8 : n.v); g.fillStyle = ED.S.has(n) ? "#fff" : tr.color; g.fillRect(x, y + 1, Math.max(3, n.d * pps - 1), rh - 2); g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(x + Math.max(3, n.d * pps - 1) - 3, y + 1, 3, rh - 2); });
     if (tr.type === "drum") { const sd = sxt(), L = tr.bars * spb(); g.globalAlpha = .22; for (let s2 = 0; s2 < tr.rep * spb(); s2++) tr.grid.forEach((row, r) => { if (row[s2 % L]) g.fillRect(s2 * sd * pps, r * rh + 3, Math.max(2, sd * pps - 2), rh - 6); });
-      g.globalAlpha = 1; tr.hits.forEach((h, i) => { const r = Math.max(0, DK[tr.kit][1].findIndex(x => x[1] === h.id)); g.globalAlpha = .3 + .7 * Math.min(1, h.v == null ? .9 : h.v); g.fillStyle = i === ED.sel ? "#fff" : RC[r]; g.fillRect(h.t * pps - 1, r * rh + 2, Math.max(6, sd * pps * .6), rh - 4); }); }
+      g.globalAlpha = 1; tr.hits.forEach((h, i) => { const r = Math.max(0, DK[tr.kit][1].findIndex(x => x[1] === h.id)); g.globalAlpha = .3 + .7 * Math.min(1, h.v == null ? .9 : h.v); g.fillStyle = ED.S.has(h) ? "#fff" : RC[r]; g.fillRect(h.t * pps - 1, r * rh + 2, Math.max(6, sd * pps * .6), rh - 4); }); }
     if (tr.type === "audio" && tr.buf) { const x0 = (tr.start + tr.nudge / 1000) * pps, w = tr.buf.duration * pps, d = tr.buf.getChannelData(0), n = Math.max(1, Math.floor(w)), st = d.length / n;
       g.globalAlpha = 1; g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(x0, 2, w, rh - 4); g.fillStyle = tr.color; for (let i = 0; i < n; i++) { let mx = 0; for (let j = Math.floor(i * st), e = Math.floor((i + 1) * st); j < e; j += 8) mx = Math.max(mx, Math.abs(d[j])); const hh = Math.max(1, mx * (rh - 12)); g.fillRect(x0 + i, rh / 2 - hh / 2, 1, hh); }
       g.fillStyle = "#ffb02e"; g.fillRect(x0, 2, 4, rh - 4); g.fillRect(x0 + w - 4, 2, 4, rh - 4); }
     g.globalAlpha = 1; g.fillStyle = "#ff5a4e"; g.fillRect(Math.max(0, pos) * pps, 0, 2, H);
+    const B = ED.drag && ED.drag.mode === "box" ? ED.drag : null;   // selection box
+    if (B) { const x = Math.min(B.x0, B.x1), y = Math.min(B.y0, B.y1), w = Math.abs(B.x1 - B.x0), h = Math.abs(B.y1 - B.y0); g.fillStyle = "rgba(255,176,46,.12)"; g.fillRect(x, y, w, h); g.strokeStyle = "#ffb02e"; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w, h); }
   }
   // hit-testing in editor coordinates
   function edAt(e) { const r = $("edC").getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
@@ -856,10 +874,25 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     if (tr.type === "audio" && tr.buf) { const x0 = (tr.start + tr.nudge / 1000) * pps, w = tr.buf.duration * pps; if (x >= x0 && x <= x0 + w) return { i: 0, edge: x > x0 + w - 8 ? "r" : x < x0 + 8 ? "l" : "" }; }
     return null; }
   const snapUndo = tr => { undoSnap = tr.type === "synth" ? { id: tr.id, notes: tr.notes.map(n => Object.assign({}, n)) } : tr.type === "drum" ? { id: tr.id, hits: tr.hits.map(h => Object.assign({}, h)) } : { id: tr.id, buf: tr.buf, start: tr.start }; $("undo").disabled = false; };
-  const edSel = i => { ED.sel = i; $("edDel").disabled = i < 0 || ED.tr.type === "audio"; };
+  const edSel = i => { const it = ED.tr ? edItems(ED.tr) : []; ED.sel = i; ED.S = new Set(i >= 0 && it[i] ? [it[i]] : []); edSelUI(); };
+  const edSelUI = () => { $("edDel").disabled = !ED.S.size || ED.tr.type === "audio"; $("edDel").textContent = ED.S.size > 1 ? `Delete ${ED.S.size} selected` : "Delete selected"; };
+  const edSelected = () => edItems(ED.tr).filter(x => ED.S.has(x));
+  const edRow = (tr, x) => tr.type === "synth" ? ED.hi - x.m : Math.max(0, DK[tr.kit][1].findIndex(z => z[1] === x.id));
+  function edInBox(tr, D) { const pps = edPps(), rh = edRH(tr), x0 = Math.min(D.x0, D.x1), x1 = Math.max(D.x0, D.x1), y0 = Math.min(D.y0, D.y1), y1 = Math.max(D.y0, D.y1), sd = sxt();
+    return edItems(tr).filter(o => { const ox = o.t * pps, ow = tr.type === "synth" ? Math.max(3, o.d * pps) : Math.max(6, sd * pps * .6), oy = edRow(tr, o) * rh; return ox + ow >= x0 && ox <= x1 && oy + rh >= y0 && oy <= y1; }); }
+  const edCount = () => { const n = ED.S.size, w = ED.tr.type === "synth" ? "note" : "hit"; $("edSay").textContent = n ? `${n} ${w}${n > 1 ? "s" : ""} selected` : "Nothing selected"; };
   $("edC").addEventListener("pointerdown", e => {
     const tr = ED.tr; if (!tr || !ac()) return; e.preventDefault(); $("edC").focus({ preventScroll: true }); $("edC").setPointerCapture(e.pointerId);
     const { x, y } = edAt(e), pps = edPps(), rh = edRH(tr), t = Math.max(0, x / pps), hit = edFind(tr, x, y); snapUndo(tr);
+    const add = e.shiftKey || e.metaKey || e.ctrlKey;
+    if (tr.type !== "audio" && add) {   // ⌘/Ctrl/Shift: click toggles an item, drag on empty space draws a selection box
+      if (hit) { const o = edItems(tr)[hit.i]; if (ED.S.has(o)) ED.S.delete(o); else ED.S.add(o); ED.sel = ED.S.has(o) ? hit.i : -1; edSelUI(); edCount(); }
+      else ED.drag = { mode: "box", x0: x, y0: y, x1: x, y1: y, base: new Set(ED.S) };
+      edDraw(); return; }
+    if (tr.type !== "audio" && hit && ED.S.has(edItems(tr)[hit.i]) && ED.S.size > 1) {   // drag a group
+      const o = edItems(tr)[hit.i]; ED.sel = hit.i;
+      ED.drag = { mode: tr.type === "synth" && hit.edge ? "glen" : "gmove", x0: x, y0: y, p: o, pt: o.t, pd: o.d, all: edSelected().map(q => ({ q, t: q.t, m: q.m, d: q.d, r: edRow(tr, q) })) };
+      edDraw(); return; }
     if (tr.type === "synth") { if (hit) { edSel(hit.i); const n = tr.notes[hit.i]; ED.drag = { mode: hit.edge ? "len" : "move", x0: x, y0: y, t0: n.t, m0: n.m, d0: n.d }; }
       else { const m = ED.hi - Math.floor(y / rh), n = { m, t: Math.max(0, edSnap() ? Math.floor(t / edSnap()) * edSnap() : t), d: edSnap() || beat() / 2, v: .9 }; tr.notes.push(n); edSel(tr.notes.length - 1); ED.drag = { mode: "len", x0: x, y0: y, t0: n.t, m0: n.m, d0: n.d };
         vox(AC, tr, m, AC.currentTime, .8, liveOut(tr)).stop(AC.currentTime + .25); } }
@@ -870,24 +903,36 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     edDraw(); draw(); drawTracks(); });
   $("edC").addEventListener("pointermove", e => {
     const tr = ED.tr, D = ED.drag; if (!tr || !D) return; const { x, y } = edAt(e), pps = edPps(), rh = edRH(tr), dt = (x - D.x0) / pps;
+    if (D.mode === "box") { D.x1 = x; D.y1 = y; ED.S = new Set([...D.base, ...edInBox(tr, D)]); edSelUI(); edDraw(); return; }
+    if ((D.mode === "gmove" || D.mode === "glen") && Math.abs(x - D.x0) + Math.abs(y - D.y0) > 3) D.moved = true;
+    if (D.mode === "gmove") { let d = snapT(D.pt + dt) - D.pt; d = Math.max(d, -Math.min(...D.all.map(a => a.t)));
+      let dr = Math.round((y - D.y0) / rh); const rmin = Math.min(...D.all.map(a => a.r)), rmax = Math.max(...D.all.map(a => a.r)), rows = edRows(tr); dr = Math.max(-rmin, Math.min(rows - 1 - rmax, dr));
+      D.all.forEach(a => { a.q.t = a.t + d; if (tr.type === "synth") a.q.m = a.m - dr; else a.q.id = DK[tr.kit][1][a.r + dr][1]; }); edDraw(); draw(); return; }
+    if (D.mode === "glen") { const g = edSnap(), nd = Math.max(g || .05, g ? Math.round((D.pd + dt) / g) * g : D.pd + dt), dd = nd - D.pd; D.all.forEach(a => { a.q.d = Math.max(g || .05, a.d + dd); }); edDraw(); draw(); return; }
     if (tr.type === "synth") { const n = tr.notes[ED.sel]; if (!n) return; if (D.mode === "move") { n.t = Math.max(0, snapT(D.t0 + dt)); n.m = Math.max(ED.lo, Math.min(ED.hi, D.m0 - Math.round((y - D.y0) / rh))); } else { const g = edSnap(); n.d = Math.max(g || .05, g ? Math.round((D.d0 + dt) / g) * g : D.d0 + dt); } }
     if (tr.type === "drum") { const h = tr.hits[ED.sel]; if (!h) return; h.t = Math.max(0, snapT(D.t0 + dt)); const r = Math.max(0, Math.min(7, D.r0 + Math.round((y - D.y0) / rh))); h.id = DK[tr.kit][1][r][1]; }
     if (tr.type === "audio") { if (D.mode === "clip") { tr.start = Math.max(0, snapT(D.s0 + dt)); tr.nudge = 0; } if (D.mode === "trimL") D.cutL = Math.max(0, Math.min(D.dur - .05, dt)); if (D.mode === "trimR") D.cutR = Math.max(0, Math.min(D.dur - .05, -dt)); 
       if (D.mode !== "clip") { edDraw(); const g = $("edC").getContext("2d"), x0 = D.s0 * pps; g.fillStyle = "rgba(0,0,0,.6)"; if (D.cutL) g.fillRect(x0, 0, D.cutL * pps, rh); if (D.cutR) g.fillRect(x0 + (D.dur - D.cutR) * pps, 0, D.cutR * pps, rh); return; } }
     edDraw(); draw(); });
   const edUp = () => { const tr = ED.tr, D = ED.drag; ED.drag = null; if (!tr || !D) return;
+    if (D.mode === "box") { const it = edItems(tr); ED.sel = it.findIndex(o => ED.S.has(o)); edSelUI(); edCount(); edDraw(); return; }
+    if (D.mode === "gmove" || D.mode === "glen") { if (tr.type === "synth") tr.notes.sort((p, q) => p.t - q.t); ED.sel = edItems(tr).indexOf(D.p); if (!D.moved) { edSel(ED.sel); edCount(); } edDraw(); draw(); drawTracks(); if (playing && !recording) liveEdit(); return; }
     if (tr.type === "audio" && (D.cutL || D.cutR)) { const sr = tr.buf.sampleRate, a = Math.floor(D.cutL * sr), b = tr.buf.length - Math.floor(D.cutR * sr), nb = AC.createBuffer(tr.buf.numberOfChannels, Math.max(1, b - a), sr); for (let c = 0; c < nb.numberOfChannels; c++) nb.getChannelData(c).set(tr.buf.getChannelData(c).subarray(a, b)); tr.buf = nb; tr.start = D.s0 + D.cutL; tr.nudge = 0; tr.peaks = null; }
     if (tr.type === "synth") tr.notes.sort((p, q) => p.t - q.t), ED.sel = tr.notes.indexOf(tr.notes[ED.sel]);
     edDraw(); draw(); drawTracks(); if (playing && !recording) liveEdit(); };
   $("edC").addEventListener("pointerup", edUp); $("edC").addEventListener("pointercancel", edUp);
-  const edDelete = () => { const tr = ED.tr, it = tr && edItems(tr); if (!it || ED.sel < 0 || !it[ED.sel]) return; snapUndo(tr); it.splice(ED.sel, 1); edSel(-1); edDraw(); draw(); drawTracks(); $("edSay").textContent = "Deleted."; };
+  const edDelete = () => { const tr = ED.tr, it = tr && edItems(tr); if (!it || !ED.S.size) return; snapUndo(tr); const n = ED.S.size; for (let i = it.length - 1; i >= 0; i--) if (ED.S.has(it[i])) it.splice(i, 1); edSel(-1); edDraw(); draw(); drawTracks(); if (playing && !recording) liveEdit(); $("edSay").textContent = n > 1 ? `Deleted ${n}.` : "Deleted."; };
   $("edDel").onclick = edDelete;
-  $("edC").addEventListener("keydown", e => { const tr = ED.tr; if (!tr) return; const g = edSnap() || sxt(), it = edItems(tr), x = it[ED.sel];
-    if ((e.key === "Delete" || e.key === "Backspace") && x) { e.preventDefault(); edDelete(); return; }
-    if (x && tr.type !== "audio" && (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_")) { e.preventDefault(); snapUndo(tr); const d = e.key === "-" || e.key === "_" ? -1 : 1; x.v = Math.max(.05, Math.min(1, Math.round(((x.v == null ? .8 : x.v) + d * .1) * 20) / 20)); $("edSay").textContent = `Velocity ${Math.round(x.v * 127)}`; edDraw(); liveEdit(); return; }
+  $("edC").addEventListener("keydown", e => { const tr = ED.tr; if (!tr) return; const g = edSnap() || sxt(), it = edItems(tr); let x = it[ED.sel]; if (x && !ED.S.has(x)) x = null; if (!x && ED.S.size) x = edSelected()[0];
+    if (tr.type !== "audio" && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") { e.preventDefault(); ED.S = new Set(it); ED.sel = it.length ? 0 : -1; edSelUI(); edCount(); edDraw(); return; }
+    if (e.key === "Escape" && ED.S.size) { e.preventDefault(); edSel(-1); edCount(); edDraw(); return; }
+    if ((e.key === "Delete" || e.key === "Backspace") && ED.S.size) { e.preventDefault(); edDelete(); return; }
+    if (x && tr.type !== "audio" && (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_")) { e.preventDefault(); snapUndo(tr); const d = e.key === "-" || e.key === "_" ? -1 : 1; edSelected().forEach(o => { o.v = Math.max(.05, Math.min(1, Math.round(((o.v == null ? .8 : o.v) + d * .1) * 20) / 20)); }); $("edSay").textContent = `Velocity ${Math.round(x.v * 127)}${ED.S.size > 1 ? ` (${ED.S.size} selected)` : ""}`; edDraw(); liveEdit(); return; }
     const dx = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, dy = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if (!dx && !dy) return; e.preventDefault(); e.stopPropagation(); snapUndo(tr);
     if (tr.type === "audio") { tr.start = Math.max(0, tr.start + dx * g); }
-    else if (x) { if (tr.type === "synth" && e.shiftKey) x.d = Math.max(g, x.d + dx * g); else x.t = Math.max(0, x.t + dx * g); if (tr.type === "synth" && dy && !e.shiftKey) x.m = Math.max(ED.lo, Math.min(ED.hi, x.m + dy));
+    else if (x) { const sel = edSelected(), minT = Math.min(...sel.map(o => o.t)), dT = Math.max(dx * g, -minT), mins = Math.min(...sel.map(o => o.m)), maxs = Math.max(...sel.map(o => o.m)), dM = dy > 0 ? Math.min(dy, ED.hi - maxs) : Math.max(dy, ED.lo - mins);
+      sel.forEach(o => { if (tr.type === "synth" && e.shiftKey) o.d = Math.max(g, o.d + dx * g); else o.t = o.t + dT; if (tr.type === "synth" && dy && !e.shiftKey) o.m = o.m + dM; });
+      if (tr.type === "synth") { tr.notes.sort((p, q) => p.t - q.t); ED.sel = tr.notes.indexOf(x); }
       $("edSay").textContent = tr.type === "synth" ? `${nmN(x.m)}, bar ${Math.floor(x.t / barLen()) + 1}, beat ${(Math.floor(x.t / beat()) % P.meter) + 1}` : `bar ${Math.floor(x.t / barLen()) + 1}, beat ${(Math.floor(x.t / beat()) % P.meter) + 1}`; }
     else if (it.length) { edSel(0); }
     edDraw(); draw(); });
