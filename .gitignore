@@ -6,3 +6,5 @@ build/gen/
 # edit mode backups (local only)
 build/editor/backups/
 build/.build.lock/
+# Camtasia projects (source for the lesson videos; keep them local)
+*.cmproj/
