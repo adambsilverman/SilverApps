@@ -840,3 +840,8 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 
 ## z242 — Happy Birthday pull-out (2026-11-29)
 - Fix now: count "one, two," and the crowd starts on "Hap-py" (beat 3) as the counter leaves "two". The "right" example drops the full count-off bar (just beats 1-2 rest, then the pick-up).
+
+## z243 — Happy Birthday pull-out fixes (2026-11-29)
+- Bold words in the callout use <strong> (".callout b:first-child" turned the first <b> into a heading).
+- Even bar spacing: wide screens one line (evenBars, rowW 1300); phones minBar 270 / rowW 980 (rows of 3 equal bars).
+- Playback: click + melody + Adam's spoken count (1, 2, 3) on every beat (counted() in the pull-out).
