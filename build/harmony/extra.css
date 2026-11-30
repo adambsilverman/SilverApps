@@ -935,3 +935,15 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .rg .rg-meter .small { min-width: 9.5em; }
 .rg .rg-what { margin: 2px 0 8px; padding: 6px 10px; border-left: 3px solid var(--accent, #c4242a); background: rgba(0,0,0,.03); }
 .rg .rg-try { margin: 6px 0; }
+
+/* Composition: accumulation build (arrangement grid) */
+.acc-grid{display:grid;grid-template-columns:6.5rem repeat(16,1fr);gap:3px;align-items:center;font-size:.85rem}
+.acc-n{font-size:.75rem;opacity:.7;text-align:left}
+.acc-lab{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-c{height:22px;border-radius:4px;background:var(--line,#ddd);opacity:.35}
+.acc-c.on{opacity:1}
+.acc-c.acc-beat{background:#6b7280}.acc-c.acc-bass{background:#2563eb}.acc-c.acc-chords{background:#16a34a}.acc-c.acc-mel{background:#dc2626}
+.acc-c.now{outline:3px solid var(--ink,#222);outline-offset:-1px}
+.acc-solo{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;font-weight:600;font-size:.92rem}
+.acc-now{margin:0;font-size:.92rem}
+@media (max-width:520px){.acc-grid{grid-template-columns:4.6rem repeat(16,1fr);gap:2px}.acc-c{height:18px}.acc-lab{font-size:.75rem}}

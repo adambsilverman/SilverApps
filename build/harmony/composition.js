@@ -26,6 +26,15 @@ window.FAM = (() => {
       ["Many pieces place their main climax…", "well past the middle, then wind down", ["in the first bar", "exactly at the start of the last bar", "nowhere"], "A late climax followed by release is a very common shape."],
       ["Rondo form has…", "a recurring main section alternating with contrasting episodes (A B A C A…)", ["two halves only", "no repetition", "only variations"], "The refrain's returns organize the piece."],
     ],
+    layers: [
+      ["An intro that starts with a beat and adds one layer at a time (bass, then chords, then melody) is built by…", "accumulation", ["subtraction", "modulation", "retrograde"], "Each new layer is easy to hear because it enters on its own; the energy grows with every entrance."],
+      ["In a typical accumulation, which layer usually enters last?", "the melody (often the vocal)", ["the beat", "the bass", "the chords"], "The groove, key and harmony are set up first, so the melody arrives on a ready-made foundation."],
+      ["Why does a bass line or riff usually enter right after the beat?", "it adds pitch and the key while staying low and rhythmic, leaving the middle and top free", ["it is always the loudest part", "it replaces the drums", "it carries the lyrics"], "Low register plus a catchy rhythm: groove and key in one layer."],
+      ["Middle-ground parts such as piano or rhythm-guitar chords mainly supply…", "the harmony and rhythmic fill in the middle register", ["the main tune", "the kick drum", "the song's title"], "They fill the space between the bass and the melody."],
+      ["New layers in an accumulation most often enter…", "at the start of a phrase, usually every 4 or 8 bars", ["at random moments", "in the middle of a bar", "only after the first chorus"], "Phrase-length entrances make each addition feel inevitable."],
+      ["To keep an accumulation clear, each new layer should…", "differ from the others in register and rhythm", ["double the bass exactly", "play the same rhythm as the drums", "be in a different key"], "Low, middle and high layers with different rhythms stay distinct."],
+      ["Taking layers away one at a time (for an outro or breakdown) is…", "the reverse of accumulation: subtraction", ["a modulation", "a hemiola", "an augmentation"], "Removing layers lowers the energy just as adding them raises it."],
+    ],
     craft: [
       ["Writing idiomatically means…", "writing what suits the instrument and is comfortable for the player", ["using only whole notes", "copying another piece", "avoiding all difficult passages"], "Check ranges, breathing, bowing, hand position and page turns."],
       ["Close-position chords in a low register tend to…", "sound muddy", ["sound bright", "sound out of tune by themselves", "disappear"], "Spread low chords out (like the harmonic series) and keep close spacing higher up."],
@@ -52,6 +61,47 @@ window.FAM = (() => {
     { t: [[{ k: ["E5"], d: "8", ly: "inversion" }, { k: ["D5"], d: "8" }, { k: ["C5"], d: "q" }, { k: ["G4"], d: "h" }]] },
     { t: [[{ k: ["E4"], d: "q", ly: "augmentation" }, { k: ["F4"], d: "q" }, { k: ["G4"], d: "h" }]] },
     { t: [[{ k: ["E4"], d: "8", ly: "fragment" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "q" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "8" }, { k: ["A4"], d: "q" }]] }] };
+  // ===== Accumulation: a 16-bar build (beat, then bass hook, then piano chords, then melody), A minor, Am–F–C–G, 96 BPM =====
+  const AC_BPM = 96, AC_SPB = 60 / AC_BPM, AC_BAR = 4 * AC_SPB, AC_BARS = 16;
+  const AC_L = [["beat", "Beat", "kick, snare, hi-hat"], ["bass", "Bass hook", "synth bass riff"], ["chords", "Chords", "piano: the middle ground"], ["mel", "Melody", "the tune (where a vocal would go)"]];
+  const AC_ROOT = [45, 41, 48, 43], AC_CH = [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62]];
+  const AC_MEL = [[[76, 0, 1], [74, 1, .5], [72, 1.5, .5], [69, 2, 1.5]], [[72, 0, .5], [74, .5, .5], [72, 1, .5], [69, 1.5, 2]], [[67, 0, .5], [72, .5, .5], [76, 1, 1], [74, 2, .5], [72, 2.5, 1.5]], [[71, 0, 1], [74, 1, 1], [71, 2, .5], [67, 2.5, 1.5]]];
+  function acBar(layer, bar, t) {   // events for one bar of one layer, starting at t seconds
+    const ev = [], c = bar % 4, at = b => t + b * AC_SPB;
+    if (layer === "beat") { [0, 2, 2.5].forEach(b => ev.push([0, at(b), 0, .9, "kick"])); [1, 3].forEach(b => ev.push([0, at(b), 0, .8, "snare"])); for (let b = 0; b < 4; b += .5) ev.push([0, at(b), 0, b % 1 ? .35 : .55, "hat"]); }
+    if (layer === "bass") { const r = AC_ROOT[c]; [[0, 0, .75], [1.5, 0, .4], [2, 7, .4], [2.5, 12, .4], [3.5, 7, .4]].forEach(([b, iv, d]) => ev.push([r + iv, at(b), d * AC_SPB, .75, null, "reed"])); }
+    if (layer === "chords") [[0, 1.4], [1.5, .9], [2.5, 1.4]].forEach(([b, d]) => AC_CH[c].forEach(m => ev.push([m, at(b), d * AC_SPB, .45, null, null, -.25])));
+    if (layer === "mel") AC_MEL[c].forEach(([m, b, d]) => ev.push([m, at(b), d * AC_SPB * .95, .8, null, "voice", .2]));
+    return ev;
+  }
+  const AC = { tok: 0 };
+  function acBuild() {   // layer i plays from bar 4i to the end, then everything lands together on a final A minor chord
+    const ev = []; for (let bar = 0; bar < AC_BARS; bar++) AC_L.forEach(([id], i) => { if (bar >= 4 * i) ev.push(...acBar(id, bar, bar * AC_BAR)); });
+    const end = AC_BARS * AC_BAR; ev.push([0, end, 0, .9, "kick"], [45, end, 2, .8, null, "reed"], ...AC_CH[0].map(m => [m, end, 2, .5, null, null, -.25]), [69, end, 2, .8, null, "voice", .2]);
+    return { ev };
+  }
+  const acSolo = id => { const ev = []; for (let bar = 0; bar < 4; bar++) ev.push(...acBar(id, bar, bar * AC_BAR)); return { ev }; };
+  const acView = () => `<div class="toy acc" data-acc>
+    <div class="acc-grid" role="img" aria-label="Arrangement of the 16-bar build: the beat plays all 16 bars; the bass hook enters at bar 5, the chords at bar 9 and the melody at bar 13.">
+      <span></span>${Array.from({ length: AC_BARS }, (_, b) => `<span class="acc-n">${b % 4 === 0 ? b + 1 : ""}</span>`).join("")}
+      ${AC_L.map(([id, nm], i) => `<span class="acc-lab">${nm}</span>${Array.from({ length: AC_BARS }, (_, b) => `<span class="acc-c${b >= 4 * i ? " on acc-" + id : ""}" data-b="${b}"></span>`).join("")}`).join("")}
+    </div>
+    <div class="toy-row"><button class="play" data-accx="build">▶ Play the build</button>
+      <span class="acc-solo" role="group" aria-label="Hear one layer alone">Alone: ${AC_L.map(([id, nm]) => `<button class="play" data-accx="${id}">${nm}</button>`).join("")}</span></div>
+    <p class="acc-now" id="accNow" aria-live="polite">Bars 1–4: the beat alone. Bars 5–8: + bass hook. Bars 9–12: + chords. Bars 13–16: + melody.</p></div>`;
+  if (!window.__accWired) { window.__accWired = true;
+    document.addEventListener("click", e => { const x = e.target.closest("[data-accx]"); if (!x || !window.__harm) return; const H = window.__harm.H, which = x.dataset.accx, me = ++AC.tok;
+      const cells = document.querySelectorAll(".acc-c"), now = document.getElementById("accNow"), btn = document.querySelector('[data-accx="build"]');
+      cells.forEach(c => c.classList.remove("now"));
+      if (which === "build" && AC.on) { AC.on = false; H.play({ ev: [] }); btn.textContent = "▶ Play the build"; return; }
+      AC.on = which === "build"; if (btn) btn.textContent = AC.on ? "■ Stop" : "▶ Play the build";
+      const p = which === "build" ? acBuild() : acSolo(which), bars = which === "build" ? AC_BARS : 4;
+      const say = b => which !== "build" ? `${AC_L.find(l => l[0] === which)[1]} alone (${AC_L.find(l => l[0] === which)[2]}), bar ${b + 1} of 4.` : `Bar ${b + 1}: ${AC_L.filter((_, i) => b >= 4 * i).map(l => l[1].toLowerCase()).join(" + ")}${b % 4 === 0 && b ? " (new layer!)" : ""}.`;
+      H.play(p, (t0, ctx) => { let last = -1; const tick = () => { if (AC.tok !== me) return; const b = Math.floor((ctx.currentTime - t0) / AC_BAR);
+        if (b !== last && b >= 0) { last = b; cells.forEach(c => c.classList.toggle("now", which === "build" && +c.dataset.b === b)); if (b < bars && now) now.textContent = say(b); }
+        if (b <= bars) requestAnimationFrame(tick); else { cells.forEach(c => c.classList.remove("now")); if (which === "build") { AC.on = false; if (btn) btn.textContent = "▶ Play the build"; } } };
+        requestAnimationFrame(tick); });
+    }); }
   const lesson = { steps: [
     { title: "Finding ideas", kick: "Starting points", render: () => `<p>Composers start in many places, and most use several:</p>
       <ul><li><b>A motive</b>: a few notes with a distinctive rhythm or interval.</li><li><b>Improvising</b> at an instrument or with the voice, recording everything, and keeping the best moments.</li><li><b>A text</b>: its rhythm, sound and meaning suggest melody and form.</li><li><b>A sound or texture</b>: an unusual instrument technique, a drone, a rhythm loop.</li><li><b>A plan or constraint</b>: a form, a set of pitches, a time limit, a dramatic shape, or a performer's strengths.</li><li><b>Models</b>: studying how pieces you admire handle form, texture and orchestration, then making your own choices.</li></ul>
@@ -67,6 +117,19 @@ window.FAM = (() => {
       <li><b>Spacing</b>: follow the harmonic series, with wide intervals low and closer ones high. Close chords in the bass sound muddy.</li>
       <li><b>Register and color</b>: the same melody sounds very different in a flute's low register and a trumpet's high one. Changing register is one of the simplest ways to vary an idea.</li>
       <li><b>Idiomatic writing</b>: know the ranges, breathing, bowing, hand positions and what's easy or awkward on each instrument (see the Orchestration apps).</li></ul>` },
+    { title: "Building in layers: accumulation", kick: "How many songs begin", render: () => `<p>One of the most common ways to start a song is <b>accumulation</b>: the parts enter <b>one at a time</b>, each on top of the last, usually every 4 or 8 bars:</p>
+      <ol><li><b>A beat</b>: the drums set the tempo and the groove.</li>
+      <li><b>A low or hook layer</b>: a bass line, a guitar riff or a synth hook adds pitch and announces the key.</li>
+      <li><b>The middle ground</b>: piano, rhythm guitars or a synth pad fill in the harmony.</li>
+      <li><b>The melody</b>: usually the vocal, arriving on a foundation that's already in place.</li></ol>
+      <p>It works because each new layer is easy to hear when it enters alone, the energy rises with every entrance, and listeners (and dancers, and DJs mixing from the last track) get the groove and the key before the tune asks for their attention. Michael Jackson's “Billie Jean” opens this way: drums alone, then the bass line, then the synth chords, then the voice. Ravel's <i>Boléro</i> stretches the same idea over a whole piece. Hear a 16-bar build, then each layer alone:</p>
+      ${acView()}
+      <p><b>Making it work:</b></p>
+      <ul><li>Give each layer its own <b>register</b> (low bass, middle chords, high melody) and its own <b>rhythm</b>, so every entrance is noticeable and nothing gets crowded.</li>
+      <li>Bring layers in at <b>phrase starts</b> (bar 5, 9, 13…). An entrance in the middle of a phrase sounds like a mistake.</li>
+      <li>Leave <b>room for the melody</b>: the middle ground should support it, not compete in the same range.</li>
+      <li>The reverse, <b>subtraction</b> (taking layers away one at a time), makes a natural breakdown or outro. A sudden drop to just one layer, then a full re-entry, is a powerful way to restart energy before a final chorus.</li></ul>
+      <p>Try it in the Multitrack Studio: record a drum loop, add a bass or synth hook four bars later, then chords, then a melody.</p>` },
     { title: "Choosing a musical language", kick: "Pitch and harmony", render: () => `<p>Composers choose (and sometimes mix) pitch languages: <b>tonal</b> (keys and functional harmony), <b>modal</b> (modes and drones), <b>chromatic</b> (many borrowed and altered chords), <b>post-tonal</b> (pitch-class sets, twelve-tone rows), <b>minimalist</b> (repetition and slow change) and <b>spectral</b> (harmony drawn from the overtones of sounds). Listeners follow a piece more easily when its language stays consistent. So a deliberate switch, say from tonal to atonal halfway through, lands as a structural event, as clearly as a new section.</p>` },
     { title: "Craft and process", kick: "Finishing pieces", render: () => `<ul><li><b>Draft fast, revise slowly.</b> Finish a rough version of the whole piece before polishing details.</li>
       <li><b>Revise</b> by asking what each section does and whether it's the right length. Cutting is often the best fix.</li>
@@ -77,8 +140,8 @@ window.FAM = (() => {
   ] };
   const ALL = Object.values(F).flat();
   function make(mode, H) { if (GEN[mode] && Math.random() < .4) return GEN[mode](H); const [q, a, w, y] = H.rnd(F[mode] || ALL); return H.mc(q, a, w, y); }
-  const reference = () => `<ul><li><b>Ideas</b>: motive, improvisation, text, sound, constraint, models. Sketch fast.</li><li><b>Development</b>: repetition, sequence, inversion, retrograde, augmentation, diminution, fragmentation, reharmonization, re-orchestration.</li><li><b>Form</b>: strophic, verse–chorus, binary, ternary, rondo, variations, through-composed. Contrast several elements at once.</li><li><b>Texture</b>: wide spacing low, close spacing high; write idiomatically.</li><li><b>Process</b>: draft the whole piece, then revise; get performers' feedback.</li></ul>`;
-  return { key: "silverapps-composition-v1", lesson, make, reference, modes: [{ id: "ideas", kicker: "Finding ideas" }, { id: "develop", kicker: "Developing material" }, { id: "form", kicker: "Form" }, { id: "craft", kicker: "Craft and process" }], topics: [] };
+  const reference = () => `<ul><li><b>Ideas</b>: motive, improvisation, text, sound, constraint, models. Sketch fast.</li><li><b>Development</b>: repetition, sequence, inversion, retrograde, augmentation, diminution, fragmentation, reharmonization, re-orchestration.</li><li><b>Form</b>: strophic, verse–chorus, binary, ternary, rondo, variations, through-composed. Contrast several elements at once.</li><li><b>Texture</b>: wide spacing low, close spacing high; write idiomatically.</li><li><b>Accumulation</b>: beat → bass or hook → middle-ground chords → melody, a new layer every 4 or 8 bars; subtraction reverses it.</li><li><b>Process</b>: draft the whole piece, then revise; get performers' feedback.</li></ul>`;
+  return { key: "silverapps-composition-v1", lesson, make, reference, modes: [{ id: "ideas", kicker: "Finding ideas" }, { id: "develop", kicker: "Developing material" }, { id: "form", kicker: "Form" }, { id: "layers", kicker: "Building in layers" }, { id: "craft", kicker: "Craft and process" }], topics: [] };
 })();
 window.FAM.quiz = [
   {"s": 1, "q": "A motive is best described as…", "a": "a few notes with a distinctive rhythm or interval", "w": ["a complete movement", "a chord progression on its own", "a tempo marking"], "hint": "It's small but recognizable.", "why": "A motive is short enough to remember and distinctive enough to develop."},
@@ -103,13 +166,19 @@ window.FAM.quiz = [
   {"s": 4, "q": "Writing idiomatically means…", "a": "writing what suits the instrument and is comfortable for the player", "w": ["using only whole notes", "avoiding every difficult passage", "copying another piece"], "hint": "Know ranges, breathing, bowing and hand positions.", "why": "Idiomatic writing fits the way the instrument is actually played."},
   {"s": 4, "q": "A texture of independent lines is called…", "a": "counterpoint", "w": ["melody with accompaniment", "a single line", "block chords"], "hint": "Several melodies at once.", "why": "Counterpoint combines lines that each have their own shape and rhythm."},
   {"s": 4, "q": "One of the simplest ways to vary a returning idea is to change its…", "a": "register", "w": ["title", "time signature only", "key signature only"], "hint": "Low flute versus high trumpet.", "why": "The same melody sounds very different in another register."},
-  {"s": 5, "q": "A musical language built on harmony drawn from the overtones of sounds is…", "a": "spectral", "w": ["minimalist", "modal", "tonal"], "hint": "Named after the spectrum of a sound.", "why": "Spectral composers derive harmony from the overtone content of sounds."},
-  {"s": 5, "q": "Twelve-tone rows and pitch-class sets belong to … music.", "a": "post-tonal", "w": ["modal", "tonal", "spectral"], "hint": "After functional harmony.", "why": "Rows and sets organize pitch without keys or functional harmony."},
-  {"s": 5, "q": "Modal music typically relies on…", "a": "modes and drones", "w": ["functional harmony", "tone rows", "constant modulation"], "hint": "A sustained note underneath helps define the color.", "why": "Modal music centers on a mode's color, often over a drone."},
-  {"s": 5, "q": "Repetition with slow, gradual change is the hallmark of … music.", "a": "minimalist", "w": ["spectral", "chromatic", "post-tonal"], "hint": "Less material, more time.", "why": "Minimalism builds pieces from repetition and slow change."},
-  {"s": 5, "q": "A deliberate switch from tonal to atonal language halfway through a piece is heard as…", "a": "a structural event, like a new section", "w": ["a mistake", "no change at all", "a change of tempo"], "hint": "Consistency makes change noticeable.", "why": "Because listeners expect a consistent language, a switch marks a formal boundary."},
-  {"s": 6, "q": "\"Draft fast, revise slowly\" means…", "a": "finish a rough version of the whole piece before polishing details", "w": ["perfect each bar before writing the next", "never revise", "write the ending first and stop"], "hint": "The whole shape first.", "why": "A complete rough draft shows what each section needs before detail work starts."},
-  {"s": 6, "q": "When revising, which fix often works best?", "a": "cutting", "w": ["adding more sections", "repeating everything twice", "changing the title"], "hint": "Ask whether each section is the right length.", "why": "Many drafts improve most when unnecessary material is removed."},
-  {"s": 6, "q": "Why have performers read a draft?", "a": "they reveal balance, playability and notation problems that software playback misses", "w": ["software playback is always wrong", "to avoid notating dynamics", "so they can rewrite it"], "hint": "Real players, real problems.", "why": "Playback can't show what's awkward to play or unclear to read."},
-  {"s": 6, "q": "Which of these helps with writer's block?", "a": "deadlines, regular writing time and small constraints", "w": ["waiting for inspiration only", "unlimited time", "starting a new piece every day"], "hint": "Structure keeps work moving.", "why": "Routine and limits make it easier to keep going."}
+  {"s": 5, "q": "A song intro where drums start alone, then a bass line enters, then chords, then the melody, is built by…", "a": "accumulation", "w": ["subtraction", "modulation", "fragmentation"], "hint": "Layers pile up one at a time.", "why": "Accumulation adds parts one at a time, raising the energy with each entrance."},
+  {"s": 5, "q": "In an accumulation, which layer usually comes in last?", "a": "the melody", "w": ["the beat", "the bass", "the chords"], "hint": "The foundation goes in first.", "why": "The groove, key and harmony are set up first; the melody (often the vocal) arrives on top."},
+  {"s": 5, "q": "Piano or rhythm-guitar chords in the middle register are often called the…", "a": "middle ground", "w": ["hook", "downbeat", "bridge"], "hint": "Between the bass and the melody.", "why": "They fill the harmony between the low bass and the high melody."},
+  {"s": 5, "q": "New layers in an accumulation usually enter…", "a": "at phrase starts, every 4 or 8 bars", "w": ["in the middle of a bar", "at random", "only after the chorus"], "hint": "Bars 5, 9, 13…", "why": "Entrances at phrase boundaries sound planned and inevitable."},
+  {"s": 5, "q": "Why give each layer its own register and rhythm?", "a": "so every entrance is noticeable and the texture doesn't get crowded", "w": ["so the song changes key", "so the drums can stop", "so the melody can be left out"], "hint": "Low, middle, high.", "why": "Distinct layers stay clear even when all of them are playing."},
+  {"s": 5, "q": "Removing layers one at a time, for a breakdown or an outro, is…", "a": "subtraction", "w": ["accumulation", "augmentation", "sequence"], "hint": "Accumulation in reverse.", "why": "Taking layers away lowers the energy, just as adding them raises it."},
+  {"s": 6, "q": "A musical language built on harmony drawn from the overtones of sounds is…", "a": "spectral", "w": ["minimalist", "modal", "tonal"], "hint": "Named after the spectrum of a sound.", "why": "Spectral composers derive harmony from the overtone content of sounds."},
+  {"s": 6, "q": "Twelve-tone rows and pitch-class sets belong to … music.", "a": "post-tonal", "w": ["modal", "tonal", "spectral"], "hint": "After functional harmony.", "why": "Rows and sets organize pitch without keys or functional harmony."},
+  {"s": 6, "q": "Modal music typically relies on…", "a": "modes and drones", "w": ["functional harmony", "tone rows", "constant modulation"], "hint": "A sustained note underneath helps define the color.", "why": "Modal music centers on a mode's color, often over a drone."},
+  {"s": 6, "q": "Repetition with slow, gradual change is the hallmark of … music.", "a": "minimalist", "w": ["spectral", "chromatic", "post-tonal"], "hint": "Less material, more time.", "why": "Minimalism builds pieces from repetition and slow change."},
+  {"s": 6, "q": "A deliberate switch from tonal to atonal language halfway through a piece is heard as…", "a": "a structural event, like a new section", "w": ["a mistake", "no change at all", "a change of tempo"], "hint": "Consistency makes change noticeable.", "why": "Because listeners expect a consistent language, a switch marks a formal boundary."},
+  {"s": 7, "q": "\"Draft fast, revise slowly\" means…", "a": "finish a rough version of the whole piece before polishing details", "w": ["perfect each bar before writing the next", "never revise", "write the ending first and stop"], "hint": "The whole shape first.", "why": "A complete rough draft shows what each section needs before detail work starts."},
+  {"s": 7, "q": "When revising, which fix often works best?", "a": "cutting", "w": ["adding more sections", "repeating everything twice", "changing the title"], "hint": "Ask whether each section is the right length.", "why": "Many drafts improve most when unnecessary material is removed."},
+  {"s": 7, "q": "Why have performers read a draft?", "a": "they reveal balance, playability and notation problems that software playback misses", "w": ["software playback is always wrong", "to avoid notating dynamics", "so they can rewrite it"], "hint": "Real players, real problems.", "why": "Playback can't show what's awkward to play or unclear to read."},
+  {"s": 7, "q": "Which of these helps with writer's block?", "a": "deadlines, regular writing time and small constraints", "w": ["waiting for inspiration only", "unlimited time", "starting a new piece every day"], "hint": "Structure keeps work moving.", "why": "Routine and limits make it easier to keep going."}
 ];

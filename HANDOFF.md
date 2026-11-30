@@ -845,3 +845,8 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 - Bold words in the callout use <strong> (".callout b:first-child" turned the first <b> into a heading).
 - Even bar spacing: wide screens one line (evenBars, rowW 1300); phones minBar 270 / rowW 980 (rows of 3 equal bars).
 - Playback: click + melody + Adam's spoken count (1, 2, 3) on every beat (counted() in the pull-out).
+
+## z244 — Composition: "Building in layers: accumulation" (2026-11-29)
+- composition.js: new lesson step 5 (after Texture): beat → bass/hook → middle ground → melody, why it works (Billie Jean, Boléro), tips (register/rhythm, phrase-start entrances, room for melody, subtraction). Lesson 7 → 8 steps (Quick check now 8; nothing linked to later step numbers).
+- Interactive build (acView): 16-bar A minor Am–F–C–G at 96 BPM, a layer every 4 bars (kick/snare/hat; reed "synth" bass riff; piano chords panned left; voice melody panned right), final Am hit. Arrangement grid with playhead and live status; "Alone" buttons play each layer for 4 bars. Uses window.__harm.H.play with raw ev. CSS .acc-* in extra.css.
+- New drill mode "layers" (7 questions; added to assemble.py modes) and 6 quiz items at s=5 (later steps shifted +1); lesson_desc/desc updated.
