@@ -837,3 +837,6 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 - Hemiola step links to Units of Rhythm step 10 ("America") for 6/8 vs 3/4.
 - Units of Rhythm step 10 gained the 4/4 vs 12/8 shuffle sentence (only thing unique in the removed meter step).
 - Quizzes: 9 basic meter questions moved from meter.js to notevalues.js (s 7–10); 3 exact duplicates dropped; meter quiz 30 → 18, s renumbered. assemble.py lesson_desc updated.
+
+## z242 — Happy Birthday pull-out (2026-11-29)
+- Fix now: count "one, two," and the crowd starts on "Hap-py" (beat 3) as the counter leaves "two". The "right" example drops the full count-off bar (just beats 1-2 rest, then the pick-up).
