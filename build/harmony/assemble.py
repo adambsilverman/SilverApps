@@ -33,7 +33,7 @@ APPS = [
             "A <b>dot</b> adds half the value; a second dot adds half of that. Ties join same-pitch notes.",
             "<b>Simple</b> meters divide the beat in two; <b>compound</b> meters (6/8, 9/8, 12/8) in three, with a dotted beat.",
             "<b>Triplet</b>: 3 in the time of 2. <b>Duplet</b>: 2 in the time of 3."]),
-  dict(src="Meter.html", drills="meter.html", lesson="meter-lesson.html", lesson_title="Understanding Meter and Beaming", lesson_desc="A step-by-step lesson: beat and meter, simple, compound, asymmetrical and mixed meter, beaming that shows the beat, historical vocal beaming, pick-ups, syncopation and hemiola.", data="meter.js", title="Meter and Beaming",
+  dict(src="Meter.html", drills="meter.html", lesson="meter-lesson.html", lesson_title="Understanding Meter and Beaming", lesson_desc="A step-by-step lesson: a quick review of simple and compound meter (taught in Units of Rhythm), then asymmetrical and mixed meter, beaming that shows the beat, historical vocal beaming, pick-ups, syncopation, hemiola, swing and layered meters.", data="meter.js", title="Meter and Beaming",
        desc="Classify meters and learn the terms, find the meter of a rhythm, add bar lines to a row of notes, choose the clearest beaming and group asymmetrical meters, and name pick-ups, syncopation and hemiola.",
        modes=[("classify", "Kinds of meter and terms", "simple · compound · terms", "classify a time signature, and meter and beaming terms"),
               ("which", "Find the meter", "from the beaming", "find the meter of a notated rhythm"),
