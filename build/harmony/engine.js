@@ -341,6 +341,13 @@
       const fits = even.every(r => r.reduce((t, bi, j) => t + barW(o.bars[bi]) + (j ? 0 : headW(bi === 0)), 0) <= MAXW * 1.12);
       if (fits && even.length === rows.length) rows.splice(0, rows.length, ...even);
     }
+    // never one bar per line on a screen with room for more: when every line would hold a single bar, put two per line
+    // (the notation scales down to fit). Phones (a narrow container) keep one large bar per line. o.oneBarRows opts out.
+    if (rows.length > 1 && Math.max(...rows.map(r => r.length)) < 2 && !o.oneBarRows && !(el && el.clientWidth && el.clientWidth < 500)) {
+      const N = o.bars.length; rows.splice(0, rows.length);
+      for (let i = 0; i < N; i += 2) rows.push(i + 1 < N ? [i, i + 1] : [i]);
+    }
+    if (el && el.dataset) el.dataset.rows = rows.map(r => r.length).join(",");   // bars per line, for layout checks
     const all = o.bars.flatMap(b => ids.flatMap(id => (b[id] || []).flat()));
     const has = f => all.some(n => n[f]);
     const above = (has("sym") ? 24 : 0) + (has("tag") || has("n") || o.beatNums ? 22 : 0) + (has("bs") ? 26 : 0);
