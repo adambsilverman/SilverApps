@@ -2,6 +2,7 @@
 (() => {
   const TOKEN = (window.__SAE || {}).token;
   if (!TOKEN) return;
+  try { if (window.top !== window && window.top.__SPLIT) return; } catch (e) {}   // inside the split editor (/edit): it has its own tools
   const PICK = "h1,h2,h3,h4,h5,p,li,figcaption,caption,td,th,dt,dd,label,legend,summary,blockquote,button,a,.callout,.note,.lkick,.legend,[class*='q-text'],[class*='prompt']";
   let on = false, busy = false, cur = null, hov = null;
   try { on = sessionStorage.getItem("sae-on") === "1"; } catch (e) {}

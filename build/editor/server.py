@@ -141,14 +141,14 @@ def scan_file(path, s):
 INLINE = {"b", "i", "em", "strong", "span", "sup", "sub", "a", "small", "code", "u", "abbr", "mark", "q"}
 ENT = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'", "nbsp": " ", "rsquo": "’", "lsquo": "‘", "ldquo": "“", "rdquo": "”", "mdash": "—", "ndash": "–", "hellip": "…", "#39": "'"}
 
-def project(s, a, b, kind):
+def project(s, a, b, kind, lower=True):
     """Plain text of s[a:b] as a reader would see it, plus a map from each output char to its source index."""
     out, idx, i = [], [], a
     def emit(ch, at):
         if ch.isspace():
             if out and out[-1] == " ": return
             ch = " "
-        out.append(ch.lower()); idx.append(at)
+        out.append(ch.lower() if lower else ch); idx.append(at)
     while i < b:
         c = s[i]
         if c == "<" and i + 1 < b and (s[i + 1].isalpha() or s[i + 1] in "/!"):
@@ -341,7 +341,7 @@ def _js_check(path):
     return ""
 
 LOCK = threading.Lock()
-UNDO = []   # (path, backup_path)
+UNDO = []   # each entry: [(path, backup_path), ...] restored together
 
 def save(d):
     rel, a, b = d["file"], int(d["start"]), int(d["end"])
@@ -366,7 +366,7 @@ def save(d):
             os.remove(tmp)
             return {"ok": False, "error": "Not saved: that change would break the page's code. " + err}
         os.replace(tmp, path)
-        UNDO.append((path, bk))
+        UNDO.append([(path, bk)])
         BUILDER.snap = BUILDER.scan()   # the watcher shouldn't queue a second build for this save
         BUILDER.kick()
         return {"ok": True, "file": rel, "gen": BUILDER.gen}
@@ -374,18 +374,151 @@ def save(d):
 def undo():
     with LOCK:
         if not UNDO: return {"ok": False, "error": "Nothing to undo in this session."}
-        path, bk = UNDO.pop()
-        shutil.copy2(bk, path)
-        os.utime(path)
+        batch = UNDO.pop()
+        for path, bk in reversed(batch):
+            shutil.copy2(bk, path)
+            os.utime(path)
         BUILDER.snap = BUILDER.scan()
         BUILDER.kick()
-        return {"ok": True, "file": os.path.relpath(path, ROOT), "gen": BUILDER.gen}
+        return {"ok": True, "file": ", ".join(sorted({os.path.relpath(p, ROOT) for p, _ in batch})), "gen": BUILDER.gen}
 
+
+# ---------------------------------------------------------------- split editor (/edit): apply many edits at once
+# The editor sends, for each changed paragraph, the text it showed (old) and the edited text (new).
+# The old text is found in the sources (locate), aligned with that source passage's own text, and
+# only the changed words are replaced, so markup, {rn:..} and ${...} code around them stay as they are.
+import difflib
+PROTECT = re.compile(r"<[^>]*>|\$\{[^}]*\}|\{(?:rn|sym):|\}")
+TOK = re.compile(r"\w+|\s+|[^\w\s]")
+
+def _char_end(s, p, kind):
+    if s[p] == "&":
+        m = re.match(r"&#?\w+;", s[p:p + 10])
+        if m: return p + len(m.group(0))
+    if s[p] == "\\" and kind != "html": return min(p + 2, len(s))
+    return p + 1
+
+def _tok_offsets(t):
+    out, i = [], 0
+    for m in TOK.finditer(t): out.append((m.start(), m.end()))
+    return out
+
+def _put(s, a, b, rep, kind):
+    """Replace the reader-visible text in s[a:b] with rep, keeping any tags or code inside that range."""
+    mid = s[a:b]
+    pieces, pos = [], 0
+    for m in PROTECT.finditer(mid):
+        pieces.append(("t", mid[pos:m.start()])); pieces.append(("p", m.group(0))); pos = m.end()
+    pieces.append(("t", mid[pos:]))
+    out, done = [], False
+    for k, v in pieces:
+        if k == "p": out.append(v)
+        elif not done and (v or all(x[0] == "t" for x in pieces)): out.append(esc(rep, kind)); done = True
+    if not done: out.insert(0, esc(rep, kind))
+    return s[:a] + "".join(out) + s[b:]
+
+FMT_OK = re.compile(r"<(?!/?(?:b|strong|i|em|br)\b)", re.I)
+
+def edit_text(s, a, b, kind, old, new):
+    """New file text with the passage s[a:b] changed from old to new (both as the reader sees them), or raises ValueError."""
+    proj, idx = project(s, a, b, kind, lower=False)
+    sm = difflib.SequenceMatcher(None, old.lower(), proj.lower(), autojunk=False)
+    m = {}
+    for i, k, n in sm.get_matching_blocks():
+        for d in range(n): m[i + d] = k + d
+    ot, nt = TOK.findall(old), TOK.findall(new)
+    oo, no = _tok_offsets(old), _tok_offsets(new)
+    ops = difflib.SequenceMatcher(None, ot, nt, autojunk=False).get_opcodes()
+    for tag, i1, i2, j1, j2 in reversed(ops):
+        if tag == "equal": continue
+        c1 = oo[i1][0] if i1 < len(oo) else len(old)
+        c2 = oo[i2 - 1][1] if i2 > i1 else c1
+        n1 = no[j1][0] if j1 < len(no) else len(new)
+        n2 = no[j2 - 1][1] if j2 > j1 else n1
+        rep = new[n1:n2]
+        if c2 > c1:
+            if c1 not in m or (c2 - 1) not in m:
+                raise ValueError("part of it is filled in by the page as it runs")
+            sa, sb = idx[m[c1]], _char_end(s, idx[m[c2 - 1]], kind)
+        elif c1 in m:
+            sa = sb = idx[m[c1]]
+        elif c1 > 0 and (c1 - 1) in m:
+            sa = sb = _char_end(s, idx[m[c1 - 1]], kind)
+        else:
+            raise ValueError("the spot you typed at is filled in by the page as it runs")
+        s = _put(s, sa, sb, rep, kind)
+    return s
+
+def to_src_html(h):
+    h = re.sub(r"<(/?)b>", r"<\1strong>", h); h = re.sub(r"<(/?)i>", r"<\1em>", h)
+    return h
+
+def apply_edits(d):
+    page, items, publish = d.get("page", ""), d.get("items", []), bool(d.get("publish"))
+    results, batch, seen = [], [], set()
+    with LOCK:
+        for it in items:
+            old, new, tag = norm_keep(it.get("old", "")), norm_keep(it.get("new", "")), (it.get("tag") or "").lower()
+            r = {"id": it.get("id")}
+            try:
+                hits = locate(old, tag, page)
+                if not hits: raise ValueError("this text is made by the page's code as it runs, so it can't be edited here")
+                h = hits[0]
+                path = os.path.realpath(os.path.join(ROOT, h["file"]))
+                if not path.startswith(BUILD + os.sep) or "/gen/" in path: raise ValueError("that file can't be edited here")
+                s = open(path, encoding="utf-8").read()
+                a, b, kind = h["start"], h["end"], h["kind"]
+                if s[a:b] != h["raw"]: raise ValueError("the source changed while saving; try again")
+                note = ""
+                if it.get("fmt"):
+                    raw = s[a:b]
+                    if not re.search(r"\$\{|\{rn:|\{sym:", raw) and not FMT_OK.search(raw) and norm(project(s, a, b, kind)[0]) == norm(old):
+                        s2 = s[:a] + esc(to_src_html(it.get("html", "")), kind) + s[b:]
+                    else:
+                        s2 = edit_text(s, a, b, kind, old, new); note = "Bold/italic changes couldn't be made in this passage (it contains code); the wording was saved."
+                else:
+                    s2 = edit_text(s, a, b, kind, old, new)
+                if s2 == s: raise ValueError("nothing changed in the source")
+                tmp = path + ".sa-edit.tmp"
+                open(tmp, "w", encoding="utf-8").write(s2)
+                err = js_check(tmp, path)
+                if err:
+                    os.remove(tmp); raise ValueError("that change would break the page's code (" + err + ")")
+                if path not in seen:
+                    os.makedirs(BACKUPS, exist_ok=True)
+                    bk = os.path.join(BACKUPS, time.strftime("%Y%m%d-%H%M%S-") + h["file"].replace(os.sep, "__"))
+                    shutil.copy2(path, bk); batch.append((path, bk)); seen.add(path)
+                os.replace(tmp, path)
+                r.update(ok=True, file=h["file"], line=h["line"], note=note)
+            except ValueError as e:
+                r.update(ok=False, error=str(e)[:1].upper() + str(e)[1:] + ".")
+            results.append(r)
+        if batch:
+            UNDO.append(batch)
+            BUILDER.snap = BUILDER.scan()
+            if publish: BUILDER.publish = True
+            BUILDER.kick()
+    return {"ok": any(r.get("ok") for r in results), "results": results, "gen": BUILDER.gen}
+
+def norm_keep(t):
+    return re.sub(r"\s+", " ", (t or "").replace(" ", " ")).strip()
+
+def page_list():
+    out = []
+    for fn in sorted(os.listdir(ROOT)):
+        if not fn.endswith(".html"): continue
+        try: h = open(os.path.join(ROOT, fn), encoding="utf-8", errors="replace").read(4000)
+        except OSError: continue
+        if 'http-equiv="refresh"' in h: continue
+        m = re.search(r"<title>(.*?)</title>", h, re.S)
+        out.append({"file": fn, "title": html.unescape(re.sub(r"\s+", " ", m.group(1)).strip()) if m else fn})
+    return out
 
 # ---------------------------------------------------------------- watch + build
 class Builder:
     def __init__(self):
         self.gen, self.state, self.msg, self.dirty = 0, "idle", "", False
+        self.publish, self.pub_gen, self.pub_msg = False, -1, ""
         self.cv = threading.Condition()
         self.snap = self.scan()
     def scan(self):
@@ -427,6 +560,13 @@ class Builder:
             self.state = "idle" if ok else "failed"
             self.gen += 1
             print(time.strftime("%H:%M:%S"), "build", "done" if ok else "FAILED:\n" + self.msg, flush=True)
+            if self.publish and ok and not self.dirty:
+                self.publish = False; self.state = "publishing"
+                r = subprocess.run(["bash", os.path.join(os.path.dirname(ROOT), "sync.sh")], cwd=ROOT, capture_output=True, text=True)
+                lines = [l for l in (r.stdout + r.stderr).splitlines() if os.path.basename(ROOT) in l]
+                self.pub_msg = "\n".join(lines) or "Nothing new to publish."
+                self.pub_gen = self.gen; self.state = "idle"
+                print(time.strftime("%H:%M:%S"), "publish:", self.pub_msg, flush=True)
             notify("Rebuilt" if ok else "Build failed", "Reload the page." if ok else "See the Edit Mode window.")
 
 def notify(title, text):
@@ -458,11 +598,17 @@ class Handler(SimpleHTTPRequestHandler):
         if path.startswith("/__edit/"):
             name = path[len("/__edit/"):]
             if name == "status":
-                return self.send_json({"gen": BUILDER.gen, "state": BUILDER.state, "dirty": BUILDER.dirty, "msg": BUILDER.msg, "undo": len(UNDO)})
+                return self.send_json({"gen": BUILDER.gen, "state": BUILDER.state, "dirty": BUILDER.dirty, "msg": BUILDER.msg, "undo": len(UNDO), "publish": BUILDER.publish, "pub_gen": BUILDER.pub_gen, "pub_msg": BUILDER.pub_msg})
+            if name == "pages":
+                return self.send_json(page_list())
             if name in ("editor.js", "editor.css"):
                 b = open(os.path.join(HERE, name), "rb").read()
                 self.send_response(200); self.send_header("Content-Type", "text/javascript" if name.endswith(".js") else "text/css"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
             return self.send_error(404)
+        if path in ("/edit", "/edit/"):
+            t = open(os.path.join(HERE, "split.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
+            b = t.encode()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         fs = os.path.join(ROOT, path.lstrip("/"))
         if os.path.isdir(fs): fs = os.path.join(fs, "index.html")
         if fs.endswith(".html") and os.path.isfile(fs):
@@ -481,6 +627,7 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/__edit/locate": return self.send_json({"hits": locate(d.get("text", ""), (d.get("tag") or "").lower(), d.get("page", ""))})
             if path == "/__edit/save": return self.send_json(save(d))
             if path == "/__edit/undo": return self.send_json(undo())
+            if path == "/__edit/apply": return self.send_json(apply_edits(d))
         except Exception as e:
             return self.send_json({"ok": False, "error": "Edit mode error: %s" % e})
         return self.send_error(404)
@@ -491,11 +638,14 @@ def main():
     while True:
         with socket.socket() as so:
             if so.connect_ex(("127.0.0.1", port)) != 0: break
+        if "--fixed-port" in sys.argv:
+            print("Port %d is already in use (the editor is probably already running)." % port, flush=True); sys.exit(0)
         port += 1
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     threading.Thread(target=BUILDER.watch, daemon=True).start()
     threading.Thread(target=BUILDER.run, daemon=True).start()
     url = "http://localhost:%d/" % port
+    if "--service" in sys.argv: url += "edit"
     print("SilverApps edit mode: %s  (this Mac only)\nTurn on Edit in the page's corner, click any text, change it, Save.\nClose this window or press Ctrl+C to stop." % url, flush=True)
     if "--no-open" not in sys.argv: threading.Timer(1, lambda: webbrowser.open(url)).start()
     try: srv.serve_forever()

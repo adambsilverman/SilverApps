@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SilverApps Page Editor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23D9634B'/%3E%3Cpath d='M18 46l4-12 18-18 8 8-18 18z' fill='%23fff'/%3E%3C/svg%3E">
+<!-- SilverApps split editor: served only by build/editor/server.py on this Mac (http://localhost:8800/edit). Never part of the published site. -->
+<style>
+  :root { --ink: #231D19; --paper: #FBF6EE; --card: #FFFDF9; --line: #3A322C; --soft: #E9DFD2; --red: #D9634B; --muted: #5A4F46; --chg: #FFF1B8; --bad: #B3261E; --good: #2E7D32; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; font: 15px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--paper); }
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: var(--red); color: #fff; }
+  header h1 { font-size: 17px; margin: 0 6px 0 0; white-space: nowrap; }
+  header input[list] { flex: 1 1 260px; min-width: 180px; font: inherit; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--line); }
+  header a, header label { color: #fff; white-space: nowrap; }
+  header button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  #top { flex: 0 0 55%; min-height: 80px; position: relative; background: #fff; }
+  #top iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #drag { flex: 0 0 10px; cursor: row-resize; background: var(--soft); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+  #drag:hover, #drag.on { background: #d9c9b5; }
+  #bottom { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; background: var(--card); }
+  #tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--soft); background: var(--paper); }
+  #tools button { font: inherit; padding: 5px 11px; border-radius: 8px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+  #tools button:disabled { opacity: .45; cursor: default; }
+  #tools .fmt { font-family: Georgia, serif; min-width: 36px; }
+  #apply { background: var(--red) !important; color: #fff; font-weight: 700 !important; letter-spacing: .03em; padding: 7px 18px !important; }
+  #apply:disabled { background: #c9a99f !important; }
+  #status { flex: 1 1 200px; color: var(--muted); font-size: 14px; white-space: pre-line; }
+  #status.bad { color: var(--bad); } #status.good { color: var(--good); }
+  #banner { display: none; padding: 8px 12px; background: #FDE7C8; border-bottom: 1px solid #e3c28f; font-size: 14px; }
+  #banner button { font: inherit; margin-left: 8px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  #doc { flex: 1 1 auto; overflow: auto; padding: 14px 22px 60px; }
+  #doc .empty { color: var(--muted); font-style: italic; }
+  .blk { position: relative; margin: 0 0 8px; padding: 4px 8px 4px 10px; border-left: 4px solid transparent; border-radius: 4px; outline: none; font-family: Georgia, "Literata", serif; font-size: 17px; line-height: 1.5; white-space: pre-wrap; }
+  .blk:hover { background: #f7f1e8; }
+  .blk:focus { background: #fff; box-shadow: 0 0 0 2px #e8b9ad; }
+  .blk.chg { border-left-color: #E0A800; background: var(--chg); }
+  .blk.err { border-left-color: var(--bad); }
+  .blk.ok { border-left-color: var(--good); }
+  .blk[data-tag="h1"] { font: 700 26px/1.2 -apple-system, Arial, sans-serif; margin-top: 10px; }
+  .blk[data-tag="h2"] { font: 700 22px/1.2 -apple-system, Arial, sans-serif; margin-top: 10px; }
+  .blk[data-tag="h3"], .blk[data-tag="h4"], .blk[data-tag="h5"], .blk[data-tag="h6"], .blk[data-tag="th"], .blk[data-tag="summary"], .blk[data-tag="legend"], .blk[data-tag="caption"] { font: 700 18px/1.3 -apple-system, Arial, sans-serif; }
+  .blk[data-tag="li"] { margin-left: 22px; } .blk[data-tag="li"]::before { content: "•"; position: absolute; left: -14px; color: var(--muted); }
+  .blk[data-tag="td"] { margin-left: 22px; font-size: 16px; }
+  .blk[data-tag="figcaption"] { font-size: 15px; font-style: italic; }
+  .blk[data-label]::after { content: attr(data-label); position: absolute; right: 4px; top: 2px; font: 10px/1 -apple-system, Arial, sans-serif; color: #a8998a; text-transform: uppercase; letter-spacing: .05em; user-select: none; pointer-events: none; }
+  .blk .why { display: block; font: 13px/1.3 -apple-system, Arial, sans-serif; color: var(--bad); margin-top: 3px; user-select: none; }
+  .blk .why.okn { color: var(--good); }
+  .help { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  kbd { font: 12px Menlo, monospace; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>✎ SilverApps Page Editor</h1>
+  <input list="pagelist" id="pick" placeholder="Type a page name, e.g. Clefs…" aria-label="Page to edit">
+  <datalist id="pagelist"></datalist>
+  <button type="button" id="go">Open</button>
+  <a id="live" href="#" target="_blank" rel="noopener">Live page ↗</a>
+</header>
+<div id="top"><iframe id="frame" title="The page"></iframe></div>
+<div id="drag" role="separator" aria-label="Drag to resize" aria-orientation="horizontal" tabindex="0"></div>
+<div id="bottom">
+  <div id="tools" role="toolbar" aria-label="Editing">
+    <button type="button" class="fmt" id="bBold" title="Bold (⌘B)"><b>B</b></button>
+    <button type="button" class="fmt" id="bItal" title="Italic (⌘I)"><i>I</i></button>
+    <button type="button" id="bRevert" title="Put this paragraph back the way it was">Revert paragraph</button>
+    <button type="button" id="apply" disabled>APPLY CHANGES</button>
+    <label><input type="checkbox" id="pub" checked> Publish to the live site</label>
+    <button type="button" id="bUndo" hidden title="Undo the last Apply Changes">Undo last apply</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+  <div id="banner"><span>The page above changed (new step or new content).</span><button type="button" id="bReload">Show its text</button><span class="keep"> Your unsaved edits below would be lost.</span></div>
+  <div id="doc" aria-label="Text of the page"></div>
+</div>
+<script>
+(() => {
+  const TOKEN = "__TOKEN__";
+  window.__SPLIT = true;
+  const $ = id => document.getElementById(id);
+  const frame = $("frame"), doc = $("doc"), status = $("status");
+  const api = (path, body) => fetch("/__edit/" + path, { method: body ? "POST" : "GET", headers: body ? { "Content-Type": "application/json", "X-Edit-Token": TOKEN } : {}, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
+  const say = (t, cls) => { status.textContent = t || ""; status.className = cls || ""; };
+  const escH = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let blocks = [], sig = "", busy = false, pages = [];
+
+  // ---------- which page
+  const params = new URLSearchParams(location.search);
+  let start = params.get("p");
+  try { if (!start) start = localStorage.getItem("sae-split-page"); } catch (e) {}
+  start = start || "index.html";
+  const open = p => { p = (p || "").replace(/^\/+/, ""); if (!p) return; const f = pages.find(x => x.title.toLowerCase() === p.toLowerCase() || x.file === p); if (f) p = f.file; frame.src = "/" + p; };
+  api("pages").then(list => { pages = list; $("pagelist").innerHTML = list.map(p => `<option value="${escH(p.title)}">${escH(p.file)}</option>`).join(""); });
+  $("go").onclick = () => open($("pick").value);
+  $("pick").addEventListener("keydown", e => { if (e.key === "Enter") open($("pick").value); });
+  $("pick").addEventListener("change", () => open($("pick").value));
+  frame.src = "/" + start.replace(/^\/+/, "");
+
+  const where = () => { try { const l = frame.contentWindow.location; return l.pathname.replace(/^\//, "") + l.search + l.hash; } catch (e) { return ""; } };
+  const remember = () => {
+    const w = where(); if (!w) return;
+    try { localStorage.setItem("sae-split-page", w); } catch (e) {}
+    history.replaceState(null, "", "/edit?p=" + encodeURIComponent(w));
+    $("live").href = "https://adambsilverman.github.io/SilverApps/" + w;
+    const f = pages.find(x => x.file === w.split(/[?#]/)[0]);
+    if (document.activeElement !== $("pick")) $("pick").value = f ? f.title : w;
+    document.title = "Edit: " + (f ? f.title : w);
+  };
+
+  // ---------- read the page's text into editable paragraphs
+  const BLOCK = "h1,h2,h3,h4,h5,h6,p,li,td,th,figcaption,caption,dt,dd,summary,legend,blockquote,.callout,.note";
+  const SKIP = "body > header,body > nav,body > footer,.site-strip,.fi-credit,script,style,svg,canvas,button,select,textarea,input,#sae-bar,#sae-panel,.sr,.sr-only,.visually-hidden,[contenteditable]";
+  const KEEP = { B: "strong", STRONG: "strong", I: "em", EM: "em", SUP: "sup", SUB: "sub" };
+  const clean = el => {   // element -> simple HTML (text, <strong>, <em>, <sup>, <sub>, <br>)
+    let out = "";
+    el.childNodes.forEach(n => {
+      if (n.nodeType === 3) out += escH(n.nodeValue.replace(/\s+/g, " "));
+      else if (n.nodeType === 1) {
+        if (n.matches(SKIP)) return;
+        if (n.tagName === "BR") { out += "<br>"; return; }
+        if (n.matches && n.matches(BLOCK)) return;   // nested block: shown as its own paragraph
+        const k = KEEP[n.tagName], inner = clean(n);
+        out += k && inner.trim() ? `<${k}>${inner}</${k}>` : inner;
+      }
+    });
+    return out;
+  };
+  const textOf = h => { const d = document.createElement("div"); d.innerHTML = h.replace(/<br>/g, " "); return d.textContent.replace(/\s+/g, " ").trim(); };
+  const words = h => { const d = document.createElement("div"); d.innerHTML = h; const out = [];   // [[word, "b"/"i"/"bi"/""]]
+    const walk = (n, f) => n.childNodes.forEach(c => { if (c.nodeType === 3) (c.nodeValue.match(/\S+/g) || []).forEach(w => out.push([w, f])); else if (c.nodeType === 1) walk(c, f + (c.tagName === "STRONG" ? "b" : c.tagName === "EM" ? "i" : "")); });
+    walk(d, ""); return out.map(([w, f]) => [w, [...new Set(f)].sort().join("")]); };
+  const fmtChanged = (oldH, newH) => {   // did bold/italic change (not just the words)?
+    const a = words(oldH), b = words(newH), n = a.length, m = b.length;
+    const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i][0] === b[j][0] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    let i = 0, j = 0; const kept = new Set();
+    while (i < n && j < m) { if (a[i][0] === b[j][0]) { if (a[i][1] !== b[j][1]) return true; kept.add(j); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    for (let k = 0; k < m; k++) if (!kept.has(k)) { const nb = [b[k - 1], b[k + 1]].filter(Boolean).map(x => x[1]); if (nb.length ? !nb.includes(b[k][1]) : b[k][1]) return true; }
+    return false;
+  };
+  const visible = el => { if (!el.getClientRects().length) return false; const cs = el.ownerDocument.defaultView.getComputedStyle(el); return cs.visibility !== "hidden" && cs.opacity !== "0"; };
+
+  function collect() {
+    let d; try { d = frame.contentDocument; } catch (e) { return []; }
+    if (!d || !d.body) return [];
+    const out = [];
+    d.querySelectorAll(BLOCK).forEach(el => {
+      if (el.closest(SKIP) || !visible(el)) return;
+      const h = clean(el).trim(), t = textOf(h);
+      if (!t || !/[A-Za-z0-9]/.test(t)) return;
+      out.push({ el, tag: el.tagName.toLowerCase(), html: h, text: t });
+    });
+    return out;
+  }
+  const edHTML = ed => { const c = ed.cloneNode(true); c.querySelectorAll(".why").forEach(x => x.remove()); return c.innerHTML; };
+  const changed = b => b.ed && edHTML(b.ed) !== b.shownHTML;
+  const dirty = () => blocks.some(changed);
+  const LABEL = { h1: "title", h2: "heading", h3: "heading", h4: "heading", h5: "heading", h6: "heading", p: "", li: "list", td: "table", th: "table head", figcaption: "caption", caption: "caption", dt: "term", dd: "definition", summary: "summary", legend: "label", blockquote: "quote" };
+
+  function render(list) {
+    blocks = list; sig = list.map(b => b.text).join("\n");
+    doc.innerHTML = list.length ? '<p class="help">Click any paragraph and type. <kbd>⌘B</kbd> bold, <kbd>⌘I</kbd> italic, <kbd>⌘Z</kbd> undo. Changed paragraphs turn yellow. Click a paragraph to find it on the page above (and click on the page to find its text here). Then press <b>APPLY CHANGES</b>.</p>' : '<p class="empty">No text found on this part of the page.</p>';
+    list.forEach((b, i) => {
+      const ed = document.createElement("div");
+      ed.className = "blk"; ed.contentEditable = "true"; ed.spellcheck = true; ed.dataset.tag = b.tag; ed.dataset.i = i;
+      ed.innerHTML = b.html; b.shownHTML = ed.innerHTML; b.ed = ed;
+      const lab = LABEL[b.tag] ?? (b.el.className && /callout|note/.test(b.el.className) ? "box" : "");
+      if (lab) ed.setAttribute("data-label", lab);
+      doc.appendChild(ed);
+    });
+    $("banner").style.display = "none";
+    let keep = []; try { keep = JSON.parse(sessionStorage.getItem("sae-split-keep") || "[]"); sessionStorage.removeItem("sae-split-keep"); } catch (e) {}
+    keep.forEach(k => { const b = list.find(x => x.text === k.text); if (!b) return; b.ed.innerHTML = k.html; b.ed.classList.add("err"); const w = document.createElement("span"); w.className = "why"; w.contentEditable = "false"; w.textContent = k.error; b.ed.appendChild(w); });
+    update();
+  }
+  const refresh = () => render(collect());
+
+  function update() {
+    const n = blocks.filter(changed).length;
+    blocks.forEach(b => b.ed && b.ed.classList.toggle("chg", changed(b)));
+    $("apply").disabled = busy || !n;
+    $("apply").textContent = n ? `APPLY CHANGES (${n})` : "APPLY CHANGES";
+  }
+
+  // ---------- editing behaviour
+  try { document.execCommand("styleWithCSS", false, false); } catch (e) {}
+  doc.addEventListener("input", e => { const b = e.target.closest(".blk"); if (b) { b.classList.remove("ok", "err"); b.querySelectorAll(".why").forEach(x => x.remove()); } update(); });
+  doc.addEventListener("keydown", e => {
+    const b = e.target.closest(".blk"); if (!b) return;
+    if (e.key === "Enter") {   // one paragraph per box: Enter moves on (Shift+Enter = line break)
+      if (e.shiftKey) return;
+      e.preventDefault(); const nx = b.nextElementSibling; if (nx && nx.classList.contains("blk")) { nx.focus(); placeEnd(nx); }
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); doApply(); }
+  });
+  doc.addEventListener("paste", e => { if (!e.target.closest(".blk")) return; e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\s*\n\s*/g, " "); document.execCommand("insertText", false, t); });
+  const placeEnd = el => { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  const fmt = cmd => () => { const b = document.activeElement && document.activeElement.closest && document.activeElement.closest(".blk"); if (!b) return say("Click in a paragraph first."); document.execCommand(cmd); update(); };
+  $("bBold").onmousedown = $("bItal").onmousedown = $("bRevert").onmousedown = e => e.preventDefault();   // keep the text selection
+  $("bBold").onclick = fmt("bold"); $("bItal").onclick = fmt("italic");
+  $("bRevert").onclick = () => { const b = document.activeElement && document.activeElement.closest && document.activeElement.closest(".blk"); if (!b) return say("Click in the paragraph to revert first."); const bl = blocks[+b.dataset.i]; b.innerHTML = bl.shownHTML; update(); };
+
+  // link editor paragraphs and page elements
+  let hi = null;
+  const mark = el => { if (hi) { hi.style.outline = hi.dataset.saeO || ""; hi.style.outlineOffset = ""; } hi = el; if (el) { el.dataset.saeO = el.style.outline; el.style.outline = "3px solid #E0A800"; el.style.outlineOffset = "2px"; } };
+  doc.addEventListener("focusin", e => { const b = e.target.closest(".blk"); if (!b) return; const bl = blocks[+b.dataset.i]; if (bl && bl.el.isConnected) { mark(bl.el); bl.el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
+  const hookFrame = () => {
+    let d; try { d = frame.contentDocument; } catch (e) { return; }
+    const st = d.createElement("style"); st.textContent = "#sae-bar,#sae-panel{display:none!important}"; d.head && d.head.appendChild(st);
+    d.addEventListener("click", e => {
+      const el = e.target.closest && e.target.closest(BLOCK); if (!el) return;
+      const bl = blocks.find(b => b.el === el || b.el.contains(el) || el.contains(b.el)); if (!bl) return;
+      bl.ed.scrollIntoView({ block: "center", behavior: "smooth" }); bl.ed.animate([{ background: "#FFE58A" }, { background: "" }], 1200); mark(bl.el);
+    }, true);
+    let t = 0;
+    new MutationObserver(() => { clearTimeout(t); t = setTimeout(pageChanged, 500); }).observe(d.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
+    frame.contentWindow.addEventListener("hashchange", () => { remember(); setTimeout(pageChanged, 300); });
+  };
+  function pageChanged() {
+    if (busy) return;
+    const list = collect(), s = list.map(b => b.text).join("\n");
+    remember();
+    if (s === sig) { list.forEach((b, i) => { if (blocks[i]) blocks[i].el = b.el; }); return; }
+    if (!dirty()) render(list); else $("banner").style.display = "block";
+  }
+  $("bReload").onclick = refresh;
+  frame.addEventListener("load", () => {
+    hookFrame(); remember();
+    const y = sessionStorage.getItem("sae-split-y"); if (y) { sessionStorage.removeItem("sae-split-y"); try { frame.contentWindow.scrollTo(0, +y); } catch (e) {} }
+    setTimeout(refresh, 400);
+  });
+  addEventListener("beforeunload", e => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- apply
+  async function doApply() {
+    const todo = blocks.filter(changed); if (!todo.length || busy) return;
+    busy = true; update(); say("Saving " + todo.length + " change" + (todo.length > 1 ? "s" : "") + "…");
+    const items = todo.map(b => { const h = edHTML(b.ed).replace(/<div>|<\/div>/g, "").replace(/&nbsp;/g, " "); const ch = document.createElement("div"); ch.innerHTML = h; const nh = clean(ch).trim();
+      return { id: +b.ed.dataset.i, tag: b.tag, old: b.text, new: textOf(nh), html: nh, fmt: fmtChanged(b.html, nh) }; });
+    let r; try { r = await api("apply", { page: "/" + where().split(/[?#]/)[0], items, publish: $("pub").checked }); } catch (e) { busy = false; update(); return say("Couldn't reach the editor server. Is it running?", "bad"); }
+    const bad = r.results.filter(x => !x.ok);
+    r.results.forEach(x => { const ed = blocks[x.id].ed; ed.classList.add(x.ok ? "ok" : "err"); const w = document.createElement("span"); w.className = "why" + (x.ok ? " okn" : ""); w.contentEditable = "false"; w.textContent = x.ok ? (x.note || "") : x.error; if (w.textContent) ed.appendChild(w); });
+    if (!r.ok) { busy = false; update(); return say("Nothing was saved: " + (bad[0] && bad[0].error), "bad"); }
+    const nOk = r.results.length - bad.length;
+    say(`Saved ${nOk} change${nOk > 1 ? "s" : ""}` + (bad.length ? ` (${bad.length} couldn't be saved — see the red notes)` : "") + ". Rebuilding the site…", bad.length ? "bad" : "");
+    $("bUndo").hidden = false;
+    try { sessionStorage.setItem("sae-split-keep", JSON.stringify(bad.map(x => { const b = blocks[x.id]; return { text: b.text, html: edHTML(b.ed), error: x.error }; }))); } catch (e) {}
+    await waitBuild(r.gen, $("pub").checked, !!bad.length);
+  }
+  $("apply").onclick = doApply;
+
+  async function waitBuild(gen, pub, keepNotes) {
+    for (let i = 0; i < 600; i++) {
+      await new Promise(r => setTimeout(r, 1000));
+      let s; try { s = await api("status"); } catch (e) { continue; }
+      if (s.gen > gen && s.state === "failed") { busy = false; update(); return say("The rebuild failed, so the page wasn't updated. Your changes are saved in the sources; press “Undo last apply” to take them back.\n" + s.msg, "bad"); }
+      if (s.gen > gen && s.state === "idle" && !s.dirty && (!pub || (!s.publish && s.pub_gen >= gen + 1))) {
+        const done = pub ? (/pushed|ready/.test(s.pub_msg) ? "Updated here and published to the live site (it shows there in a minute or two)." : /CONFLICT|FAILED/.test(s.pub_msg) ? "Updated here, but publishing failed:\n" + s.pub_msg : "Updated here. " + s.pub_msg) : "Updated here (not published).";
+        busy = false; sessionStorage.setItem("sae-split-y", String(frame.contentWindow.scrollY || 0));
+        say(done + (keepNotes ? " Paragraphs with red notes weren't saved: your wording is still there for you to change or copy." : ""), keepNotes || /failed/.test(done) ? "bad" : "good");
+        frame.contentWindow.location.reload(); return;
+      }
+      if (s.state === "publishing") say("Rebuilt. Publishing to the live site…");
+    }
+    busy = false; update(); say("Still building… reload in a moment.");
+  }
+
+  $("bUndo").onclick = async () => {
+    if (busy || !confirm("Undo the last Apply Changes? The pages will be put back the way they were before it.")) return;
+    busy = true; update(); say("Undoing…");
+    const r = await api("undo", {}); if (!r.ok) { busy = false; update(); return say(r.error, "bad"); }
+    const s = await api("status"); $("bUndo").hidden = !s.undo;
+    await waitBuild(r.gen, $("pub").checked);
+  };
+  api("status").then(s => { $("bUndo").hidden = !s.undo; });
+
+  // ---------- resizable split
+  const drag = $("drag"), top = $("top");
+  const setH = px => { const max = innerHeight - 200; px = Math.max(80, Math.min(max, px)); top.style.flexBasis = px + "px"; try { localStorage.setItem("sae-split-h", px / innerHeight); } catch (e) {} };
+  try { const f = +localStorage.getItem("sae-split-h"); if (f) top.style.flexBasis = (f * 100) + "%"; } catch (e) {}
+  drag.addEventListener("pointerdown", e => { drag.setPointerCapture(e.pointerId); drag.classList.add("on"); frame.style.pointerEvents = "none"; const y0 = e.clientY, h0 = top.getBoundingClientRect().height;
+    const mv = ev => setH(h0 + ev.clientY - y0); const up = () => { drag.classList.remove("on"); frame.style.pointerEvents = ""; drag.removeEventListener("pointermove", mv); drag.removeEventListener("pointerup", up); };
+    drag.addEventListener("pointermove", mv); drag.addEventListener("pointerup", up); });
+  drag.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setH(top.getBoundingClientRect().height + (e.key === "ArrowUp" ? -40 : 40)); } });
+})();
+</script>
+</body>
+</html>
