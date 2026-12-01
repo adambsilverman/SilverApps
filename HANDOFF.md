@@ -864,3 +864,6 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 ## z247 — Writing music by hand: readable labels + bar lines (2026-11-30)
 - The SVG labels were too small: notes now carry big circled numbers, explained in an HTML numbered list in the caption (.hwlist in extra.css).
 - New rule: every bar ends with a bar line, even the last bar on a line; final bar line at the end of the piece. One quiz item added (s=12).
+
+## z248 — Multitrack Studio Undo / Redo (2026-11-30)
+- Toolbar "↶ Undo" / "↷ Redo" (+ ⌘Z/Ctrl+Z, ⇧⌘Z/Ctrl+Shift+Z, Ctrl+Y). HIST keeps up to 100 project snapshots (tempo, meter, click, every track deep-copied except shared audio buffers/peaks, Melody Maker grid). A change is committed after each pointerup/click/change/keyup/drop and once a second (catches async renders), never mid-drag or mid-recording. Open panels follow their track to the restored copy. The old "Undo take" button is hidden (its code still runs); status texts now say "Undo".

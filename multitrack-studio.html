@@ -227,7 +227,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <div class="bar" role="toolbar" aria-label="Tracks">
       <button class="tbtn sm" id="addSynth" type="button">+ Synth</button><button class="tbtn sm" id="addAudio" type="button">+ Mic</button><button class="tbtn sm" id="addDrum" type="button">+ Drums</button><button class="tbtn sm" id="addMM" type="button" aria-expanded="false" aria-controls="mm">+ Melody Maker</button><button class="tbtn sm" id="addTh" type="button">+ Theremin</button><button class="tbtn sm" id="addTT" type="button" aria-expanded="false" aria-controls="tt">+ Turntables</button><button class="tbtn sm" id="addGroove" type="button" aria-expanded="false" aria-controls="gm">+ Groove Maker</button><button class="tbtn sm" id="mxBtn" type="button" aria-expanded="false" aria-controls="mx">Mixer</button>
       <label class="tbtn sm" for="file" style="display:inline-flex;align-items:center">Open audio…</label><input type="file" id="file" accept="audio/*" class="sr">
-      <button class="tbtn sm" id="undo" type="button" disabled>Undo take</button>
+      <button class="tbtn sm" id="hUndo" type="button" disabled title="Undo (⌘Z / Ctrl+Z)">↶ Undo</button><button class="tbtn sm" id="hRedo" type="button" disabled title="Redo (⇧⌘Z / Ctrl+Y)">↷ Redo</button><button class="tbtn sm" id="undo" type="button" disabled hidden>Undo take</button>
       <span class="note">● arms a track for recording. Use headphones with the mic.</span>
     </div>
     <div class="arr">
@@ -876,7 +876,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   function recLoop(on) { const tr = DM.tr; if (!tr) return;
     if (on) { undoSnap = { id: tr.id, grid: tr.grid.map(r => r.slice()) }; $("undo").disabled = false; DM.rec = true; DM.added = 0; if (!DM.aud) audStart();
       $("dmRec").setAttribute("aria-pressed", "true"); $("dmRec").textContent = "■ Stop recording"; status("Recording into the loop: play the pads (Q W E R / A S D F, the mouse or a MIDI keyboard). Each hit lands on the nearest step."); }
-    else { DM.rec = false; $("dmRec").setAttribute("aria-pressed", "false"); $("dmRec").textContent = "● Record loop"; status(DM.added ? `Added ${DM.added} step${DM.added > 1 ? "s" : ""} to the loop. Undo take removes them.` : "Loop recording stopped."); liveEdit(); } }
+    else { DM.rec = false; $("dmRec").setAttribute("aria-pressed", "false"); $("dmRec").textContent = "● Record loop"; status(DM.added ? `Added ${DM.added} step${DM.added > 1 ? "s" : ""} to the loop. Undo removes them.` : "Loop recording stopped."); liveEdit(); } }
   $("dmRec").onclick = () => recLoop(!DM.rec);
   $("dmClr").onclick = () => { if (!DM.tr) return; undoSnap = { id: DM.tr.id, grid: DM.tr.grid.map(r => r.slice()) }; $("undo").disabled = false; newGrid(DM.tr); dmDraw(); liveEdit(); };
   $("dmClose").onclick = dmClose;
@@ -1005,8 +1005,51 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     const from = at, to = at + span * rep; tr.notes = tr.notes.filter(n => n.t + n.d <= from + 1e-6 || n.t >= to - 1e-6);
     for (let r = 0; r < rep; r++) MM.notes.forEach(n => tr.notes.push({ m: n.m, t: at + r * span + n.s * sd, d: n.n * sd * .96, v: .85 }));
     tr.notes.sort((a, b) => a.t - b.t); P.sel = P.tracks.indexOf(tr); drawTracks(); draw();
-    status(`The melody is on "${tr.name}" from bar ${+$("mmAt").value || 1}${rep > 1 ? `, ${rep} times` : ""}. Press Play (space) to hear the whole song; Undo take reverses this.`);
+    status(`The melody is on "${tr.name}" from bar ${+$("mmAt").value || 1}${rep > 1 ? `, ${rep} times` : ""}. Press Play (space) to hear the whole song; Undo reverses this.`);
   };
+
+  // ---------- Undo / Redo: a history of project snapshots ----------
+  // After each interaction (and once a second, for things that finish later, like a Groove Maker render or a recording),
+  // the song is compared with the last snapshot; any change becomes one undo step. Audio clips are shared, not copied.
+  const HIST = { u: [], r: [], last: null, sig: "", busy: false, down: false };
+  const BUFID = new WeakMap(); let bufN = 0; const bufId = b => { if (!b) return null; if (!BUFID.has(b)) BUFID.set(b, ++bufN); return "buf" + BUFID.get(b); };
+  function cloneTr(t) { const o = {}; for (const k of Object.keys(t)) { const v = t[k]; o[k] = k === "buf" || k === "peaks" ? v : v && typeof v === "object" ? (typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v))) : v; } return o; }
+  const histSnap = () => ({ P: { ts: P.ts, bpm: P.bpm, meter: P.meter, click: P.click, countIn: P.countIn }, tracks: P.tracks.map(cloneTr), nextId,
+    mm: { notes: MM.notes.map(n => Object.assign({}, n)), bars: MM.bars, set: MM.set, res: MM.res } });
+  const histSig = s => JSON.stringify(s, (k, v) => k === "buf" ? bufId(v) : k === "peaks" || k === "nextId" ? undefined : v);
+  function histBtns() { $("hUndo").disabled = !HIST.u.length; $("hRedo").disabled = !HIST.r.length; }
+  function histCommit() {
+    if (HIST.busy || HIST.down || recording) return;
+    let s, g; try { s = histSnap(); g = histSig(s); } catch (e) { return; }
+    if (g === HIST.sig) return;
+    if (HIST.last) { HIST.u.push(HIST.last); if (HIST.u.length > 100) HIST.u.shift(); HIST.r = []; }
+    HIST.last = s; HIST.sig = g; histBtns();
+  }
+  function histApply(s) {
+    HIST.busy = true; if (playing) stopAll(true);
+    Object.assign(P, s.P); P.tracks = s.tracks.map(cloneTr); nextId = Math.max(nextId, s.nextId);
+    Object.assign(MM, { notes: s.mm.notes.map(n => Object.assign({}, n)), bars: s.mm.bars, set: s.mm.set, res: s.mm.res, sel: -1 });
+    P.sel = Math.min(P.sel, P.tracks.length - 1); $("bpm").value = P.bpm; $("meter").value = P.ts;
+    // panels that were showing a track follow it to its restored copy (or close if it no longer exists)
+    const re = X => { if (X.tr) X.tr = P.tracks.find(t => t.id === X.tr.id) || null; };
+    [DM, ED, FX, TH, SYT, VT].forEach(re);
+    if (!DM.tr && !$("dm").hidden) dmClose(); if (!ED.tr && !$("ed").hidden) edClose(); if (!FX.tr && !$("fx").hidden) fxClose(); if (!TH.tr && !$("th").hidden) thClose();
+    drawTracks(); draw(); if (DM.tr) dmDraw(); if (ED.tr) edDraw(); if (FX.tr) fxDraw(); mmDraw();
+    HIST.busy = false;
+  }
+  function histUndo() { histCommit(); if (!HIST.u.length) { status("Nothing to undo."); return; } HIST.r.push(HIST.last); const s = HIST.u.pop(); histApply(s); HIST.last = s; HIST.sig = histSig(s); histBtns(); status("Undone. Redo puts it back."); }
+  function histRedo() { if (!HIST.r.length) { status("Nothing to redo."); return; } HIST.u.push(HIST.last); const s = HIST.r.pop(); histApply(s); HIST.last = s; HIST.sig = histSig(s); histBtns(); status("Redone."); }
+  $("hUndo").onclick = histUndo; $("hRedo").onclick = histRedo;
+  const histSoon = () => setTimeout(histCommit, 0);
+  document.addEventListener("pointerdown", () => { HIST.down = true; }, true);
+  document.addEventListener("pointerup", () => { HIST.down = false; histSoon(); }, true);
+  document.addEventListener("pointercancel", () => { HIST.down = false; histSoon(); }, true);
+  ["click", "change", "keyup", "drop"].forEach(ev => document.addEventListener(ev, histSoon));
+  setInterval(histCommit, 1000);
+  // ⌘Z / Ctrl+Z undo; ⇧⌘Z / Ctrl+Shift+Z / Ctrl+Y redo (not while typing in a box)
+  window.addEventListener("keydown", e => { if (typing(e) || !(e.metaKey || e.ctrlKey) || e.altKey) return; const k = e.key.toLowerCase();
+    if (k === "z") { e.preventDefault(); e.shiftKey ? histRedo() : histUndo(); } else if (k === "y" && e.ctrlKey) { e.preventDefault(); histRedo(); } });
+  setTimeout(histCommit, 0);
 
   // ---------- record mode ----------
   const rmSet = m => { P.recMode = m; $("rmAdd").setAttribute("aria-pressed", String(m === "add")); $("rmRep").setAttribute("aria-pressed", String(m === "replace")); status(m === "add" ? "Recording adds to what's already on a track." : "Recording replaces what's on a track between where you start and stop."); };
@@ -1320,7 +1363,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   window.addEventListener("message", e => { if (e.origin !== location.origin || !e.data || e.data.type !== "sa-vt" || !ac()) return; const x = e.data, tr = VT.tr; if (x.mode === "h") { $("vtFrame").style.height = Math.ceil(x.h) + "px"; return; } if (!tr && x.mode === "replace") return;
     const buf = AC.createBuffer(x.ch.length, x.ch[0].length, x.sr); x.ch.forEach((d, c) => buf.getChannelData(c).set(d));
     if (x.mode === "new") { const t = addTrack("audio", { name: (tr ? tr.name : "Vocal") + " (tuned)", buf, start: tr ? tr.start + (tr.nudge || 0) / 1000 : 0, src: "Vocal tuner" }); status(`Added ${t.name}.`); }
-    else { undoSnap = { id: tr.id, notes: null, buf: tr.buf, start: tr.start }; $("undo").disabled = false; tr.buf = buf; tr.peaks = null; status(`${tr.name} now has the tuned clip. Undo take brings back the original.`); }
+    else { undoSnap = { id: tr.id, notes: null, buf: tr.buf, start: tr.start }; $("undo").disabled = false; tr.buf = buf; tr.peaks = null; status(`${tr.name} now has the tuned clip. Undo brings back the original.`); }
     drawTracks(); draw(); liveEdit(); });
 
   // ---------- export ----------
