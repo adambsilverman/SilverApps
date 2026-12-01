@@ -121,13 +121,17 @@
       else if (n.nodeType === 1) {
         if (n.matches(SKIP)) return;
         if (n.tagName === "BR") { out += "<br>"; return; }
-        if (n.matches && n.matches(BLOCK)) return;   // nested block: shown as its own paragraph
+        if (n.matches && n.matches(BLOCK)) { out += "<br>"; return; }   // nested block: shown as its own paragraph (a line break keeps the text around it apart)
         const k = KEEP[n.tagName], inner = clean(n);
-        out += k && inner.trim() ? `<${k}>${inner}</${k}>` : inner;
+        let disp = ""; try { disp = n.ownerDocument.defaultView.getComputedStyle(n).display; } catch (e) {}
+        const brk = /^(block|flex|grid|list-item|table|table-row|table-caption|flow-root)$/.test(disp) || /^(DIV|SECTION|ARTICLE|ASIDE|UL|OL|TABLE|TR|FIGURE|HR)$/.test(n.tagName) && !disp.startsWith("inline");
+        const piece = k && inner.trim() ? `<${k}>${inner}</${k}>` : inner;
+        out += brk ? `<br>${piece}<br>` : piece;
       }
     });
     return out;
   };
+  const tidy = h => h.replace(/\s*(<br>\s*)+/g, "<br>").replace(/^(<br>)+|(<br>)+$/g, "").replace(/(<br>){2,}/g, "<br>");   // one break between parts, none at the ends
   const textOf = h => { const d = document.createElement("div"); d.innerHTML = h.replace(/<br>/g, " "); return d.textContent.replace(/\s+/g, " ").trim(); };
   const words = h => { const d = document.createElement("div"); d.innerHTML = h; const out = [];   // [[word, "b"/"i"/"bi"/""]]
     const walk = (n, f) => n.childNodes.forEach(c => { if (c.nodeType === 3) (c.nodeValue.match(/\S+/g) || []).forEach(w => out.push([w, f])); else if (c.nodeType === 1) walk(c, f + (c.tagName === "STRONG" ? "b" : c.tagName === "EM" ? "i" : "")); });
@@ -149,7 +153,7 @@
     const out = [];
     d.querySelectorAll(BLOCK).forEach(el => {
       if (el.closest(SKIP) || !visible(el)) return;
-      const h = clean(el).trim(), t = textOf(h);
+      const h = tidy(clean(el).trim()), t = textOf(h);
       if (!t || !/[A-Za-z0-9]/.test(t)) return;
       out.push({ el, tag: el.tagName.toLowerCase(), html: h, text: t });
     });
@@ -238,7 +242,7 @@
   async function doApply() {
     const todo = blocks.filter(changed); if (!todo.length || busy) return;
     busy = true; update(); say("Saving " + todo.length + " change" + (todo.length > 1 ? "s" : "") + "…");
-    const items = todo.map(b => { const h = edHTML(b.ed).replace(/<div>|<\/div>/g, "").replace(/&nbsp;/g, " "); const ch = document.createElement("div"); ch.innerHTML = h; const nh = clean(ch).trim();
+    const items = todo.map(b => { const h = edHTML(b.ed).replace(/<div>|<\/div>/g, "").replace(/&nbsp;/g, " "); const ch = document.createElement("div"); ch.innerHTML = h; const nh = tidy(clean(ch).trim());
       return { id: +b.ed.dataset.i, tag: b.tag, old: b.text, new: textOf(nh), html: nh, fmt: fmtChanged(b.html, nh) }; });
     let r; try { r = await api("apply", { page: "/" + where().split(/[?#]/)[0], items, publish: $("pub").checked }); } catch (e) { busy = false; update(); return say("Couldn't reach the editor server. Is it running?", "bad"); }
     const bad = r.results.filter(x => !x.ok);
