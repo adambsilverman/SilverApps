@@ -994,6 +994,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("mmInst").onchange = e => { MM.inst = e.target.value; };
   $("mmClose").onclick = () => mmShow(false);
   $("addMM").onclick = () => mmShow($("mm").hidden);
+  if (/[?&]mm=1/.test(location.search)) setTimeout(() => { mmShow(true); status("Melody Maker is open. Set the meter, choose the notes, then click the grid. + Drums adds a beat track."); }, 0);
   $("mmBeat").onclick = () => addDrums();
   // copy the melody into the song: a synth track ("Melody Maker"), from the chosen bar, repeated if asked
   $("mmSend").onclick = () => {

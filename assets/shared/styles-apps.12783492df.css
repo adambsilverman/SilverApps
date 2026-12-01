@@ -1181,5 +1181,8 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .acc-now{margin:0;font-size:.92rem}
 @media (max-width:520px){.acc-grid{grid-template-columns:4.6rem repeat(16,1fr);gap:2px}.acc-c{height:18px}.acc-lab{font-size:.75rem}}
 
+/* Clefs lesson, Writing music by hand: numbered explanations under the drawing */
+.hwlist{text-align:left;margin:6px 0 0 1.4em;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px;font-size:1rem;line-height:1.4}
+
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
