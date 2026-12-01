@@ -867,3 +867,7 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 
 ## z248 — Multitrack Studio Undo / Redo (2026-11-30)
 - Toolbar "↶ Undo" / "↷ Redo" (+ ⌘Z/Ctrl+Z, ⇧⌘Z/Ctrl+Shift+Z, Ctrl+Y). HIST keeps up to 100 project snapshots (tempo, meter, click, every track deep-copied except shared audio buffers/peaks, Melody Maker grid). A change is committed after each pointerup/click/change/keyup/drop and once a second (catches async renders), never mid-drag or mid-recording. Open panels follow their track to the restored copy. The old "Undo take" button is hidden (its code still runs); status texts now say "Undo".
+
+## z249 — "How to use the Multitrack Studio" button + public guide (2026-11-30)
+- Big yellow "? How to use the Multitrack Studio" button under the Studio title (.howto-btn) opens multitrack-studio-guide.html (new tab).
+- multitrack-studio-guide.html is GENERATED from the MTC 110 how-to by `MTC 110 - Making Music - Spring 2027/_tools/public_howto.py` (course nav, D2L steps, week numbers and email links made general). It is a static root file (not in build/); re-run that script after editing the MTC how-to, then sync.

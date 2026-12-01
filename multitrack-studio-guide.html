@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Archivo+Narrow:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <title>How to Use the Multitrack Studio | SilverApps</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --font-head:'Libre Franklin',Arial,Helvetica,sans-serif;
+      --font-body:'Archivo Narrow','Arial Narrow',Arial,sans-serif;
+      --ink:#2E2E2C;--dark:#3D3938;--muted:#55514C;--paper:#FBFAF7;--page:#F2F0EB;--rule:#B5AFA5;
+      --red:#B8362F;--red-dark:#8E2A24;--teal:#0F5E54;--brown:#8F4B08;
+    }
+    body{font-family:var(--font-body);font-size:17px;line-height:1.55;color:#2E2E2C;background:#F2F0EB;padding:16px}
+    .wrap{max-width:980px;margin:0 auto;background:#FBFAF7;overflow:hidden}
+    .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 26px}
+    .section-nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--font-head);font-size:14px;font-weight:700;align-items:baseline;line-height:1.3}
+    .section-nav a{display:inline-block;line-height:1.3}
+    .section-nav .text-size{display:inline-flex;align-items:center}
+    .section-nav .text-size button:focus-visible{outline:3px solid #2E2E2C;outline-offset:2px}
+    .section-nav a{color:#2E2E2C;text-decoration:none;border-bottom:2px solid transparent}
+    .section-nav a:hover,.section-nav a:focus-visible,.section-nav a[aria-current="page"]{border-bottom-color:#2E2E2C}
+    .site-title{font-family:var(--font-head);font-size:15px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;text-align:center}
+    .topbar-cta{text-align:right}
+    .cta-btn:hover,.cta-btn:focus-visible{background:#000000 !important}
+    main{padding:0 26px 4px}
+    .hero-art{display:block;margin:2px auto 0;width:150px;height:auto}
+    h1{font-family:var(--font-head);font-weight:800;font-size:2rem;line-height:1.1;text-transform:uppercase;letter-spacing:0.01em;text-align:center;max-width:780px;margin:6px auto}
+    .subhead{text-align:center;font-size:14px;color:#55514C;margin:0 0 16px}
+    h2{font-family:var(--font-head);font-weight:800;font-size:1.15rem;line-height:1.25;text-transform:uppercase;letter-spacing:0.02em;color:#B8362F;margin:0 0 8px}
+    h3{font-family:var(--font-head);font-weight:700;font-size:1rem;line-height:1.3;color:#2E2E2C;margin:14px 0 6px}
+    p{margin-bottom:12px;color:#2E2E2C}
+    ul,ol{margin:6px 0 14px 22px}
+    li{margin-bottom:6px}
+    a{color:#B8362F;text-underline-offset:2px}
+    a:hover,a:focus-visible{color:#8E2A24}
+    a:focus-visible,button:focus-visible{outline:3px solid #2E2E2C;outline-offset:2px}
+    small{font-size:0.875rem}
+    section{border-top:1px solid #B5AFA5;padding-top:16px;margin-top:16px}
+    .subhead + section{border-top:1.5px solid #2E2E2C}
+    .video-box,.checkpoint-box,.due-box,.survey-box{background:transparent;border:0;padding:0;margin:0 0 20px}
+    main > .video-box,main > .checkpoint-box,main > .due-box,main > .survey-box,section > .due-box,section > .checkpoint-box{border-top:1px solid #B5AFA5;padding-top:14px}
+    .box-title{font-family:var(--font-head);font-weight:800;font-size:1.1rem;line-height:1.25;text-transform:uppercase;letter-spacing:0.02em;color:#B8362F;margin:0 0 8px;padding:0;border:0}
+    .box-title .badge{display:block;color:#2E2E2C;letter-spacing:0.08em;margin:0 0 3px}
+    .badge{display:inline-block;font-family:var(--font-head);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#B8362F;background:none;padding:0;margin-right:6px}
+    .badge-creative{color:#0F5E54}
+    .badge-theory{color:#8F4B08}
+    .box-title .badge-creative,.box-title .badge-theory{color:#2E2E2C}
+    .t2{border-top:1.5px solid #2E2E2C;border-bottom:1.5px solid #2E2E2C;margin:4px 0 8px}
+    .t2 > div{padding:18px 0 4px}
+    .col-side{border-top:1px solid #B5AFA5}
+    .col-side .survey-box{border-top:1px solid #B5AFA5;padding-top:14px}
+    @media(min-width:640px){
+      .t2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+      .col-main{padding-right:22px !important}
+      .col-side{border-top:0;border-left:1px solid #B5AFA5;padding-left:22px !important}
+    }
+    table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:0.95rem;border-bottom:1.5px solid #2E2E2C}
+    caption{font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-align:left;padding:0 0 6px}
+    th{background:#3D3938;color:#FFFFFF;font-family:var(--font-head);font-size:14px;font-weight:700;text-align:left;padding:9px 10px}
+    td{border-bottom:1px solid #B5AFA5;padding:9px 10px;text-align:left;vertical-align:top}
+    .d2l-btn{display:inline-block;background:#3D3938;color:#FFFFFF;font-family:var(--font-head);font-weight:700;font-size:14px;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;padding:10px 16px;margin:4px 8px 4px 0}
+    .d2l-btn:hover,.d2l-btn:focus-visible{background:#000000 !important;color:#FFFFFF}
+    .btn-row{margin:10px 0 4px}
+    .late-note{font-size:14px;margin:8px 0 0;color:#55514C}
+    .video-embed-wrap{border:1px dashed #B5AFA5;padding:22px 16px;margin:8px 0 12px;text-align:center}
+    .video-embed-wrap p{margin:0;color:#55514C}
+    .nav-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 0 18px;font-family:var(--font-head);font-size:14px;font-weight:700}
+    .nav-row a{color:#2E2E2C}
+    footer{background:#3D3938;color:#FFFFFF;padding:16px 26px;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;text-align:center}
+    footer a{color:#FFFFFF;background:#3D3938}
+    footer a:focus-visible{outline-color:#FFFFFF}
+    @media(max-width:700px){
+      body{padding:8px}
+      .topbar{grid-template-columns:1fr;justify-items:center;text-align:center;padding:12px 16px}
+      .section-nav{justify-content:center}
+      .topbar-cta{text-align:center}
+      main{padding:0 16px 4px}
+      h1{font-size:1.5rem}
+      table{font-size:0.88rem}
+      th,td{padding:7px 6px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <nav class="section-nav" aria-label="SilverApps"><a href="multitrack-studio.html">&larr; Back to the Multitrack Studio</a></nav>
+      <div class="site-title">SilverApps</div>
+      <div class="topbar-cta"></div>
+    </header>
+    <main>
+      <svg class="hero-art" viewBox="0 0 220 150" width="150" height="102" aria-hidden="true" focusable="false" data-icon="microphone"><path d="M97 34c0-10 7-16 14-16s13 6 13 16v34c0 9-6 15-13 15s-14-6-14-15z" stroke="#2E2E2C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M85 60c-1 24 11 37 26 37s27-13 26-37" stroke="#2E2E2C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M111 98v28M92 128c13-1 26-1 38 0" stroke="#2E2E2C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 44h20M100 54h20M100 64h20" stroke="#B8362F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1>How to Use the Multitrack Studio</h1>
+      <div class="subhead">Build a song in layers: drums, synth melodies, your own voice or instrument, then mix and export it</div>
+
+      <section>
+        <h2>What It Is</h2>
+        <p>The <strong>Multitrack Studio</strong> is a free recording studio that runs in your web browser. You stack <strong>tracks</strong> on top of each other: a drum loop, a backing track, a melody you play on the keyboard, a recording of your voice. Then you balance them and export the result as an audio file you can share or hand in. No software to install and no account to make.</p>
+        <p>Use it for class assignments or any time for your own music.</p>
+        <p class="btn-row"><a class="d2l-btn" style="display:inline-block;background:#3D3938;color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;padding:10px 16px;border-radius:0;font-family:'Libre Franklin',Arial,sans-serif;margin:4px 8px 4px 0" href="multitrack-studio.html" target="_blank" rel="noopener">Open the Multitrack Studio <span aria-hidden="true">&rarr;</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> (opens SilverApps in a new tab)</span></a></p>
+        <div class="due-box"><strong>Before you start:</strong>
+          <ul>
+            <li><strong>Use a computer</strong> with Chrome, Edge, Firefox or Safari. A tablet works for most things, but a keyboard and mouse make it much easier.</li>
+            <li><strong>Wear headphones</strong> whenever you record with the microphone, so the other tracks don&rsquo;t leak into your recording.</li>
+            <li><strong>Your work is not saved automatically.</strong> Everything stays on your device while the page is open; if you close or reload the tab, the song is gone. <strong>Export before you leave.</strong></li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Quick Start: Your First Song in 10 Minutes</h2>
+        <ol>
+          <li><strong>Set the tempo and meter.</strong> In the <em>Transport</em> bar at the top, type a <strong>BPM</strong> (tempo, e.g. 90) and choose a <strong>Meter</strong> (e.g. 4/4).</li>
+          <li><strong>Add a drum beat.</strong> Click <strong>+ Drums</strong>. A track with a basic beat appears. Press <strong>&#9654; Play</strong> to hear it, and <strong>&#9198;</strong> to go back to the start.</li>
+          <li><strong>Change the beat (optional).</strong> On the drum track, click <strong>&#9638; Edit</strong> to open the drum machine. Click squares (steps) on and off, pick a <strong>Kit</strong> (Drum kit, 808 or Beatbox), and choose how many bars it repeats.</li>
+          <li><strong>Add a melody track.</strong> Click <strong>+ Synth</strong> and choose an instrument (piano, electric pianos, guitars, strings, organ, brass, synths and more) on the track. Play the on-screen keys, or use your computer keyboard: <kbd>A W S E D</kbd>&hellip; play notes and <kbd>Z</kbd>/<kbd>X</kbd> change the octave.</li>
+          <li><strong>Record it.</strong> Click the track&rsquo;s <strong>&#9679;</strong> (arm) button, turn on <strong>Click</strong> (metronome) and <strong>Count-in</strong> (one bar of clicks before recording starts), then press <strong>&#9679; Rec</strong>. Play along with the drums, then press <strong>Rec</strong> again (or Play) to stop.</li>
+          <li><strong>Fix wrong notes.</strong> Click the track&rsquo;s <strong>&#9998;</strong> button to open the <em>Editor</em> and drag notes where they belong (see <em>Editing Notes</em> below).</li>
+          <li><strong>Balance the tracks.</strong> Use each track&rsquo;s <strong>volume</strong> and <strong>pan</strong> (left/right) knobs, or open the <strong>Mixer</strong>.</li>
+          <li><strong>Export.</strong> At the bottom, under <em>Export</em>, choose <strong>MP3</strong> (smaller, good for uploading) or <strong>WAV</strong> (full quality) and click <strong>Export the mix</strong>. The file downloads to your computer, ready to upload.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>The Parts of the Screen</h2>
+        <h3>Transport (top bar)</h3>
+        <ul>
+          <li><strong>&#9198;</strong> back to the start, <strong>&#9654; Play</strong> (or press the <kbd>space bar</kbd> to play and stop), <strong>&#9679; Rec</strong>, and a clock that shows <em>bar.beat</em>.</li>
+          <li><strong>BPM</strong> (tempo) and <strong>Meter</strong>.</li>
+          <li><strong>Add / Replace</strong>: when you record over something, <em>Add</em> keeps what is already on the track and layers the new take; <em>Replace</em> erases what&rsquo;s there between where you start and stop.</li>
+          <li><strong>Click</strong> (metronome), <strong>Count-in</strong>, and <strong>Zoom</strong> (how much of the song fits on screen).</li>
+        </ul>
+        <h3>Tracks toolbar</h3>
+        <ul>
+          <li><strong>+ Synth</strong>, <strong>+ Mic</strong>, <strong>+ Drums</strong>, <strong>+ Melody Maker</strong>, <strong>+ Theremin</strong>, <strong>+ Turntables</strong> and <strong>+ Groove Maker</strong> add a new track of that kind (see <em>Kinds of Tracks</em>).</li>
+          <li><strong>Mixer</strong> opens the mixing console. <strong>Open audio&hellip;</strong> brings in an audio file from your computer. <strong>&#8630; Undo</strong> and <strong>&#8631; Redo</strong> step backward and forward through your changes (notes, drum steps, tracks, mixer and effect settings, recordings, the Melody Maker); the keyboard shortcuts are <kbd>&#8984;</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo and <kbd>&#8679;</kbd>+<kbd>&#8984;</kbd>+<kbd>Z</kbd> (or <kbd>Ctrl</kbd>+<kbd>Y</kbd>) to redo.</li>
+        </ul>
+        <h3>Each track&rsquo;s controls</h3>
+        <ul>
+          <li><strong>&#9679;</strong> arms the track for recording. One track is armed at a time, and that is the one that records. <strong>M</strong> mutes it; <strong>S</strong> solos it (you hear only that track).</li>
+          <li><strong>&#9998;</strong> opens the timeline editor; <strong>FX</strong> opens its effects; <strong>&#9003;</strong> clears its notes or takes; <strong>&#10005;</strong> deletes the track.</li>
+          <li><strong>Volume</strong> and <strong>pan</strong> knobs, plus the instrument or kit menu (synth and drum tracks), <strong>&#9881;</strong> settings for the Mini synth, <strong>Tune</strong> (the vocal tuner, on recorded tracks) and <strong>Nudge</strong> (slides a recording earlier or later in milliseconds).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Kinds of Tracks</h2>
+        <ul>
+          <li><strong>Synth:</strong> notes you play on the on-screen keys, your computer keyboard or a USB MIDI keyboard (click <strong>MIDI keyboard</strong>; works in Chrome and Edge). The keys play only the selected (&#9679;) track, so select the synth track you want to hear. Choose from many instruments, or the <strong>Mini synth</strong> to design your own sound with <strong>&#9881;</strong>.</li>
+          <li><strong>Mic:</strong> records your voice or an instrument through your computer&rsquo;s microphone. Your browser will ask for permission the first time: choose <em>Allow</em>.</li>
+          <li><strong>Drums:</strong> a loop that repeats on the track. Build it by clicking squares (steps), or press <strong>&#9679; Record loop</strong> in the drum machine and play the pads while the loop goes round: each hit lands on the nearest step. Play the pads with the mouse, the keys <kbd>Q W E R</kbd> / <kbd>A S D F</kbd>, or a MIDI keyboard (click <strong>MIDI keyboard</strong>; C2 is the kick, D2 the snare, F&#9839;2 the hi-hat). To record a free performance instead, arm the drum track and press <strong>&#9679; Rec</strong>.</li>
+          <li><strong>Theremin:</strong> play by moving the pointer over a pad: left to right is pitch, bottom to top is volume. Choose a range and whether pitches slide freely or snap to a scale.</li>
+          <li><strong>Turntables:</strong> two decks to match, scratch and crossfade; record your DJ set to a new track.</li>
+          <li><strong>Groove Maker / backing track:</strong> build a chord progression and groove in the Groove Maker and add it as a backing track (or use <em>Open in Multitrack Studio</em> in the Groove Maker itself).</li>
+          <li><strong>Audio file:</strong> <strong>Open audio&hellip;</strong> loads a sound file from your computer as a track.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Recording Tips</h2>
+        <ul>
+          <li>Arm the track you want to record on with its <strong>&#9679;</strong> button (a new track is armed automatically).</li>
+          <li>Turn on <strong>Count-in</strong> so you have a bar to get ready, and <strong>Click</strong> to stay in time.</li>
+          <li>Made a mistake? <strong>Undo</strong>, or switch to <strong>Replace</strong> and record just the bad spot again.</li>
+          <li>If your mic recordings sound slightly late compared with the other tracks, raise <strong>Mic timing (ms)</strong> under <em>Export</em> before your next recording, or slide an existing take with the track&rsquo;s <strong>Nudge</strong> knob.</li>
+          <li>Playing the keys a little unevenly? Choose a value in <strong>Quantize</strong> (under the keyboard) to snap the selected synth or drum track to the nearest quarter, eighth or sixteenth note.</li>
+        </ul>
+      </section>
+
+      <section id="melody-maker">
+        <h2>The Melody Maker</h2>
+        <p>The <strong>Melody Maker</strong> lets you enter a melody note by note, the way a drum machine enters a beat, on a grid that shows the meter. Each row is a pitch; each column is one eighth note (or sixteenth); thick white lines are <strong>bar lines</strong>, shaded columns are <strong>beats</strong>, and the counts along the top (<em>1 &amp; 2 &amp;</em> in simple meters, <em>1 &amp; a 2 &amp; a</em> in compound meters) show exactly where each note falls.</p>
+        <ol>
+          <li>Click <strong>+ Melody Maker</strong> in the tracks toolbar.</li>
+          <li>Set the <strong>Meter</strong> (for example 3/4 or 6/8; this also sets the song's meter), the number of <strong>Bars</strong>, and the <strong>Notes</strong> to use (for example <em>D, E, F&sharp;, G, A, B&flat;, C&sharp;</em>).</li>
+          <li>Choose a <strong>note length</strong> (eighth, quarter, dotted quarter, half, dotted half&hellip;), then click a square: the note starts there and fills as many squares as it lasts. You can also <strong>drag a length</strong> from the row of lengths straight onto the grid.</li>
+          <li><strong>Drag a note</strong> to move it: sideways in time, up or down in pitch. Or click it and use the <kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> keys. Double-click a note, or select it and press <kbd>Delete</kbd>, to remove it.</li>
+          <li>Under the grid, each bar shows how full it is (for example <em>Bar 2: 3 of 3 beats &#10003;</em>). A note outlined in <strong>red</strong> crosses a bar line: shorten it (or, in your written score, tie it).</li>
+          <li>Press <strong>&#9654; Play</strong> to hear the melody with a click on each beat.</li>
+          <li>Press <strong>Put the melody on a track</strong> to copy it into the song as a synth track called <em>Melody Maker</em> (choose the starting bar and how many times to repeat it). Press it again after changes to update that track.</li>
+          <li>Click <strong>+ Beat track</strong> (or <strong>+ Drums</strong>) to add a drum beat in the same meter, then press <kbd>Space</kbd> to hear melody and beat together, and <strong>Hand it in &rsaquo; Export for an assignment</strong> to save the MP3 and screenshot.</li>
+        </ol>
+        <p><strong>Two meters, two projects:</strong> a song has one meter, so record a 3/4 melody and a 6/8 melody as separate projects (export the first, then start the second).</p>
+      </section>
+
+      <section>
+        <h2>Editing Notes</h2>
+        <p>Click <strong>&#9998;</strong> on a synth or drum track to open the <em>Editor</em>:</p>
+        <ul>
+          <li>Click an empty spot to add a note (drag right to make it longer). Drag a note to move it; drag its right edge to change its length.</li>
+          <li><strong>Select several at once:</strong> <kbd>&#8984;</kbd>-click (Mac) or <kbd>Ctrl</kbd>-click (Windows), or <kbd>Shift</kbd>-click, to add or remove notes one by one; or hold <kbd>Shift</kbd> (or <kbd>&#8984;</kbd>/<kbd>Ctrl</kbd>) and drag a box around them. <kbd>&#8984;</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd> selects everything; <kbd>Esc</kbd> clears the selection.</li>
+          <li>With notes selected: drag one to move them all; the arrow keys move them, <kbd>Shift</kbd> + arrows change their length, <kbd>+</kbd> and <kbd>&minus;</kbd> make them louder or softer (paler = softer), and <kbd>Delete</kbd> removes them.</li>
+          <li><strong>Snap</strong> makes notes line up with the beat (quarter, eighth, sixteenth, eighth triplet, or off).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Arpeggios, Effects and Mixing</h2>
+        <ul>
+          <li><strong>Arpeggio</strong> (under the keyboard): hold or record chords on a synth track and they play back as broken chords in time with the tempo. Choose the direction (up, down, up and down, skipping, random), the speed and the range.</li>
+          <li><strong>FX</strong> on a track adds effects such as reverb, delay, chorus, distortion, EQ or compression. Tick the ones you want; you can turn each on or off and reorder them.</li>
+          <li><strong>Mixer</strong> shows a channel strip for every track (effects, pan, volume fader, level meter, mute and solo) and a <strong>Master</strong> channel whose effects apply to the whole song. Changes are heard live while the song plays.</li>
+          <li><strong>Tune</strong> on a recorded track opens the vocal tuner: correct the pitch to a key, add harmonies, or try chipmunk and robot voices.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Exporting and Submitting</h2>
+        <ol>
+          <li>Press <strong>&#9198;</strong> and <strong>&#9654; Play</strong> to listen to the whole song once more.</li>
+          <li>At the bottom, under <em>Hand it in</em>, type <strong>your name</strong> and your <strong>notes</strong> (what each track adds, and how your instruments and effects shape the sound).</li>
+          <li>Click <strong>Export for an assignment</strong>. Three files land in your <em>Downloads</em> folder, each starting &ldquo;Multitrack Studio &ndash; <em>your name</em> &ndash; <em>date</em>&rdquo; (if the browser asks whether the site may download multiple files, choose <strong>Allow</strong>):
+            <ul>
+              <li>your song as an <strong>.mp3</strong> (everything you hear, including effects and the mixer settings),</li>
+              <li>a <strong>screenshot (.png)</strong> of the whole Studio, topped by a summary of every track (instrument, effects, volume and pan) and your notes,</li>
+              <li>your notes as a <strong>.txt</strong> file.</li>
+            </ul>
+          </li>
+          <li>Hand in the <strong>.mp3</strong>, the <strong>screenshot</strong> and the notes wherever your teacher asks (for example, upload the audio and paste the screenshot into an online assignment).</li>
+        </ol>
+        <p>Just want the audio? Under <em>Export</em>, choose MP3 or WAV and click <strong>Export the mix</strong>. <strong>Save screenshot (PNG)</strong> saves only the screenshot.</p>
+      </section>
+
+      <section>
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li><strong>No sound:</strong> click <strong>Play</strong> or a key once (browsers wait for a click before playing audio), check your volume, and make sure the browser tab isn&rsquo;t muted.</li>
+          <li><strong>The mic doesn&rsquo;t record:</strong> allow microphone access when the browser asks (or in the site settings by the address bar), and arm the track with <strong>&#9679;</strong>.</li>
+          <li><strong>Echo or doubled drums in your recording:</strong> use headphones.</li>
+          <li><strong>A MIDI keyboard isn&rsquo;t found:</strong> use Chrome or Edge, plug it in before opening the page, then click <strong>MIDI keyboard</strong>.</li>
+          <li><strong>&ldquo;There&rsquo;s nothing to export yet&rdquo;:</strong> add or record at least one track first.</li>
+          <li>Still stuck? Ask your teacher, and describe what you clicked and what happened.</li>
+        </ul>
+      </section>
+
+    </main>
+    <footer>SilverApps &middot; <a href="multitrack-studio.html">Open the Multitrack Studio</a></footer>
+  </div>
+<script>
+/* TEXT-SIZE: A- / A+ buttons zoom the page; the choice is remembered (see _tools/text_size.py) */
+(function () {
+  var K = "mtc110-text-size", L = [0.9, 1, 1.15, 1.3, 1.5], w = document.querySelector(".wrap"), dn = document.getElementById("ts-down"), up = document.getElementById("ts-up"), st = document.getElementById("ts-status"), i = 1;
+  if (!w || !dn || !up) return;
+  try { var v = parseFloat(localStorage.getItem(K)); if (L.indexOf(v) >= 0) i = L.indexOf(v); } catch (e) {}
+  function set(n, say) {
+    i = Math.max(0, Math.min(L.length - 1, n)); w.style.zoom = L[i] === 1 ? "" : L[i];
+    try { localStorage.setItem(K, L[i]); } catch (e) {}
+    dn.disabled = i === 0; up.disabled = i === L.length - 1; dn.style.opacity = dn.disabled ? ".4" : ""; up.style.opacity = up.disabled ? ".4" : "";
+    if (say && st) st.textContent = "Text size " + Math.round(L[i] * 100) + "%";
+  }
+  dn.onclick = function () { set(i - 1, true); }; up.onclick = function () { set(i + 1, true); };
+  set(i, false);
+})();
+</script>
+</body>
+</html>
