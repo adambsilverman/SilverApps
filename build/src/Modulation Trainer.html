@@ -353,7 +353,7 @@ details.panel[open] summary::after { content: "−"; }
   const sameN = (a, b) => a.l === b.l && a.a === b.a;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // Accidental glyphs in the display font render poorly, so wrap them for Noto Music.
-  const accHTML = s => esc(s).replace(/([♭♯♮𝄫𝄪])/g, '<span class="acc">$1</span>').replace(/(\d)̂/g, '<span class="sd">$1</span>');
+  const accHTML = s => esc(s).replace(/([♭♯♮]|𝄫|𝄪)/g, '<span class="acc">$1</span>').replace(/(\d)̂/g, '<span class="sd">$1</span>');
   const speak = s => String(s).replace(/𝄫/g, " double flat").replace(/𝄪/g, " double sharp").replace(/♭/g, " flat").replace(/♯/g, " sharp").replace(/♮/g, " natural")
     .replace(/ø7/g, " half-diminished seventh").replace(/°7/g, " diminished seventh").replace(/°/g, " diminished").replace(/ø/g, " half-diminished");
   const clone = o => JSON.parse(JSON.stringify(o));

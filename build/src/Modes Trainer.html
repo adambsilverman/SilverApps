@@ -373,7 +373,7 @@ details.panel[open] summary::after { content: "−"; }
   const key = n => n.l + ":" + n.a;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // Accidental glyphs in the display font render poorly, so wrap them for Noto Music.
-  const accHTML = s => esc(s).replace(/([♭♯♮𝄫𝄪])/g, '<span class="acc">$1</span>').replace(/(\d)\u0302/g, '<span class="sd">$1</span>');
+  const accHTML = s => esc(s).replace(/([♭♯♮]|𝄫|𝄪)/g, '<span class="acc">$1</span>').replace(/(\d)\u0302/g, '<span class="sd">$1</span>');
   const speak = s => s.replace(/𝄫/g, " double flat").replace(/𝄪/g, " double sharp").replace(/♭/g, " flat").replace(/♯/g, " sharp").replace(/♮/g, " natural");
 
   function spell(root, deg, semi) {

@@ -874,3 +874,7 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 
 ## z250 — Clefs lesson: staff before clefs, "What a clef is", treble + bass together, note-placing game (2026-11-30)
 - Step 1 "The staff" no longer mentions or shows a clef (bare staff SVG: 1st line…5th line, large labels). New step 2 "What a clef is" (names one line; G/F/C letters; same spot = B in treble, D in bass; why several clefs). Step 3 "Treble and bass clefs" merges the old two steps, keeps both checks and the move-the-note toy, and adds the game "Put the note in its place" (PG: 10 rounds, names a letter, drag/arrow keys, Check scores first tries; treble/bass/both, optional ledger lines; hint after two misses). Step count unchanged (handwriting still step 12). Quiz: old s2/s3 → s3; 2 new items at s2. Made in a GitHub clone while the Mac was offline, then applied.
+
+## z251 — Double sharp / double flat showed as two boxes on phones (2026-12-01)
+𝄪 and 𝄫 are astral characters (two UTF-16 halves). Regexes like `/([♭♯♮𝄫𝄪])/g` without the `u` flag matched each half separately and wrapped them in two `<span class="acc">`s, so each half rendered as a box (iPhone showed □□). Fixed in harmony/engine.js (accHTML, rich, richHTML, wNote), orchestration/engine.js, transposition/app.js, src/Modes Trainer.html, src/Modulation Trainer.html by using `([♭♯♮]|𝄫|𝄪)` alternation.
+**Rule:** never put 𝄪/𝄫 (or any non-BMP character) inside a regex character class unless the regex has the `u` flag; use alternation instead.

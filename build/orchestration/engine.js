@@ -5,7 +5,7 @@
   const ACC = { "-2": "𝄫", "-1": "♭", "0": "", "1": "♯", "2": "𝄪" };
   const SPOKEN_ACC = { "-2": " double flat", "-1": " flat", "0": "", "1": " sharp", "2": " double sharp" };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const accHTML = s => esc(s).replace(/([♭♯♮𝄫𝄪])/g, '<span class="acc">$1</span>');
+  const accHTML = s => esc(s).replace(/([♭♯♮]|𝄫|𝄪)/g, '<span class="acc">$1</span>');
   const speak = s => String(s).replace(/𝄫/g, " double flat").replace(/𝄪/g, " double sharp").replace(/♭/g, " flat").replace(/♯/g, " sharp").replace(/♮/g, " natural").replace(/π/g, "down-bow").replace(/\bV\b(?= )/g, "V");
 
   // ---------- notes: { l, a, step } with C4 = step 28 ----------
