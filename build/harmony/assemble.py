@@ -12,7 +12,7 @@ EXTRA = (B.parent / "transposition" / "extra.css").read_text(encoding="utf-8") +
 
 NOCLASS = {"groove-maker.html", "triads-first-steps.html", "seventh-chords-first-steps.html"}   # pages a lesson links to that have no class game
 APPS = [
-  dict(src="Reading Pitch.html", drills="reading-pitch.html", lesson="reading-pitch-lesson.html", lesson_title="Understanding Clefs and Pitch Reading", lesson_desc="A step-by-step lesson: the staff, treble and bass clefs, the grand staff, alto and tenor clefs, clef history, reading strategies, alignment, accidentals (the bar-line rule, writing and stacking, enharmonics), guitar tablature, and pitch in a DAW piano roll.", data="clefs.js", title="Reading Pitch",
+  dict(src="Reading Pitch.html", drills="reading-pitch.html", lesson="reading-pitch-lesson.html", lesson_title="Understanding Clefs and Pitch Reading", lesson_desc="A step-by-step lesson: the staff, treble and bass clefs, the grand staff, alto and tenor clefs, clef history, reading strategies, alignment, accidentals (the bar-line rule, writing and stacking, enharmonics), writing music by hand (noteheads, stems, flags, beams, dots), guitar tablature, and pitch in a DAW piano roll.", data="clefs.js", title="Reading Pitch",
        desc="Name notes in treble, bass, alto and tenor clefs and on the grand staff, drag a pitch into another clef, and review memory devices and alignment principles.",
        modes=[("name", "Name the note", "letter name", "name a note on the staff"),
               ("octave", "Note + octave", "C4, G2…", "name a note with its octave number"),

@@ -94,6 +94,36 @@ main.tool .daw .bar label input[type=range]{width:110px}
 .dmcols{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
 @media (max-width:760px){.dmcols{grid-template-columns:1fr}}
 main.tool .daw .dmrow .lab{min-height:24px!important}
+/* Melody Maker: pitch rows × time steps, with bars, beats and counts */
+.mmdur{display:flex;flex-wrap:wrap;gap:6px}
+.mmd{font:700 12px var(--fi-ui);color:var(--tx);background:#2a2c31;border:1px solid #000;border-radius:6px;padding:5px 10px;cursor:grab;touch-action:none;user-select:none}
+.mmd span{font-size:16px;margin-right:2px}
+.mmd[aria-checked="true"]{background:var(--hl,#ffb02e);color:#111}
+.mmwrap{overflow:auto;max-height:min(460px,60vh);border:1px solid #000;background:#17181b}
+.mmgrid{display:grid;grid-template-columns:52px repeat(var(--n),minmax(24px,1fr));grid-auto-rows:22px;min-width:calc(52px + var(--n) * 26px);position:relative;user-select:none;-webkit-user-select:none;touch-action:none}
+.mmbar{position:sticky;top:0;z-index:3;background:#202226;color:var(--hl,#ffb02e);font:800 10px var(--fi-ui);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;padding-left:6px;border-left:3px solid #e9eaec}
+.mmhd{position:sticky;top:22px;z-index:3;background:#202226;color:#aeb2ba;font:700 10px var(--fi-ui);display:flex;align-items:center;justify-content:center;gap:3px;border-left:1px solid #2c2e33}
+.mmhd.beat{color:#e9eaec;border-left:1px solid #6b6f78}
+.mmhd.bar{color:#fff;border-left:3px solid #e9eaec}
+.mmhd.now{background:var(--hl,#ffb02e);color:#111}
+.mmc0,.mmlab{position:sticky;left:0;z-index:2;background:#202226}
+.mmc0{top:0;z-index:4;font:700 9px var(--fi-ui);color:#8b9099;padding:3px 6px;line-height:1.5}
+.mmlab{font:700 11px var(--fi-ui);color:#e9eaec;display:flex;align-items:center;padding-left:6px;border-bottom:1px solid #2c2e33}
+.mmlab.oct{border-bottom-color:#6b6f78}
+.mmc{border:0;border-left:1px solid #2c2e33;border-bottom:1px solid #2c2e33;background:#26282c;padding:0;cursor:pointer;min-height:0}
+.mmc.alt{background:#2f3136}
+.mmc.blk{background-image:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18))}
+.mmc.beat{border-left:1px solid #6b6f78}
+.mmc.bar{border-left:3px solid #e9eaec}
+.mmc:hover,.mmc.drop{background:#4b5563}
+.mmn{z-index:1;margin:2px 1px;border:1px solid #000;border-radius:5px;background:#5aa9e6;color:#0b1220;font:800 11px var(--fi-ui);text-align:left;padding:0 5px;white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none;min-height:0}
+.mmn span{font-size:14px}
+.mmn.sel{background:#ffd166;outline:2px solid #fff;outline-offset:0}
+.mmn.cross{box-shadow:0 0 0 2px #ff5a5a;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,90,90,.35) 6px 12px)}
+.mmfill{margin:0;font:600 12px var(--fi-ui);color:#c9ccd2}
+.mmfill .ok{color:#8fe09c}.mmfill .part{color:#ffd166}.mmfill .bad{color:#ff8a8a}
+.mmghost{position:fixed;z-index:99;pointer-events:none;background:var(--hl,#ffb02e);color:#111;font:800 18px var(--fi-ui);padding:2px 8px;border-radius:6px}
+main.tool .daw .mmgrid button{min-height:0!important}
 /* timeline editor */
 .edv{display:grid;grid-template-columns:44px 1fr;max-height:min(380px,55vh);overflow-y:auto;border:1px solid #000;background:#17181b}
 .edh{overflow-x:auto;overflow-y:hidden;min-width:0}
@@ -184,7 +214,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <p class="status" id="status" aria-live="polite"></p>
     <h2 class="sr">Tracks</h2>
     <div class="bar" role="toolbar" aria-label="Tracks">
-      <button class="tbtn sm" id="addSynth" type="button">+ Synth</button><button class="tbtn sm" id="addAudio" type="button">+ Mic</button><button class="tbtn sm" id="addDrum" type="button">+ Drums</button><button class="tbtn sm" id="addTh" type="button">+ Theremin</button><button class="tbtn sm" id="addTT" type="button" aria-expanded="false" aria-controls="tt">+ Turntables</button><button class="tbtn sm" id="addGroove" type="button" aria-expanded="false" aria-controls="gm">+ Groove Maker</button><button class="tbtn sm" id="mxBtn" type="button" aria-expanded="false" aria-controls="mx">Mixer</button>
+      <button class="tbtn sm" id="addSynth" type="button">+ Synth</button><button class="tbtn sm" id="addAudio" type="button">+ Mic</button><button class="tbtn sm" id="addDrum" type="button">+ Drums</button><button class="tbtn sm" id="addMM" type="button" aria-expanded="false" aria-controls="mm">+ Melody Maker</button><button class="tbtn sm" id="addTh" type="button">+ Theremin</button><button class="tbtn sm" id="addTT" type="button" aria-expanded="false" aria-controls="tt">+ Turntables</button><button class="tbtn sm" id="addGroove" type="button" aria-expanded="false" aria-controls="gm">+ Groove Maker</button><button class="tbtn sm" id="mxBtn" type="button" aria-expanded="false" aria-controls="mx">Mixer</button>
       <label class="tbtn sm" for="file" style="display:inline-flex;align-items:center">Open audio…</label><input type="file" id="file" accept="audio/*" class="sr">
       <button class="tbtn sm" id="undo" type="button" disabled>Undo take</button>
       <span class="note">● arms a track for recording. Use headphones with the mic.</span>
@@ -264,6 +294,30 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <section class="dmwrap gmwrap" id="gm" aria-labelledby="gmH" hidden>
       <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="gmH">Groove Maker</h2><span class="note">Build a progression and groove, then press <b>Add to the studio</b> to drop it in as a backing track.</span><button class="tbtn sm" id="gmClose" type="button" style="margin-left:auto">Close ✕</button></div>
       <iframe id="gmFrame" title="Groove Maker" style="width:100%;height:min(1500px,150vh);border:0;display:block;background:#1d1e21"></iframe>
+    </section>
+    <section class="dmwrap" id="mm" aria-labelledby="mmH" hidden>
+      <div class="bar" style="padding:0;background:none;border:0;flex-wrap:wrap">
+        <h2 class="dmh" id="mmH">Melody Maker</h2>
+        <label for="mmMeter"><span class="lbl">Meter</span><select id="mmMeter"></select></label>
+        <label for="mmBars"><span class="lbl">Bars</span><select id="mmBars"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+        <label for="mmSet"><span class="lbl">Notes</span><select id="mmSet"></select></label>
+        <label for="mmRes"><span class="lbl">Grid</span><select id="mmRes"><option value="2" selected>Eighth notes</option><option value="4">Sixteenth notes</option></select></label>
+        <label for="mmInst"><span class="lbl">Sound</span><select id="mmInst"></select></label>
+        <button class="tbtn sm" id="mmPlay" type="button" aria-pressed="false">▶ Play</button>
+        <button class="tbtn sm" id="mmClr" type="button">Clear</button>
+        <button class="tbtn sm" id="mmClose" type="button" style="margin-left:auto">Close ✕</button>
+      </div>
+      <div class="mmdur" role="radiogroup" aria-label="Note length: choose one, then click the grid (or drag the length onto the grid)" id="mmDur"></div>
+      <div class="mmwrap"><div class="mmgrid" id="mmGrid"></div></div>
+      <p class="mmfill" id="mmFill" aria-live="polite"></p>
+      <div class="bar" style="padding:0;background:none;border:0;flex-wrap:wrap">
+        <button class="tbtn sm go" id="mmSend" type="button">Put the melody on a track</button>
+        <label for="mmAt"><span class="lbl">starting at bar</span><input type="number" id="mmAt" min="1" max="64" value="1" style="width:4em"></label>
+        <label for="mmRep"><span class="lbl">times</span><input type="number" id="mmRep" min="1" max="16" value="1" style="width:4em"></label>
+        <button class="tbtn sm" id="mmBeat" type="button">+ Beat track</button>
+      </div>
+      <p class="note">Pick a note length, then click a square: the note starts there and fills as many squares as it lasts. Drag a note to move it (sideways in time, up or down in pitch), or drag a length from the row above onto the grid. Click a note to select it: arrow keys move it, Delete removes it. Thick lines are bar lines, shaded columns are beats, and the counts on top show where each beat and division falls. A note outlined in red crosses a bar line: shorten it or tie it in your written score. <b>Put the melody on a track</b> copies it into the song as a synth track you can record over, mix and export.</p>
+      <p class="sr" id="mmSay" aria-live="polite"></p>
     </section>
     <section class="dmwrap" id="dm" aria-labelledby="dmH" hidden>
       <div class="bar" style="padding:0;background:none;border:0">
@@ -707,7 +761,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("kbd").addEventListener("keyup", e => { const b = e.target.closest("[data-m]"); if (b && (e.key === "Enter" || e.key === " ")) noteOff(+b.dataset.m); });
   const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== "range";
   // space bar: play / stop (except where space plays something itself: the on-screen keys, the pads, the theremin pad)
-  window.addEventListener("keydown", e => { if (e.key !== " " || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; if (e.target.closest && e.target.closest("#kbd, #pads, #thPad, .dmgrid")) return;
+  window.addEventListener("keydown", e => { if (e.key !== " " || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; if (e.target.closest && e.target.closest("#kbd, #pads, #thPad, .dmgrid, .mmgrid, .mmdur")) return;
     e.preventDefault(); if (e.repeat) return; if (playing) stopAll(); else play(false); }, true);
   window.addEventListener("keyup", e => { if (e.key === " " && !typing(e) && e.target.tagName === "BUTTON" && !(e.target.closest && e.target.closest("#kbd, #pads, .dmgrid"))) e.preventDefault(); }, true);
   window.addEventListener("keydown", e => { if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const k = e.key.toLowerCase(), i = KEYMAP.indexOf(k);
@@ -820,6 +874,128 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     const sp = spBeat(), nb = P.meter; for (let b = 0; b < nb; b++) { if (b === 0 || (nb % 2 === 0 && nb > 2 && b === nb / 2)) tr.grid[0][b * sp] = 1; if (nb > 2 && b % 2 === 1) tr.grid[1][b * sp] = 1; } if (nb === 2) tr.grid[1][sp] = 1; for (let k = 0; k < spb(); k += sp % 3 === 0 && sp % 2 ? sp / 3 * 1 : 2) tr.grid[4][k] = 1;   // a basic rock beat to start from
     drawTracks(); draw(); dmOpen(tr); status("A drum track with a basic beat. Change the steps, pick a kit (Beatbox uses Adam's samples), or play the pads.");
   }
+
+  // ---------- Melody Maker: enter a melody drum-machine style on a pitch × time grid that shows the meter (bars, beats, divisions) ----------
+  const MMSETS = {
+    w4: ["D, E, F♯, G, A, B♭, C♯", { 2: "D", 4: "E", 6: "F♯", 7: "G", 9: "A", 10: "B♭", 1: "C♯" }],
+    C: ["C major", { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" }],
+    G: ["G major", { 7: "G", 9: "A", 11: "B", 0: "C", 2: "D", 4: "E", 6: "F♯" }],
+    D: ["D major", { 2: "D", 4: "E", 6: "F♯", 7: "G", 9: "A", 11: "B", 1: "C♯" }],
+    F: ["F major", { 5: "F", 7: "G", 9: "A", 10: "B♭", 0: "C", 2: "D", 4: "E" }],
+    Am: ["A minor", { 9: "A", 11: "B", 0: "C", 2: "D", 4: "E", 5: "F", 7: "G" }],
+    Dm: ["D minor", { 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 10: "B♭", 0: "C" }],
+    chr: ["All 12 notes", { 0: "C", 1: "C♯", 2: "D", 3: "E♭", 4: "E", 5: "F", 6: "F♯", 7: "G", 8: "A♭", 9: "A", 10: "B♭", 11: "B" }]
+  };
+  // note lengths in quarter notes; the ones that fit the grid are offered
+  const MMDUR = [[.25, "♬", "sixteenth"], [.5, "♪", "eighth"], [.75, "♪.", "dotted eighth"], [1, "♩", "quarter"], [1.5, "♩.", "dotted quarter"], [2, "𝅗𝅥", "half"], [3, "𝅗𝅥.", "dotted half"], [4, "𝅝", "whole"]];
+  const MM = { notes: [], bars: 4, res: 2, set: "w4", inst: "piano", dur: 1, sel: -1, play: 0, drag: null };
+  const mmPitches = () => { const S = MMSETS[MM.set][1], out = []; for (let m = 84; m >= 60; m--) if (S[m % 12] != null) out.push(m); return out; };
+  const mmName = m => (MMSETS[MM.set][1][m % 12] || NN[m % 12]) + (Math.floor(m / 12) - 1);
+  const mmSpBeat = () => Math.round(bq() * MM.res), mmSpBar = () => P.meter * mmSpBeat(), mmSteps = () => MM.bars * mmSpBar(), mmStepSec = () => qtr() / MM.res;
+  const mmLen = () => Math.round(MM.dur * MM.res);
+  const mmDurOk = d => Math.abs(d * MM.res - Math.round(d * MM.res)) < 1e-6 && d * MM.res >= 1;
+  function mmCount(k) {   // the count syllable over step k: beat numbers, then "&", "a", "e"…
+    const sb = mmSpBeat(), b = Math.floor((k % mmSpBar()) / sb) + 1, j = k % sb;
+    if (!j) return String(b);
+    if (sb === 2) return "&"; if (sb === 3) return ["", "&", "a"][j]; if (sb === 4) return ["", "e", "&", "a"][j];
+    if (sb === 6) return ["", "ta", "&", "ta", "a", "ta"][j]; return "";
+  }
+  function mmDraw() {
+    if ($("mm").hidden) return;
+    $("mmMeter").value = P.ts; $("mmBars").value = String(MM.bars); $("mmSet").value = MM.set; $("mmRes").value = String(MM.res); $("mmInst").value = MM.inst;
+    if (!mmDurOk(MM.dur)) MM.dur = 1;
+    $("mmDur").innerHTML = MMDUR.filter(([d]) => mmDurOk(d)).map(([d, sym, nm]) => `<button type="button" class="mmd" role="radio" aria-checked="${d === MM.dur}" data-d="${d}" title="${nm} note (drag onto the grid, or select and click a square)"><span aria-hidden="true">${sym}</span> ${nm}</button>`).join("");
+    const P2 = mmPitches(), N = mmSteps(), sb = mmSpBeat(), sbar = mmSpBar(), g = $("mmGrid");
+    g.style.setProperty("--n", N); g.style.setProperty("--r", P2.length);
+    let h = `<span class="mmc0" style="grid-row:1 / span 2;grid-column:1">Bar<br>Count</span>`;
+    for (let k = 0; k < N; k += sbar) h += `<span class="mmbar" style="grid-row:1;grid-column:${k + 2} / span ${sbar}">Bar ${k / sbar + 1}</span>`;
+    for (let k = 0; k < N; k++) h += `<span class="mmhd${k % sbar === 0 ? " bar" : k % sb === 0 ? " beat" : ""}" style="grid-row:2;grid-column:${k + 2}">${mmCount(k)}</span>`;
+    P2.forEach((m, r) => {
+      const blk = [1, 3, 6, 8, 10].includes(m % 12);
+      h += `<span class="mmlab${m % 12 === 2 || m % 12 === 0 ? " oct" : ""}" style="grid-row:${r + 3};grid-column:1">${mmName(m)}</span>`;
+      for (let k = 0; k < N; k++) { const bi = Math.floor(k / sb);
+        h += `<button type="button" class="mmc${bi % 2 ? " alt" : ""}${k % sbar === 0 ? " bar" : k % sb === 0 ? " beat" : ""}${blk ? " blk" : ""}" style="grid-row:${r + 3};grid-column:${k + 2}" data-m="${m}" data-k="${k}" aria-label="${mmName(m)}, bar ${Math.floor(k / sbar) + 1}, count ${mmCount(k)}"></button>`; }
+    });
+    MM.notes.forEach((n, i) => { const r = P2.indexOf(n.m); if (r < 0) return; const cross = Math.floor(n.s / sbar) !== Math.floor((n.s + n.n - 1) / sbar);
+      const d = MMDUR.find(x => Math.abs(x[0] * MM.res - n.n) < 1e-6), lab = d ? d[1] : "";
+      h += `<button type="button" class="mmn${i === MM.sel ? " sel" : ""}${cross ? " cross" : ""}" style="grid-row:${r + 3};grid-column:${n.s + 2} / span ${Math.min(n.n, N - n.s)}" data-i="${i}" aria-label="${mmName(n.m)} ${d ? d[2] : n.n + " steps"}, bar ${Math.floor(n.s / sbar) + 1} count ${mmCount(n.s)}${cross ? ", crosses the bar line" : ""}"><span aria-hidden="true">${lab}</span> ${mmName(n.m)}</button>`; });
+    g.innerHTML = h;
+    // how full each bar is
+    const per = Array(MM.bars).fill(0), bt = sb; let crosses = 0;
+    MM.notes.forEach(n => { for (let k = n.s; k < n.s + n.n && k < N; k++) per[Math.floor(k / sbar)]++; if (Math.floor(n.s / sbar) !== Math.floor((n.s + n.n - 1) / sbar)) crosses++; });
+    const beatsName = bq() === 1.5 ? "dotted-quarter beats" : bq() === 2 ? "half-note beats" : bq() === .5 ? "eighth-note beats" : "quarter-note beats";
+    $("mmFill").innerHTML = `${P.ts}: ${P.meter} ${beatsName} per bar. ` + per.map((c, b) => `<span class="${c === sbar ? "ok" : c ? "part" : ""}">Bar ${b + 1}: ${+(c / bt).toFixed(2)} of ${P.meter} beats${c === sbar ? " ✓" : ""}</span>`).join(" · ") + (crosses ? ` · <span class="bad">${crosses} note${crosses > 1 ? "s cross" : " crosses"} a bar line</span>` : "");
+  }
+  function mmShow(on) { $("mm").hidden = !on; $("addMM").setAttribute("aria-expanded", String(on)); if (on) { mmDraw(); $("mm").scrollIntoView({ block: "nearest" }); } else mmStop(); }
+  // a monophonic melody: a new or moved note replaces whatever it overlaps
+  function mmPut(m, s, n) { const N = mmSteps(); s = Math.max(0, Math.min(N - 1, s)); n = Math.max(1, Math.min(n, N - s)); MM.notes = MM.notes.filter(x => x.s >= s + n || x.s + x.n <= s); return [s, n]; }
+  function mmAdd(m, s0) { const [s, n] = mmPut(m, s0, mmLen()); MM.notes.push({ m, s, n }); MM.notes.sort((a, b) => a.s - b.s); MM.sel = MM.notes.findIndex(x => x.s === s && x.m === m); mmPreview(m, n); mmDraw(); mmFocusSel(); $("mmSay").textContent = `${mmName(m)} added at bar ${Math.floor(s / mmSpBar()) + 1}, count ${mmCount(s)}.`; }
+  // move a note: while dragging it may pass over others (resolved on drop); with the arrow keys it stops at a neighbor
+  const mmHits = (x, s, n) => MM.notes.filter(y => y !== x && y.s < s + n && y.s + y.n > s);
+  function mmMove(i, m, s, mode) { const x = MM.notes[i]; if (!x) return false; const N = mmSteps(); s = Math.max(0, Math.min(N - x.n, s));
+    if (mode === "key" && mmHits(x, s, x.n).length) { $("mmSay").textContent = "Another note is in the way."; return false; }
+    x.m = m; x.s = s; MM.notes.sort((a, b) => a.s - b.s); MM.sel = MM.notes.indexOf(x); mmDraw(); mmFocusSel(); return true; }
+  function mmDrop(x) { const gone = mmHits(x, x.s, x.n); if (gone.length) { MM.notes = MM.notes.filter(y => !gone.includes(y)); MM.sel = MM.notes.indexOf(x); mmDraw(); mmFocusSel(); } return gone.length; }
+  const mmFocusSel = () => { const b = document.querySelector(`#mmGrid .mmn[data-i="${MM.sel}"]`); if (b) b.focus({ preventScroll: true }); };
+  function mmPreview(m, n) { if (!ac()) return; const t = AC.currentTime + .02, v = voice(AC, MM.inst, m, t, .8, liveOut(null)); v.stop(t + Math.min(1.2, n * mmStepSec())); }
+  // drag: a note (move it), or a length from the palette (add a note where it's dropped)
+  const mmCellAt = (x, y) => { const els = document.elementsFromPoint(x, y); return els.find(e => e.classList && e.classList.contains("mmc")); };
+  $("mmGrid").addEventListener("pointerdown", e => {
+    const nb = e.target.closest(".mmn");
+    if (nb) { const i = +nb.dataset.i, c = mmCellAt(e.clientX, e.clientY); MM.sel = i; MM.drag = { i, k0: c ? +c.dataset.k : MM.notes[i].s, s0: MM.notes[i].s, moved: false }; nb.setPointerCapture(e.pointerId); document.querySelectorAll("#mmGrid .mmn").forEach(b => b.classList.toggle("sel", +b.dataset.i === i)); return; }
+  });
+  $("mmGrid").addEventListener("pointermove", e => { const D = MM.drag; if (!D) return; const c = mmCellAt(e.clientX, e.clientY); if (!c) return; const k = +c.dataset.k, m = +c.dataset.m, x = MM.notes[D.i];
+    const s = D.s0 + (k - D.k0); if (x && (s !== x.s || m !== x.m)) { D.moved = true; mmMove(D.i, m, s, "drag"); D.i = MM.sel; } });
+  $("mmGrid").addEventListener("pointerup", e => { const D = MM.drag; MM.drag = null; if (D && D.moved) { const x = MM.notes[MM.sel]; if (x) { const gone = mmDrop(x); mmPreview(x.m, x.n); $("mmSay").textContent = `${mmName(x.m)} moved to bar ${Math.floor(x.s / mmSpBar()) + 1}, count ${mmCount(x.s)}${gone ? `; it replaced ${gone} note${gone > 1 ? "s" : ""} it landed on` : ""}.`; } } });
+  $("mmGrid").addEventListener("click", e => { const c = e.target.closest(".mmc"); if (c && !MM.drag) mmAdd(+c.dataset.m, +c.dataset.k); const nb = e.target.closest(".mmn"); if (nb) { MM.sel = +nb.dataset.i; const x = MM.notes[MM.sel]; if (x) mmPreview(x.m, x.n); document.querySelectorAll("#mmGrid .mmn").forEach(b => b.classList.toggle("sel", +b.dataset.i === MM.sel)); } });
+  $("mmGrid").addEventListener("dblclick", e => { const nb = e.target.closest(".mmn"); if (!nb) return; MM.notes.splice(+nb.dataset.i, 1); MM.sel = -1; mmDraw(); $("mmSay").textContent = "Note removed."; });
+  $("mmGrid").addEventListener("keydown", e => { const nb = e.target.closest(".mmn"); if (!nb) return; const i = +nb.dataset.i, x = MM.notes[i]; if (!x) return; const P2 = mmPitches(), r = P2.indexOf(x.m);
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); MM.notes.splice(i, 1); MM.sel = -1; mmDraw(); $("mmSay").textContent = "Note removed."; return; }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); mmMove(i, x.m, x.s + (e.key === "ArrowLeft" ? -1 : 1), "key"); }
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); const m2 = P2[Math.max(0, Math.min(P2.length - 1, r + (e.key === "ArrowUp" ? -1 : 1)))]; if (mmMove(i, m2, x.s, "key")) mmPreview(m2, x.n); }
+    const y = MM.notes[MM.sel]; if (y) $("mmSay").textContent = `${mmName(y.m)}, bar ${Math.floor(y.s / mmSpBar()) + 1}, count ${mmCount(y.s)}.`; });
+  // the length palette: click to choose, or drag a length onto a square
+  $("mmDur").addEventListener("click", e => { const b = e.target.closest(".mmd"); if (!b) return; MM.dur = +b.dataset.d; document.querySelectorAll(".mmd").forEach(x => x.setAttribute("aria-checked", String(x === b))); });
+  $("mmDur").addEventListener("pointerdown", e => { const b = e.target.closest(".mmd"); if (!b) return; MM.pal = { d: +b.dataset.d, x: e.clientX, y: e.clientY, el: null }; b.setPointerCapture(e.pointerId); });
+  $("mmDur").addEventListener("pointermove", e => { const D = MM.pal; if (!D) return; if (!D.el && Math.hypot(e.clientX - D.x, e.clientY - D.y) > 6) { D.el = document.createElement("div"); D.el.className = "mmghost"; D.el.textContent = (MMDUR.find(x => x[0] === D.d) || [, "♩"])[1]; document.body.appendChild(D.el); }
+    if (D.el) { D.el.style.left = e.clientX + 8 + "px"; D.el.style.top = e.clientY + 8 + "px"; document.querySelectorAll(".mmc.drop").forEach(c => c.classList.remove("drop")); const c = mmCellAt(e.clientX, e.clientY); if (c) c.classList.add("drop"); } });
+  $("mmDur").addEventListener("pointerup", e => { const D = MM.pal; MM.pal = null; if (!D || !D.el) return; D.el.remove(); document.querySelectorAll(".mmc.drop").forEach(c => c.classList.remove("drop")); const c = mmCellAt(e.clientX, e.clientY);
+    if (c) { MM.dur = D.d; mmAdd(+c.dataset.m, +c.dataset.k); } });
+  // play the melody (with a click on each beat), with a moving light over the counts
+  function mmStop() { clearTimeout(MM.play); MM.play = 0; $("mmPlay").setAttribute("aria-pressed", "false"); $("mmPlay").textContent = "▶ Play"; document.querySelectorAll(".mmhd.now").forEach(c => c.classList.remove("now")); if (MM.vs) MM.vs.forEach(v => v.stop(AC.currentTime)); MM.vs = []; }
+  function mmPlayIt() {
+    if (!ac()) return; if (playing) stopAll(true); const sd = mmStepSec(), N = mmSteps(), sb = mmSpBeat(), t0 = AC.currentTime + .1, out = liveOut(null);
+    MM.vs = MM.notes.map(n => { const v = voice(AC, MM.inst, n.m, t0 + n.s * sd, .85, out); v.stop(t0 + (n.s + n.n) * sd - .02); return v; });
+    for (let k = 0; k < N; k += sb) click(AC, t0 + k * sd, k % mmSpBar() === 0, out);
+    $("mmPlay").setAttribute("aria-pressed", "true"); $("mmPlay").textContent = "■ Stop";
+    const tick = () => { const k = Math.floor((AC.currentTime - t0) / sd); document.querySelectorAll(".mmhd.now").forEach(c => c.classList.remove("now")); if (k >= N) { mmStop(); return; } const hd = document.querySelectorAll("#mmGrid .mmhd")[k]; if (hd && k >= 0) hd.classList.add("now"); MM.play = setTimeout(tick, 30); };
+    MM.play = setTimeout(tick, 60);
+  }
+  $("mmPlay").onclick = () => MM.play ? mmStop() : mmPlayIt();
+  $("mmClr").onclick = () => { if (!MM.notes.length) return; MM.undo = MM.notes.map(n => Object.assign({}, n)); MM.notes = []; MM.sel = -1; mmDraw(); status("Melody Maker cleared."); };
+  $("mmMeter").innerHTML = Object.keys(METERS).map(t => `<option>${t}</option>`).join("");
+  $("mmMeter").onchange = e => { setTs(e.target.value); const N = mmSteps(); MM.notes = MM.notes.filter(n => n.s < N).map(n => Object.assign(n, { n: Math.min(n.n, N - n.s) })); mmDraw(); };
+  $("mmBars").onchange = e => { MM.bars = +e.target.value; const N = mmSteps(); MM.notes = MM.notes.filter(n => n.s < N).map(n => Object.assign(n, { n: Math.min(n.n, N - n.s) })); mmDraw(); };
+  $("mmSet").innerHTML = Object.entries(MMSETS).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join("");
+  $("mmSet").onchange = e => { MM.set = e.target.value; const S = MMSETS[MM.set][1]; const off = MM.notes.filter(n => S[n.m % 12] == null).length; mmDraw(); if (off) status(`${off} note${off > 1 ? "s are" : " is"} not in this set and ${off > 1 ? "are" : "is"} hidden until you switch back.`); };
+  $("mmRes").onchange = e => { const r = +e.target.value, f = r / MM.res; MM.notes.forEach(n => { n.s = Math.round(n.s * f); n.n = Math.max(1, Math.round(n.n * f)); }); MM.res = r; mmDraw(); };
+  $("mmInst").innerHTML = Object.entries(INST).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("mmInst").onchange = e => { MM.inst = e.target.value; };
+  $("mmClose").onclick = () => mmShow(false);
+  $("addMM").onclick = () => mmShow($("mm").hidden);
+  if (/[?&]mm=1/.test(location.search)) setTimeout(() => { mmShow(true); status("Melody Maker is open. Set the meter, choose the notes, then click the grid. + Drums adds a beat track."); }, 0);
+  $("mmBeat").onclick = () => addDrums();
+  // copy the melody into the song: a synth track ("Melody Maker"), from the chosen bar, repeated if asked
+  $("mmSend").onclick = () => {
+    if (!MM.notes.length) { status("Add some notes first."); return; }
+    const sd = mmStepSec(), at = (Math.max(1, +$("mmAt").value || 1) - 1) * barLen(), rep = Math.max(1, Math.min(16, +$("mmRep").value || 1)), span = mmSteps() * sd;
+    let tr = P.tracks.find(t => t.type === "synth" && t.mm); if (!tr) tr = addTrack("synth", { name: "Melody Maker", inst: MM.inst, mm: true, color: "#5aa9e6" });
+    undoSnap = { id: tr.id, notes: tr.notes.map(n => Object.assign({}, n)) }; $("undo").disabled = false; tr.inst = MM.inst;
+    const from = at, to = at + span * rep; tr.notes = tr.notes.filter(n => n.t + n.d <= from + 1e-6 || n.t >= to - 1e-6);
+    for (let r = 0; r < rep; r++) MM.notes.forEach(n => tr.notes.push({ m: n.m, t: at + r * span + n.s * sd, d: n.n * sd * .96, v: .85 }));
+    tr.notes.sort((a, b) => a.t - b.t); P.sel = P.tracks.indexOf(tr); drawTracks(); draw();
+    status(`The melody is on "${tr.name}" from bar ${+$("mmAt").value || 1}${rep > 1 ? `, ${rep} times` : ""}. Press Play (space) to hear the whole song; Undo take reverses this.`);
+  };
 
   // ---------- record mode ----------
   const rmSet = m => { P.recMode = m; $("rmAdd").setAttribute("aria-pressed", String(m === "add")); $("rmRep").setAttribute("aria-pressed", String(m === "replace")); status(m === "add" ? "Recording adds to what's already on a track." : "Recording replaces what's on a track between where you start and stop."); };
@@ -954,7 +1130,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("file").onchange = async e => { const f = e.target.files[0]; if (!f || !ac()) return; try { const buf = await AC.decodeAudioData(await f.arrayBuffer()); addTrack("audio", { name: f.name.replace(/\.[^.]+$/, ""), buf, src: "Audio file" }); status(`Opened ${f.name}.`); } catch (x) { status("This browser couldn't read that file."); } e.target.value = ""; };
   $("bpm").onchange = e => { P.bpm = Math.max(40, Math.min(220, +e.target.value || 100)); draw(); fxRetime(); if (FX.tr) fxDraw(); };
   $("meter").innerHTML = MG.map(([g, l]) => `<optgroup label="${g}">${l.map(m => `<option value="${m}" ${m === P.ts ? "selected" : ""}>${m}</option>`).join("")}</optgroup>`).join("");
-  const setTs = ts => { if (!METERS[ts]) return; P.ts = ts; P.meter = METERS[ts][0]; $("meter").value = ts; draw(); if (typeof fxRetime === "function") { fxRetime(); if (FX.tr) fxDraw(); } if (DM.tr) dmDraw(); if (ED.tr) edDraw(); };
+  const setTs = ts => { if (!METERS[ts]) return; P.ts = ts; P.meter = METERS[ts][0]; $("meter").value = ts; draw(); if (typeof fxRetime === "function") { fxRetime(); if (FX.tr) fxDraw(); } if (DM.tr) dmDraw(); if (ED.tr) edDraw(); if (typeof mmDraw === "function") mmDraw(); };
   $("meter").onchange = e => { setTs(e.target.value); status(`${P.ts}: ${P.meter} beats a bar; the tempo counts ${({ 1: "quarter notes", 2: "half notes", .5: "eighth notes", 1.5: "dotted quarters", 3: "dotted halves" })[bq()]}.`); };
   $("click").onclick = e => { P.click = !P.click; e.currentTarget.setAttribute("aria-pressed", P.click); };
   $("cin").onclick = e => { P.countIn = !P.countIn; e.currentTarget.setAttribute("aria-pressed", P.countIn); };
