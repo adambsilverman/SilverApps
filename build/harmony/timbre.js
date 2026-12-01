@@ -168,7 +168,7 @@ window.FAM = (() => {
   }
 
   const lesson = { steps: [
-    { title: "What is timbre?", kick: "Tone color", render: H => `<p><b>Timbre</b> (pronounced TAM-ber), or <b>tone color</b>, is what lets you tell a flute from a violin when both play the same pitch at the same loudness. A standard acoustical definition says just that: timbre is the attribute that distinguishes two sounds with the same pitch, loudness and duration.</p>
+    { title: "What is timbre?", kick: "Tone color", render: H => `<p><b>Timbre</b> (pronounced TAM-ber), or <b>tone color</b>, is what lets you tell one instrument from another when both play the same pitch at the same loudness. A standard acoustical definition says just that: timbre is the attribute that distinguishes two sounds with the same pitch, loudness and duration.</p>
       <p>Here is the same note played by eight simple synthesized "instruments":</p>
       ${row(...Object.keys(INSTR).map(n => btn(INSTR[n], { tm: "inst", i: n, f: 262 })), btn("All in turn", { tm: "install", f: 262 }), stop)}
       <p>Timbre comes from several ingredients: the <b>spectrum</b> (which overtones sound and how strongly), the <b>envelope</b> (how the sound starts, holds and fades), <b>resonances</b> (formants), <b>noise</b>, and how all of these <b>change over time</b>. The next steps take them one at a time.</p>` + H.check("Two sounds have the same pitch, loudness and length but sound different. What differs?", "timbre", ["tempo", "meter", "key"], "That's the definition of timbre.") },
