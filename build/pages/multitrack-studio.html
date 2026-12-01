@@ -892,16 +892,25 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   }
 
   // ---------- Melody Maker: enter a melody drum-machine style on a pitch × time grid that shows the meter (bars, beats, divisions) ----------
-  const MMSETS = {
-    w4: ["D, E, F♯, G, A, B♭, C♯", { 2: "D", 4: "E", 6: "F♯", 7: "G", 9: "A", 10: "B♭", 1: "C♯" }],
-    C: ["C major", { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" }],
-    G: ["G major", { 7: "G", 9: "A", 11: "B", 0: "C", 2: "D", 4: "E", 6: "F♯" }],
-    D: ["D major", { 2: "D", 4: "E", 6: "F♯", 7: "G", 9: "A", 11: "B", 1: "C♯" }],
-    F: ["F major", { 5: "F", 7: "G", 9: "A", 10: "B♭", 0: "C", 2: "D", 4: "E" }],
-    Am: ["A minor", { 9: "A", 11: "B", 0: "C", 2: "D", 4: "E", 5: "F", 7: "G" }],
-    Dm: ["D minor", { 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 10: "B♭", 0: "C" }],
-    chr: ["All 12 notes", { 0: "C", 1: "C♯", 2: "D", 3: "E♭", 4: "E", 5: "F", 6: "F♯", 7: "G", 8: "A♭", 9: "A", 10: "B♭", 11: "B" }]
-  };
+  // note sets: the Week 4 set, every major key and every minor key (natural, harmonic, melodic), and all 12 notes.
+  // Each set maps pitch class -> spelled name in that key (melodic minor has 9: natural 6 and 7 plus the raised ones).
+  const MMSETS = (() => {
+    const L = "CDEFGAB", NAT = [0, 2, 4, 5, 7, 9, 11], ACC = { "-2": "𝄫", "-1": "♭", 0: "", 1: "♯", 2: "𝄪" };
+    const pcOf = n => (NAT[L.indexOf(n[0])] + (n.slice(1) === "♯" ? 1 : n.slice(1) === "♭" ? -1 : 0) + 12) % 12;
+    const spell = (t, degs) => { const li = L.indexOf(t[0]), tp = pcOf(t), m = {}; degs.forEach(([i, st]) => { const l = L[(li + i) % 7], pc = (tp + st) % 12; let d = ((pc - NAT[L.indexOf(l)]) % 12 + 12) % 12; if (d > 6) d -= 12; m[pc] = l + ACC[d]; }); return m; };
+    const MAJ = [0, 2, 4, 5, 7, 9, 11].map((st, i) => [i, st]), NMIN = [0, 2, 3, 5, 7, 8, 10].map((st, i) => [i, st]), HMIN = [0, 2, 3, 5, 7, 8, 11].map((st, i) => [i, st]);
+    const MMIN = NMIN.concat([[5, 9], [6, 11]]);
+    const sig = m => { const v = Object.values(m), sh = v.filter(x => /♯/.test(x)).length, fl = v.filter(x => /♭/.test(x)).length; return sh ? `${sh}♯` : fl ? `${fl}♭` : "no ♯ or ♭"; };
+    const out = { w4: ["D, E, F♯, G, A, B♭, C♯", { 2: "D", 4: "E", 6: "F♯", 7: "G", 9: "A", 10: "B♭", 1: "C♯" }] }, G = [["Course sets", ["w4", "chr"]], ["Major keys", []], ["Natural minor", []], ["Harmonic minor", []], ["Melodic minor (up raises 6 and 7, down is natural)", []]];
+    ["C", "G", "D", "A", "E", "B", "F♯", "C♯", "F", "B♭", "E♭", "A♭", "D♭", "G♭", "C♭"].forEach(t => { const m = spell(t, MAJ); out[t] = [`${t} major (${sig(m)})`, m]; G[1][1].push(t); });
+    ["A", "E", "B", "F♯", "C♯", "G♯", "D♯", "A♯", "D", "G", "C", "F", "B♭", "E♭", "A♭"].forEach(t => {
+      const n = spell(t, NMIN), h = spell(t, HMIN), mm = spell(t, MMIN), tp = pcOf(t);
+      const up67 = [mm[(tp + 9) % 12], mm[(tp + 11) % 12]], down76 = [n[(tp + 10) % 12], n[(tp + 8) % 12]];
+      out[t + "m"] = [`${t} natural minor (${sig(n)})`, n]; out[t + "mh"] = [`${t} harmonic minor`, h]; out[t + "mm"] = [`${t} melodic minor (up ${up67.join(", ")} · down ${down76.join(", ")})`, mm];
+      G[2][1].push(t + "m"); G[3][1].push(t + "mh"); G[4][1].push(t + "mm"); });
+    out.chr = ["All 12 notes", { 0: "C", 1: "C♯", 2: "D", 3: "E♭", 4: "E", 5: "F", 6: "F♯", 7: "G", 8: "A♭", 9: "A", 10: "B♭", 11: "B" }];
+    out.__groups = G; return out;
+  })();
   // note lengths in quarter notes; the ones that fit the grid are offered
   const MMDUR = [[.25, "♬", "sixteenth"], [.5, "♪", "eighth"], [.75, "♪.", "dotted eighth"], [1, "♩", "quarter"], [1.5, "♩.", "dotted quarter"], [2, "𝅗𝅥", "half"], [3, "𝅗𝅥.", "dotted half"], [4, "𝅝", "whole"]];
   const MM = { notes: [], bars: 4, res: 2, set: "w4", inst: "piano", dur: 1, sel: -1, play: 0, drag: null };
@@ -992,7 +1001,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("mmMeter").innerHTML = Object.keys(METERS).map(t => `<option>${t}</option>`).join("");
   $("mmMeter").onchange = e => { setTs(e.target.value); const N = mmSteps(); MM.notes = MM.notes.filter(n => n.s < N).map(n => Object.assign(n, { n: Math.min(n.n, N - n.s) })); mmDraw(); };
   $("mmBars").onchange = e => { MM.bars = +e.target.value; const N = mmSteps(); MM.notes = MM.notes.filter(n => n.s < N).map(n => Object.assign(n, { n: Math.min(n.n, N - n.s) })); mmDraw(); };
-  $("mmSet").innerHTML = Object.entries(MMSETS).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join("");
+  $("mmSet").innerHTML = MMSETS.__groups.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}">${MMSETS[k][0]}</option>`).join("")}</optgroup>`).join("");
   $("mmSet").onchange = e => { MM.set = e.target.value; const S = MMSETS[MM.set][1]; const off = MM.notes.filter(n => S[n.m % 12] == null).length; mmDraw(); if (off) status(`${off} note${off > 1 ? "s are" : " is"} not in this set and ${off > 1 ? "are" : "is"} hidden until you switch back.`); };
   $("mmRes").onchange = e => { const r = +e.target.value, f = r / MM.res; MM.notes.forEach(n => { n.s = Math.round(n.s * f); n.n = Math.max(1, Math.round(n.n * f)); }); MM.res = r; mmDraw(); };
   $("mmInst").innerHTML = Object.entries(INST).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
