@@ -9,7 +9,8 @@
    Each deck reads its record at its own position and speed in one audio callback, so a deck can run at any speed, stop, or go backward (scratching).
    Decks: start/stop each (the motor eases up to speed and spins down), cue point, reverse, 33⅓/45 rpm, pitch fader with ±8/16/50% range, sync, nudge.
    Mixer: per deck 3-band EQ (bottom of travel = kill), low-/high-pass filter sweep, mute, channel fader with level meter; crossfader (smooth or scratch curve); master.
-   Recording takes the mixer's output. */
+   Recording takes the mixer's output.
+   Import: each deck's Import button loads an audio file onto that deck; "Import to both decks" loads it onto A and B; a file dropped on a deck loads there, dropped elsewhere on the turntables loads on both. The tempo is estimated from the audio. */
 window.SATT = (() => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const BPM0 = 100, LEN0 = 8 * 60 / BPM0;   // the built-in record: two bars of 4/4 at 100 bpm
@@ -44,6 +45,8 @@ window.SATT = (() => {
 .satt-name{font:700 22px/1 var(--fi-display,system-ui);margin:0;color:var(--acc,var(--ink));min-width:1em}
 .satt-src,.satt-sel{flex:1;min-width:0;font:13px var(--fi-ui,system-ui);padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:#121316;color:var(--ink)}
 .satt-sel{flex:none;padding:3px 4px;font-size:12px}
+.satt-top .satt-load{flex:none;height:30px;padding:0 9px;font-size:12px}
+.satt-deck.drop,.satt.dropall .satt-deck{outline:2px dashed var(--acc,#fff);outline-offset:-4px}
 .satt-body{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 .satt-plat-wrap{position:relative;width:100%;max-width:250px;box-sizing:border-box;aspect-ratio:1;margin:0 auto;padding:6px;border-radius:12px;background:#101114;box-shadow:inset 0 0 0 1px var(--line)}
 .satt-plat{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,transparent 0 31%,rgba(255,255,255,.06) 31.5% 32%,transparent 32.5%),repeating-radial-gradient(circle,#0c0c0d 0 1.5px,#1b1b1e 1.5px 3px);box-shadow:0 0 0 3px #2b2e33,0 4px 12px rgba(0,0,0,.6);position:relative;touch-action:none;cursor:grab}
@@ -112,14 +115,14 @@ window.SATT = (() => {
     const T = { src: [null, null], list: [], fader: [0, 0], range: [8, 8], rpm45: [false, false], rev: [false, false], run: [false, false], cue: [0, 0],
       nudge: [0, 0], grab: [null, null], scr: [0, 0], cur: [0, 0], pos: [0, 0], seek: null, sp: null, raf: 0, said: "", rec: null,
       vol: [.8, .8], mute: [false, false], eq: [[0, 0, 0], [0, 0, 0]], filt: [0, 0], xf: 0, cut: false, master: .9, N: null,
-      id: "satt" + Math.random().toString(36).slice(2, 7) };
+      id: "satt" + Math.random().toString(36).slice(2, 7), imports: [], target: [0] };
     const AC = () => opts.ctx(), $ = s => host.querySelector(s), on = () => T.run[0] || T.run[1];
     const rate = i => (T.rpm45[i] ? 1.35 : 1) * (1 + T.fader[i] / 100) * (1 + T.nudge[i]);   // the speed relative to the record's own
     const ready = () => T.src[0] && T.src[1];
     async function loadList() {
       const C = AC(); if (!C) return; const base = { id: "groove", name: "Built-in groove (100 bpm)", buf: await groove(C.sampleRate), bpm: BPM0 };
       let more = []; try { more = (opts.sources ? await opts.sources() : []) || []; } catch (e) {}
-      T.list = [base].concat(more.filter(s => s && s.buf));
+      T.list = [base].concat(more.filter(s => s && s.buf), T.imports);
       for (let i = 0; i < 2; i++) if (!T.src[i] || !T.list.some(s => s.id === T.src[i].s.id)) T.src[i] = { s: T.list[0], data: mono(T.list[0].buf), sr: T.list[0].buf.sampleRate };
       host.querySelectorAll(".satt-src").forEach((sel, i) => { sel.innerHTML = T.list.map(s => `<option value="${esc(s.id)}"${T.src[i].s.id === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join(""); });
     }
@@ -212,9 +215,39 @@ window.SATT = (() => {
       const buf = C.createBuffer(2, n, C.sampleRate); let o = 0; R[0].forEach((x, i) => { buf.getChannelData(0).set(x, o); buf.getChannelData(1).set(R[1][i], o); o += x.length; });
       if (opts.onRecorded) opts.onRecorded(buf);
     }
+    // ---- import an audio file onto deck A, deck B or both ----
+    function pick(which) { T.target = which; const f = $(".satt-file"); if (f) { f.value = ""; f.click(); } }
+    async function importFile(file, which) {
+      const C = AC(); if (!C || !file) return;
+      const where = which.length > 1 ? "both decks" : "deck " + D(which[0]);
+      say(`Loading “${file.name}” onto ${where}…`);
+      let buf; try { const ab = await file.arrayBuffer(); buf = await new Promise((ok, no) => { const p = C.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); }); }
+      catch (e) { say(`“${file.name}” couldn't be read as audio. Try an MP3, WAV, M4A or AIFF file.`); return; }
+      const base = file.name.replace(/\.[^.]+$/, ""), old = T.imports.find(x => x.file === file.name && x.buf.length === buf.length);
+      if (old) { which.forEach(i => { setSrc(i, old.id); const s = $(`#${ID("s", i)}`); if (s) s.value = old.id; }); status(); say(`“${base}” is on ${where}.`); return; }
+      const bpm = estBpm(buf), rec = { file: file.name, id: "imp" + (T.imports.length + 1) + "-" + Date.now().toString(36), name: base + (bpm ? ` (≈${Math.round(bpm)} bpm)` : ""), buf, bpm: bpm || 0 };
+      T.imports.push(rec); await loadList();
+      which.forEach(i => { setSrc(i, rec.id); const s = $(`#${ID("s", i)}`); if (s) s.value = rec.id; });
+      status(); say(`“${base}” is on ${where}` + (bpm ? `. Its tempo is about ${Math.round(bpm)} bpm.` : "."));
+    }
+    // tempo from the audio: onset strength at 100 frames a second (smoothed), autocorrelated at 1–4 beats for 40–240 bpm with a preference around 120, folded into 80–160
+    function estBpm(b) {
+      const d = mono(b), sr = b.sampleRate, hop = Math.round(sr / 100), n = Math.floor(Math.min(d.length, sr * 90) / hop); if (n < 400) return 0;
+      const e = new Float32Array(n); for (let k = 0; k < n; k++) { let s = 0; for (let j = k * hop, m = j + hop; j < m; j++) s += d[j] * d[j]; e[k] = Math.log(1e-6 + s); }
+      const r = new Float32Array(n); for (let k = 1; k < n; k++) r[k] = Math.max(0, e[k] - e[k - 1]);
+      const f = new Float32Array(n), w = [.25, .5, 1, .5, .25]; let mean = 0;
+      for (let k = 0; k < n; k++) { let s = 0; for (let q = -2; q <= 2; q++) { const x = k + q; if (x >= 0 && x < n) s += w[q + 2] * r[x]; } f[k] = s; mean += s; } mean /= n; for (let k = 0; k < n; k++) f[k] -= mean;
+      const ac = L => { let s = 0; for (let k = L; k < n; k++) s += f[k] * f[k - L]; return s / (n - L); };
+      const sc = []; let best = -Infinity, bl = 0;
+      for (let L = 25; L <= 150; L++) { let s = 0, c = 0; for (let m = 1; m <= 4; m++) if (m * L < n / 2) { s += ac(m * L); c++; } s = c ? s / c : 0;
+        s *= Math.exp(-.5 * Math.pow(Math.log2(6000 / L / 120), 2)); sc[L] = s; if (s > best) { best = s; bl = L; } }
+      if (!bl || best <= 0) return 0;
+      let L = bl; if (sc[bl - 1] != null && sc[bl + 1] != null) { const a = sc[bl - 1], c = sc[bl + 1], den = a - 2 * best + c; if (den < 0) L = bl + .5 * (a - c) / den; }
+      let bpm = 6000 / L; while (bpm < 80) bpm *= 2; while (bpm > 160) bpm /= 2; return Math.round(bpm * 10) / 10;
+    }
     const D = i => "AB"[i], ID = (k, i) => `${T.id}${k}${i}`;
     const deck = i => `<div class="satt-deck" data-i="${i}" role="group" aria-labelledby="${ID("n", i)}">
-      <div class="satt-top"><p class="satt-name" id="${ID("n", i)}"><span class="sr">Deck </span>${D(i)}</p><label class="sr" for="${ID("s", i)}">Deck ${D(i)} record</label><select class="satt-src" id="${ID("s", i)}" data-i="${i}"><option>Built-in groove (100 bpm)</option></select></div>
+      <div class="satt-top"><p class="satt-name" id="${ID("n", i)}"><span class="sr">Deck </span>${D(i)}</p><label class="sr" for="${ID("s", i)}">Deck ${D(i)} record</label><select class="satt-src" id="${ID("s", i)}" data-i="${i}"><option>Built-in groove (100 bpm)</option></select><button type="button" class="satt-btn satt-load" data-d="load,${i}" aria-label="Import an audio file onto deck ${D(i)}" title="Import an audio file onto deck ${D(i)} (or drop one on the deck)"><span aria-hidden="true">⇪ </span>Import</button></div>
       <div class="satt-body"><div class="satt-plat-wrap" aria-hidden="true"><div class="satt-plat" id="${ID("p", i)}" data-i="${i}"><span class="satt-label">${D(i)}</span><span class="satt-mark"></span></div><span class="satt-beat" id="${ID("b", i)}"></span></div>
         <div class="satt-pitch"><span class="satt-pl" aria-hidden="true">Pitch</span><output id="${ID("v", i)}" for="${ID("f", i)}">${fmtF(T.fader[i])}</output><label class="sr" for="${ID("f", i)}">Deck ${D(i)} pitch (speed)</label><input type="range" class="satt-f satt-pf" id="${ID("f", i)}" data-i="${i}" min="-8" max="8" step="0.1" value="${T.fader[i]}">
           <div class="satt-nud"><button type="button" class="satt-btn" data-n="${i},-1" aria-label="Hold to slow deck ${D(i)}">◀</button><button type="button" class="satt-btn" data-n="${i},1" aria-label="Hold to push deck ${D(i)}">▶</button></div>
@@ -232,7 +265,7 @@ window.SATT = (() => {
         <div class="satt-xf"><label class="sr" for="${T.id}xf">Crossfader</label><div class="satt-xrow"><b aria-hidden="true">A</b><input type="range" class="satt-h" id="${T.id}xf" data-xf min="-1" max="1" step="0.01" value="0" aria-valuetext="center"><b aria-hidden="true">B</b></div>
           <div class="satt-mrow"><button type="button" class="satt-btn" data-a="cut" aria-pressed="false" aria-label="Scratch curve for the crossfader">Scratch</button><button type="button" class="satt-btn" data-a="xc" aria-label="Center the crossfader">Center</button>${knob("m", "Master volume", "Master", 0, 1, .01, T.master)}</div></div></div>
       ${deck(1)}</div>
-      <div class="satt-bar"><button type="button" class="satt-btn primary satt-play" data-a="play"><span aria-hidden="true">▶ </span>Play both</button><button type="button" class="satt-btn" data-a="new">New challenge</button>${opts.record ? '<button type="button" class="satt-btn satt-rec" data-a="rec" aria-pressed="false"><span aria-hidden="true">● </span>Record to a new audio track</button>' : ""}</div>
+      <div class="satt-bar"><button type="button" class="satt-btn primary satt-play" data-a="play"><span aria-hidden="true">▶ </span>Play both</button><button type="button" class="satt-btn" data-a="new">New challenge</button><button type="button" class="satt-btn" data-a="both" title="Import an audio file onto both decks (or drop one between them)"><span aria-hidden="true">⇪ </span>Import to both decks</button><input type="file" class="satt-file" accept="audio/*,.mp3,.wav,.m4a,.aif,.aiff,.flac,.ogg" hidden tabindex="-1" aria-hidden="true">${opts.record ? '<button type="button" class="satt-btn satt-rec" data-a="rec" aria-pressed="false"><span aria-hidden="true">● </span>Record to a new audio track</button>' : ""}</div>
       <p class="satt-stat"></p><p class="satt-live" role="status" aria-live="polite"></p></div>`;
     // knobs: drag up or down, arrow keys / Page Up / Page Down / Home / End, double-click to reset
     function setKnob(el, v) {
@@ -254,13 +287,15 @@ window.SATT = (() => {
         else if (a === "rev") { T.rev[i] = !T.rev[i]; b.setAttribute("aria-pressed", String(T.rev[i])); status(); }
         else if (a === "sync") syncTo(i);
         else if (a === "zero") setFader(i, 0);
+        else if (a === "load") pick([i]);
         return; }
       const a = b.dataset.a;
       if (a === "play") { onUp(); if (on()) { T.run = [false, false]; status(); } else start(); }
       else if (a === "new") challenge();
       else if (a === "cut") { T.cut = !T.cut; b.setAttribute("aria-pressed", String(T.cut)); mix(); }
       else if (a === "xc") { T.xf = 0; const x = $(`#${T.id}xf`); x.value = 0; x.setAttribute("aria-valuetext", "center"); mix(); }
-      else if (a === "rec") recToggle(); };
+      else if (a === "rec") recToggle();
+      else if (a === "both") pick([0, 1]); };
     const nudge = (b, down) => { const [i, d] = b.dataset.n.split(",").map(Number); T.nudge[i] = down ? d * .04 : 0; };
     const onDown = async e => {
       const kn = e.target.closest(".satt-knob"); if (kn) { e.preventDefault(); try { kn.setPointerCapture(e.pointerId); } catch (x) {} kn.focus(); T.kn = { el: kn, y: e.clientY, v: +kn.getAttribute("aria-valuenow") }; return; }
@@ -288,7 +323,13 @@ window.SATT = (() => {
       else if (t.dataset.vol != null) { const i = +t.dataset.vol; T.vol[i] = +t.value; t.setAttribute("aria-valuetext", Math.round(T.vol[i] * 100) + "%"); mix(); }
       else if (t.dataset.xf != null) { T.xf = +t.value; t.setAttribute("aria-valuetext", Math.abs(T.xf) < .02 ? "center" : `${Math.round(Math.abs(T.xf) * 100)}% toward ${T.xf < 0 ? "A" : "B"}`); mix(); }
       else if (t.dataset.master != null) { T.master = +t.value; t.setAttribute("aria-valuetext", Math.round(T.master * 100) + "%"); mix(); } };
-    const onChange = e => { const s = e.target.closest(".satt-src"); if (s) setSrc(+s.dataset.i, s.value); const r = e.target.closest(".satt-sel"); if (r) setRange(+r.dataset.i, +r.value); };
+    const onChange = e => { if (e.target.classList.contains("satt-file")) { const f = e.target.files && e.target.files[0]; if (f) importFile(f, T.target); return; } const s = e.target.closest(".satt-src"); if (s) setSrc(+s.dataset.i, s.value); const r = e.target.closest(".satt-sel"); if (r) setRange(+r.dataset.i, +r.value); };
+    const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+    const dropMark = e => { const dk = e.target.closest && e.target.closest(".satt-deck"), root = $(".satt"); host.querySelectorAll(".satt-deck.drop").forEach(x => x !== dk && x.classList.remove("drop")); if (dk) dk.classList.add("drop"); if (root) root.classList.toggle("dropall", !dk); };
+    const dropClear = () => { host.querySelectorAll(".satt-deck.drop").forEach(x => x.classList.remove("drop")); const r = $(".satt"); if (r) r.classList.remove("dropall"); };
+    host.addEventListener("dragover", e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; dropMark(e); });
+    host.addEventListener("dragleave", e => { if (!host.contains(e.relatedTarget)) dropClear(); });
+    host.addEventListener("drop", e => { if (!hasFiles(e)) return; e.preventDefault(); const dk = e.target.closest(".satt-deck"); dropClear(); const f = [...e.dataTransfer.files].find(x => /^audio\//.test(x.type) || /\.(mp3|wav|m4a|aiff?|flac|ogg|aac)$/i.test(x.name)); if (f) importFile(f, dk ? [+dk.dataset.i] : [0, 1]); else say("That isn't an audio file."); });
     host.addEventListener("dblclick", e => { const kn = e.target.closest(".satt-knob"); if (kn) setKnob(kn, +kn.dataset.def); });
     host.addEventListener("click", onClick); host.addEventListener("pointerdown", onDown); host.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onUp); window.addEventListener("blur", onUp);

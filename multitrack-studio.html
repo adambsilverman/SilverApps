@@ -305,7 +305,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <iframe id="vtFrame" title="Vocal Tuner"></iframe>
     </section>
     <section class="dmwrap" id="tt" aria-labelledby="ttH" hidden>
-      <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="ttH">Turntables</h2><span class="note">Match the decks' speed and beats, scratch by dragging a platter, shape the sound with the mixer's EQ, filters, faders and crossfader, then press <b>Record to a new audio track</b>: the project plays along from the playhead, and your take lands there. Each deck can play the built-in groove, a loop sent from the Groove Maker, or one of the project's audio tracks.</span><button class="tbtn sm" id="ttClose" type="button" style="margin-left:auto">Close ✕</button></div>
+      <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="ttH">Turntables</h2><span class="note">Match the decks' speed and beats, scratch by dragging a platter, shape the sound with the mixer's EQ, filters, faders and crossfader, then press <b>Record to a new audio track</b>: the project plays along from the playhead, and your take lands there. Each deck can play the built-in groove, a loop sent from the Groove Maker, one of the project's audio tracks, or an audio file you import (<b>Import</b> on a deck, <b>Import to both decks</b>, or drop a file on a deck).</span><button class="tbtn sm" id="ttClose" type="button" style="margin-left:auto">Close ✕</button></div>
       <div id="ttHost"></div>
     </section>
     <section class="dmwrap gmwrap" id="gm" aria-labelledby="gmH" hidden>
@@ -385,7 +385,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   </section>
 </main>
 
-<script src="assets/turntables.js?v=f21ca586"></script>
+<script src="assets/turntables.js?v=709798b5"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -523,9 +523,19 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       set = p => { l.frequency.value = p.rate; lg.gain.value = p.depth / 100 * 900; fb.gain.value = p.fb / 100 * .8; mix(p.mix); }; }
     if (f.k === "vibrato") { const d = C.createDelay(.05), l = lfo(5), lg = C.createGain(); d.delayTime.value = .005; l.connect(lg); lg.connect(d.delayTime); inp.connect(d); d.connect(wet); full();
       set = p => { l.frequency.value = p.rate; lg.gain.value = p.depth / 100 * .0018; }; }
-    if (f.k === "tremolo") { const a = C.createGain(), l = lfo(6), lg = C.createGain(); l.connect(lg); lg.connect(a.gain); inp.connect(a); a.connect(wet); full();
+    if (f.k === "tremolo" && f.p.st === "stereo") {   // stereo (auto-pan): the left and right levels swing in opposite directions, so the sound moves side to side
+      const up = C.createGain(); up.channelCount = 2; up.channelCountMode = "explicit"; up.channelInterpretation = "speakers";   // a mono source feeds both sides
+      const sp = C.createChannelSplitter(2), mg = C.createChannelMerger(2), aL = C.createGain(), aR = C.createGain(), l = lfo(6), lL = C.createGain(), lR = C.createGain();
+      inp.connect(up); up.connect(sp); sp.connect(aL, 0); sp.connect(aR, 1); l.connect(lL); l.connect(lR); lL.connect(aL.gain); lR.connect(aR.gain); aL.connect(mg, 0, 0); aR.connect(mg, 0, 1); mg.connect(wet); full();
+      set = p => { l.frequency.value = p.rate; aL.gain.value = aR.gain.value = 1 - p.depth / 200; lL.gain.value = p.depth / 200; lR.gain.value = -p.depth / 200; }; }
+    else if (f.k === "tremolo") { const a = C.createGain(), l = lfo(6), lg = C.createGain(); l.connect(lg); lg.connect(a.gain); inp.connect(a); a.connect(wet); full();
       set = p => { l.frequency.value = p.rate; a.gain.value = 1 - p.depth / 200; lg.gain.value = p.depth / 200; }; }
-    if (f.k === "delay") { const d = C.createDelay(4), fb = C.createGain(), tn = C.createBiquadFilter(); tn.type = "lowpass"; tn.frequency.value = 5000; inp.connect(d); d.connect(tn); tn.connect(fb); fb.connect(d); tn.connect(wet);
+    if (f.k === "delay" && f.p.st === "stereo") {   // stereo (ping-pong): echoes alternate left, right, left…
+      const dn = C.createGain(); dn.channelCount = 1; dn.channelCountMode = "explicit"; dn.channelInterpretation = "speakers";   // both sides of the input feed the first echo
+      const dL = C.createDelay(4), dR = C.createDelay(4), tn = C.createBiquadFilter(), fA = C.createGain(), fB = C.createGain(), mg = C.createChannelMerger(2); tn.type = "lowpass"; tn.frequency.value = 5000;
+      inp.connect(dn); dn.connect(dL); dL.connect(tn); tn.connect(mg, 0, 0); tn.connect(fA); fA.connect(dR); dR.connect(mg, 0, 1); dR.connect(fB); fB.connect(dL); mg.connect(wet);
+      set = p => { dL.delayTime.value = dR.delayTime.value = syncMs(p) / 1000; fA.gain.value = fB.gain.value = p.fb / 100; mix(p.mix); }; }
+    else if (f.k === "delay") { const d = C.createDelay(4), fb = C.createGain(), tn = C.createBiquadFilter(); tn.type = "lowpass"; tn.frequency.value = 5000; inp.connect(d); d.connect(tn); tn.connect(fb); fb.connect(d); tn.connect(wet);
       set = p => { d.delayTime.value = syncMs(p) / 1000; fb.gain.value = p.fb / 100; mix(p.mix); }; }
     if (f.k === "reverb") { let cv = null, ir = "";
       set = p => { const key = p.size + ":" + p.tone; if (key !== ir) { ir = key; const old = cv; cv = C.createConvolver(); cv.buffer = impulse(C, p.size, p.tone); inp.connect(cv); cv.connect(wet); if (old) { inp.disconnect(old); setTimeout(() => old.disconnect(), 50); } } mix(p.mix); }; }
@@ -1299,6 +1309,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     $("fxRack").innerHTML = tr.fx.map((f, i) => { const [l, ps] = FXD[f.k]; return `<div class="fxu ${f.on ? "on" : "off"}" data-fi="${i}" role="group" aria-label="${l}">
       <div class="fxh"><button class="tbtn" data-fa="on" aria-pressed="${f.on}" aria-label="${l} on" title="On/off">⏻</button><b>${l}</b><button class="tbtn" data-fa="l" aria-label="Move ${l} earlier"${i ? "" : " disabled"}>◀</button><button class="tbtn" data-fa="r" aria-label="Move ${l} later"${i < tr.fx.length - 1 ? "" : " disabled"}>▶</button><button class="tbtn" data-fa="x" aria-label="Remove ${l}">✕</button></div>
       ${f.k === "delay" ? `<label class="fxs"><span>Sync</span><select data-fsync aria-label="${l} tempo sync">${SYNC.map(([v, n]) => `<option value="${v}"${(f.p.sync || "off") === v ? " selected" : ""}>${n}</option>`).join("")}</select><span></span></label>` : ""}
+      ${f.k === "delay" || f.k === "tremolo" ? `<label class="fxs"><span>Output</span><select data-fst aria-label="${l} mono or stereo" title="${f.k === "delay" ? "Stereo: echoes bounce left and right (ping-pong)" : "Stereo: the sound swings left and right (auto-pan)"}"><option value="mono"${f.p.st === "stereo" ? "" : " selected"}>Mono</option><option value="stereo"${f.p.st === "stereo" ? " selected" : ""} title="${f.k === "delay" ? "Ping-pong: echoes bounce left and right" : "Auto-pan: the sound swings left and right"}">Stereo</option></select><span></span></label>` : ""}
       ${ps.map(x => { const synced = f.k === "delay" && x[0] === "time" && f.p.sync && f.p.sync !== "off";
         return `<label class="fxs"><span>${x[1]}</span><input type="range" data-fp="${x[0]}" min="${x[2]}" max="${x[3]}" step="${x[4]}" value="${synced ? Math.min(x[3], Math.round(syncMs(f.p))) : f.p[x[0]]}" aria-label="${l} ${x[1]}"${synced ? " disabled" : ""}><output>${synced ? Math.round(syncMs(f.p)) + " ms" : fxFmt(x, f.p[x[0]])}</output></label>`; }).join("")}</div>`; }).join("");
   }
@@ -1339,6 +1350,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   $("fxRack").addEventListener("click", e => { const b = e.target.closest("[data-fa]"); if (!b || !FX.tr) return; const i = +b.closest("[data-fi]").dataset.fi, L = FX.tr.fx, a = b.dataset.fa;
     if (a === "on") L[i].on = !L[i].on; if (a === "x") L.splice(i, 1); if (a === "l" && i) L.splice(i - 1, 0, L.splice(i, 1)[0]); if (a === "r" && i < L.length - 1) L.splice(i + 1, 0, L.splice(i, 1)[0]);
     fxShape(); const nb = document.querySelector(`#fxRack [data-fi="${Math.min(a === "l" ? i - 1 : a === "r" ? i + 1 : i, L.length - 1)}"] [data-fa="${a === "x" ? "on" : a}"]`); if (nb && !nb.disabled) nb.focus(); });
+  $("fxRack").addEventListener("change", e => { if (!e.target.matches("[data-fst]") || !FX.tr) return; const f = FX.tr.fx[+e.target.closest("[data-fi]").dataset.fi]; f.p.st = e.target.value; fxShape(); status(`${FXD[f.k][0]}: ${f.p.st === "stereo" ? (f.k === "delay" ? "stereo, echoes bounce left and right" : "stereo, the sound swings left and right") : "mono"}.`); const s = $("fxRack").querySelector(`[data-fi="${FX.tr.fx.indexOf(f)}"] [data-fst]`); if (s) s.focus(); });
   $("fxRack").addEventListener("change", e => { if (!e.target.matches("[data-fsync]") || !FX.tr) return; const i = +e.target.closest("[data-fi]").dataset.fi, f = FX.tr.fx[i]; f.p.sync = e.target.value; if (f.p.sync === "off") f.p.time = Math.round(Math.min(1500, syncMs(Object.assign({}, f.p, { sync: "1/8." })))); fxRetime(); fxDraw(); const sel = document.querySelector(`#fxRack [data-fi="${i}"] [data-fsync]`); if (sel) sel.focus(); });
   $("fxRack").addEventListener("input", e => { const k = e.target.dataset.fp; if (!k || !FX.tr) return; const f = FX.tr.fx[+e.target.closest("[data-fi]").dataset.fi], x = FXD[f.k][1].find(y => y[0] === k); f.p[k] = +e.target.value; e.target.nextElementSibling.textContent = fxFmt(x, f.p[k]);
     GRPS.forEach(g => g.inst.forEach(([ff, n]) => { if (ff === f) n.set(f.p); })); });

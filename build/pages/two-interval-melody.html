@@ -42,6 +42,30 @@
 .tim .kbd .last{background:#cfe0f5}.tim .kbd .bk.last{background:#1d4f91}
 .tim .kbd .bad{background:#f6c9cc}.tim .kbd .bk.bad{background:#a3141f}
 .tim .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* compact composing panel: tools, staff, keyboard and buttons sit together with no text between them */
+.tim .compose{padding:10px 12px}
+.tim .compose .now{margin:0}
+.tim .compose .msg{margin:2px 0 6px;min-height:1.4em}
+.tim .tools{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.tim .tg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tim .tg .lab{margin:0 4px 0 0}
+.tim .tg .chips{gap:4px}
+.tim .compose .chip{font-size:14px;min-width:38px;min-height:38px;padding:3px 8px;border-radius:8px;gap:4px}
+.tim .compose .chip .g{font-size:24px}
+.tim .compose .chip.dur{min-width:40px;padding:0 6px}
+.tim .compose .score{margin-top:6px;padding:2px}
+.tim .compose .kbd-wrap{margin-top:4px}
+.tim .compose .kbd{height:112px}
+.tim .compose .acts{margin-top:6px;gap:6px}
+.tim .compose .btn{min-height:38px;padding:6px 12px;font-size:13px}
+.tim .acts .gap{flex:1}
+.tim .acts select{padding:5px 6px;font-size:15px}
+@media (max-width:560px){.tim .compose .chip{min-width:36px;min-height:36px;padding:2px 6px}.tim .tools{gap:4px 10px}.tim .acts .gap{display:none}}
+.tim textarea#mDesc{width:100%;box-sizing:border-box;font:16px/1.45 var(--fi-serif);padding:8px 10px;border:1.5px solid var(--fi-line);border-radius:var(--fi-r-sm,8px);background:var(--fi-paper,#fff);color:var(--fi-ink);resize:vertical;margin-top:6px}
+.tim .cnt{margin:2px 0 0;font:13px var(--fi-ui);color:#5a4f46;text-align:right}
+.tim details.how{margin:0 0 8px;font:15px/1.45 var(--fi-serif)}
+.tim details.how summary{cursor:pointer;font:700 14px var(--fi-ui);color:var(--fi-red-dk)}
+.tim details.how p{margin:6px 0 0}
 </style>
 <main id="main" class="tim">
 <h1>Two-Interval <span>Melody</span></h1>
@@ -59,30 +83,27 @@
 <p id="mSetMsg" class="now" role="status" aria-live="polite"></p>
 
 <h2>2. Write the melody</h2>
-<div class="panel">
+<details class="how"><summary>How to write it</summary><p>Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the accidental you chose: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. <b>Respell</b> changes the red note to another name for the same key (like C♯ ↔ D♭). A note longer than the space left in the bar is tied over the bar line for you. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p></details>
+<div class="panel compose">
   <p class="now" id="mNow" aria-live="polite"></p>
-  <div class="lab" id="mDurLab">Note value</div>
-  <div class="chips" id="mDurs" role="group" aria-labelledby="mDurLab"></div>
-  <div class="row"><button type="button" class="chip" id="mRest" aria-pressed="false">Rest instead of a note</button></div>
-  <div class="lab" id="mIvLab">Interval to the next note</div>
-  <div class="chips" id="mIvs" role="group" aria-labelledby="mIvLab"></div>
-  <div class="lab" id="mAccLab">Accidental</div>
-  <div class="chips" id="mAccs" role="group" aria-labelledby="mAccLab"></div>
-  <p class="now">Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the accidental you chose: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. <b>Respell</b> changes the red note to another name for the same key (like C♯ ↔ D♭). A note longer than the space left in the bar is tied over the bar line for you. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p>
-  <div class="row">
-    <label class="f">Letter<select id="mLet"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>A</option><option>B</option></select></label>
-    <label class="f">Octave<select id="mOct"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
-    <button type="button" class="btn" id="mPlace">Place note</button>
+  <p class="msg" id="mMsg" role="status" aria-live="assertive"></p>
+  <div class="tools">
+    <div class="tg"><span class="lab" id="mDurLab">Value</span><div class="chips" id="mDurs" role="group" aria-labelledby="mDurLab"></div><button type="button" class="chip" id="mRest" aria-pressed="false">Rest</button></div>
+    <div class="tg"><span class="lab" id="mIvLab">Interval</span><div class="chips" id="mIvs" role="group" aria-labelledby="mIvLab"></div></div>
+    <div class="tg"><span class="lab" id="mAccLab">Accidental</span><div class="chips" id="mAccs" role="group" aria-labelledby="mAccLab"></div></div>
+  </div>
+  <div class="score" id="mScore" role="img" aria-label="Your melody in notation"></div>
+  <div class="kbd-wrap"><div class="kbd" id="mKbd" role="group" aria-label="Keyboard: play a key to place a note"></div></div>
+  <div class="row acts">
+    <button type="button" class="btn primary" id="mPlay">▶ Play</button>
+    <button type="button" class="btn" id="mUndo">Undo</button>
     <button type="button" class="btn" id="mUp" aria-label="Move the red note up a step">▲</button>
     <button type="button" class="btn" id="mDown" aria-label="Move the red note down a step">▼</button>
     <button type="button" class="btn" id="mResp">Respell</button>
-  </div>
-  <div class="kbd-wrap"><div class="kbd" id="mKbd" role="group" aria-label="Keyboard: play a key to place a note"></div></div>
-  <div class="score" id="mScore" role="img" aria-label="Your melody in notation"></div>
-  <p class="msg" id="mMsg" role="status" aria-live="assertive"></p>
-  <div class="row">
-    <button type="button" class="btn primary" id="mPlay">▶ Play</button>
-    <button type="button" class="btn" id="mUndo">Undo</button>
+    <span class="gap"></span>
+    <label class="f inl"><span class="sr">Letter</span><select id="mLet" aria-label="Letter"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>A</option><option>B</option></select></label>
+    <label class="f inl"><span class="sr">Octave</span><select id="mOct" aria-label="Octave"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+    <button type="button" class="btn" id="mPlace">Place note</button>
     <button type="button" class="btn" id="mClear">Start over</button>
   </div>
 </div>
@@ -90,8 +111,12 @@
 <h2>3. Check it</h2>
 <div class="panel"><ul class="check" id="mCheck"></ul></div>
 
-<h2>4. Export</h2>
+<h2>4. Describe and export</h2>
 <div class="panel">
+  <label class="f" for="mDesc">Describe your melody</label>
+  <p class="now" id="mDescHelp">Which two intervals did you choose, and why? How do the rhythm and changes of direction shape it? Your description is printed under the notation in the JPG, so it stays with your submission.</p>
+  <textarea id="mDesc" rows="4" maxlength="1500" aria-describedby="mDescHelp" placeholder="Write a few sentences about your melody…"></textarea>
+  <p class="cnt" id="mDescN" aria-live="off"></p>
   <div class="row"><label class="f">Format<select id="mFmt"><option value="wav">WAV</option><option value="mp3">MP3</option></select></label>
   <button type="button" class="btn primary" id="mExport">Download audio</button>
   <button type="button" class="btn" id="mJpg">Download notation (JPG)</button></div>
@@ -127,6 +152,10 @@
   const S = { meter: "4/4", clef: "treble", i1: 0, i2: 3, inst: "piano", bpm: 84, notes: [], dur: "q", rest: false, iv: 0, acc: 0, pending: null };
   try { const o = JSON.parse(localStorage.getItem("silverapps-tim") || "null"); if (o && Array.isArray(o.notes)) Object.assign(S, o, { pending: null }); } catch (e) {}
   const save = () => { try { localStorage.setItem("silverapps-tim", JSON.stringify(Object.assign({}, S, { pending: null }))); } catch (e) {} };
+  // the student's description: kept with the melody (saved in this browser) and printed under the notation in the JPG
+  const descN = () => { const n = (S.desc || "").length; $("mDescN").textContent = n ? `${n} / 1500 characters` : ""; };
+  $("mDesc").value = S.desc || ""; descN();
+  $("mDesc").addEventListener("input", () => { S.desc = $("mDesc").value; descN(); save(); });
   const barLen = () => S.meter === "4/4" ? 16 : 24, total = () => 4 * barLen();
   const used = () => S.notes.reduce((t, n) => t + DUR.find(d => d[0] === n.d)[2], 0);
   const lastPitch = () => { for (let i = S.notes.length - 1; i >= 0; i--) if (S.notes[i].p) return S.notes[i].p; return null; };
@@ -161,7 +190,7 @@
 
   // ---------- palettes ----------
   function palettes() {
-    $("mDurs").innerHTML = DUR.map(([k, n, , g]) => `<button type="button" class="chip" data-dur="${k}" aria-pressed="${S.dur === k}"><span class="g" aria-hidden="true">${g}</span> ${n}</button>`).join("");
+    $("mDurs").innerHTML = DUR.map(([k, n, , g]) => `<button type="button" class="chip dur" data-dur="${k}" aria-pressed="${S.dur === k}" aria-label="${n}" title="${n}"><span class="g" aria-hidden="true">${g}</span></button>`).join("");
     $("mRest").setAttribute("aria-pressed", S.rest);
     $("mIvs").innerHTML = chosen().map((v, i) => `<button type="button" class="chip" data-iv="${i}" aria-pressed="${S.iv === i}"${lastPitch() ? "" : " disabled"}>${v[0]} (${v[1]})</button>`).join("");
     $("mAccs").innerHTML = [["-2", "𝄫", "double flat"], ["-1", "♭", "flat"], ["0", "♮", "natural (no accidental)"], ["1", "♯", "sharp"], ["2", "𝄪", "double sharp"]].map(([a, g, n]) => `<button type="button" class="chip" data-acc="${a}" aria-pressed="${S.acc === +a}" aria-label="${n}"><span class="g" aria-hidden="true">${g}</span></button>`).join("");
@@ -245,7 +274,7 @@
   function drawScore(target, rowsOf) {   // target/rowsOf: draw a copy elsewhere (the image export), four bars on one line
     const box = target || $("mScore"), VF = window.Vex && Vex.Flow; if (!VF) { box.textContent = "Notation is loading…"; return; }
     box.innerHTML = "";
-    const B = barLen(), cw = box.clientWidth, perRow = rowsOf ? rowsOf : cw < 560 ? 1 : cw < 820 ? 2 : 4, W = perRow === 1 ? 420 : perRow === 2 ? 760 : 1100, rowH = perRow === 1 ? 160 : 190, rows = 4 / perRow;
+    const B = barLen(), cw = box.clientWidth, perRow = rowsOf ? rowsOf : cw < 820 ? 2 : 4, W = perRow === 1 ? 420 : perRow === 2 ? (cw < 560 ? 620 : 760) : 1100, rowH = perRow === 1 ? 160 : cw < 560 ? 170 : 190, rows = 4 / perRow;
     const r = new VF.Renderer(box, VF.Renderer.Backends.SVG); r.resize(W, rows * rowH + 10); const cx = r.getContext();
     const svg = box.querySelector("svg"); svg.setAttribute("viewBox", `0 0 ${W} ${rows * rowH + 10}`); svg.removeAttribute("width"); svg.removeAttribute("height"); svg.style.width = "100%"; svg.style.height = "auto"; svg.setAttribute("aria-hidden", "true");
     const all = S.notes.map(n => Object.assign({}, n)); if (S.pending && !target) all.push(Object.assign({ bad: true }, S.pending));
@@ -377,10 +406,17 @@
       const g = document.createElementNS(NS, "g"); [...svg.attributes].forEach(at => { if (!/^(width|height|viewBox|style|aria-hidden|xmlns)/.test(at.name)) g.setAttribute(at.name, at.value); }); g.setAttribute("transform", `translate(0 ${head})`); g.innerHTML = svg.innerHTML; out.appendChild(g);
       const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)], { type: "image/svg+xml" }));
       const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("couldn't draw the image")); im.src = url; });
-      const cv = document.createElement("canvas"); cv.width = Wd * k; cv.height = Ht * k; const c2 = cv.getContext("2d"); c2.fillStyle = "#fff"; c2.fillRect(0, 0, cv.width, cv.height); c2.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      // the description, wrapped to the image's width, under the notation
+      const desc = (S.desc || "").trim(), FONT = "16px Georgia, 'Times New Roman', serif", LH = 23, pad = 16, lines = [];
+      if (desc) { const m = document.createElement("canvas").getContext("2d"); m.font = FONT;
+        desc.split(/\n/).forEach(par => { let ln = ""; par.split(/\s+/).filter(Boolean).forEach(w => { const t = ln ? ln + " " + w : w; if (m.measureText(t).width > Wd - 2 * pad && ln) { lines.push(ln); ln = w; } else ln = t; }); lines.push(ln); }); }
+      const extra = desc ? 18 + 26 + lines.length * LH + pad : 0;
+      const cv = document.createElement("canvas"); cv.width = Wd * k; cv.height = (Ht + extra) * k; const c2 = cv.getContext("2d"); c2.fillStyle = "#fff"; c2.fillRect(0, 0, cv.width, cv.height); c2.drawImage(img, 0, 0, Wd * k, Ht * k); URL.revokeObjectURL(url);
+      if (desc) { c2.save(); c2.scale(k, k); c2.fillStyle = "#d9cfc3"; c2.fillRect(pad, Ht + 8, Wd - 2 * pad, 1.5); c2.fillStyle = "#231d19"; c2.font = "700 15px Helvetica, Arial, sans-serif"; c2.fillText("About this melody", pad, Ht + 36);
+        c2.font = FONT; lines.forEach((ln, i) => c2.fillText(ln, pad, Ht + 36 + 26 + i * LH)); c2.restore(); }
       const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .92)), href = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = href; a.download = "two-interval-melody.jpg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(href), 4000);
-      msg.textContent = "Saved two-interval-melody.jpg.";
+      msg.textContent = desc ? "Saved two-interval-melody.jpg, with your description under the notation." : "Saved two-interval-melody.jpg. (Add a description above and it will be printed under the notation.)";
     } catch (e) { msg.textContent = "Couldn't save the image: " + (e && e.message || e); }
     tmp.remove();
   };
