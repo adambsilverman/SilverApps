@@ -32,7 +32,7 @@ window.FAM = (() => {
       ["Compared with a twelve-tone row, the order of notes in a pitch set…", "matters less: the set is a collection, not a sequence", ["is fixed and can't change", "must always ascend", "must use all twelve notes"], "You can arrange a set's notes freely as melody or harmony."],
       ["Two sets are considered the same set class if…", "one can be transposed or inverted into the other", ["they start on the same note", "they're in the same octave", "they have the same rhythm"], "{0,1,4} and {2,3,6} are both 3-3; so is its inversion {0,3,4}."],
       ["A trichord has…", "three pitch classes", ["three octaves", "three chords", "three beats"], "Tetrachords have four, pentachords five."],
-      ["In Bartók's String Quartet No. 2 (second movement), set 3-3 {0,1,4} often appears as…", "a major 3rd divided by a half step on one side", ["a perfect 5th", "a diminished 7th chord", "a whole-tone scale"], "Later 3-4 {0,1,5}, a perfect 4th with a half step inside, joins it."],
+      ["Set 3-3 {0,1,4} can be heard as…", "a major 3rd divided by a half step on one side", ["a perfect 5th", "a diminished 7th chord", "a whole-tone scale"], "Its relative 3-4 {0,1,5} is a perfect 4th with a half step inside."],
       ["The major and minor triads both belong to set class…", "3-11 {0,3,7}", ["3-3 {0,1,4}", "3-12 {0,4,8}", "3-10 {0,3,6}"], "A minor triad is the inversion of a major triad, so they're one set class."],
       ["The name “3-3” for {0,1,4} means…", "a trichord, number 3 on the standard (Forte) list", ["three notes, each a 3rd apart", "the third inversion", "a chord built on scale degree 3"], "The first number is the size; the second is its place on the list."],
     ],
