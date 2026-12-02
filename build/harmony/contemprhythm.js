@@ -58,36 +58,38 @@ window.FAM = (() => {
   // panned left, upper right; a strip shows one full cycle and lights each note as it sounds.
   const PG_CH = { C: ["C major", 48, [0, 4, 7], ["C", "E", "G"]], Am: ["A minor", 45, [0, 3, 7], ["A", "C", "E"]], Fmaj7: ["F major 7", 41, [0, 4, 7, 11], ["F", "A", "C", "E"]],
     Dm7: ["D minor 7", 50, [0, 3, 7, 10], ["D", "F", "A", "C"]], G7: ["G dominant 7", 43, [0, 4, 7, 10], ["G", "B", "D", "F"]], Em: ["E minor", 52, [0, 3, 7], ["E", "G", "B"]] };
-  const PG = { ch: "C", mode: "tup", up: 3, lo: 2, upL: 4, loL: 3, shape: "updown", bpm: 72, loop: true, playing: false, tos: [] };
+  const PG = { ch: "C", chU: "C", mode: "tup", up: 3, lo: 2, upL: 4, loL: 3, shape: "updown", bpm: 72, loop: true, playing: false, tos: [] };
   const pgGcd = (a, b) => b ? pgGcd(b, a % b) : a, pgLcm = (a, b) => a / pgGcd(a, b) * b;
-  function pgTones(start, count) { const [, root, iv, nm] = PG_CH[PG.ch], out = []; for (let o = 0; out.length < count + 12; o++) iv.forEach((x, i) => out.push([root + 12 * o + x, nm[i] + (Math.floor((root + 12 * o + x) / 12) - 1)])); return out.filter(t => t[0] >= start).slice(0, count); }
+  function pgTones(key, start, count) { const [, root, iv, nm] = PG_CH[key], out = []; for (let o = 0; out.length < count + 12; o++) iv.forEach((x, i) => out.push([root + 12 * o + x, nm[i] + (Math.floor((root + 12 * o + x) / 12) - 1)])); return out.filter(t => t[0] >= start).slice(0, count); }
   function pgPattern(tones, L) { if (PG.shape === "up") return tones.slice(0, L); if (PG.shape === "down") return tones.slice(0, L).reverse();
     const u = tones.slice(0, Math.ceil(L / 2) + 1); return u.concat(u.slice(1, -1).reverse()).slice(0, L); }
-  function pgLines() { const [, root] = PG_CH[PG.ch], lo = pgPattern(pgTones(root, 8), PG.loL), up = pgPattern(pgTones(root + 15, 8), PG.upL);
+  function pgLines() { const [, root] = PG_CH[PG.ch], lo = pgPattern(pgTones(PG.ch, root, 8), PG.loL), up = pgPattern(pgTones(PG.chU, root + 14, 8), PG.upL);
     const n = PG.mode === "tup" ? PG.up : 2, m = PG.mode === "tup" ? PG.lo : 2;
     // one full cycle, counted in units of 1/(n·m) of a beat: each line's pattern repeats every L notes
     const cyc = pgLcm(PG.loL * n, PG.upL * m), beats = cyc / (n * m);
     return { lo, up, n, m, beats }; }
   function pgSay(L) { const rel = PG.mode === "tup" ? `The upper line plays <b>${L.n} notes in the time of ${L.m}</b> in the lower line, so the two line up on every beat.` : `Both lines play <b>steady eighth notes</b>, so they always line up.`;
-    return `${rel} The patterns repeat every <b>${PG.upL}</b> notes (upper) and <b>${PG.loL}</b> notes (lower), so both start their patterns together again only every <b>${+L.beats.toFixed(2)} beat${L.beats === 1 ? "" : "s"}</b>.`; }
+    return `${rel} The patterns repeat every <b>${PG.upL}</b> notes (upper) and <b>${PG.loL}</b> notes (lower), so both start their patterns together again only every <b>${+L.beats.toFixed(2)} beat${L.beats === 1 ? "" : "s"}</b>${L.beats > 4 ? " (the strip shows 4 at a time)" : ""}.`; }
   function pgStrip(L) { const show = Math.min(L.beats, 4), W = 100 / show;
     const row = (line, per, cls) => { const out = []; for (let k = 0; k < show * per; k++) { const t = line[k % line.length]; out.push(`<span class="pgn ${cls}" data-pgk="${cls}${k}" style="left:${k / per * W}%;width:${W / per}%">${t[1].replace(/\d+$/, "")}</span>`); } return out.join(""); };
     const beats = Array.from({ length: Math.floor(show) + 1 }, (_, b) => `<span class="pgb" style="left:${b * W}%"></span>`).join("");
-    return `<div class="pgstrip" aria-hidden="true"><div class="pgrow">${beats}${row(L.up, L.n, "u")}</div><div class="pgrow">${beats}${row(L.lo, L.m, "l")}</div></div>${L.beats > 4 ? `<p class="small" style="margin:0">The strip shows 4 beats at a time; while it plays, the note names change as the patterns move through all ${+L.beats.toFixed(2)} beats of the cycle.</p>` : ""}`; }
-  function pgHtml() { const L = pgLines(), num = (id, v, lo, hi) => `<select id="${id}">${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(x => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+    return `<div class="pgstrip" aria-hidden="true"><div class="pgrow">${beats}${row(L.up, L.n, "u")}</div><div class="pgrow">${beats}${row(L.lo, L.m, "l")}</div></div>`; }
+  function pgHtml() { const L = pgLines(), num = (id, v, lo, hi, lab) => `<select id="${id}" aria-label="${lab}">${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(x => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>`,
+      chs = (id, v, lab) => `<select id="${id}" aria-label="${lab}">${Object.entries(PG_CH).map(([k, c]) => `<option value="${k}" ${k === v ? "selected" : ""}>${c[0]}</option>`).join("")}</select>`;
     return `<div class="toy" id="pg" role="group" aria-labelledby="pgH"><h3 id="pgH" style="margin:0">Try it: a polyrhythm generator</h3>
-      <p class="small" style="margin:0">Two arpeggios on one chord: a lower line, and an upper line a little higher. Choose how their rhythms relate, then press Play.</p>
-      <div class="toy-row"><label><input type="radio" name="pgMode" value="tup" ${PG.mode === "tup" ? "checked" : ""}> Tuplets: upper plays ${num("pgUp", PG.up, 2, 7)} in the time of ${num("pgLo", PG.lo, 2, 7)}</label>
-        <label><input type="radio" name="pgMode" value="even" ${PG.mode === "even" ? "checked" : ""}> Steady eighths in both lines</label></div>
-      <div class="toy-row"><label>Chord <select id="pgCh">${Object.entries(PG_CH).map(([k, c]) => `<option value="${k}" ${k === PG.ch ? "selected" : ""}>${c[0]}</option>`).join("")}</select></label>
-        <label>Shape <select id="pgShape">${[["up", "Up"], ["down", "Down"], ["updown", "Up and down"]].map(([v, l]) => `<option value="${v}" ${v === PG.shape ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        <label>Upper pattern ${num("pgUL", PG.upL, 2, 6)} notes</label><label>Lower pattern ${num("pgLL", PG.loL, 2, 6)} notes</label></div>
-      <div class="toy-row"><label>Tempo (beats per minute) <input type="number" id="pgBpm" min="40" max="140" step="2" value="${PG.bpm}"></label>
+      <p class="small" style="margin:0">Two arpeggios, one a little above the other. Pick a rhythm, then press Play.</p>
+      <fieldset class="pgset"><legend class="small">Rhythm</legend>
+        <label class="pgopt"><input type="radio" name="pgMode" value="tup" ${PG.mode === "tup" ? "checked" : ""}> <b>Tuplets:</b> upper plays ${num("pgUp", PG.up, 2, 7, "Upper line: notes per beat")} in the time of ${num("pgLo", PG.lo, 2, 7, "Lower line: notes per beat")}</label>
+        <label class="pgopt"><input type="radio" name="pgMode" value="even" ${PG.mode === "even" ? "checked" : ""}> <b>Steady eighths</b> in both lines</label></fieldset>
+      <div class="pggrid"><span class="pglab">Upper</span>${chs("pgChU", PG.chU, "Upper chord")}<label>pattern ${num("pgUL", PG.upL, 2, 6, "Upper pattern length")} notes</label>
+        <span class="pglab">Lower</span>${chs("pgCh", PG.ch, "Lower chord")}<label>pattern ${num("pgLL", PG.loL, 2, 6, "Lower pattern length")} notes</label></div>
+      <div class="toy-row"><label>Shape <select id="pgShape">${[["up", "Up"], ["down", "Down"], ["updown", "Up and down"]].map(([v, l]) => `<option value="${v}" ${v === PG.shape ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label>Tempo <input type="number" id="pgBpm" min="40" max="140" step="2" value="${PG.bpm}" aria-label="Tempo in beats per minute" style="width:4.5em"></label>
         <label><input type="checkbox" id="pgLoop" ${PG.loop ? "checked" : ""}> Loop</label>
         <button type="button" id="pgGo" aria-pressed="${PG.playing}">${PG.playing ? "■ Stop" : "▶ Play"}</button></div>
       <div id="pgStrip">${pgStrip(L)}</div>
       <p class="small" id="pgSay" aria-live="polite" style="margin:0">${pgSay(L)}</p>
-      <style>#pg .pgstrip{display:grid;gap:4px}#pg .pgrow{position:relative;height:30px;border-radius:6px;background:var(--field,#f3efe6)}#pg .pgn{position:absolute;top:3px;height:24px;box-sizing:border-box;border:1.5px solid var(--line,#bbb);border-radius:5px;display:grid;place-items:center;font:600 .72rem/1 var(--fi-ui,sans-serif);background:var(--card,#fff);overflow:hidden}#pg .pgn.u{border-color:#0F5E54}#pg .pgn.l{border-color:#3D3938}#pg .pgn.now{background:#B8362F;color:#fff;border-color:#B8362F}#pg .pgb{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink,#222);opacity:.35}</style>
+      <style>#pg{gap:8px}#pg .pgset{border:0;margin:0;padding:0;display:grid;gap:4px}#pg .pgset legend{padding:0;margin-bottom:2px;font-weight:700}#pg .pgopt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#pg .pggrid{display:grid;grid-template-columns:auto auto 1fr;gap:6px 10px;align-items:center}#pg .pglab{font-weight:700}#pg .pgstrip{display:grid;gap:4px}#pg .pgrow{position:relative;height:30px;border-radius:6px;background:var(--field,#f3efe6)}#pg .pgn{position:absolute;top:3px;height:24px;box-sizing:border-box;border:1.5px solid var(--line,#bbb);border-radius:5px;display:grid;place-items:center;font:600 .72rem/1 var(--fi-ui,sans-serif);background:var(--card,#fff);overflow:hidden}#pg .pgn.u{border-color:#0F5E54}#pg .pgn.l{border-color:#3D3938}#pg .pgn.now{background:#B8362F;color:#fff;border-color:#B8362F}#pg .pgb{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink,#222);opacity:.35}</style>
     </div>`; }
   function pgStop(tools) { PG.playing = false; PG.tos.forEach(clearTimeout); PG.tos = []; if (tools && tools.play) tools.play({ ev: [] }); const b = document.getElementById("pgGo"); if (b) { b.textContent = "▶ Play"; b.setAttribute("aria-pressed", "false"); } document.querySelectorAll("#pg .now").forEach(x => x.classList.remove("now")); }
   function pgStart(tools) { if (!tools || !tools.play) return; PG.playing = true; const b = document.getElementById("pgGo"); if (b) { b.textContent = "■ Stop"; b.setAttribute("aria-pressed", "true"); }
@@ -101,7 +103,7 @@ window.FAM = (() => {
     const refresh = () => { const L = pgLines(); box.querySelector("#pgStrip").innerHTML = pgStrip(L); box.querySelector("#pgSay").innerHTML = pgSay(L); if (PG.playing) { PG.tos.forEach(clearTimeout); PG.tos = []; pgStart(tools); } };
     box.addEventListener("change", e => { const t = e.target;
       if (t.name === "pgMode") PG.mode = t.value; else if (t.id === "pgUp") { PG.up = +t.value; PG.mode = "tup"; } else if (t.id === "pgLo") { PG.lo = +t.value; PG.mode = "tup"; }
-      else if (t.id === "pgCh") PG.ch = t.value; else if (t.id === "pgShape") PG.shape = t.value; else if (t.id === "pgUL") PG.upL = +t.value; else if (t.id === "pgLL") PG.loL = +t.value;
+      else if (t.id === "pgCh") PG.ch = t.value; else if (t.id === "pgChU") PG.chU = t.value; else if (t.id === "pgShape") PG.shape = t.value; else if (t.id === "pgUL") PG.upL = +t.value; else if (t.id === "pgLL") PG.loL = +t.value;
       else if (t.id === "pgBpm") PG.bpm = Math.max(40, Math.min(140, +t.value || 72)); else if (t.id === "pgLoop") { PG.loop = t.checked; return; } else return;
       if (PG.mode === "tup" && PG.up === PG.lo) box.querySelector("#pgSay").innerHTML = "Pick two different numbers for a tuplet (equal numbers just play together).";
       box.querySelectorAll('input[name="pgMode"]').forEach(r => { r.checked = r.value === PG.mode; }); refresh(); });
