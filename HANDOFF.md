@@ -894,3 +894,8 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 
 ## z255 — Melody Maker: every key (2026-12-01)
 - MMSETS is generated: the Week 4 set, 15 major keys (C … C♭, label shows the key signature), and for 15 minor tonics (A … A♭) natural, harmonic and melodic minor (melodic = natural 6/7 plus raised 6/7, 9 notes, label "up E, F♯ · down F, E♭"), plus All 12 notes. Spelled by letter (double sharps where needed, e.g. A♯ harmonic minor G𝄪). Ids: major = tonic ("G", "F♯"), natural "Am", harmonic "Amh", melodic "Gmm" (old ids C, G, D, F, Am, Dm, Gmm, w4, chr unchanged). The Notes menu uses optgroups (MMSETS.__groups).
+
+## z256 — Studio meter/tempo map; mixed-meter groove toy; Composition endings (2026-12-01)
+- Multitrack Studio: P.map = [{ bar, ts, bpm }] (bar 1 = P.ts/P.bpm). SEGS() builds segments; barT/bbOf/eachBeat/nextBeat/segT/snapAt/gridAt use them; drum loops count sixteenths through the map (stepT/stepAt); the Melody Maker places notes by quarter-note position (qBar/qT). Ruler and editor mark changes in orange with mapLabel(). Panel: "Changes…" next to Meter (#tm). Timeline items stay in seconds, so changes don't move existing notes. Undo covers P.map.
+- Meter lesson, "Mixed meter" step: groove toy (#mxg, MXG_* in meter.js): up to 8 bars from MXG_M (meter + eighth-note grouping), presets, sounds = drum kit / beatbox / hand percussion / counting voice, constant eighth-note speed, loop, live cells and notation (tools.drawStaff). Own AudioContext.
+- Composition: step 6 "Endings" (F.endings, quiz s6; later steps renumbered 7–8) and introduction–middle–conclusion in "Unity, variety and form".

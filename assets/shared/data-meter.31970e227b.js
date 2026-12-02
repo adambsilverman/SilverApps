@@ -190,6 +190,77 @@ window.FAM = (() => {
       <p class="legend">Beam by beat; never hide the middle of a 4/4 bar; in compound meter beam in threes.</p>`;
   }
 
+  // ===== Mixed-meter groove toy (lesson step "Mixed meter"): build a pattern of bars in different meters, hear it as a groove
+  // (drum kit, Adam's beatbox, hand percussion or Adam's counting voice), see it notated. The eighth note stays constant;
+  // each bar's beats are groups of 2 or 3 eighths, so the groove marks the bar line (kick / cowbell) and every beat (snare / claves).
+  const MXG_M = { "2/4": [2, 2], "3/4": [2, 2, 2], "4/4": [2, 2, 2, 2], "3/8": [3], "6/8": [3, 3], "9/8": [3, 3, 3], "9/8 (2+2+2+3)": [2, 2, 2, 3],
+    "5/8 (3+2)": [3, 2], "5/8 (2+3)": [2, 3], "7/8 (2+2+3)": [2, 2, 3], "7/8 (2+3+2)": [2, 3, 2], "7/8 (3+2+2)": [3, 2, 2] };
+  const MXG_PRE = { ex: ["3/4", "5/8 (3+2)", "2/4", "7/8 (2+2+3)"], shrink: ["4/4", "7/8 (2+2+3)", "3/4", "5/8 (2+3)"], sc: ["3/4", "6/8", "3/4", "6/8"], aksak: ["7/8 (3+2+2)", "7/8 (3+2+2)", "9/8 (2+2+2+3)", "5/8 (2+3)"] };
+  const MXG_PRE_L = [["ex", "The example above (3/4, 5/8, 2/4, 7/8)"], ["shrink", "Shrinking bars (4/4, 7/8, 3/4, 5/8)"], ["sc", "Simple and compound (3/4, 6/8…)"], ["aksak", "Uneven beats (7/8, 7/8, 9/8, 5/8)"]];
+  const MXG_SND = [["drums", "Drum kit"], ["beatbox", "Beatbox"], ["perc", "Hand percussion"], ["count", "Counting voice"]];
+  const MXG = { bars: MXG_PRE.ex.slice(), snd: "drums", speed: 240, loop: true, playing: false, timer: 0, next: 0, i: 0, ev: [], bufs: {}, rr: {}, out: null, tos: [] };
+  const mxgTS = m => m.split(" ")[0];
+  function mxgEvents() { const ev = []; let cell = 0;
+    MXG.bars.forEach((m, b) => { (MXG_M[m] || [2, 2]).forEach((g, bi) => { for (let j = 0; j < g; j++) ev.push({ b, bi, j, g, cell: cell++ }); }); });
+    return ev; }
+  const mxgSyl = (bi, j) => j === 0 ? String(bi + 1) : j === 1 ? "and" : "a";
+  function mxgHtml() {
+    const opt = (sel) => Object.keys(MXG_M).map(m => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("");
+    return `<div class="toy" id="mxg" role="group" aria-labelledby="mxgH"><h3 id="mxgH" style="margin:0">Try it: build a mixed-meter groove</h3>
+      <p class="small" style="margin:0">Choose a meter for each bar, pick a sound and press Play. The eighth note stays the same speed; the groove hits the <b>first beat of every bar</b> hardest and marks <b>each beat</b>, so you hear the groups change.</p>
+      <div class="toy-row" id="mxgBars">${MXG.bars.map((m, i) => `<label>Bar ${i + 1} <select data-mxgbar="${i}" aria-label="Bar ${i + 1} meter">${opt(m)}</select></label>${MXG.bars.length > 1 ? `<button type="button" data-mxgdel="${i}" aria-label="Remove bar ${i + 1}">✕</button>` : ""}`).join("")}${MXG.bars.length < 8 ? `<button type="button" id="mxgAdd">+ Add a bar</button>` : ""}</div>
+      <div class="toy-row"><label>Start from <select id="mxgPre"><option value="">(choose a pattern)</option>${MXG_PRE_L.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
+        <label>Sound <select id="mxgSnd">${MXG_SND.map(([v, l]) => `<option value="${v}" ${v === MXG.snd ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label>Speed (♪ per minute) <input type="number" id="mxgSpd" min="120" max="420" step="10" value="${MXG.speed}"></label>
+        <label><input type="checkbox" id="mxgLoop" ${MXG.loop ? "checked" : ""}> Loop</label>
+        <button type="button" id="mxgGo" aria-pressed="${MXG.playing}">${MXG.playing ? "■ Stop" : "▶ Play"}</button></div>
+      <div id="mxgCells" class="mxgcells" aria-hidden="true">${mxgCells()}</div>
+      <div class="lfig" style="margin:0"><div class="staff" id="mxgStaff"></div></div>
+      <p class="small" id="mxgSay" aria-live="polite" style="margin:0">${mxgSay()}</p>
+      <style>#mxg .mxgcells{display:flex;flex-wrap:wrap;gap:10px}#mxg .mxgbar{display:flex;flex-direction:column;gap:3px}#mxg .mxgbar b{font-size:.85rem}#mxg .mxgrow{display:flex;gap:6px}#mxg .mxgbeat{display:flex;gap:2px}#mxg .mxgc{width:30px;height:30px;border:1.5px solid var(--line,#bbb);border-radius:6px;display:grid;place-items:center;font:600 .8rem/1 var(--fi-ui,sans-serif);background:var(--card,#fff)}#mxg .mxgc.dn{border-color:var(--ink,#222);border-width:2.5px}#mxg .mxgc.bt{background:var(--field,#f3efe6)}#mxg .mxgc.now{background:#B8362F;color:#fff;border-color:#B8362F}</style>
+    </div>`;
+  }
+  function mxgCells() { const ev = mxgEvents(); return MXG.bars.map((m, b) => { const bars = ev.filter(e => e.b === b), beats = [...new Set(bars.map(e => e.bi))];
+    return `<div class="mxgbar"><b>${mxgTS(m)}</b><div class="mxgrow">${beats.map(bi => `<div class="mxgbeat">${bars.filter(e => e.bi === bi).map(e => `<span class="mxgc${e.j === 0 ? (e.bi === 0 ? " dn bt" : " bt") : ""}" data-mxgc="${e.cell}">${e.j === 0 ? e.bi + 1 : e.j === 1 ? "&amp;" : "a"}</span>`).join("")}</div>`).join("")}</div></div>`; }).join(""); }
+  function mxgSay() { return MXG.bars.map((m, i) => `bar ${i + 1}: ${mxgTS(m)} = ${(MXG_M[m] || []).join(" + ")} eighths`).join("; ") + "."; }
+  function mxgSpec() { return rh(mxgTS(MXG.bars[0]), MXG.bars.map((m, i) => { const g = MXG_M[m], n = g.reduce((a, b) => a + b, 0); return Object.assign({ r: Array(n).fill("8").join(" "), groups: g.map(x => x + "/8") }, i ? { time: mxgTS(m) } : {}); }), { bpm: Math.round(MXG.speed / 2) }); }
+  // samples
+  const MXG_FILES = { drums: { dn: ["assets/audio/drums/kick.mp3"], bt: ["assets/audio/drums/snare.mp3"], sub: ["assets/audio/drums/hat.mp3"] },
+    beatbox: { dn: [1, 2, 3, 4].map(i => `assets/audio/beatbox/kick-${i}.wav`), bt: [1, 2, 3, 4].map(i => `assets/audio/beatbox/snare-${i}.wav`), sub: [1, 2, 3, 4, 5].map(i => `assets/audio/beatbox/hihat-${i}.wav`) },
+    perc: { dn: ["assets/audio/drums/cowbell.mp3"], bt: ["assets/audio/drums/claves.mp3"], sub: ["assets/audio/drums/shaker.mp3"] },
+    count: { v: ["1", "2", "3", "4", "and", "a"].map(s => `assets/count-voice-Adam/${s}.wav`) } };
+  const mxgUrls = () => Object.values(MXG_FILES[MXG.snd]).flat();
+  function mxgLoad(C) { return Promise.all(mxgUrls().map(u => MXG.bufs[u] ? 0 : fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((res, rej) => C.decodeAudioData(b, res, rej))).then(x => { MXG.bufs[u] = x; }).catch(() => {}))); }
+  function mxgHit(C, url, t, v) { const b = MXG.bufs[url]; if (!b) return; const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(MXG.out); s.start(t); }
+  const mxgPick = (k, list) => { MXG.rr[k] = ((MXG.rr[k] || 0) + 1) % list.length; return list[MXG.rr[k]]; };
+  function mxgPlayEv(C, e, t) { const F = MXG_FILES[MXG.snd];
+    if (MXG.snd === "count") { mxgHit(C, `assets/count-voice-Adam/${mxgSyl(e.bi, e.j)}.wav`, t, e.j ? .7 : 1); }
+    else { if (e.j === 0 && e.bi === 0) mxgHit(C, mxgPick("dn", F.dn), t, 1); else if (e.j === 0) mxgHit(C, mxgPick("bt", F.bt), t, MXG.snd === "perc" ? .8 : .75);
+      mxgHit(C, mxgPick("sub", F.sub), t, e.j === 0 ? .55 : .32); }
+    const d = Math.max(0, (t - C.currentTime) * 1000); MXG.tos.push(setTimeout(() => { const box = document.getElementById("mxgCells"); if (!box) return; box.querySelectorAll(".now").forEach(x => x.classList.remove("now")); const c = box.querySelector(`[data-mxgc="${e.cell}"]`); if (c) c.classList.add("now"); }, d)); }
+  function mxgStop() { MXG.playing = false; clearInterval(MXG.timer); MXG.timer = 0; MXG.tos.forEach(clearTimeout); MXG.tos = []; const b = document.getElementById("mxgGo"); if (b) { b.textContent = "▶ Play"; b.setAttribute("aria-pressed", "false"); } document.querySelectorAll("#mxgCells .now").forEach(x => x.classList.remove("now")); }
+  let MXG_AC = null; const mxgAC = () => { if (!MXG_AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; MXG_AC = new C(); } if (MXG_AC.state === "suspended") MXG_AC.resume(); return MXG_AC; };
+  function mxgStart(H) { const C = mxgAC(); if (!C) return; MXG.playing = true; const b = document.getElementById("mxgGo"); b.textContent = "■ Stop"; b.setAttribute("aria-pressed", "true");
+    if (!MXG.out) { MXG.out = C.createGain(); MXG.out.gain.value = .9; const cp = C.createDynamicsCompressor(); cp.threshold.value = -10; MXG.out.connect(cp); cp.connect(C.destination); }
+    mxgLoad(C).then(() => { if (!MXG.playing) return; MXG.ev = mxgEvents(); MXG.i = 0; MXG.next = C.currentTime + .08;
+      MXG.timer = setInterval(() => { if (!document.getElementById("mxg")) { mxgStop(); return; } const dt = 60 / MXG.speed;
+        while (MXG.next < C.currentTime + .15) { if (MXG.i >= MXG.ev.length) { if (!MXG.loop) { setTimeout(mxgStop, (MXG.next - C.currentTime) * 1000 + 50); clearInterval(MXG.timer); return; } MXG.ev = mxgEvents(); MXG.i = 0; }
+          mxgPlayEv(C, MXG.ev[MXG.i], MXG.next); MXG.i++; MXG.next += dt; } MXG.tos = MXG.tos.slice(-64); }, 25); }); }
+  function mxgWire(root, H, tools) {
+    const box = root.querySelector("#mxg"); if (!box) return;
+    const redraw = () => { const was = MXG.playing; box.outerHTML = mxgHtml(); mxgWire(root, H, tools); if (was) { MXG.ev = mxgEvents(); MXG.i = Math.min(MXG.i, MXG.ev.length); } };
+    const staff = box.querySelector("#mxgStaff"); if (staff && tools && tools.drawStaff) try { tools.drawStaff(staff, mxgSpec()); } catch (e) {}
+    box.addEventListener("change", e => { const t = e.target;
+      if (t.dataset.mxgbar != null) { const i = +t.dataset.mxgbar; MXG.bars[i] = t.value; redraw(); const f = root.querySelector(`[data-mxgbar="${i}"]`); if (f) f.focus(); return; }
+      if (t.id === "mxgPre" && MXG_PRE[t.value]) { MXG.bars = MXG_PRE[t.value].slice(); redraw(); return; }
+      if (t.id === "mxgSnd") { MXG.snd = t.value; if (MXG.playing) { mxgStop(); mxgStart(H); } return; }
+      if (t.id === "mxgSpd") { MXG.speed = Math.max(120, Math.min(420, +t.value || 240)); return; }
+      if (t.id === "mxgLoop") MXG.loop = t.checked; });
+    box.addEventListener("click", e => { const t = e.target;
+      if (t.id === "mxgGo") { MXG.playing ? mxgStop() : mxgStart(H); return; }
+      if (t.id === "mxgAdd") { MXG.bars.push(MXG.bars[MXG.bars.length - 1]); redraw(); return; }
+      if (t.dataset.mxgdel != null) { MXG.bars.splice(+t.dataset.mxgdel, 1); redraw(); } });
+  }
   const lesson = { steps: [
     { title: "Meter: a quick review", kick: "From Units of Rhythm", render: (H, k, U) => `<p>You met the basics of meter in <a href="note-values-lesson.html#step=6">Understanding Units of Rhythm</a> (steps 6&ndash;11). In short:</p>
       <ul><li><b>Meter</b> groups beats into a repeating pattern of strong and weak, marked off by bar lines: <b>duple</b> (2 beats, strong–weak), <b>triple</b> (3, strong–weak–weak) or <b>quadruple</b> (4, strong–weak–medium–weak).</li>
@@ -203,10 +274,11 @@ window.FAM = (() => {
       <div class="lfigs">${fig(U, rh("5/8", ["8 8 8 8 8"], { groups: ["2/8", "3/8"] }), "5/8 as 2 + 3")}${fig(U, rh("7/8", ["8 8 8 8 8 8 8"], { groups: ["2/8", "2/8", "3/8"] }), "7/8 as 2 + 2 + 3")}${fig(U, rh("8/8", ["8 8 8 8 8 8 8 8"], { groups: ["3/8", "3/8", "2/8"] }), "3 + 3 + 2")}</div>
       <p>The same idea works with quarter-note beats: 5/4 can be felt as 3 + 2 or 2 + 3. The beaming (or, with longer values, the way the notes are grouped) tells the performer which.</p>`
       + MX("moeran-fantasy-quartet.png", 1667, 416, "Oboe melody in 8/8 after a 2/4 pick-up bar, marked Allegro con brio. Handwritten counts above each bar show the eighths grouped 3 + 3 + 2 (1 + + 2 + + 3 +) or 3 + 2 + 3, changing from bar to bar.", "E. J. Moeran, <i>Fantasy Quartet</i>: 8/8 bars grouped 3 + 3 + 2, 3 + 2 + 3 and other ways, shown by the beaming and the counts.", ["moeran-fantasy-quartet", "Moeran, Fantasy Quartet, excerpt"]) },
-    { title: "Mixed meter", kick: "Changing time signatures", render: (H, k, U) => {
+    { title: "Mixed meter", kick: "Changing time signatures", after: (root, H, k, tools) => mxgWire(root, H, tools), render: (H, k, U) => {
       const sp = rh("3/4", ["q q q", { r: "8 8 8 8 8", time: "5/8", groups: ["3/8", "2/8"] }, { r: "q q", time: "2/4" }, { r: "8 8 8 8 8 8 8", time: "7/8", groups: ["2/8", "2/8", "3/8"] }, { r: "hd", time: "3/4" }]);
       return `<p><b>Mixed meter</b>: the time signature changes as a consistent feature of the music, not just once for a new section. Each change gets a new time signature; if a change falls at the start of a line, add a <b>cautionary</b> time signature at the end of the previous line.</p>`
         + U.fig(sp, "3/4, 5/8, 2/4, 7/8, 3/4: a new time signature at every change.", { play: H.withClick(sp) })
+        + mxgHtml()
         + `<p>Some music changes meter so often that the beaming, not the time signature, is the clearest guide to the groups. In Jessie Montgomery's <i>Strum</i>, the eighth-note groupings are so flexible that the usual rules for simple and compound meter fall away: there's even a 2 + 4 grouping in 6/8.</p>`
         + MX("montgomery-strum.png", 991, 263, "Two lines of a melody whose time signature changes almost every bar: 7/8, 6/8, 5/8, 7/8, 6/8, 6/8, 7/8, 5/8, with beams grouping the eighths unevenly.", "Jessie Montgomery, <i>Strum</i> (from bar 13): 7/8, 6/8 and 5/8 in quick succession.", ["montgomery-strum", "Montgomery, Strum, excerpt"], 760)
         + `<p>Other music grows or shrinks a repeating pattern by one note at a time. In “Knee 3” from Philip Glass's <i>Einstein on the Beach</i>, the meter contracts and expands one note per section, so the time signature keeps changing while the chord pattern stays steady. The chorus sings the counts.</p>`
