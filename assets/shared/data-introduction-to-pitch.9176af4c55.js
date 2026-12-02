@@ -459,6 +459,80 @@ window.FAM = (() => {
   }
   // ---------- the theremin: two radio-frequency oscillators, and the audible difference between them ----------
   const TM = { d: 30, v: 10, on: false, o: null, g: null, hov: false, down: false, inside: false };
+  // ---------- an effects chain for the theremin (the same engine as the Effects Chain in Music Software) ----------
+  const TFXD = [   // [id, name, params [key, label, min, max, step, value, unit]]
+    ["eq", "EQ", [["low", "Low shelf (100 Hz)", -15, 15, .5, 0, "dB"], ["mid", "Mid boost/cut", -15, 15, .5, 0, "dB"], ["midF", "Mid frequency", 200, 5000, 10, 1000, "Hz"], ["high", "High shelf (6 kHz)", -15, 15, .5, 0, "dB"]]],
+    ["filter", "Filter / auto-wah", [["cut", "Cutoff", 100, 10000, 10, 1500, "Hz"], ["q", "Resonance", .5, 20, .1, 6, ""], ["rate", "LFO rate", 0, 8, .1, 2, "Hz"], ["depth", "LFO depth", 0, 100, 1, 60, "%"]]],
+    ["dist", "Distortion", [["drive", "Drive", 1, 100, 1, 30, ""], ["tone", "Tone", 500, 12000, 50, 4000, "Hz"], ["mix", "Mix", 0, 100, 1, 100, "%"]]],
+    ["lofi", "Lo-fi (bit crusher)", [["bits", "Bit depth", 2, 12, 1, 5, "bits"], ["lp", "Bandwidth", 800, 12000, 50, 4000, "Hz"]]],
+    ["comp", "Compressor", [["thr", "Threshold", -60, 0, 1, -28, "dB"], ["ratio", "Ratio", 1, 20, .5, 6, ": 1"], ["atk", "Attack", 0, 200, 1, 5, "ms"], ["rel", "Release", 10, 1000, 10, 150, "ms"], ["makeup", "Makeup gain", 0, 24, .5, 8, "dB"]]],
+    ["chorus", "Chorus", [["rate", "Rate", .05, 3, .05, .6, "Hz"], ["depth", "Depth", 0, 8, .1, 3, "ms"], ["mix", "Mix", 0, 100, 1, 50, "%"]]],
+    ["flanger", "Flanger", [["rate", "Rate", .05, 3, .05, .25, "Hz"], ["depth", "Depth", 0, 5, .1, 2, "ms"], ["fb", "Feedback", 0, 90, 1, 60, "%"], ["mix", "Mix", 0, 100, 1, 50, "%"]]],
+    ["phaser", "Phaser", [["rate", "Rate", .05, 4, .05, .5, "Hz"], ["depth", "Depth", 0, 100, 1, 70, "%"], ["mix", "Mix", 0, 100, 1, 50, "%"]]],
+    ["trem", "Tremolo", [["rate", "Rate", .5, 15, .1, 6, "Hz"], ["depth", "Depth", 0, 100, 1, 60, "%"]]],
+    ["delay", "Delay / echo", [["time", "Time", 20, 1000, 5, 375, "ms"], ["fb", "Feedback", 0, 90, 1, 40, "%"], ["mix", "Mix", 0, 100, 1, 35, "%"], ["pp", "Ping-pong", 0, 1, 1, 1, ""]]],
+    ["reverb", "Reverb", [["size", "Decay", .3, 8, .1, 2.5, "s"], ["pre", "Pre-delay", 0, 150, 1, 20, "ms"], ["mix", "Mix", 0, 100, 1, 30, "%"]]],
+  ];
+  const TFX = { on: {}, p: {}, src: "drums", buf: {}, playing: false, bypass: false, upName: "" };
+  TFXD.forEach(([id, , ps]) => { TFX.on[id] = false; TFX.p[id] = Object.fromEntries(ps.map(q => [q[0], q[5]])); });
+  // build one chain on any context; returns { input, output, update(), comp }
+  function tfxChain(C) {
+    const node = (t) => C["create" + t](), G = v => { const g = C.createGain(); g.gain.value = v; return g; }, nodes = {};
+    const input = G(1); let prev = input;
+    const block = (id, build) => { const dry = G(1), wet = G(0), out = G(1), b = build(); prev.connect(dry); prev.connect(b.in); b.out.connect(wet); dry.connect(out); wet.connect(out); nodes[id] = Object.assign(b, { dry, wet }); prev = out; };
+    const lfo = (rate, amt, target) => { const o = C.createOscillator(), g = G(amt); o.frequency.value = rate; o.connect(g); g.connect(target); o.start(); return { o, g }; };
+    const curveDist = (k) => { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; };
+    const curveBits = (bits) => { const n = 4096, c = new Float32Array(n), st = Math.pow(2, bits - 1); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.round(x * st) / st; } return c; };
+    const ir = (dec) => { const L = Math.floor(C.sampleRate * dec), b = C.createBuffer(2, L, C.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(10, -3 * i / L); } return b; };
+    block("eq", () => { const lo = node("BiquadFilter"), mid = node("BiquadFilter"), hi = node("BiquadFilter"); lo.type = "lowshelf"; lo.frequency.value = 100; mid.type = "peaking"; mid.Q.value = 1; hi.type = "highshelf"; hi.frequency.value = 6000; lo.connect(mid); mid.connect(hi); return { in: lo, out: hi, lo, mid, hi }; });
+    block("filter", () => { const f = node("BiquadFilter"); f.type = "lowpass"; const l = lfo(2, 0, f.frequency); return { in: f, out: f, f, l }; });
+    block("dist", () => { const pre = G(1), ws = node("WaveShaper"), tone = node("BiquadFilter"), d = G(0), w = G(1), out = G(1); ws.oversample = "4x"; tone.type = "lowpass"; pre.connect(ws); ws.connect(tone); tone.connect(w); pre.connect(d); w.connect(out); d.connect(out); return { in: pre, out, ws, tone, d, w }; });
+    block("lofi", () => { const lp1 = node("BiquadFilter"), ws = node("WaveShaper"), lp2 = node("BiquadFilter"); lp1.type = lp2.type = "lowpass"; lp1.connect(ws); ws.connect(lp2); return { in: lp1, out: lp2, ws, lp1, lp2 }; });
+    block("comp", () => { const c = node("DynamicsCompressor"), mk = G(1); c.knee.value = 3; c.connect(mk); return { in: c, out: mk, c, mk }; });
+    const mod = (id, n, fbOn) => block(id, () => { const inp = G(1), out = G(1), dryG = G(1), wetG = G(0), ds = [], fbs = []; inp.connect(dryG); dryG.connect(out);
+      for (let i = 0; i < n; i++) { const d = C.createDelay(.1); const fb = G(0); inp.connect(d); d.connect(wetG); if (fbOn) { d.connect(fb); fb.connect(d); } const l = lfo(.5, 0, d.delayTime); ds.push({ d, l }); fbs.push(fb); } wetG.connect(out); return { in: inp, out, ds, fbs, dryG, wetG }; });
+    mod("chorus", 3, false); mod("flanger", 1, true);
+    block("phaser", () => { const inp = G(1), out = G(1), dryG = G(1), wetG = G(0), aps = []; let p = inp; for (let i = 0; i < 4; i++) { const a = node("BiquadFilter"); a.type = "allpass"; a.frequency.value = 800; a.Q.value = .7; p.connect(a); p = a; aps.push(a); } p.connect(wetG); inp.connect(dryG); dryG.connect(out); wetG.connect(out); const ls = aps.map(a => lfo(.5, 0, a.frequency)); return { in: inp, out, aps, ls, dryG, wetG }; });
+    block("trem", () => { const g = G(1); const l = lfo(6, 0, g.gain); return { in: g, out: g, g, l }; });
+    block("delay", () => { const inp = G(1), out = G(1), dryG = G(1), wetG = G(0), dl = C.createDelay(2), dr = C.createDelay(2), fbL = G(0), fbR = G(0), mg = C.createChannelMerger(2), x = G(0), y = G(0);
+      inp.connect(dryG); dryG.connect(out); inp.connect(dl); dl.connect(fbL); fbL.connect(dr); dr.connect(fbR); fbR.connect(dl); dl.connect(mg, 0, 0); dr.connect(mg, 0, 1); dl.connect(x); x.connect(mg, 0, 1); dr.connect(y); y.connect(mg, 0, 0); mg.connect(wetG); wetG.connect(out); return { in: inp, out, dl, dr, fbL, fbR, x, y, dryG, wetG }; });
+    block("reverb", () => { const inp = G(1), out = G(1), dryG = G(1), wetG = G(0), pd = C.createDelay(1), cv = C.createConvolver(); inp.connect(dryG); dryG.connect(out); inp.connect(pd); pd.connect(cv); cv.connect(wetG); wetG.connect(out); return { in: inp, out, pd, cv, dryG, wetG, size: 0 }; });
+    const output = prev;
+    function update() {
+      const P = TFX.p, now = C.currentTime || 0, set = (prm, v) => prm.setTargetAtTime(v, now, .02);
+      Object.keys(nodes).forEach(id => { const on = TFX.on[id] && !TFX.bypass; set(nodes[id].wet.gain, on ? 1 : 0); set(nodes[id].dry.gain, on ? 0 : 1); });
+      let n = nodes.eq; set(n.lo.gain, P.eq.low); set(n.mid.gain, P.eq.mid); set(n.mid.frequency, P.eq.midF); set(n.hi.gain, P.eq.high);
+      n = nodes.filter; set(n.f.frequency, P.filter.cut); set(n.f.Q, P.filter.q); set(n.l.o.frequency, P.filter.rate); set(n.l.g.gain, P.filter.rate ? P.filter.cut * P.filter.depth / 100 * .9 : 0);
+      n = nodes.dist; if (n.k !== P.dist.drive) { n.ws.curve = curveDist(P.dist.drive / 5); n.k = P.dist.drive; } set(n.tone.frequency, P.dist.tone); set(n.w.gain, P.dist.mix / 100 * .7); set(n.d.gain, 1 - P.dist.mix / 100);
+      n = nodes.lofi; if (n.b !== P.lofi.bits) { n.ws.curve = curveBits(P.lofi.bits); n.b = P.lofi.bits; } set(n.lp1.frequency, P.lofi.lp); set(n.lp2.frequency, P.lofi.lp);
+      n = nodes.comp; set(n.c.threshold, P.comp.thr); set(n.c.ratio, P.comp.ratio); set(n.c.attack, P.comp.atk / 1000); set(n.c.release, P.comp.rel / 1000); set(n.mk.gain, Math.pow(10, P.comp.makeup / 20));
+      n = nodes.chorus; n.ds.forEach(({ d, l }, i) => { set(d.delayTime, .012 + i * .007); set(l.o.frequency, P.chorus.rate * (1 + i * .23)); set(l.g.gain, P.chorus.depth / 1000); }); set(n.wetG.gain, P.chorus.mix / 100); set(n.dryG.gain, 1 - P.chorus.mix / 200);
+      n = nodes.flanger; n.ds.forEach(({ d, l }) => { set(d.delayTime, .003 + P.flanger.depth / 2000); set(l.o.frequency, P.flanger.rate); set(l.g.gain, P.flanger.depth / 2000); }); n.fbs.forEach(f => set(f.gain, P.flanger.fb / 100)); set(n.wetG.gain, P.flanger.mix / 100); set(n.dryG.gain, 1 - P.flanger.mix / 200);
+      n = nodes.phaser; n.ls.forEach(l => { set(l.o.frequency, P.phaser.rate); set(l.g.gain, 700 * P.phaser.depth / 100); }); set(n.wetG.gain, P.phaser.mix / 100); set(n.dryG.gain, 1 - P.phaser.mix / 200);
+      n = nodes.trem; set(n.l.o.frequency, P.trem.rate); set(n.l.g.gain, P.trem.depth / 200); set(n.g.gain, 1 - P.trem.depth / 200);
+      n = nodes.delay; set(n.dl.delayTime, P.delay.time / 1000); set(n.dr.delayTime, P.delay.time / 1000); set(n.fbL.gain, P.delay.pp ? Math.sqrt(P.delay.fb / 100) : P.delay.fb / 100); set(n.fbR.gain, P.delay.pp ? Math.sqrt(P.delay.fb / 100) : 0); set(n.x.gain, P.delay.pp ? 0 : 1); set(n.y.gain, 0); set(n.wetG.gain, P.delay.mix / 100); set(n.dryG.gain, 1);
+      n = nodes.reverb; if (n.size !== P.reverb.size) { n.cv.buffer = ir(P.reverb.size); n.size = P.reverb.size; } set(n.pd.delayTime, P.reverb.pre / 1000); set(n.wetG.gain, P.reverb.mix / 100 * 1.4); set(n.dryG.gain, 1 - P.reverb.mix / 250);
+    }
+    update(); return { input, output, update, comp: nodes.comp.c };
+  }
+  const TFX_PRE = { dry: [], scifi: [["chorus", { mix: 40 }], ["delay", { time: 420, fb: 45, mix: 35 }], ["reverb", { size: 3.5, mix: 40 }]], space: [["flanger", { rate: .15, fb: 70, mix: 50 }], ["delay", { time: 600, fb: 60, mix: 45, pp: 1 }], ["reverb", { size: 7, mix: 55 }]], fuzz: [["dist", { drive: 70, tone: 3000 }], ["comp", {}], ["phaser", { rate: 1.2 }], ["reverb", { size: 1.5, mix: 20 }]] };
+  const tfxCount = () => Object.values(TFX.on).filter(Boolean).length;
+  const tfxHtml = () => `<details class="tmfx"${tfxCount() ? " open" : ""}><summary>Effects chain <span id="tfxN">(${tfxCount() ? tfxCount() + " on" : "all off"})</span></summary>
+    <div class="toy-row" role="group" aria-label="Effect presets">Presets: <button class="play" data-tfxpre="dry">Dry</button><button class="play" data-tfxpre="scifi">Sci-fi film</button><button class="play" data-tfxpre="space">Outer space</button><button class="play" data-tfxpre="fuzz">Fuzz pedal</button><button class="play" data-tfxa="bypass" aria-pressed="${TFX.bypass}">Bypass all</button></div>
+    <div class="fxgrid">${TFXD.map(([id, name, ps]) => `<fieldset class="fxcard${TFX.on[id] ? " on" : ""}"><legend><label><input type="checkbox" data-tfxon="${id}" ${TFX.on[id] ? "checked" : ""}> ${name}</label></legend>
+      ${ps.map(([k, l, mn, mx, st, , u]) => `<label class="syk">${l}<input type="range" data-tfxp="${id}.${k}" min="${mn}" max="${mx}" step="${st}" value="${TFX.p[id][k]}"><output data-tfxo="${id}.${k}">${k === "pp" ? (TFX.p[id][k] ? "on" : "off") : TFX.p[id][k] + " " + u}</output></label>`).join("")}</fieldset>`).join("")}</div>
+    <p class="lnote">The theremin's tone runs through these in order: EQ → filter → distortion → lo-fi → compressor → chorus → flanger → phaser → tremolo → delay → reverb. Turn one on and move its sliders while you play.</p></details>`;
+  const tfxRT = () => { if (!ac()) return null; if (!TM.fx || TM.fx.ctx !== AC) { TM.fx = tfxChain(AC); TM.fx.ctx = AC; TM.fx.output.connect(AC.destination); } return TM.fx; };
+  const tfxSync = () => { if (TM.fx) TM.fx.update(); const n = document.getElementById("tfxN"); if (n) n.textContent = `(${tfxCount() ? tfxCount() + " on" : "all off"})`; };
+  if (!window.__tfxWired) { window.__tfxWired = true;
+    document.addEventListener("change", e => { const on = e.target.closest("[data-tfxon]"); if (!on) return; TFX.on[on.dataset.tfxon] = on.checked; on.closest(".fxcard").classList.toggle("on", on.checked); tfxSync(); });
+    document.addEventListener("input", e => { const p = e.target.closest("[data-tfxp]"); if (!p) return; const [id, k] = p.dataset.tfxp.split("."), v = +p.value; TFX.p[id][k] = v; const d = TFXD.find(x => x[0] === id)[2].find(q => q[0] === k), o = document.querySelector(`[data-tfxo="${id}.${k}"]`); if (o) o.textContent = k === "pp" ? (v ? "on" : "off") : v + " " + d[6];
+      if (!TFX.on[id]) { TFX.on[id] = true; const c = document.querySelector(`[data-tfxon="${id}"]`); if (c) { c.checked = true; c.closest(".fxcard").classList.add("on"); } } tfxSync(); });
+    document.addEventListener("click", e => { const b = e.target.closest("[data-tfxa='bypass']"); if (b) { TFX.bypass = !TFX.bypass; b.setAttribute("aria-pressed", TFX.bypass); tfxSync(); return; }
+      const pr = e.target.closest("[data-tfxpre]"); if (!pr) return; TFXD.forEach(([id, , ps]) => { TFX.on[id] = false; TFX.p[id] = Object.fromEntries(ps.map(q => [q[0], q[5]])); });
+      TFX_PRE[pr.dataset.tfxpre].forEach(([id, v]) => { TFX.on[id] = true; Object.assign(TFX.p[id], v); }); TFX.bypass = false;
+      const d = pr.closest(".tmfx"); if (d) { d.outerHTML = tfxHtml(); const nd = document.querySelector(".tmfx"); if (nd) nd.open = true; } tfxSync(); if (!TM.o) tmStart(); });
+  }
   const TMF = 170000, tmDiff = d => 40 * Math.pow(62 / (d + 2), 1.4);   // a model of the pitch field: the closer the hand, the higher, and the field gets steeper near the antenna
   const tmNote = f => { const m = 69 + 12 * Math.log2(f / 440), r = Math.round(m), c = Math.round((m - r) * 100); return `${NN[((r % 12) + 12) % 12]}${Math.floor(r / 12) - 1}${c ? ` ${c > 0 ? "+" : "−"}${Math.abs(c)}¢` : ""}`; };
   const tmAmp = () => .3 * Math.min(1, TM.v / 30);
@@ -477,7 +551,8 @@ window.FAM = (() => {
       <label class="toy-row" for="tmD" style="gap:10px">Right hand: distance from the pitch antenna<input type="range" id="tmD" min="2" max="60" step=".1" value="${TM.d}" style="flex:1;min-width:160px"><output id="tmDo">${TM.d} cm</output></label>
       <label class="toy-row" for="tmV" style="gap:10px">Left hand: height above the volume loop<input type="range" id="tmV" min="0" max="30" step=".5" value="${TM.v}" style="flex:1;min-width:160px"><output id="tmVo">${TM.v} cm</output></label>
       <div class="toy-row"><button class="play" id="tmPlay" aria-pressed="false"><span aria-hidden="true">▶ </span>Play</button><span class="small">The two radio oscillators are far above hearing. Only their difference is audible.</span></div>
-      <div id="tmInfo" aria-live="polite">${tmInfo()}</div></div>`;
+      <div id="tmInfo" aria-live="polite">${tmInfo()}</div>
+      ${tfxHtml()}</div>`;
   // the pad: x = right hand from 60 cm away (left edge) to 2 cm (right edge), y = left hand height (top = 30 cm, louder); a keyboard strip warped by the field
   const TMKB = 34, tmX = d => (60 - d) / 58, tmD = x => 60 - x * 58, tmDofF = f => 62 / Math.pow(f / 40, 1 / 1.4) - 2;
   const tmHov = () => !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
@@ -503,7 +578,7 @@ window.FAM = (() => {
   function tmStop() { if (!TM.o) return; const t = AC.currentTime; TM.g.gain.setTargetAtTime(0, t, .04); TM.o.stop(t + .3); TM.lfo.stop(t + .3); TM.o = null; const b = document.getElementById("tmPlay"); if (b) { b.setAttribute("aria-pressed", "false"); b.innerHTML = '<span aria-hidden="true">▶ </span>Play'; } tmPadDraw(); }
   function tmStart() { if (!ac()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain();
     const re = new Float32Array([0, 1, .32, .16, .08, .04, .02]); o.setPeriodicWave(AC.createPeriodicWave(re, new Float32Array(re.length))); o.frequency.value = tmDiff(TM.d);
-    l.frequency.value = 5.6; lg.gain.value = 14; l.connect(lg); lg.connect(o.detune); g.gain.value = 0; g.gain.setTargetAtTime(tmAmp(), t, .05); o.connect(g); g.connect(AC.destination); o.start(t); l.start(t);
+    l.frequency.value = 5.6; lg.gain.value = 14; l.connect(lg); lg.connect(o.detune); g.gain.value = 0; g.gain.setTargetAtTime(tmAmp(), t, .05); o.connect(g); const fx = tfxRT(); g.connect(fx ? fx.input : AC.destination); o.start(t); l.start(t);
     TM.o = o; TM.g = g; TM.lfo = l; const b = document.getElementById("tmPlay"); b.setAttribute("aria-pressed", "true"); b.innerHTML = '<span aria-hidden="true">■ </span>Stop'; tmPadDraw(); }
   if (!window.__tmWired) { window.__tmWired = true;
     document.addEventListener("input", e => { if (e.target.id === "tmD") { TM.d = +e.target.value; tmUpd(); } if (e.target.id === "tmV") { TM.v = +e.target.value; tmUpd(); } });

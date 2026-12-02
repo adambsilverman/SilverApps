@@ -1240,6 +1240,10 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .hw .hwname { font-family: var(--hwf), var(--fi-ui, sans-serif); }
 .hw .hwmodel { font-family: var(--mono, ui-monospace, monospace); }
 .hw svg text { font-family: inherit; }
+/* the theremin's effects chain fold-out */
+.tmfx { border-top: 1px solid var(--line, #444); padding-top: 8px; }
+.tmfx > summary { cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--hwc, inherit); }
+.tmfx > summary span { color: var(--muted, #aaa); text-transform: none; letter-spacing: 0; font-weight: 600; }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
