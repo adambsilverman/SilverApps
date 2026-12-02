@@ -89,6 +89,7 @@ main.tool .daw .bar label input[type=range]{width:110px}
 @media (max-width:560px){.arr{grid-template-columns:200px 1fr}.trk .knob .lbl{display:none}.trk .meta{display:none}}
 /* drum machine (pops out under the arrange view) */
 #tt{--satt-card:#26282c;--satt-ink:#e9eaec;--satt-line:#5a5e66;--satt-accent:#ffb02e;--satt-ok:#8fe09c}
+.tmrows{display:grid;gap:6px}.tmrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:600 13px var(--fi-ui);color:#e9eaec}.tmrow input{width:64px}.tmrow .lbl{margin-right:4px}
 .dmwrap{background:#1a1b1e;border-top:2px solid var(--hl);padding:6px 10px 10px;display:grid;gap:8px}
 .dmh{font:800 12px var(--fi-ui);text-transform:uppercase;letter-spacing:.08em;margin:0;color:var(--hl)}
 .dmgrid{display:grid;gap:3px;overflow-x:auto;padding-bottom:2px}
@@ -221,7 +222,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <span class="lcd" id="clock" aria-live="off" title="Bar.beat">1.1</span>
       <span class="sep" aria-hidden="true"></span>
       <label for="bpm"><span class="lbl">BPM</span><input type="number" id="bpm" min="40" max="220" value="100"></label>
-      <label for="meter"><span class="lbl">Meter</span><select id="meter"></select></label>
+      <label for="meter"><span class="lbl">Meter</span><select id="meter"></select></label><button class="tbtn sm" id="tmBtn" type="button" aria-expanded="false" aria-controls="tm" title="Change the meter or tempo at later bars">Changes…</button>
       <span class="sep" aria-hidden="true"></span>
       <div class="grp" role="group" aria-label="When you record on a track that already has something on it"><span class="lbl">Rec</span><button class="tbtn sm" id="rmAdd" type="button" aria-pressed="true" title="Keep what's on the track and add the new take">Add</button><button class="tbtn sm" id="rmRep" type="button" aria-pressed="false" title="Replace what's on the track between where you start and stop recording">Replace</button></div>
       <span class="sep" aria-hidden="true"></span>
@@ -277,6 +278,11 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <div class="thpad" id="thPad" tabindex="0" role="application" aria-roledescription="theremin" aria-describedby="thHelp"><canvas id="thC"></canvas></div>
       <p class="note" id="thHelp">Left to right is pitch, bottom to top is volume. With a mouse or trackpad (Hover to play, on by default), click the pad once to turn on the sound, then just move the pointer over it; move off the pad for silence. A scroll wheel, Mighty Mouse ball or two-finger swipe also nudges the volume. On a touch screen, or with Hover to play off, press and drag to play. Keyboard: focus the pad, hold Space to sound, ← → change pitch by a semitone (Shift for a quarter tone), ↑ ↓ change volume. Arm the track (●) and press Rec to record what you play.</p>
       <p class="sr" id="thSay" aria-live="polite"></p>
+    </section>
+    <section class="dmwrap" id="tm" aria-labelledby="tmH" hidden>
+      <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="tmH">Meter and tempo changes</h2><span class="note">Bar 1 uses the BPM and Meter above. Each change starts at the bar you choose and lasts until the next change. Set these up before you compose: the grid, ruler, click, snapping, drum loops and the Melody Maker follow them, but notes and recordings already on the timeline stay where they are.</span><button class="tbtn sm" id="tmClose" type="button" style="margin-left:auto">Close ✕</button></div>
+      <div id="tmRows" class="tmrows" role="group" aria-label="Changes"></div>
+      <div class="bar" style="padding:0;background:none;border:0"><button class="tbtn sm" id="tmAdd" type="button">+ Add a change</button><span class="note" id="tmSum"></span></div>
     </section>
     <section class="dmwrap" id="mx" aria-labelledby="mxH" hidden>
       <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="mxH">Mixer</h2><span class="note">Each channel's inserts run top to bottom before its fader. Select an insert to edit it; + FX adds one or several at once. The Master channel's effects process the whole mix.</span><button class="tbtn sm" id="mxClose" type="button" style="margin-left:auto">Close ✕</button></div>
@@ -391,7 +397,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const $ = id => document.getElementById(id);
   const COLORS = ["#2e6db4", "#c0392b", "#2e8b57", "#b8860b", "#7b4ea3", "#d2691e", "#1f8a8a", "#a33b6b"];
   const INST = { piano: "Piano", epiano: "Electric piano (Rhodes)", wurli: "Electric piano (Wurlitzer)", lead: "Synth lead", flute: "Flute-like", strings: "Strings", organ: "Organ", accordion: "Accordion", trumpet: "Trumpet", trombone: "Trombone", pluck: "Plucked", steel: "Acoustic guitar", nylon: "Nylon guitar", egtr: "Electric guitar", bass: "Bass synth", mini: "Mini synth…" };
-  const P = { recMode: "add", ts: "4/4", bpm: 100, meter: 4, click: true, countIn: true, pps: 60, pos: 0, tracks: [], sel: -1, oct: 60, lat: 0 };
+  const P = { recMode: "add", ts: "4/4", bpm: 100, meter: 4, map: [], click: true, countIn: true, pps: 60, pos: 0, tracks: [], sel: -1, oct: 60, lat: 0 };
   let nextId = 1, undoSnap = null;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const status = t => { $("status").textContent = t; };
@@ -400,7 +406,34 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const MG = [["Simple", ["2/4", "3/4", "4/4", "5/4", "2/2", "3/2", "3/8"]], ["Compound", ["6/8", "9/8", "12/8", "6/4"]], ["Irregular", ["5/8", "7/8"]]];
   const bq = () => (METERS[P.ts] || METERS["4/4"])[1];
   const beat = () => 60 / P.bpm, barLen = () => beat() * P.meter, qtr = () => beat() / bq(), sxt = () => qtr() / 4, spBeat = () => Math.round(bq() * 4), spb = () => P.meter * spBeat();
-  const projLen = () => Math.max(barLen() * 8, ...P.tracks.map(t => t.type === "audio" ? (t.buf ? t.start + t.nudge / 1000 + t.buf.duration : 0) : t.type === "drum" ? Math.max(t.rep * barLen(), ...t.hits.map(h => h.t + .3)) : t.type === "theremin" ? Math.max(0, ...t.takes.map(k => k.length ? k[k.length - 1].t + .2 : 0)) : Math.max(0, ...t.notes.map(n => n.t + n.d))));
+
+  // ---------- tempo and meter map: P.map = [{ bar (1-based, from 2), ts ("" = keep), bpm (0 = keep) }]. Bar 1 uses P.ts and P.bpm.
+  // Everything placed on the timeline is in seconds; the map decides where bars and beats fall (grid, ruler, click, snap, drum loops, Melody Maker).
+  function SEGS() {
+    const mk = (bar0, t0, ts, bpm) => { const m = METERS[ts] || METERS["4/4"], b = 60 / bpm; return { bar0, t0, ts, bpm, n: m[0], bq: m[1], b, B: b * m[0], q: b / m[1], sp: Math.round(m[1] * 4) }; };
+    const out = []; let cur = mk(0, 0, P.ts, P.bpm);
+    [...(P.map || [])].filter(c => c.bar >= 2 && (c.ts || c.bpm)).sort((a, b) => a.bar - b.bar).forEach(c => {
+      const b0 = Math.round(c.bar) - 1, ts = c.ts && METERS[c.ts] ? c.ts : cur.ts, bpm = c.bpm ? Math.max(20, Math.min(300, c.bpm)) : cur.bpm;
+      if (b0 <= cur.bar0) { cur = mk(cur.bar0, cur.t0, ts, bpm); return; }
+      const t0 = cur.t0 + (b0 - cur.bar0) * cur.B; out.push(cur); cur = mk(b0, t0, ts, bpm); });
+    out.push(cur); return out;
+  }
+  const segT = (t, S = SEGS()) => { let s = S[0]; for (const x of S) if (x.t0 <= t + 1e-9) s = x; return s; };
+  const barT = (i, S = SEGS()) => { let s = S[0]; for (const x of S) if (x.bar0 <= i) s = x; return s.t0 + (i - s.bar0) * s.B; };   // start of bar i (0-based)
+  const bbOf = (t, S = SEGS()) => { const s = segT(Math.max(0, t), S), r = (Math.max(0, t) - s.t0) / s.b + 1e-6; return [s.bar0 + Math.floor(r / s.n) + 1, Math.floor(r % s.n) + 1]; };
+  // every beat up to time t1: f(time, isDownbeat, bar index, segment, isChangePoint)
+  function eachBeat(t1, f, S = SEGS()) { S.forEach((s, i) => { const end = i + 1 < S.length ? S[i + 1].t0 : t1; for (let k = 0; ; k++) { const t = s.t0 + k * s.b; if (t >= end - 1e-9 || t > t1) break; f(t, k % s.n === 0, s.bar0 + Math.floor(k / s.n), s, k === 0 && i > 0); } }); }
+  const nextBeat = (t, S = SEGS()) => { const s = segT(t, S), i = S.indexOf(s), k = Math.ceil((t - s.t0) / s.b - 1e-6), bt = s.t0 + k * s.b; if (i + 1 < S.length && bt >= S[i + 1].t0 - 1e-9) return [S[i + 1].t0, true]; return [bt, k % s.n === 0]; };
+  // the k-th sixteenth of a drum loop from time 0 (loops keep counting sixteenths through meter changes and speed up or slow down with the tempo)
+  function stepT(k, S = SEGS()) { let t = 0; for (let i = 0; i < S.length; i++) { const s = S[i], n = i + 1 < S.length ? (S[i + 1].bar0 - s.bar0) * s.n * s.sp : Infinity; if (k <= n) return t + k * s.q / 4; k -= n; t = S[i + 1].t0; } return t; }
+  function stepAt(t, S = SEGS()) { let k = 0; for (let i = 0; i < S.length; i++) { const s = S[i], end = i + 1 < S.length ? S[i + 1].t0 : Infinity; if (t < end) return k + Math.floor((t - s.t0) / (s.q / 4) + 1e-6); k += (S[i + 1].bar0 - s.bar0) * s.n * s.sp; } return k; }
+  // quarter-note positions (for the Melody Maker): time of quarter Q, and quarters before bar i
+  function qT(Q, S = SEGS()) { let t = 0; for (let i = 0; i < S.length; i++) { const s = S[i], n = i + 1 < S.length ? (S[i + 1].bar0 - s.bar0) * s.n * s.bq : Infinity; if (Q <= n + 1e-9) return s.t0 + Q * s.q; Q -= n; } return t; }
+  function qBar(i, S = SEGS()) { let Q = 0; for (let j = 0; j < S.length; j++) { const s = S[j], nb = j + 1 < S.length ? S[j + 1].bar0 : Infinity; if (i <= nb) return Q + (i - s.bar0) * s.n * s.bq; Q += (nb - s.bar0) * s.n * s.bq; } return Q; }
+  const gridAt = (t, q) => { const s = segT(t); return q ? s.q * 4 / q : 0; };   // q = 4 quarter, 8 eighth, 16 sixteenth…
+  const snapAt = (t, q, fl) => { const s = segT(t), g = q ? s.q * 4 / q : 0; if (!g) return t; const r = (t - s.t0) / g; return s.t0 + (fl ? Math.floor(r + 1e-6) : Math.round(r)) * g; };
+  const mapLabel = s => `${s.ts} ${({ 1: "♩", 1.5: "♩.", .5: "♪", 2: "𝅗𝅥", 3: "𝅗𝅥." })[s.bq] || "♩"}=${Math.round(s.bpm)}`;
+  const projLen = () => Math.max(barT(8), ...P.tracks.map(t => t.type === "audio" ? (t.buf ? t.start + t.nudge / 1000 + t.buf.duration : 0) : t.type === "drum" ? Math.max(stepT(t.rep * spb()), ...t.hits.map(h => h.t + .3)) : t.type === "theremin" ? Math.max(0, ...t.takes.map(k => k.length ? k[k.length - 1].t + .2 : 0)) : Math.max(0, ...t.notes.map(n => n.t + n.d))));
 
   // ---------- audio ----------
   let AC = null, MASTER = null, NZ = null, MS = null;
@@ -574,8 +607,8 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       if (opts.skip && opts.skip === tr.id) return;
       const s = strips[tr.id] = strip(C, tr, dest, soloOn, opts.grp);
       if (tr.type === "audio" && tr.buf) { const st = tr.start + tr.nudge / 1000, src = C.createBufferSource(); src.buffer = tr.buf; src.connect(s); const off = Math.max(0, from - st); if (off < tr.buf.duration) { src.start(Math.max(t0 + st, t0 + from), off); opts.nodes && opts.nodes.push(src); } }
-      if (tr.type === "drum") { const sd = sxt(), L = tr.bars * spb(), rows = DK[tr.kit][1];
-        for (let k = 0; k < tr.rep * spb(); k++) { const t = k * sd; if (t + 1e-4 < from) continue; tr.grid.forEach((row, r) => { if (row[k % L] && rows[r]) drumHit(C, rows[r][1], t0 + t, .85, s, tr.kit); }); }
+      if (tr.type === "drum") { const L = tr.bars * spb(), rows = DK[tr.kit][1], S = SEGS();
+        for (let k = 0; k < tr.rep * spb(); k++) { const t = stepT(k, S); if (t + 1e-4 < from) continue; tr.grid.forEach((row, r) => { if (row[k % L] && rows[r]) drumHit(C, rows[r][1], t0 + t, .85, s, tr.kit); }); }
         tr.hits.forEach(h => { if (h.t + 1e-4 >= from) drumHit(C, h.id, t0 + h.t, h.v, s, tr.kit); }); }
       if (tr.type === "theremin") tr.takes.forEach(k => thSchedule(C, tr, k, t0, from, s, opts.grp));
       if (tr.type === "synth") arpNotes(tr).forEach(n => { if (n.t + .001 < from) return; const v = vox(C, tr, n.m, t0 + n.t, n.v, s); v.stop(t0 + n.t + n.d); });
@@ -588,17 +621,18 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   function play(rec = false) {
     if (!ac()) return; stopAll(true); if (DM.aud) audStop();
     playBus = AC.createGain(); playBus.connect(MASTER); nodes = [];
-    const pre = rec && P.countIn ? barLen() : 0, now = AC.currentTime + .12;
+    const cs = segT(P.pos), pre = rec && P.countIn ? cs.B : 0, now = AC.currentTime + .12;
     T0 = now + pre - P.pos;   // song time zero
     const skip = rec && recInfo && recInfo.tr.type === "synth" ? null : null;
     if (playGrp) endGrp(playGrp); playGrp = newGrp();
     schedule(AC, playBus, T0, P.pos, { nodes, skip, grp: playGrp });
     // metronome: on during count-in and, if switched on, while playing
-    nextClick = rec && P.countIn ? T0 + P.pos - pre : T0 + Math.ceil((P.pos - 1e-6) / beat()) * beat();
+    let cin = rec && P.countIn ? Array.from({ length: cs.n }, (_, i) => [P.pos - pre + i * cs.b, i === 0]) : [], nb = nextBeat(P.pos); const S0 = SEGS();
+    nextClick = cin.length ? T0 + cin[0][0] : T0 + nb[0];
     playing = true; $("play").textContent = "■ Stop";
     tick = setInterval(() => {
       const h = AC.currentTime + .2;
-      while (nextClick < h) { const pos = nextClick - T0, inCount = pos < P.pos - 1e-6; if (P.click || inCount) click(AC, nextClick, Math.round(pos / beat()) % P.meter === 0, playBus); nextClick += beat(); }
+      while (nextClick < h) { if (cin.length) { const [, d] = cin.shift(); click(AC, nextClick, d, playBus); nextClick = cin.length ? T0 + cin[0][0] : T0 + nb[0]; continue; } if (P.click) click(AC, nextClick, nb[1], playBus); nb = nextBeat(nb[0] + 1e-4, S0); nextClick = T0 + nb[0]; }
       if (!recording && AC.currentTime - T0 > projLen() + .5) stopAll();
     }, 30);
     raf = requestAnimationFrame(follow); if (!$("mx").hidden && !mxRaf) mxRaf = requestAnimationFrame(mxMeters);
@@ -613,8 +647,8 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     playing = false; $("play").textContent = "▶ Play"; $("rec").setAttribute("aria-pressed", "false"); draw(); clock(); if (typeof ED !== "undefined" && ED.tr) edDraw();
   }
   function follow() { if (!playing) return; const pos = AC.currentTime - T0; clock(pos); draw(pos); if (ED.tr) edDraw(pos);
-    if (DM.tr && !$("dm").hidden && pos >= 0 && pos < DM.tr.rep * barLen()) { const k = Math.floor(pos / (sxt())) % steps(DM.tr); if (DM.lit !== k) { DM.lit = k; document.querySelectorAll(".stp.now").forEach(b => b.classList.remove("now")); document.querySelectorAll(`.stp[data-k="${k}"]`).forEach(b => b.classList.add("now")); } } const wrap = document.querySelector(".lanewrap"), x = pos * P.pps; if (x > wrap.scrollLeft + wrap.clientWidth - 40) wrap.scrollLeft = x - 60; raf = requestAnimationFrame(follow); }
-  function clock(pos = P.pos) { const b = Math.max(0, pos) / beat(); $("clock").textContent = pos < 0 ? "count-in" : `${Math.floor(b / P.meter) + 1}.${Math.floor(b % P.meter) + 1}`; }
+    if (DM.tr && !$("dm").hidden && pos >= 0 && pos < stepT(DM.tr.rep * spb())) { const k = stepAt(pos) % steps(DM.tr); if (DM.lit !== k) { DM.lit = k; document.querySelectorAll(".stp.now").forEach(b => b.classList.remove("now")); document.querySelectorAll(`.stp[data-k="${k}"]`).forEach(b => b.classList.add("now")); } } const wrap = document.querySelector(".lanewrap"), x = pos * P.pps; if (x > wrap.scrollLeft + wrap.clientWidth - 40) wrap.scrollLeft = x - 60; raf = requestAnimationFrame(follow); }
+  function clock(pos = P.pos) { const [br, bt] = bbOf(pos); $("clock").textContent = pos < 0 ? "count-in" : `${br}.${bt}`; }
 
   // ---------- recording ----------
   let stream = null, micSrc = null, proc = null, chunks = [], live = {};
@@ -744,19 +778,19 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const LH = 56;
   function peaks(t) { if (t.peaks && t.peaks.pps === P.pps) return t.peaks; const d = t.buf.getChannelData(0), n = Math.ceil(t.buf.duration * P.pps), step = d.length / n, out = new Float32Array(n); for (let i = 0; i < n; i++) { let m = 0; for (let j = Math.floor(i * step), e = Math.floor((i + 1) * step); j < e; j += 4) { const v = Math.abs(d[j]); if (v > m) m = v; } out[i] = m; } t.peaks = { pps: P.pps, out }; return t.peaks; }
   function draw(pos = P.pos) {
-    const cv = $("lanes"), dpr = window.devicePixelRatio || 1, len = projLen() + barLen() * 2, W = Math.ceil(len * P.pps), H = Math.max(1, P.tracks.length) * LH + 18;
+    const cv = $("lanes"), dpr = window.devicePixelRatio || 1, len = projLen() + segT(projLen()).B * 2, W = Math.ceil(len * P.pps), H = Math.max(1, P.tracks.length) * LH + 18;
     cv.style.width = W + "px"; cv.style.height = H + "px"; if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const ink = "#c9ccd2"; g.fillStyle = "#232428"; g.fillRect(0, 0, W, 18);
-    for (let b = 0, x = 0; x < W; b++, x = b * beat() * P.pps) { g.fillStyle = b % P.meter === 0 ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.06)"; g.fillRect(Math.round(x), 0, 1, H); if (b % P.meter === 0) { g.fillStyle = ink; g.font = "11px sans-serif"; g.fillText(String(b / P.meter + 1), x + 3, 12); } }
+    eachBeat(W / P.pps, (t, dn, bar, s, chg) => { const x = t * P.pps; g.fillStyle = chg ? "rgba(255,176,46,.75)" : dn ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.06)"; g.fillRect(Math.round(x), 0, chg ? 2 : 1, H); if (dn) { g.fillStyle = ink; g.font = "11px sans-serif"; g.fillText(String(bar + 1), x + 3, 12); } if (chg) { g.fillStyle = "#ffb02e"; g.font = "bold 10px sans-serif"; g.fillText(mapLabel(s), x + 3 + (String(bar + 1).length * 7 + 4), 12); } });
     P.tracks.forEach((t, i) => {
       const y = 18 + i * LH; g.fillStyle = i === P.sel ? "rgba(255,176,46,.10)" : (i % 2 ? "rgba(255,255,255,.025)" : "rgba(0,0,0,0)"); g.fillRect(0, y, W, LH - 1); g.fillStyle = "rgba(0,0,0,.8)"; g.fillRect(0, y + LH - 1, W, 1);
       g.fillStyle = t.color; g.globalAlpha = t.mute ? .3 : .85;
       if (t.type === "audio" && t.buf) { const pk = peaks(t).out, x0 = (t.start + t.nudge / 1000) * P.pps, mid = y + LH / 2 - 1; for (let k = 0; k < pk.length; k++) { const h = Math.max(1, pk[k] * (LH - 10)); g.fillRect(x0 + k, mid - h / 2, 1, h); } }
-      if (t.type === "drum") { const sd = sxt(), L = t.bars * spb(), rh = (LH - 8) / 8;
-        for (let k = 0; k < t.rep * spb(); k++) t.grid.forEach((row, r) => { if (row[k % L]) g.fillRect(k * sd * P.pps, y + 4 + r * rh, Math.max(2, sd * P.pps - 1), Math.max(2, rh - 1)); });
+      if (t.type === "drum") { const L = t.bars * spb(), rh = (LH - 8) / 8, S = SEGS();
+        for (let k = 0; k < t.rep * spb(); k++) { const x0 = stepT(k, S) * P.pps, w = stepT(k + 1, S) * P.pps - x0; t.grid.forEach((row, r) => { if (row[k % L]) g.fillRect(x0, y + 4 + r * rh, Math.max(2, w - 1), Math.max(2, rh - 1)); }); }
         g.globalAlpha = 1; g.fillStyle = "#fff"; t.hits.forEach(h => { const r = DK[t.kit][1].findIndex(x => x[1] === h.id); g.fillRect(h.t * P.pps, y + 4 + Math.max(0, r) * rh, 2, Math.max(2, rh - 1)); }); g.fillStyle = t.color; g.globalAlpha = t.mute ? .3 : .85;
-        g.globalAlpha = .18; g.fillRect(t.rep * barLen() * P.pps, y, 2, LH - 2); g.globalAlpha = t.mute ? .3 : .85; }
+        g.globalAlpha = .18; g.fillRect(stepT(t.rep * spb(), S) * P.pps, y, 2, LH - 2); g.globalAlpha = t.mute ? .3 : .85; }
       if (t.type === "theremin") { const S = t.th, lo = S.lo, sp = S.span; g.lineWidth = 2; g.strokeStyle = t.color; t.takes.forEach(k => { g.beginPath(); let on = false;
           k.forEach(q => { const x = q.t * P.pps, yy = y + LH - 5 - Math.max(0, Math.min(1, (hzM(q.f) - lo) / sp)) * (LH - 10); if (q.g > .01) { on ? g.lineTo(x, yy) : g.moveTo(x, yy); on = true; } else on = false; }); g.stroke(); }); }
       if (t.type === "synth" && t.notes.length) { const lo = Math.min(...t.notes.map(n => n.m)) - 1, hi = Math.max(...t.notes.map(n => n.m)) + 1, sp = (LH - 8) / Math.max(12, hi - lo); t.notes.forEach(n => g.fillRect(n.t * P.pps, y + LH - 5 - (n.m - lo) * sp, Math.max(2, n.d * P.pps - 1), Math.max(3, sp - 1))); }
@@ -801,8 +835,8 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       const dt = drumTarget(); if (dt) { if (c === 0x90 && d2 > 0) padHit(gmPad(d1, dt.kit), Math.max(.15, d2 / 127)); return; } if (c === 0x90 && d2 > 0) noteOn(d1, d2 / 127); else if (c === 0x80 || (c === 0x90 && d2 === 0)) noteOff(d1); }; }); status(n ? `Connected ${n} MIDI input${n > 1 ? "s" : ""}. It plays the selected track, and only while this tab is the one you're using.` : "No MIDI keyboard found. Plug one in and try again."); }
     catch (e) { status("MIDI access was refused."); } };
   $("quant").onchange = e => { const q = +e.target.value; e.target.value = "0"; const t = P.tracks[P.sel];
-    if (q && t && t.type === "drum") { undoSnap = { id: t.id, hits: t.hits.map(h => Object.assign({}, h)) }; $("undo").disabled = false; const g = qtr() * 4 / q; t.hits.forEach(h => { h.t = Math.max(0, Math.round(h.t / g) * g); }); draw(); status(`Quantized ${t.name}'s recorded hits.`); return; }
-    if (!q || !t || t.type !== "synth") { status("Select a synth or drum track to quantize."); return; } undoSnap = { id: t.id, notes: t.notes.map(n => Object.assign({}, n)) }; $("undo").disabled = false; const g = qtr() * 4 / q; t.notes.forEach(n => { const s = Math.round(n.t / g) * g, en = Math.max(s + g, Math.round((n.t + n.d) / g) * g); n.t = s; n.d = en - s; }); draw(); status(`Quantized ${t.name}.`); };
+    if (q && t && t.type === "drum") { undoSnap = { id: t.id, hits: t.hits.map(h => Object.assign({}, h)) }; $("undo").disabled = false; t.hits.forEach(h => { h.t = Math.max(0, snapAt(h.t, q)); }); draw(); status(`Quantized ${t.name}'s recorded hits.`); return; }
+    if (!q || !t || t.type !== "synth") { status("Select a synth or drum track to quantize."); return; } undoSnap = { id: t.id, notes: t.notes.map(n => Object.assign({}, n)) }; $("undo").disabled = false; t.notes.forEach(n => { const s = snapAt(n.t, q), g = gridAt(s, q), en = Math.max(s + g, snapAt(n.t + n.d, q)); n.t = s; n.d = en - s; }); draw(); status(`Quantized ${t.name}.`); };
 
   // ---------- drum machine (step grid + pads) ----------
   const DK = {
@@ -1024,11 +1058,11 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   // copy the melody into the song: a synth track ("Melody Maker"), from the chosen bar, repeated if asked
   $("mmSend").onclick = () => {
     if (!MM.notes.length) { status("Add some notes first."); return; }
-    const sd = mmStepSec(), at = (Math.max(1, +$("mmAt").value || 1) - 1) * barLen(), rep = Math.max(1, Math.min(16, +$("mmRep").value || 1)), span = mmSteps() * sd;
+    const S = SEGS(), Qa = qBar(Math.max(1, +$("mmAt").value || 1) - 1, S), rep = Math.max(1, Math.min(16, +$("mmRep").value || 1)), spanQ = mmSteps() / MM.res, at = qT(Qa, S);
     let tr = P.tracks.find(t => t.type === "synth" && t.mm); if (!tr) tr = addTrack("synth", { name: "Melody Maker", inst: MM.inst, mm: true, color: "#5aa9e6" });
     undoSnap = { id: tr.id, notes: tr.notes.map(n => Object.assign({}, n)) }; $("undo").disabled = false; tr.inst = MM.inst;
-    const from = at, to = at + span * rep; tr.notes = tr.notes.filter(n => n.t + n.d <= from + 1e-6 || n.t >= to - 1e-6);
-    for (let r = 0; r < rep; r++) MM.notes.forEach(n => tr.notes.push({ m: n.m, t: at + r * span + n.s * sd, d: n.n * sd * .96, v: .85 }));
+    const from = at, to = qT(Qa + spanQ * rep, S); tr.notes = tr.notes.filter(n => n.t + n.d <= from + 1e-6 || n.t >= to - 1e-6);
+    for (let r = 0; r < rep; r++) MM.notes.forEach(n => { const q0 = Qa + r * spanQ + n.s / MM.res, t = qT(q0, S); tr.notes.push({ m: n.m, t, d: (qT(q0 + n.n / MM.res, S) - t) * .96, v: .85 }); });
     tr.notes.sort((a, b) => a.t - b.t); P.sel = P.tracks.indexOf(tr); drawTracks(); draw();
     status(`The melody is on "${tr.name}" from bar ${+$("mmAt").value || 1}${rep > 1 ? `, ${rep} times` : ""}. Press Play (space) to hear the whole song; Undo reverses this.`);
   };
@@ -1039,7 +1073,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const HIST = { u: [], r: [], last: null, sig: "", busy: false, down: false };
   const BUFID = new WeakMap(); let bufN = 0; const bufId = b => { if (!b) return null; if (!BUFID.has(b)) BUFID.set(b, ++bufN); return "buf" + BUFID.get(b); };
   function cloneTr(t) { const o = {}; for (const k of Object.keys(t)) { const v = t[k]; o[k] = k === "buf" || k === "peaks" ? v : v && typeof v === "object" ? (typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v))) : v; } return o; }
-  const histSnap = () => ({ P: { ts: P.ts, bpm: P.bpm, meter: P.meter, click: P.click, countIn: P.countIn }, tracks: P.tracks.map(cloneTr), nextId,
+  const histSnap = () => ({ P: { ts: P.ts, bpm: P.bpm, meter: P.meter, click: P.click, countIn: P.countIn, map: (P.map || []).map(c => Object.assign({}, c)) }, tracks: P.tracks.map(cloneTr), nextId,
     mm: { notes: MM.notes.map(n => Object.assign({}, n)), bars: MM.bars, set: MM.set, res: MM.res } });
   const histSig = s => JSON.stringify(s, (k, v) => k === "buf" ? bufId(v) : k === "peaks" || k === "nextId" ? undefined : v);
   function histBtns() { $("hUndo").disabled = !HIST.u.length; $("hRedo").disabled = !HIST.r.length; }
@@ -1052,9 +1086,9 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   }
   function histApply(s) {
     HIST.busy = true; if (playing) stopAll(true);
-    Object.assign(P, s.P); P.tracks = s.tracks.map(cloneTr); nextId = Math.max(nextId, s.nextId);
+    Object.assign(P, s.P); P.map = (s.P.map || []).map(c => Object.assign({}, c)); P.tracks = s.tracks.map(cloneTr); nextId = Math.max(nextId, s.nextId);
     Object.assign(MM, { notes: s.mm.notes.map(n => Object.assign({}, n)), bars: s.mm.bars, set: s.mm.set, res: s.mm.res, sel: -1 });
-    P.sel = Math.min(P.sel, P.tracks.length - 1); $("bpm").value = P.bpm; $("meter").value = P.ts;
+    P.sel = Math.min(P.sel, P.tracks.length - 1); $("bpm").value = P.bpm; $("meter").value = P.ts; if (typeof tmDraw === "function") tmDraw();
     // panels that were showing a track follow it to its restored copy (or close if it no longer exists)
     const re = X => { if (X.tr) X.tr = P.tracks.find(t => t.id === X.tr.id) || null; };
     [DM, ED, FX, TH, SYT, VT].forEach(re);
@@ -1082,7 +1116,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
 
   // ---------- timeline editor: piano roll (synth), hit lanes (drums), clip (audio) ----------
   const ED = { tr: null, sel: -1, drag: null, lo: 36, hi: 96, S: new Set() }, NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], nmN = m => NN[m % 12] + (Math.floor(m / 12) - 1);
-  const edPps = () => P.pps * +$("edZoom").value, edSnap = () => { const q = +$("edSnap").value; return q ? qtr() * 4 / q : 0; }, snapT = t => { const g = edSnap(); return g ? Math.round(t / g) * g : t; };
+  const edPps = () => P.pps * +$("edZoom").value, edQ = () => +$("edSnap").value, edSnap = (t = P.pos) => gridAt(t, edQ()), snapT = t => snapAt(t, edQ());
   const edRows = tr => tr.type === "synth" ? ED.hi - ED.lo + 1 : tr.type === "drum" ? 8 : 1, edRH = tr => tr.type === "synth" ? 12 : tr.type === "drum" ? 24 : 140;
   const edItems = tr => tr.type === "synth" ? tr.notes : tr.type === "drum" ? tr.hits : [];
   function edOpen(tr) {
@@ -1096,7 +1130,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   }
   function edClose() { $("ed").hidden = true; ED.tr = null; }
   function edDraw(pos = P.pos) {
-    const tr = ED.tr; if (!tr || $("ed").hidden) return; const dpr = window.devicePixelRatio || 1, pps = edPps(), rh = edRH(tr), rows = edRows(tr), W = Math.ceil((projLen() + barLen() * 2) * pps), H = rows * rh, cv = $("edC"), kc = $("edKeys");
+    const tr = ED.tr; if (!tr || $("ed").hidden) return; const dpr = window.devicePixelRatio || 1, pps = edPps(), rh = edRH(tr), rows = edRows(tr), W = Math.ceil((projLen() + segT(projLen()).B * 2) * pps), H = rows * rh, cv = $("edC"), kc = $("edKeys");
     [[cv, W], [kc, 44]].forEach(([c, w]) => { c.style.width = w + "px"; c.style.height = H + "px"; if (c.width !== w * dpr || c.height !== H * dpr) { c.width = w * dpr; c.height = H * dpr; } });
     const g = cv.getContext("2d"), k = kc.getContext("2d"); [g, k].forEach(x => { x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, 9999, 9999); });
     // row backgrounds and labels
@@ -1105,11 +1139,11 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       k.fillStyle = tr.type === "synth" ? (blk ? "#222" : "#eee") : "#2a2c31"; k.fillRect(0, y, 44, rh - 1); k.fillStyle = tr.type === "synth" ? (blk ? "#ddd" : "#333") : "#e9eaec"; k.font = (tr.type === "synth" ? "9px" : "10px") + " sans-serif";
       const lab = tr.type === "synth" ? (m % 12 === 0 || rh > 14 ? nmN(m) : "") : tr.type === "drum" ? DK[tr.kit][1][r][0] : "Audio"; if (lab) k.fillText(lab.slice(0, 8), 3, y + rh / 2 + 3); }
     // beat and bar lines
-    const g16 = edSnap() || sxt(); for (let x = 0, i = 0; x < W; i++, x = i * beat() * pps) { g.fillStyle = i % P.meter === 0 ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.1)"; g.fillRect(Math.round(x), 0, 1, H); if (i % P.meter === 0) { g.fillStyle = "#c9ccd2"; g.font = "10px sans-serif"; g.fillText(String(i / P.meter + 1), x + 3, 10); } }
-    if (g16 * pps > 6) { g.fillStyle = "rgba(255,255,255,.04)"; for (let x = 0, i = 0; x < W; i++, x = i * g16 * pps) g.fillRect(Math.round(x), 0, 1, H); }
+    eachBeat(W / pps, (t, dn, bar, s, chg) => { const x = t * pps; g.fillStyle = chg ? "rgba(255,176,46,.75)" : dn ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.1)"; g.fillRect(Math.round(x), 0, chg ? 2 : 1, H); if (dn) { g.fillStyle = chg ? "#ffb02e" : "#c9ccd2"; g.font = "10px sans-serif"; g.fillText(String(bar + 1) + (chg ? "  " + mapLabel(s) : ""), x + 3, 10); }
+      const gs = edQ() ? s.q * 4 / edQ() : s.q / 4; if (gs * pps > 6) { g.fillStyle = "rgba(255,255,255,.04)"; for (let j = 1; j * gs < s.b - 1e-6; j++) g.fillRect(Math.round(x + j * gs * pps), 0, 1, H); } });
     g.fillStyle = tr.color;
     if (tr.type === "synth") tr.notes.forEach((n, i) => { const x = n.t * pps, y = (ED.hi - n.m) * rh; g.globalAlpha = .3 + .65 * Math.min(1, n.v == null ? .8 : n.v); g.fillStyle = ED.S.has(n) ? "#fff" : tr.color; g.fillRect(x, y + 1, Math.max(3, n.d * pps - 1), rh - 2); g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(x + Math.max(3, n.d * pps - 1) - 3, y + 1, 3, rh - 2); });
-    if (tr.type === "drum") { const sd = sxt(), L = tr.bars * spb(); g.globalAlpha = .22; for (let s2 = 0; s2 < tr.rep * spb(); s2++) tr.grid.forEach((row, r) => { if (row[s2 % L]) g.fillRect(s2 * sd * pps, r * rh + 3, Math.max(2, sd * pps - 2), rh - 6); });
+    if (tr.type === "drum") { const L = tr.bars * spb(), S = SEGS(); g.globalAlpha = .22; for (let s2 = 0; s2 < tr.rep * spb(); s2++) { const x0 = stepT(s2, S) * pps, w = stepT(s2 + 1, S) * pps - x0; tr.grid.forEach((row, r) => { if (row[s2 % L]) g.fillRect(x0, r * rh + 3, Math.max(2, w - 2), rh - 6); }); }
       g.globalAlpha = 1; tr.hits.forEach((h, i) => { const r = Math.max(0, DK[tr.kit][1].findIndex(x => x[1] === h.id)); g.globalAlpha = .3 + .7 * Math.min(1, h.v == null ? .9 : h.v); g.fillStyle = ED.S.has(h) ? "#fff" : RC[r]; g.fillRect(h.t * pps - 1, r * rh + 2, Math.max(6, sd * pps * .6), rh - 4); }); }
     if (tr.type === "audio" && tr.buf) { const x0 = (tr.start + tr.nudge / 1000) * pps, w = tr.buf.duration * pps, d = tr.buf.getChannelData(0), n = Math.max(1, Math.floor(w)), st = d.length / n;
       g.globalAlpha = 1; g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(x0, 2, w, rh - 4); g.fillStyle = tr.color; for (let i = 0; i < n; i++) { let mx = 0; for (let j = Math.floor(i * st), e = Math.floor((i + 1) * st); j < e; j += 8) mx = Math.max(mx, Math.abs(d[j])); const hh = Math.max(1, mx * (rh - 12)); g.fillRect(x0 + i, rh / 2 - hh / 2, 1, hh); }
@@ -1146,7 +1180,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       ED.drag = { mode: tr.type === "synth" && hit.edge ? "glen" : "gmove", x0: x, y0: y, p: o, pt: o.t, pd: o.d, all: edSelected().map(q => ({ q, t: q.t, m: q.m, d: q.d, r: edRow(tr, q) })) };
       edDraw(); return; }
     if (tr.type === "synth") { if (hit) { edSel(hit.i); const n = tr.notes[hit.i]; ED.drag = { mode: hit.edge ? "len" : "move", x0: x, y0: y, t0: n.t, m0: n.m, d0: n.d }; }
-      else { const m = ED.hi - Math.floor(y / rh), n = { m, t: Math.max(0, edSnap() ? Math.floor(t / edSnap()) * edSnap() : t), d: edSnap() || beat() / 2, v: .9 }; tr.notes.push(n); edSel(tr.notes.length - 1); ED.drag = { mode: "len", x0: x, y0: y, t0: n.t, m0: n.m, d0: n.d };
+      else { const m = ED.hi - Math.floor(y / rh), n = { m, t: Math.max(0, snapAt(t, edQ(), true)), d: edSnap(t) || segT(t).b / 2, v: .9 }; tr.notes.push(n); edSel(tr.notes.length - 1); ED.drag = { mode: "len", x0: x, y0: y, t0: n.t, m0: n.m, d0: n.d };
         vox(AC, tr, m, AC.currentTime, .8, liveOut(tr)).stop(AC.currentTime + .25); } }
     if (tr.type === "drum") { if (hit) { edSel(hit.i); ED.drag = { mode: "move", x0: x, y0: y, t0: tr.hits[hit.i].t, r0: Math.max(0, DK[tr.kit][1].findIndex(z => z[1] === tr.hits[hit.i].id)) }; }
       else { const r = Math.min(7, Math.floor(y / rh)), id = DK[tr.kit][1][r][1], h = { t: snapT(t), id, v: .95 }; tr.hits.push(h); edSel(tr.hits.length - 1); ED.drag = { mode: "move", x0: x, y0: y, t0: h.t, r0: r };
@@ -1185,7 +1219,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     else if (x) { const sel = edSelected(), minT = Math.min(...sel.map(o => o.t)), dT = Math.max(dx * g, -minT), mins = Math.min(...sel.map(o => o.m)), maxs = Math.max(...sel.map(o => o.m)), dM = dy > 0 ? Math.min(dy, ED.hi - maxs) : Math.max(dy, ED.lo - mins);
       sel.forEach(o => { if (tr.type === "synth" && e.shiftKey) o.d = Math.max(g, o.d + dx * g); else o.t = o.t + dT; if (tr.type === "synth" && dy && !e.shiftKey) o.m = o.m + dM; });
       if (tr.type === "synth") { tr.notes.sort((p, q) => p.t - q.t); ED.sel = tr.notes.indexOf(x); }
-      $("edSay").textContent = tr.type === "synth" ? `${nmN(x.m)}, bar ${Math.floor(x.t / barLen()) + 1}, beat ${(Math.floor(x.t / beat()) % P.meter) + 1}` : `bar ${Math.floor(x.t / barLen()) + 1}, beat ${(Math.floor(x.t / beat()) % P.meter) + 1}`; }
+      { const [br, bt] = bbOf(x.t); $("edSay").textContent = tr.type === "synth" ? `${nmN(x.m)}, bar ${br}, beat ${bt}` : `bar ${br}, beat ${bt}`; } }
     else if (it.length) { edSel(0); }
     edDraw(); draw(); });
   $("edSnap").onchange = () => edDraw(); $("edZoom").oninput = () => edDraw(); $("edClose").onclick = edClose;
@@ -1207,9 +1241,23 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker" }); status(`Added “${x.name}” as a track at ${P.bpm} BPM. Record over it, or add drums and a melody.`); });
   $("undo").onclick = () => { if (!undoSnap) return; const t = P.tracks.find(x => x.id === undoSnap.id); if (t) { if (undoSnap.takes) t.takes = undoSnap.takes; if (undoSnap.notes) t.notes = undoSnap.notes; if (undoSnap.hits) t.hits = undoSnap.hits; if (undoSnap.grid) t.grid = undoSnap.grid; if ("buf" in undoSnap) { t.buf = undoSnap.buf; t.start = undoSnap.start || 0; t.peaks = null; } } undoSnap = null; $("undo").disabled = true; drawTracks(); draw(); status("Undone."); };
   $("file").onchange = async e => { const f = e.target.files[0]; if (!f || !ac()) return; try { const buf = await AC.decodeAudioData(await f.arrayBuffer()); addTrack("audio", { name: f.name.replace(/\.[^.]+$/, ""), buf, src: "Audio file" }); status(`Opened ${f.name}.`); } catch (x) { status("This browser couldn't read that file."); } e.target.value = ""; };
-  $("bpm").onchange = e => { P.bpm = Math.max(40, Math.min(220, +e.target.value || 100)); draw(); fxRetime(); if (FX.tr) fxDraw(); };
+  // ---------- meter and tempo changes panel ----------
+  function tmDraw() {
+    const opts = sel => `<option value="" ${!sel ? "selected" : ""}>(same)</option>` + MG.map(([g, l]) => `<optgroup label="${g}">${l.map(m => `<option value="${m}" ${m === sel ? "selected" : ""}>${m}</option>`).join("")}</optgroup>`).join("");
+    $("tmRows").innerHTML = P.map.length ? P.map.map((c, i) => `<div class="tmrow" data-i="${i}"><label><span class="lbl">From bar</span><input type="number" min="2" max="999" value="${c.bar}" data-k="bar" aria-label="Change ${i + 1}: starting bar"></label><label><span class="lbl">Meter</span><select data-k="ts" aria-label="Change ${i + 1}: meter">${opts(c.ts)}</select></label><label><span class="lbl">BPM</span><input type="number" min="20" max="300" placeholder="same" value="${c.bpm || ""}" data-k="bpm" aria-label="Change ${i + 1}: tempo (blank keeps the tempo)"></label><button class="tbtn sm" type="button" data-del="${i}" aria-label="Remove change ${i + 1}">Remove</button></div>`).join("") : `<p class="note" style="margin:0">No changes yet: the whole song is in ${P.ts} at ${P.bpm} BPM.</p>`;
+    const S = SEGS(); $("tmSum").textContent = S.length > 1 ? "Song plan: " + S.map(s => `bar ${s.bar0 + 1}: ${s.ts} at ${Math.round(s.bpm)}`).join(" → ") : "";
+  }
+  const tmChanged = (rows = true) => { draw(); if (ED.tr) edDraw(); clock(); if (rows) setTimeout(tmDraw, 0); else { const S = SEGS(); $("tmSum").textContent = S.length > 1 ? "Song plan: " + S.map(s => `bar ${s.bar0 + 1}: ${s.ts} at ${Math.round(s.bpm)}`).join(" → ") : ""; } };
+  $("tmBtn").onclick = () => { const h = !$("tm").hidden; $("tm").hidden = h; $("tmBtn").setAttribute("aria-expanded", String(!h)); if (!h) { tmDraw(); $("tm").scrollIntoView({ block: "nearest" }); } };
+  $("tmClose").onclick = () => { $("tm").hidden = true; $("tmBtn").setAttribute("aria-expanded", "false"); $("tmBtn").focus(); };
+  $("tmAdd").onclick = () => { const last = P.map.reduce((m, c) => Math.max(m, c.bar), 1); P.map.push({ bar: last + 4, ts: "", bpm: 0 }); tmChanged(false); tmDraw(); status(`Added a change at bar ${last + 4}. Choose its meter and/or tempo.`); const r = $("tmRows").lastElementChild; r && r.querySelector("select").focus(); };
+  $("tmRows").addEventListener("change", e => { const row = e.target.closest(".tmrow"); if (!row) return; const c = P.map[+row.dataset.i], k = e.target.dataset.k; if (!c || !k) return;
+    if (k === "bar") c.bar = Math.max(2, Math.min(999, Math.round(+e.target.value || 2))); if (k === "ts") c.ts = e.target.value; if (k === "bpm") c.bpm = +e.target.value ? Math.max(20, Math.min(300, +e.target.value)) : 0;
+    P.map.sort((a, b) => a.bar - b.bar); tmChanged(k === "bar"); const s = segT(barT(c.bar - 1)); status(`From bar ${c.bar}: ${s.ts} at ${Math.round(s.bpm)} BPM.`); });
+  $("tmRows").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; const c = P.map.splice(+b.dataset.del, 1)[0]; tmChanged(); status(`Removed the change at bar ${c.bar}.`); });
+  $("bpm").onchange = e => { P.bpm = Math.max(40, Math.min(220, +e.target.value || 100)); draw(); if (!$("tm").hidden) tmDraw(); fxRetime(); if (FX.tr) fxDraw(); };
   $("meter").innerHTML = MG.map(([g, l]) => `<optgroup label="${g}">${l.map(m => `<option value="${m}" ${m === P.ts ? "selected" : ""}>${m}</option>`).join("")}</optgroup>`).join("");
-  const setTs = ts => { if (!METERS[ts]) return; P.ts = ts; P.meter = METERS[ts][0]; $("meter").value = ts; draw(); if (typeof fxRetime === "function") { fxRetime(); if (FX.tr) fxDraw(); } if (DM.tr) dmDraw(); if (ED.tr) edDraw(); if (typeof mmDraw === "function") mmDraw(); };
+  const setTs = ts => { if (!METERS[ts]) return; P.ts = ts; P.meter = METERS[ts][0]; $("meter").value = ts; draw(); if (!$("tm").hidden) tmDraw(); if (typeof fxRetime === "function") { fxRetime(); if (FX.tr) fxDraw(); } if (DM.tr) dmDraw(); if (ED.tr) edDraw(); if (typeof mmDraw === "function") mmDraw(); };
   $("meter").onchange = e => { setTs(e.target.value); status(`${P.ts}: ${P.meter} beats a bar; the tempo counts ${({ 1: "quarter notes", 2: "half notes", .5: "eighth notes", 1.5: "dotted quarters", 3: "dotted halves" })[bq()]}.`); };
   $("click").onclick = e => { P.click = !P.click; e.currentTarget.setAttribute("aria-pressed", P.click); };
   $("cin").onclick = e => { P.countIn = !P.countIn; e.currentTarget.setAttribute("aria-pressed", P.countIn); };
@@ -1430,7 +1478,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     const who = $("who").value.trim(), when = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), len = projLen();
     const lines = P.tracks.map((t, i) => { const fx = fxNames(t); return `${i + 1}. ${t.name} | ${trackKind(t)} | effects: ${fx.length ? fx.join(", ") : "none"} | volume ${t.vol}, pan ${t.pan > 0 ? "R" + t.pan : t.pan < 0 ? "L" + -t.pan : "center"}${t.mute ? " | MUTED" : ""}${t.solo ? " | solo" : ""}`; });
     const mfx = fxNames(MT);
-    return { who, when, len, head: `${who || "(no name entered)"} | ${when}`, facts: `Length ${mmss(len)} | ${P.bpm} BPM | ${P.ts} | ${P.tracks.length} track${P.tracks.length === 1 ? "" : "s"}${mfx.length ? " | master effects: " + mfx.join(", ") : ""}`, lines, notes: $("notes").value.trim() };
+    return { who, when, len, head: `${who || "(no name entered)"} | ${when}`, facts: `Length ${mmss(len)} | ${P.bpm} BPM | ${P.ts}${(P.map || []).length ? ` (${P.map.length} meter/tempo change${P.map.length === 1 ? "" : "s"})` : ""} | ${P.tracks.length} track${P.tracks.length === 1 ? "" : "s"}${mfx.length ? " | master effects: " + mfx.join(", ") : ""}`, lines, notes: $("notes").value.trim() };
   }
   const h2c = () => new Promise((ok, no) => { if (window.html2canvas) return ok(); const sc = document.createElement("script"); sc.src = "assets/html2canvas.min.js?v=d7530aa0"; sc.onload = ok; sc.onerror = () => no(new Error("couldn't load the screenshot tool")); document.head.appendChild(sc); });
   function wrap(g, text, w) { const out = []; String(text).split(/\n/).forEach(par => { let line = ""; par.split(/\s+/).forEach(word => { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { out.push(line); line = word; } else line = t; }); out.push(line); }); return out; }
