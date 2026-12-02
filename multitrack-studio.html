@@ -21,6 +21,18 @@
 .daw a{color:#ffc766}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 10px;background:linear-gradient(#34363b,#2a2c30);border-bottom:1px solid #000}
 .bar .grp{display:flex;align-items:center;gap:4px}
+.menubar{display:flex;align-items:center;gap:2px;padding:3px 8px;background:#141517;border-bottom:1px solid #000;position:relative;z-index:30}
+.mnu{position:relative}
+.mnubtn{font:700 13px var(--fi-ui);color:var(--tx);background:none;border:1px solid transparent;border-radius:5px;padding:5px 10px;min-height:30px;cursor:pointer}
+.mnubtn:hover,.mnubtn[aria-expanded="true"]{background:#2f3136;border-color:#000}
+.mnul{position:absolute;top:calc(100% + 2px);left:0;min-width:300px;display:grid;padding:5px;background:#202124;border:1px solid #000;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.55);z-index:40}
+.mnul[hidden]{display:none}
+.mnul [role=menuitem]{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:18px;font:600 13px var(--fi-ui);color:var(--tx);padding:7px 10px;border-radius:5px;cursor:pointer}
+.mnul [role=menuitem]:hover,.mnul [role=menuitem]:focus-visible{background:var(--hl);color:#111;outline:none}
+.mnul [role=menuitem][disabled]{opacity:.4;cursor:default;background:none;color:var(--tx)}
+.mnul [role=menuitem][hidden]{display:none}
+.mnul kbd{font:600 11px var(--fi-mono,monospace);opacity:.75}
+.mnul hr{border:0;border-top:1px solid #3a3c41;margin:4px 2px}
 .bar .sep{width:1px;align-self:stretch;background:#000;box-shadow:1px 0 0 #45484e;margin:0 2px}
 .tbtn{font:700 12px var(--fi-ui);letter-spacing:.02em;border-radius:5px;border:1px solid #0b0b0c;background:linear-gradient(#45484e,#36383d);color:var(--tx);padding:5px 9px;min-height:30px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .tbtn:hover{background:linear-gradient(#50535a,#3e4046)}
@@ -206,6 +218,23 @@ main.tool .daw .mxms .tbtn{min-height:22px!important;min-width:26px!important;pa
 main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-size:12px!important}
 /* vocal tuner panel */
 .vtwrap iframe{width:100%;height:640px;border:0;display:block;background:#1d1e21}
+
+/* hardware nameplates: the studio and each of its machines, each with its own color and display font */
+.daw .stplate{margin-left:auto;display:flex;align-items:center;gap:8px;padding:3px 10px;border-radius:5px;background:#ff3b30;color:#111;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.daw .stplate b{font:400 15px/1 "hw-orbitron",var(--fi-ui);letter-spacing:.08em;text-transform:uppercase}
+.daw .stplate small{font:700 10px/1 var(--mono,ui-monospace,monospace);letter-spacing:.14em;border:1.5px solid currentColor;border-radius:3px;padding:2px 4px}
+.daw .dmh{--pc:#ffb02e;--pf:"hw-audiowide";display:inline-block;font:400 14px/1.1 var(--pf),var(--fi-ui);letter-spacing:.07em;text-transform:uppercase;background:var(--pc);color:#111;padding:4px 10px 3px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);white-space:nowrap}
+.daw #thH{--pc:#9b5cff;--pf:"hw-monoton";color:#fff}
+.daw #syH{--pc:#00b3ff;--pf:"hw-audiowide"}
+.daw #dmH{--pc:#ff6a00;--pf:"hw-black-ops-one"}
+.daw #mmH{--pc:#ff3d8b;--pf:"hw-righteous"}
+.daw #gmH{--pc:#ffd100;--pf:"hw-bungee"}
+.daw #ttH{--pc:#00d084;--pf:"hw-zen-dots"}
+.daw #vtH{--pc:#3ddcff;--pf:"hw-turret-road";font-weight:700}
+.daw #mxH{--pc:#e8e8e8;--pf:"hw-michroma"}
+.daw #fxH,.daw #fxPickH{--pc:#7cff3d;--pf:"hw-russo-one"}
+.daw #tmH{--pc:#ff9f1c;--pf:"hw-share-tech-mono"}
+.daw #edH{--pc:#ff5a4e;--pf:"hw-krona-one"}
 </style>
 
 <main class="tool" id="main">
@@ -216,6 +245,35 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   </header>
 
   <section class="daw" aria-label="Studio">
+    <div class="menubar" role="menubar" aria-label="Studio menus">
+      <div class="mnu"><button class="mnubtn" id="mFile" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="mFileL">File</button>
+        <div class="mnul" id="mFileL" role="menu" aria-labelledby="mFile" hidden>
+          <button role="menuitem" type="button" id="kit"><span>Export for an assignment…</span><kbd>MP3 + PNG + TXT</kbd></button>
+          <button role="menuitem" type="button" id="mPdf"><span>Export PDF</span><kbd>summary + screenshot</kbd></button>
+          <hr>
+          <button role="menuitem" type="button" id="mWav"><span>Export the mix as WAV</span><kbd>16-bit</kbd></button>
+          <button role="menuitem" type="button" id="mMp3"><span>Export the mix as MP3</span><kbd>192 kbps</kbd></button>
+          <button role="menuitem" type="button" id="shot"><span>Save screenshot</span><kbd>PNG</kbd></button>
+          <hr>
+          <button role="menuitem" type="button" id="mOpen"><span>Open audio…</span><kbd>new track</kbd></button>
+        </div></div>
+      <div class="mnu"><button class="mnubtn" id="mEdit" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="mEditL">Edit</button>
+        <div class="mnul" id="mEditL" role="menu" aria-labelledby="mEdit" hidden>
+          <button role="menuitem" type="button" id="hUndo" disabled><span>Undo</span><kbd>⌘Z / Ctrl+Z</kbd></button>
+          <button role="menuitem" type="button" id="hRedo" disabled><span>Redo</span><kbd>⇧⌘Z / Ctrl+Y</kbd></button>
+          <button role="menuitem" type="button" id="undo" disabled hidden><span>Undo last take</span></button>
+          <hr>
+          <button role="menuitem" type="button" id="mCut"><span>Cut</span><kbd>⌘X / Ctrl+X</kbd></button>
+          <button role="menuitem" type="button" id="mCopy"><span>Copy</span><kbd>⌘C / Ctrl+C</kbd></button>
+          <button role="menuitem" type="button" id="mPaste"><span>Paste at the playhead</span><kbd>⌘V / Ctrl+V</kbd></button>
+          <button role="menuitem" type="button" id="mDel"><span>Delete</span><kbd>Delete</kbd></button>
+          <button role="menuitem" type="button" id="mAll"><span>Select all notes</span><kbd>⌘A / Ctrl+A</kbd></button>
+          <hr>
+          <button role="menuitem" type="button" id="mDup"><span>Duplicate track</span></button>
+        </div></div>
+      <span class="note" id="mHint" style="margin-left:auto;text-align:right">Copy and paste work on notes selected in the Editor (✎), or on the selected track.</span>
+      <span class="stplate" aria-hidden="true"><b>Multitrack Studio</b><small>MT-8</small></span>
+    </div>
     <h2 class="sr">Transport</h2>
     <div class="bar" role="toolbar" aria-label="Transport">
       <div class="grp"><button class="tbtn ico" id="home" type="button" aria-label="To start" title="To start">⏮</button><button class="tbtn ico primary" id="play" type="button">▶ Play</button><button class="tbtn ico rec" id="rec" type="button" aria-pressed="false">● Rec</button></div>
@@ -233,8 +291,8 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <h2 class="sr">Tracks</h2>
     <div class="bar" role="toolbar" aria-label="Tracks">
       <button class="tbtn sm" id="addSynth" type="button">+ Synth</button><button class="tbtn sm" id="addAudio" type="button">+ Mic</button><button class="tbtn sm" id="addDrum" type="button">+ Drums</button><button class="tbtn sm" id="addMM" type="button" aria-expanded="false" aria-controls="mm">+ Melody Maker</button><button class="tbtn sm" id="addTh" type="button">+ Theremin</button><button class="tbtn sm" id="addTT" type="button" aria-expanded="false" aria-controls="tt">+ Turntables</button><button class="tbtn sm" id="addGroove" type="button" aria-expanded="false" aria-controls="gm">+ Groove Maker</button><button class="tbtn sm" id="mxBtn" type="button" aria-expanded="false" aria-controls="mx">Mixer</button>
-      <label class="tbtn sm" for="file" style="display:inline-flex;align-items:center">Open audio…</label><input type="file" id="file" accept="audio/*" class="sr">
-      <button class="tbtn sm" id="hUndo" type="button" disabled title="Undo (⌘Z / Ctrl+Z)">↶ Undo</button><button class="tbtn sm" id="hRedo" type="button" disabled title="Redo (⇧⌘Z / Ctrl+Y)">↷ Redo</button><button class="tbtn sm" id="undo" type="button" disabled hidden>Undo take</button>
+      <input type="file" id="file" accept="audio/*" class="sr" tabindex="-1">
+      
       <span class="note">● arms a track for recording. Use headphones with the mic.</span>
     </div>
     <div class="arr">
@@ -377,16 +435,16 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     </div>
     <h2 class="sr">Export</h2>
     <div class="foot">
-      <label for="fmt"><span class="lbl">Export</span><select id="fmt"><option value="wav">WAV (16-bit)</option><option value="mp3">MP3 (192 kbps)</option></select></label><button class="tbtn sm" id="export" type="button">Export the mix</button>
+      <select id="fmt" hidden aria-hidden="true"><option value="wav">WAV</option><option value="mp3">MP3</option></select><button id="export" type="button" hidden></button>
       <label for="lat"><span class="lbl">Mic timing (ms)</span><input type="number" id="lat" min="-300" max="600" value="0"></label>
-      <span class="note">Timing correction applies to new recordings. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (lamejs, LGPL).</span>
+      <span class="note">Timing correction applies to new recordings. Exports are in the <b>File</b> menu at the top, normalized to a peak of −1 dB. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (lamejs, LGPL).</span>
     </div>
     <h2 class="sr">Hand it in</h2>
     <div class="foot sub" id="subRow">
       <label for="who"><span class="lbl">Your name</span><input type="text" id="who" autocomplete="name" placeholder="First Last"></label>
       <label for="notes" class="grow"><span class="lbl">Notes</span><textarea id="notes" rows="3" placeholder="Describe your piece: what each track plays, which instruments and effects you chose and why, and what you hear in the result."></textarea></label>
-      <div class="subbtns"><button class="tbtn sm" id="shot" type="button">Save screenshot (PNG)</button><button class="tbtn sm primary" id="kit" type="button">Export for an assignment</button></div>
-      <span class="note" id="subNote">For an assignment: <b>Export for an assignment</b> saves three files to your Downloads folder: your mix (MP3), a screenshot of the whole studio with a summary of every track and your notes (PNG), and the notes as text (TXT). The screenshot uses <a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a> (MIT).</span>
+      
+      <span class="note" id="subNote">For an assignment: <b>File › Export for an assignment</b> saves three files to your Downloads folder: your mix (MP3), a screenshot of the whole studio with a summary of every track and your notes (PNG), and the notes as text (TXT). <b>File › Export PDF</b> saves the summary and screenshot as one PDF. The screenshot uses <a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a> (MIT).</span>
     </div>
   </section>
 </main>
@@ -1448,9 +1506,12 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const lame = () => new Promise((ok, no) => { if (window.lamejs) return ok(); const sc = document.createElement("script"); sc.src = "assets/lame.min.js?v=5a6238f8"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function mp3(b) { await lame(); const enc = new lamejs.Mp3Encoder(2, b.sampleRate, 192), I = d => Int16Array.from(d, x => Math.max(-32768, Math.min(32767, x * 32767))), L = I(b.getChannelData(0)), R = I(b.getChannelData(1)), parts = [];
     for (let i = 0; i < L.length; i += 1152) { const x = enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152)); if (x.length) parts.push(new Uint8Array(x)); } const e = enc.flush(); if (e.length) parts.push(new Uint8Array(e)); return new Blob(parts, { type: "audio/mpeg" }); }
+  // every export is peak-normalized to -1 dBFS (0.891), louder or softer as needed
+  function normalize(b, target = .891) { let pk = 0; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) { const v = d[i] < 0 ? -d[i] : d[i]; if (v > pk) pk = v; } }
+    if (pk > 1e-5) { const g = target / pk; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= g; } } b._peak = pk; return b; }
   async function renderMix() {   // the whole song, mixed offline (effects and the mixer included)
     const keep = { MASTER, NZ };
-    try { const C = new OfflineAudioContext(2, Math.ceil(44100 * (projLen() + 2)), 44100); setup(C); await sampPrep(C); schedule(C, MASTER, 0, 0, { grp: { oscs: [], inst: [] } }); return await C.startRendering(); }
+    try { const C = new OfflineAudioContext(2, Math.ceil(44100 * (projLen() + 2)), 44100); setup(C); await sampPrep(C); schedule(C, MASTER, 0, 0, { grp: { oscs: [], inst: [] } }); return normalize(await C.startRendering()); }
     finally { ({ MASTER, NZ } = keep); }
   }
   const save = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
@@ -1522,6 +1583,63 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     } catch (e) { status("Export failed: " + e.message); }
     btn.disabled = false;
   };
+
+  // ---------- File and Edit menus ----------
+  function mnuClose(back) { document.querySelectorAll(".mnul").forEach(l => { if (!l.hidden) { l.hidden = true; const b = $(l.getAttribute("aria-labelledby")); b.setAttribute("aria-expanded", "false"); if (back) b.focus(); } }); }
+  function mnuOpen(btn, focusLast) { mnuClose(); const l = $(btn.getAttribute("aria-controls")); edMenuState(); l.hidden = false; btn.setAttribute("aria-expanded", "true");
+    const it = [...l.querySelectorAll("[role=menuitem]")].filter(x => !x.hidden && !x.disabled); (focusLast ? it[it.length - 1] : it[0])?.focus(); }
+  document.querySelectorAll(".mnubtn").forEach(b => { b.addEventListener("click", () => b.getAttribute("aria-expanded") === "true" ? mnuClose() : mnuOpen(b));
+    b.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); mnuOpen(b, e.key === "ArrowUp"); }
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const all = [...document.querySelectorAll(".mnubtn")], n = all[(all.indexOf(b) + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length]; n.focus(); } }); });
+  document.querySelectorAll(".mnul").forEach(l => { l.addEventListener("keydown", e => { const it = [...l.querySelectorAll("[role=menuitem]")].filter(x => !x.hidden && !x.disabled), i = it.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); mnuClose(true); } else if (e.key === "ArrowDown") { e.preventDefault(); it[(i + 1) % it.length].focus(); } else if (e.key === "ArrowUp") { e.preventDefault(); it[(i - 1 + it.length) % it.length].focus(); }
+      else if (e.key === "Tab") mnuClose(); });
+    l.addEventListener("click", e => { if (e.target.closest("[role=menuitem]")) setTimeout(() => mnuClose(), 0); }); });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".mnu")) mnuClose(); });
+  $("mWav").onclick = () => { $("fmt").value = "wav"; $("export").click(); };
+  $("mMp3").onclick = () => { $("fmt").value = "mp3"; $("export").click(); };
+  $("mOpen").onclick = () => $("file").click();
+  // Export PDF: the summary + studio screenshot, cut into US Letter pages (a small PDF writer: one JPEG per page)
+  async function pdfOf(canvas) {
+    const PW = 612, PH = 792, M = 28, sc = (PW - 2 * M) / canvas.width, sliceH = Math.floor((PH - 2 * M) / sc), pages = [];
+    for (let y = 0; y < canvas.height; y += sliceH) { const h = Math.min(sliceH, canvas.height - y), c = document.createElement("canvas"); c.width = canvas.width; c.height = h; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, h); g.drawImage(canvas, 0, y, c.width, h, 0, 0, c.width, h);
+      const bin = atob(c.toDataURL("image/jpeg", .88).split(",")[1]); pages.push({ w: c.width, h, jpg: Uint8Array.from(bin, ch => ch.charCodeAt(0)), dh: h * sc }); }
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const put = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put("\nendobj\n"); };
+    put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"); const N = pages.length, kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+    obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>")); obj(2, () => put(`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`));
+    pages.forEach((pg, i) => { const p = 3 + i * 3, im = p + 1, ct = p + 2, cs = `q ${(PW - 2 * M).toFixed(2)} 0 0 ${pg.dh.toFixed(2)} ${M} ${(PH - M - pg.dh).toFixed(2)} cm /Im0 Do Q`;
+      obj(p, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+      obj(im, () => { put(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpg.length} >>\nstream\n`); put(pg.jpg); put("\nendstream"); });
+      obj(ct, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)); });
+    const xref = len, n = 3 + N * 3; put(`xref\n0 ${n}\n0000000000 65535 f \n`); for (let k = 1; k < n; k++) put(String(offs[k]).padStart(10, "0") + " 00000 n \n");
+    put(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`); return new Blob(parts, { type: "application/pdf" }); }
+  $("mPdf").onclick = async () => { status("Making the PDF…");
+    try { const { canvas, S } = await snapshot(), pdf = await pdfOf(canvas); save(pdf, slug((S.who ? S.who + " - " : "") + "studio summary") + ".pdf"); status("Saved the PDF (summary and screenshot)."); window.__lastPdf = pdf.size; }
+    catch (e) { status("PDF failed: " + e.message); } };
+  // Edit: copy, cut, paste, delete, select all, duplicate (notes selected in the Editor, otherwise the selected track)
+  let CLIP = null;
+  const edOpenOn = () => ED.tr && !$("ed").hidden && ED.tr.type !== "audio" ? ED.tr : null;
+  function edMenuState() { const e = edOpenOn(), t = P.tracks[P.sel];
+    $("mCopy").disabled = $("mCut").disabled = !((e && ED.S.size) || t); $("mDel").disabled = !((e && ED.S.size) || t); $("mAll").disabled = !e; $("mDup").disabled = !t;
+    $("mPaste").disabled = !CLIP || (CLIP.kind === "items" && !(e && e.type === CLIP.type)); }
+  function doCopy(cut) { const e = edOpenOn();
+    if (e && ED.S.size) { const sel = edSelected(), t0 = Math.min(...sel.map(o => o.t)); CLIP = { kind: "items", type: e.type, items: sel.map(o => Object.assign({}, o, { t: o.t - t0 })) };
+      if (cut) edDelete(); status(`${cut ? "Cut" : "Copied"} ${sel.length} ${e.type === "synth" ? "note" : "hit"}${sel.length === 1 ? "" : "s"}. Move the playhead and choose Edit › Paste.`); return; }
+    const t = P.tracks[P.sel]; if (!t) { status("Select a track, or select notes in the Editor (✎), first."); return; }
+    CLIP = { kind: "track", tr: cloneTr(t) }; status(`Copied the track “${t.name}”. Edit › Paste adds a copy.`);
+    if (cut) { const b = document.querySelector(`[data-i="${P.sel}"] [data-a="del"]`); if (b) b.click(); } }
+  function doPaste() { if (!CLIP) { status("Nothing to paste yet: copy some notes or a track first."); return; }
+    if (CLIP.kind === "items") { const e = edOpenOn(); if (!e || e.type !== CLIP.type) { status(`Open the Editor (✎) on a ${CLIP.type === "synth" ? "synth" : "drum"} track to paste these.`); return; }
+      snapUndo(e); const at = Math.max(0, snapT(P.pos)), it = edItems(e), add = CLIP.items.map(o => Object.assign({}, o, { t: at + o.t })); it.push(...add); if (e.type === "synth") e.notes.sort((p, q) => p.t - q.t);
+      ED.S = new Set(add); ED.sel = edItems(e).indexOf(add[0]); edSelUI(); edDraw(); draw(); drawTracks(); if (playing && !recording) liveEdit(); const [br, bt] = bbOf(at); status(`Pasted ${add.length} at bar ${br}, beat ${bt}.`); return; }
+    const src = CLIP.tr, x = cloneTr(src); delete x.id; x.name = src.name + " copy"; x.mute = false; x.solo = false; addTrack(src.type, x); status(`Added “${x.name}”.`); }
+  function doDelete() { const e = edOpenOn(); if (e && ED.S.size) { edDelete(); return; } const b = document.querySelector(`[data-i="${P.sel}"] [data-a="del"]`); if (b) b.click(); else status("Select a track or some notes first."); }
+  function doAll() { const e = edOpenOn(); if (!e) { status("Open the Editor (✎) on a synth or drum track to select its notes."); return; } const it = edItems(e); ED.S = new Set(it); ED.sel = it.length ? 0 : -1; edSelUI(); edCount(); edDraw(); status(`Selected all ${it.length}.`); }
+  $("mCopy").onclick = () => doCopy(false); $("mCut").onclick = () => doCopy(true); $("mPaste").onclick = doPaste; $("mDel").onclick = doDelete; $("mAll").onclick = doAll;
+  $("mDup").onclick = () => { const t = P.tracks[P.sel]; if (!t) return; const keep = CLIP; CLIP = { kind: "track", tr: cloneTr(t) }; doPaste(); CLIP = keep; };
+  window.addEventListener("keydown", e => { if (typing(e) || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return; const k = e.key.toLowerCase(); if (!"cxv".includes(k) || k.length !== 1) return;
+    if (k !== "v" && window.getSelection && String(window.getSelection()).length) return; e.preventDefault(); if (k === "c") doCopy(false); else if (k === "x") doCopy(true); else doPaste(); });
 
   // ---------- turntables (assets/turntables.js): two decks; a take is recorded into a new audio track at the playhead ----------
   let TTD = null, ttN = 0, ttAt = 0;

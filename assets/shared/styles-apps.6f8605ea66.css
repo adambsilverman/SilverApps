@@ -1232,6 +1232,14 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .wrap .hw .skb .wk, .hw .skb .wk { background: #fffdf8; color: #333; border: 1.5px solid #111; border-radius: 0 0 6px 6px !important; box-shadow: none; }
 .wrap .hw .skb .bk, .hw .skb .bk { background: #111; color: #eee; border: 1.5px solid #000; border-radius: 0 0 4px 4px !important; box-shadow: none; }
 .wrap .hw .skb .wk.on, .hw .skb .wk.on { background: #ffd36b; } .wrap .hw .skb .bk.on, .hw .skb .bk.on { background: var(--hwc); }
+/* Hardware toys: sans-serif text, like the Multitrack Studio (nameplate keeps its own display font) */
+.toy.hw, .mmcalc.hw { font-family: var(--fi-ui, "Barlow Condensed", "Helvetica Neue", Arial, sans-serif); font-size: 1.06rem; line-height: 1.35; }
+.hw :is(p, label, legend, button, select, option, input, textarea, td, th, li, small, figcaption, output, summary, b, strong, em, span, div, .small, .note, .lk, .play) { font-family: var(--fi-ui, "Barlow Condensed", "Helvetica Neue", Arial, sans-serif); }
+.hw :is(.rn, .csym) { font-family: var(--fi-ui, "Barlow Condensed", sans-serif); font-weight: 700; }
+.hw :is(.acc, .nvg, .dynm, [class*="noto"]), .hw .rn .acc, .hw .csym .acc { font-family: "Noto Music", var(--fi-ui, sans-serif); }
+.hw .hwname { font-family: var(--hwf), var(--fi-ui, sans-serif); }
+.hw .hwmodel { font-family: var(--mono, ui-monospace, monospace); }
+.hw svg text { font-family: inherit; }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 

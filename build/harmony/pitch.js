@@ -326,7 +326,7 @@ window.FAM = (() => {
       else if (cmd === 0xb0 && d1 === 64) { MI.ped = d2 >= 64; if (!MI.ped) { MI.pedHeld.forEach(m => { if (!MI.held.has(m)) syOff(m); }); MI.pedHeld.clear(); } }
       else if (cmd === 0xb0 && (d1 === 123 || d1 === 120)) syAllOff();
     };
-    const miWire = () => { MI.acc.inputs.forEach(i => { i.onmidimessage = ev => { if ((ev.data[0] & 0xf0) === 0x90 && ev.data[2] > 0 && (document.hidden || !document.hasFocus())) return; miMsg(ev); };   // only the tab in use plays }); miStatus(); };
+    const miWire = () => { MI.acc.inputs.forEach(i => { i.onmidimessage = ev => { if ((ev.data[0] & 0xf0) === 0x90 && ev.data[2] > 0 && (document.hidden || !document.hasFocus())) return; miMsg(ev); }; }); miStatus(); };   // only the tab in use plays
     document.addEventListener("click", e => {
       if (!e.target.closest("#syMidi")) return; const s = document.getElementById("syMidiS");
       if (!navigator.requestMIDIAccess) { s.textContent = "This browser can't use MIDI keyboards (Safari can't). Try Chrome, Edge, Firefox or Opera."; return; }
@@ -469,8 +469,8 @@ window.FAM = (() => {
       <text x="476" y="26" text-anchor="middle" font-size="12" fill="currentColor">pitch antenna</text><text x="250" y="212" text-anchor="middle" font-size="12" fill="currentColor">volume loop</text></svg>`; }
   function tmInfo() { const f = tmDiff(TM.d), st = 12 * Math.log2(tmDiff(Math.max(2, TM.d - .5)) / tmDiff(TM.d + .5));
     return `<div class="tmread"><span>Fixed oscillator <b>${TMF.toLocaleString("en-US")} Hz</b></span><span>Variable oscillator <b>${Math.round(TMF + f).toLocaleString("en-US")} Hz</b></span><span>Difference (what you hear) <b>${f.toFixed(1)} Hz ≈ ${tmNote(f)}</b></span><span>1 cm of hand movement here <b>≈ ${st.toFixed(1)} semitones</b></span></div>`; }
-  const tmToy = () => `<div class="toy" id="tmToy">
-      <div id="tmPic">${tmSvg()}</div>
+  const tmToy = () => `<div class="toy hw" id="tmToy" style="--hwc:#9B5CFF;--hwt:#fff;--hwf:'hw-monoton'"><div class="hwplate"><span class="hwname">Theremin</span><span class="hwmodel">TM-20</span></div>
+      <div id="tmPic" class="lfig" style="--ink:#222;color:#111">${tmSvg()}</div>
       <div class="tmpad" id="tmPad" tabindex="0" role="application" aria-roledescription="theremin" aria-describedby="tmHelp"><canvas id="tmC"></canvas></div>
       <p class="small" id="tmHelp" style="margin:0">Play the field: with a mouse or trackpad, click the pad once to turn on the sound, then just move the pointer. Rightward is closer to the pitch antenna; upward lifts the left hand off the volume loop (louder). On a touch screen, press and drag. The keyboard underneath is stretched the way the field is: wide keys far from the antenna, tiny ones close to it. Keyboard: focus the pad, hold Space, use the arrow keys.</p>
       <label class="toy-row" for="tmD" style="gap:10px">Right hand: distance from the pitch antenna<input type="range" id="tmD" min="2" max="60" step=".1" value="${TM.d}" style="flex:1;min-width:160px"><output id="tmDo">${TM.d} cm</output></label>

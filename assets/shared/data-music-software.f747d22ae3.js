@@ -367,18 +367,65 @@ window.FAM = (() => {
   }
   function correct(p) {
     const sc = SCALES[AT.key], a = 1 - Math.exp(-10 / Math.max(.001, AT.speed)), out = []; let c = 0;
-    p.forEach(x => { let best = 0, bd = 99; for (let o = -1; o <= 1; o++) sc.forEach(pc => { const cand = Math.round(x / 12 + o) * 12 + pc, d = Math.abs(cand - x); if (d < bd) { bd = d; best = cand; } });
+    p.forEach(x => { if (x == null) { out.push(null); c = 0; return; } let best = 0, bd = 99; for (let o = -1; o <= 1; o++) sc.forEach(pc => { const cand = Math.round(x / 12 + o) * 12 + pc, d = Math.abs(cand - x); if (d < bd) { bd = d; best = cand; } });
       const want = (best - x) * AT.amt / 100; c = AT.speed <= 0 ? want : c + (want - c) * a; out.push(x + c); });
     return out;
   }
   function atGraph() {
-    const p = AT.take, q = correct(p), W = 640, H = 220, lo = 58.5, hi = 68.5, x = i => 34 + (W - 40) * i / p.length, y = m => H - 14 - (H - 24) * (m - lo) / (hi - lo);
-    let g = ""; for (let m = 59; m <= 68; m++) { const pc = m % 12, inS = SCALES[AT.key].includes(pc); g += `<line x1="34" x2="${W - 6}" y1="${y(m)}" y2="${y(m)}" stroke="currentColor" stroke-opacity="${inS ? .35 : .1}" stroke-dasharray="${inS ? "" : "3 4"}"/>${inS ? `<text x="2" y="${y(m) + 4}" font-size="11" fill="currentColor">${nn(m)}</text>` : ""}`; }
-    const path = a => a.map((m, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(m).toFixed(1)).join("");
+    const p = AT.take, q = correct(p), W = 640, H = 220, v = p.filter(m => m != null), mid = v.length ? Math.round(v.slice().sort((a, b) => a - b)[v.length >> 1]) : 64,
+      lo = Math.min(mid - 5.5, Math.floor(Math.min(...v, 99) - .5)), hi = Math.max(mid + 4.5, Math.ceil(Math.max(...v, 0) + .5)), x = i => 34 + (W - 40) * i / p.length, y = m => H - 14 - (H - 24) * (m - lo) / (hi - lo);
+    let g = ""; for (let m = Math.ceil(lo); m <= hi; m++) { const pc = ((m % 12) + 12) % 12, inS = SCALES[AT.key].includes(pc); g += `<line x1="34" x2="${W - 6}" y1="${y(m)}" y2="${y(m)}" stroke="currentColor" stroke-opacity="${inS ? .35 : .1}" stroke-dasharray="${inS ? "" : "3 4"}"/>${inS ? `<text x="2" y="${y(m) + 4}" font-size="11" fill="currentColor">${nn(m)}</text>` : ""}`; }
+    const path = a => a.map((m, i) => m == null ? "" : (i && a[i - 1] != null ? "L" : "M") + x(i).toFixed(1) + "," + y(m).toFixed(1)).join("");
     return `<svg viewBox="0 0 ${W} ${H}" class="atsvg" role="img" aria-label="Pitch graph: the sung pitch (grey) wavers and misses the notes; the corrected pitch (red) ${AT.speed < 5 ? "jumps straight onto each note" : "is pulled toward each note"}.">${g}<path d="${path(p)}" fill="none" stroke="#888" stroke-width="2"/><path d="${path(q)}" fill="none" stroke="#c0392b" stroke-width="2.5"/></svg>`;
   }
+  // ----- your own voice: record from the microphone, track its pitch, then retune it -----
+  function atTrack(buf) {   // pitch in MIDI every 10 ms (null where there is no clear pitch), from an ~11 kHz copy
+    const sr0 = buf.sampleRate, d0 = buf.getChannelData(0), st = Math.max(1, Math.round(sr0 / 11025)), sr = sr0 / st, n = Math.floor(d0.length / st), x = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let a = 0; for (let k = 0; k < st; k++) a += d0[i * st + k]; x[i] = a / st; }
+    let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(x[i]));
+    const W = 512, hop = sr / 100, minL = Math.floor(sr / 1000), maxL = Math.ceil(sr / 70), out = [], df = new Float32Array(maxL + 2);
+    for (let f = 0; f * hop + W + maxL < n; f++) { const s0 = Math.floor(f * hop); let e = 0; for (let i = 0; i < W; i++) e += x[s0 + i] * x[s0 + i];
+      if (Math.sqrt(e / W) < Math.max(.006, pk * .05)) { out.push(null); continue; }
+      let run = 0, best = -1; df[0] = 1;
+      for (let L = 1; L <= maxL; L++) { let d = 0; for (let i = 0; i < W; i++) { const q = x[s0 + i] - x[s0 + i + L]; d += q * q; } run += d; df[L] = run ? d * L / run : 1;
+        if (L >= minL && df[L] < .15 && df[L] <= df[L - 1] && best < 0) { while (L < maxL) { L++; let d2 = 0; for (let i = 0; i < W; i++) { const q = x[s0 + i] - x[s0 + i + L]; d2 += q * q; } run += d2; df[L] = d2 * L / run; if (df[L] > df[L - 1]) { best = L - 1; break; } } break; } }
+      if (best < 0) { out.push(null); continue; }
+      const a = df[best - 1], b = df[best], c = df[best + 1] ?? b, sh = (a - c) / (2 * (a - 2 * b + c) || 1), per = best + (Math.abs(sh) < 1 ? sh : 0);
+      out.push(69 + 12 * Math.log2(sr / per / 440)); }
+    for (let i = 1; i < out.length - 1; i++) if (out[i] != null && out[i - 1] == null && out[i + 1] == null) out[i] = null;   // drop single-frame blips
+    return out;
+  }
+  function atShift(buf, from, to) {   // granular pitch shift: each 10 ms frame moves by its own ratio; the timing stays the same
+    const sr = buf.sampleRate, x = buf.getChannelData(0), N = 1024, H = N / 4, y = new Float32Array(x.length), wsum = new Float32Array(x.length), win = Float32Array.from({ length: N }, (_, k) => .5 - .5 * Math.cos(2 * Math.PI * k / N));
+    for (let c = 0; c + N < x.length; c += H) { const f = Math.min(from.length - 1, Math.round((c + N / 2) / sr * 100)), r = from[f] == null || to[f] == null ? 1 : Math.pow(2, (to[f] - from[f]) / 12), mid = c + N / 2;
+      for (let k = 0; k < N; k++) { const pos = mid + (k - N / 2) * r, i = Math.floor(pos), fr = pos - i; if (i < 0 || i + 1 >= x.length) continue; y[c + k] += (x[i] * (1 - fr) + x[i + 1] * fr) * win[k]; wsum[c + k] += win[k]; } }
+    for (let i = 0; i < y.length; i++) if (wsum[i] > .1) y[i] /= wsum[i];
+    const b = AC.createBuffer(1, y.length, sr); b.getChannelData(0).set(y); return b;
+  }
+  let atSrc = null;
+  function atPlayBuf(b) { if (atSrc) try { atSrc.stop(); } catch (e) {} atSrc = AC.createBufferSource(); atSrc.buffer = b; atSrc.connect(OUT); atSrc.start(); }
+  async function atRecord(btn) {
+    const say = t => { const e = $q("#atRecS"); if (e) e.textContent = t; };
+    if (AT.rec) { AT.rec.stop(); return; }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { say("This browser can't record from a microphone."); return; }
+    if (!ac()) return; let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }); }
+    catch (e) { say("Microphone access was blocked. Allow the microphone for this site in the browser's settings, then try again."); return; }
+    const chunks = [], rec = new MediaRecorder(stream); AT.rec = rec; btn.textContent = "■ Stop recording"; btn.setAttribute("aria-pressed", "true");
+    say("Recording… sing a short phrase (up to 10 seconds), then press Stop. Headphones help.");
+    const lim = setTimeout(() => rec.state === "recording" && rec.stop(), 10000);
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = async () => { clearTimeout(lim); stream.getTracks().forEach(t => t.stop()); AT.rec = null; btn.textContent = "● Record your voice"; btn.setAttribute("aria-pressed", "false"); say("Analyzing the pitch…");
+      try { const ab = await new Blob(chunks, { type: rec.mimeType }).arrayBuffer(), buf = await AC.decodeAudioData(ab), take = atTrack(buf);
+        if (take.filter(m => m != null).length < 20) { say("I couldn't hear a clear pitch. Try singing a little louder and closer to the microphone, on a vowel like \"ah\"."); return; }
+        AT.voice = buf; AT.take = take; AT.fixedBuf = null; const g = $q("#atG"); if (g) g.innerHTML = atGraph(); const ag = $q('[data-at="again"]'); if (ag) ag.textContent = "Back to the sample singer";
+        say(`Recorded ${buf.duration.toFixed(1)} s of your voice. Press ▶ Corrected to hear it retuned to ${AT.key}; change the key, retune speed and amount, then play it again.`); }
+      catch (e) { say("That recording couldn't be read: " + e.message); } };
+    rec.start();
+  }
   function atPlay(which) {
-    if (!ac()) return; if (!AT.take) AT.take = sing(); const curve = which === "orig" ? AT.take : correct(AT.take), t0 = AC.currentTime + .05, T = curve.length / 100;
+    if (!ac()) return;
+    if (AT.voice) { if (which === "orig") { atPlayBuf(AT.voice); return; } const k = AT.key + AT.speed + "/" + AT.amt; if (!AT.fixedBuf || AT.fixedK !== k) { AT.fixedBuf = atShift(AT.voice, AT.take, correct(AT.take)); AT.fixedK = k; } atPlayBuf(AT.fixedBuf); return; } if (!AT.take) AT.take = sing(); const curve = which === "orig" ? AT.take : correct(AT.take), t0 = AC.currentTime + .05, T = curve.length / 100;
     const o = AC.createOscillator(), g = AC.createGain(), mix = AC.createGain(); o.type = "sawtooth";
     o.frequency.setValueCurveAtTime(Float32Array.from(curve, m => mtof(m)), t0, T);
     [[700, 8, 1], [1220, 10, .5], [2600, 12, .25]].forEach(([f, qv, a]) => { const bp = AC.createBiquadFilter(), ga = AC.createGain(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = qv; ga.gain.value = a * 2.2; o.connect(bp); bp.connect(ga); ga.connect(mix); });
@@ -387,14 +434,15 @@ window.FAM = (() => {
     g.gain.linearRampToValueAtTime(0, t0 + T); o.start(t0); o.stop(t0 + T + .05);
   }
   const atToy = () => { if (!AT.take) AT.take = sing(); return `<div class="toy hw" data-toy="at" style="--hwc:#9B5DE5;--hwt:#fff;--hwf:'hw-krona-one'"><div class="hwplate"><span class="hwname">Pitch Correction</span><span class="hwmodel">AT-1</span></div>
-    <div class="toy-row"><button class="play" data-at="orig">▶ Original take</button><button class="play" data-at="fixed">▶ Corrected</button><button class="play" data-at="again">Sing a new take</button></div>
+    <div class="toy-row"><button class="play" data-at="orig">▶ Original take</button><button class="play" data-at="fixed">▶ Corrected</button><button class="play" data-at="again">${AT.voice ? "Back to the sample singer" : "Sing a new take"}</button></div>
+    <div class="toy-row"><button class="play" data-at="rec" aria-pressed="false">● Record your voice</button><span class="small" id="atRecS" aria-live="polite">${AT.voice ? `Using your recording (${AT.voice.duration.toFixed(1)} s).` : "Or record yourself with the computer's microphone and auto-tune your own voice. It stays on this device."}</span></div>
     <div class="toy-row"><label>Key / scale <select data-atx="key">${Object.keys(SCALES).map(k => `<option ${k === AT.key ? "selected" : ""}>${k}</option>`).join("")}</select></label>
       <label>Retune speed <input type="range" data-atx="speed" min="0" max="400" step="5" value="${AT.speed}"><output id="atSpd">${AT.speed} ms</output></label>
       <label>Amount <input type="range" data-atx="amt" min="0" max="100" step="5" value="${AT.amt}"><output id="atAmt">${AT.amt}%</output></label></div>
     <div class="toy-row"><button class="play" data-atp="0,100">Robot (0 ms)</button><button class="play" data-atp="40,100">Firm (40 ms)</button><button class="play" data-atp="150,80">Natural (150 ms)</button><button class="play" data-atp="0,0">Off</button></div>
     <div id="atG">${atGraph()}</div>
-    <p class="lnote">Grey: the singer's pitch. Red: after correction. Faint lines are scale notes. Fast retune speeds remove scoops and vibrato and make the jumps between notes sound stepped; slow speeds only nudge long notes into tune.</p></div>`; };
-  document.addEventListener("click", e => { const b = e.target.closest("[data-at]"); if (b) { const k = b.dataset.at; if (k === "again") { AT.take = sing(); const g = $q("#atG"); if (g) g.innerHTML = atGraph(); atPlay("orig"); } else atPlay(k); return; }
+    <p class="lnote">Grey: the singer's pitch (gaps are breaths and consonants). Red: after correction. Faint lines are scale notes. Fast retune speeds remove scoops and vibrato and make the jumps between notes sound stepped; slow speeds only nudge long notes into tune.</p></div>`; };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-at]"); if (b) { const k = b.dataset.at; if (k === "rec") { atRecord(b); return; } if (k === "again") { AT.voice = null; AT.fixedBuf = null; AT.take = sing(); const r = $q("#atRecS"); if (r) r.textContent = "Back to the sample singer."; b.textContent = "Sing a new take"; const g = $q("#atG"); if (g) g.innerHTML = atGraph(); atPlay("orig"); } else atPlay(k); return; }
     const pr = e.target.closest("[data-atp]"); if (pr) { const [s, a] = pr.dataset.atp.split(",").map(Number); AT.speed = s; AT.amt = a; const t = $q('[data-toy="at"]'); if (t) t.outerHTML = atToy(); atPlay("fixed"); } });
   document.addEventListener("input", e => { const x = e.target.closest("[data-atx]"); if (!x || x.tagName !== "INPUT") return; AT[x.dataset.atx] = +x.value; $q("#atSpd").textContent = AT.speed + " ms"; $q("#atAmt").textContent = AT.amt + "%"; $q("#atG").innerHTML = atGraph(); });
   document.addEventListener("change", e => { const x = e.target.closest('[data-atx="key"]'); if (!x) return; AT.key = x.value; $q("#atG").innerHTML = atGraph(); });

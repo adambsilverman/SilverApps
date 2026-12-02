@@ -107,11 +107,21 @@ label.fld{font-size:12px}
 .status{font-size:14px}
 @media (max-width:560px){.beat{width:40px;height:40px}.unit .fader input[type=range]{height:90px}.fader{min-width:0;flex:1}.fader .lg{display:none}.fader .sh{display:inline}
   .big{display:grid;grid-template-columns:48px 1fr 1fr 48px}.big .round{width:48px;height:48px}.tbtn.go{min-width:0;font-size:15px;padding:6px 8px}}
+
+/* hardware nameplate, like the toys in the lessons */
+.hwplate{grid-column:1/-1;margin:-14px -14px 0;padding:10px 18px 9px;background:#ffd100;color:#111;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:22px 22px 0 0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.hwname{font:400 clamp(20px,3.4vw,30px)/1 "hw-wallpoet",var(--fi-ui);letter-spacing:.06em;text-transform:uppercase}
+.hwmodel{font:700 12px/1 "SFMono-Regular",Menlo,monospace;letter-spacing:.16em;border:1.5px solid currentColor;border-radius:4px;padding:3px 6px}
+.unit{background:linear-gradient(180deg,#1d1e21,#0f1011);border:1px solid #000}
+.panel2 h2{color:#ffd100}
+.unit .tbtn.primary{background:linear-gradient(#ffd100,#d9a900);color:#111}
+@media (max-width:560px){.hwplate{margin:-12px -12px 0;border-radius:20px 20px 0 0}}
 </style>
 
 <main class="tool" id="main">
   <h1>Metronome<span>.</span></h1>
   <div class="unit">
+  <div class="hwplate" aria-hidden="true"><span class="hwname">Metronome</span><span class="hwmodel">DB-96</span></div>
   <section class="panel2 face" aria-labelledby="tempoH">
     <h2 id="tempoH" class="sr-only">Tempo</h2>
     <div class="lcd">

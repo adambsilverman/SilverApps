@@ -74,7 +74,8 @@ window.FAM = (() => {
     { t: [[{ k: ["E4"], d: "q", ly: "augmentation" }, { k: ["F4"], d: "q" }, { k: ["G4"], d: "h" }]] },
     { t: [[{ k: ["E4"], d: "8", ly: "fragment" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "q" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "8" }, { k: ["A4"], d: "q" }]] }] };
   // ===== Accumulation: a 16-bar build (beat, then bass hook, then piano chords, then melody), A minor, Am–F–C–G, 96 BPM =====
-  const AC_BPM = 96, AC_SPB = 60 / AC_BPM, AC_BAR = 4 * AC_SPB, AC_BARS = 16;
+  let AC_BPM = 96, AC_SPB = 60 / AC_BPM, AC_BAR = 4 * AC_SPB; const AC_BARS = 16;
+  const acTempo = b => { AC_BPM = b; AC_SPB = 60 / b; AC_BAR = 4 * AC_SPB; };
   const AC_L = [["beat", "Beat", "kick, snare, hi-hat"], ["bass", "Bass hook", "synth bass riff"], ["chords", "Chords", "piano: the middle ground"], ["mel", "Melody", "the tune (where a vocal would go)"]];
   const AC_ROOT = [45, 41, 48, 43], AC_CH = [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62]];
   const AC_MEL = [[[76, 0, 1], [74, 1, .5], [72, 1.5, .5], [69, 2, 1.5]], [[72, 0, .5], [74, .5, .5], [72, 1, .5], [69, 1.5, 2]], [[67, 0, .5], [72, .5, .5], [76, 1, 1], [74, 2, .5], [72, 2.5, 1.5]], [[71, 0, 1], [74, 1, 1], [71, 2, .5], [67, 2.5, 1.5]]];
@@ -100,8 +101,11 @@ window.FAM = (() => {
     </div>
     <div class="toy-row"><button class="play" data-accx="build">▶ Play the build</button>
       <span class="acc-solo" role="group" aria-label="Hear one layer alone">Alone: ${AC_L.map(([id, nm]) => `<button class="play" data-accx="${id}">${nm}</button>`).join("")}</span></div>
+    <label class="toy-row" for="accBpm" style="gap:10px">Tempo<input type="range" id="accBpm" min="60" max="160" step="1" value="${AC_BPM}" style="flex:1;min-width:160px"><output id="accBpmO">${AC_BPM} BPM</output></label>
     <p class="acc-now" id="accNow" aria-live="polite">Bars 1–4: the beat alone. Bars 5–8: + bass hook. Bars 9–12: + chords. Bars 13–16: + melody.</p></div>`;
   if (!window.__accWired) { window.__accWired = true;
+    document.addEventListener("input", e => { if (e.target.id !== "accBpm") return; acTempo(+e.target.value); const o = document.getElementById("accBpmO"); if (o) o.textContent = AC_BPM + " BPM"; });
+    document.addEventListener("change", e => { if (e.target.id !== "accBpm" || !AC.on) return; AC.on = false; const b = document.querySelector('[data-accx="build"]'); if (b) b.click(); });   // restart the build at the new tempo
     document.addEventListener("click", e => { const x = e.target.closest("[data-accx]"); if (!x || !window.__harm) return; const H = window.__harm.H, which = x.dataset.accx, me = ++AC.tok;
       const cells = document.querySelectorAll(".acc-c"), now = document.getElementById("accNow"), btn = document.querySelector('[data-accx="build"]');
       cells.forEach(c => c.classList.remove("now"));
