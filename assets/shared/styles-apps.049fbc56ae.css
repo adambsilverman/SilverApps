@@ -1191,5 +1191,47 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .pgtoy .pgmsg{margin:4px 0 0;min-height:1.4em;font-weight:600}
 .pgtoy .pgdone{font-size:1.15rem;margin:6px 0}
 
+/* ===== Hardware look for music-machine toys (.toy.hw): a black body with a colored nameplate, like a guitar pedal or drum machine.
+   Each toy sets --hwc (pedal color), --hwt (text on that color) and --hwf (nameplate font) inline; the fonts are OFL/Apache, in assets/fonts/hw-*. */
+@font-face{font-family:"hw-audiowide";src:url(../fonts/hw-audiowide.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-orbitron";src:url(../fonts/hw-orbitron.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"hw-russo-one";src:url(../fonts/hw-russo-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-righteous";src:url(../fonts/hw-righteous.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-bungee";src:url(../fonts/hw-bungee.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-michroma";src:url(../fonts/hw-michroma.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-major-mono-display";src:url(../fonts/hw-major-mono-display.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-monoton";src:url(../fonts/hw-monoton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-rubik-mono-one";src:url(../fonts/hw-rubik-mono-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-syncopate";src:url(../fonts/hw-syncopate.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"hw-turret-road";src:url(../fonts/hw-turret-road.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"hw-krona-one";src:url(../fonts/hw-krona-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-share-tech-mono";src:url(../fonts/hw-share-tech-mono.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-zen-dots";src:url(../fonts/hw-zen-dots.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-black-ops-one";src:url(../fonts/hw-black-ops-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"hw-wallpoet";src:url(../fonts/hw-wallpoet.woff2) format("woff2");font-display:swap}
+.toy.hw, .mmcalc.hw { --hwc: #F26B1D; --hwt: #111; --hwf: "hw-audiowide";
+  --field: #26282c; --card: #1a1b1e; --line: #474a50; --ink: #f2f2f2; --muted: #b9bcc2; --accent: var(--hwc);
+  color: #ececec; background: linear-gradient(180deg, #1d1e21, #0f1011); border: 1px solid #000; border-radius: 16px; padding: 0 14px 14px; gap: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07); overflow: hidden; display: grid; margin: 14px 0; }
+.hw .hwplate { margin: 0 -14px; padding: 10px 16px 9px; background: var(--hwc); color: var(--hwt); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+.hw .hwname { font: 400 1.35rem/1.05 var(--hwf), var(--ui, sans-serif); letter-spacing: .05em; text-transform: uppercase; margin: 0; color: inherit; }
+.hw .hwmodel { font: 700 .72rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .16em; border: 1.5px solid currentColor; border-radius: 4px; padding: 3px 6px; opacity: .9; white-space: nowrap; }
+.hw .hwmodel::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3a3a3a; margin-right: 6px; vertical-align: 1px; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); }
+.hw.hw-on .hwmodel::before { background: #ff3b2f; box-shadow: 0 0 6px #ff3b2f, 0 0 2px #ffb3ad; }
+.hw p, .hw .small, .hw .note, .hw label, .hw legend { color: #e3e5e8; }
+.hw a { color: var(--hwc); }
+.hw select, .hw input[type=number], .hw input[type=text] { background: #0a0a0b; color: #f4f4f4; border: 1.5px solid #3d4046; border-radius: 6px; }
+.hw input[type=checkbox], .hw input[type=radio], .hw input[type=range] { accent-color: var(--hwc); }
+.wrap .hw button, .hw button { background: linear-gradient(#34363b, #25272b); color: #f4f4f4; border: 1.5px solid #4c4f55; border-radius: 7px !important; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 0 #000; }
+.wrap .hw button:hover, .hw button:hover { border-color: var(--hwc); }
+.wrap .hw button[aria-pressed="true"], .hw button[aria-pressed="true"] { background: var(--hwc); color: var(--hwt); border-color: var(--hwc); box-shadow: 0 0 12px color-mix(in srgb, var(--hwc) 60%, transparent), inset 0 -2px 0 rgba(0,0,0,.25); }
+.hw button:focus-visible, .hw select:focus-visible, .hw input:focus-visible { outline: 3px solid var(--hwc); outline-offset: 2px; }
+.hw .staff, .hw .lfig, .hw svg.staffsvg { background: #f6f2e8; color: #111; border-radius: 8px; }
+.hw .lfig { padding: 6px; }
+.wrap .hw .skb .wk, .hw .skb .wk { background: #fffdf8; color: #333; border: 1.5px solid #111; border-radius: 0 0 6px 6px !important; box-shadow: none; }
+.wrap .hw .skb .bk, .hw .skb .bk { background: #111; color: #eee; border: 1.5px solid #000; border-radius: 0 0 4px 4px !important; box-shadow: none; }
+.wrap .hw .skb .wk.on, .hw .skb .wk.on { background: #ffd36b; } .wrap .hw .skb .bk.on, .hw .skb .bk.on { background: var(--hwc); }
+
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 

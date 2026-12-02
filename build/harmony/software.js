@@ -83,7 +83,7 @@ window.FAM = (() => {
     if (fromDevice) { const s = $q("#midiSus"); if (s) s.setAttribute("aria-pressed", MS.sus); }
   }
   KB.midi = { base: 60, on: (m, v) => midiIn([0x90 | MS.ch, m, v]), off: m => midiIn([0x80 | MS.ch, m, 64]) };
-  const midiToy = () => `<div class="toy" data-toy="midi">
+  const midiToy = () => `<div class="toy hw" data-toy="midi" style="--hwc:#B5E61D;--hwt:#111;--hwf:'hw-share-tech-mono'"><div class="hwplate"><span class="hwname">MIDI Controller</span><span class="hwmodel">MC-16</span></div>
     <div class="toy-row"><label>Channel <select data-mt="ch">${Array.from({ length: 16 }, (_, i) => `<option value="${i}" ${i === MS.ch ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>
       <label>Program <select data-mt="prog">${GM.map(g => `<option value="${g[0]}" ${g[0] === MS.prog ? "selected" : ""}>${g[0] + 1}. ${g[1]}</option>`).join("")}</select></label>
       <button class="play" id="midiSus" data-mt="sus" aria-pressed="${MS.sus}">Sustain pedal</button>
@@ -142,7 +142,7 @@ window.FAM = (() => {
   const dmToy = () => {
     const n = steps(), cells = r => Array.from({ length: n }, (_, i) => { const v = DM.grid[r + ":" + i], beat = Math.floor(i / DM.div) + 1, d = i % DM.div + 1;
       return `<button class="dmc${i % DM.div === 0 ? " beat" : ""}${v ? " on" : ""}" data-dm="${r}:${i}" aria-pressed="${!!v}" aria-label="${r}, beat ${beat}${DM.div > 1 ? `, part ${d} of ${DM.div}` : ""}${typeof v === "number" ? ", " + nn(v) : ""}">${typeof v === "number" ? `<small>${nn(v)}</small>` : ""}</button>`; }).join("");
-    return `<div class="toy" data-toy="dm">
+    return `<div class="toy hw" data-toy="dm" style="--hwc:#E23D28;--hwt:#fff;--hwf:'hw-black-ops-one'"><div class="hwplate"><span class="hwname">Drum Machine</span><span class="hwmodel">DR-8</span></div>
       <div class="toy-row"><button class="play" data-dmx="play">${DM.playing ? "■ Stop" : "▶ Play"}</button>
         <label>Tempo <input type="number" data-dmx="bpm" min="30" max="300" value="${DM.bpm}"> BPM</label>
         <label>Beats <input type="number" data-dmx="beats" min="1" max="16" value="${DM.beats}"></label>
@@ -236,7 +236,7 @@ window.FAM = (() => {
     return `<svg viewBox="0 0 ${W} ${H}" class="envsvg" role="img" aria-label="Envelope: attack ${SY.a} s, decay ${SY.d} s, sustain ${Math.round(SY.s * 100)}%, release ${SY.r} s"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${x(0)},${y(0)} ${x(SY.a)},${y(1)} ${x(SY.a + SY.d)},${y(SY.s)} ${x(SY.a + SY.d + .6)},${y(SY.s)} ${x(tot)},${y(0)}"/><g font-size="11" fill="currentColor"><text x="${x(SY.a / 2) - 3}" y="${H - 1}">A</text><text x="${x(SY.a + SY.d / 2) - 3}" y="${H - 1}">D</text><text x="${x(SY.a + SY.d + .3) - 3}" y="${H - 1}">S</text><text x="${x(SY.a + SY.d + .6 + SY.r / 2) - 3}" y="${H - 1}">R</text></g></svg>`; };
   const sl = (k, label, min, max, step, fmt) => `<label class="syk">${label}<input type="range" data-sy="${k}" min="${min}" max="${max}" step="${step}" value="${SY[k]}"><output data-syo="${k}">${fmt(SY[k])}</output></label>`;
   const FMT = { cutoff: v => Math.round(v) + " Hz", res: v => (+v).toFixed(1), a: v => (+v).toFixed(2) + " s", d: v => (+v).toFixed(2) + " s", s: v => Math.round(v * 100) + "%", r: v => (+v).toFixed(2) + " s", lfoRate: v => (+v).toFixed(1) + " Hz", lfoDepth: v => Math.round(v * 100) + "%" };
-  const synthToy = () => `<div class="toy" data-toy="synth">
+  const synthToy = () => `<div class="toy hw" data-toy="synth" style="--hwc:#E8457C;--hwt:#fff;--hwf:'hw-monoton'"><div class="hwplate"><span class="hwname">Synthesizer</span><span class="hwmodel">SY-1</span></div>
     <div class="toy-row"><span>Presets:</span>${Object.keys(SYP).map(p => `<button class="play" data-syp="${p}">${p}</button>`).join("")}</div>
     <div class="toy-row">${navigator.requestMIDIAccess ? `<button class="play" data-sym="dev">Use my MIDI keyboard</button>` : ""}<span class="lnote" id="syMidi" aria-live="polite">${navigator.requestMIDIAccess ? "Connect a USB or Bluetooth MIDI keyboard, then press the button. Pitch bend, the mod wheel (LFO depth) and the sustain pedal work too." : "To play from a MIDI keyboard, open this page in Chrome, Edge or Opera on a computer."}</span></div>
     <div class="sygrid">
@@ -312,7 +312,7 @@ window.FAM = (() => {
   }
   const dB = v => v <= .001 ? "−∞" : (20 * Math.log10(v)).toFixed(1);
   const strip = (id, label, vol, extra) => `<div class="strip"><b>${label}</b>${extra || ""}<div class="fadebox"><input type="range" class="fader" data-mx="${id}:vol" min="0" max="1.4" step=".01" value="${vol}" aria-label="${label} fader" orient="vertical"><span class="meter" aria-hidden="true"><i id="mtr-${id}"></i></span></div><output data-mxo="${id}">${dB(vol)} dB</output></div>`;
-  const mixToy = () => `<div class="toy" data-toy="mix">
+  const mixToy = () => `<div class="toy hw" data-toy="mix" style="--hwc:#3AA6DD;--hwt:#111;--hwf:'hw-syncopate'"><div class="hwplate"><span class="hwname">Mixer</span><span class="hwmodel">MX-4</span></div>
     <div class="toy-row"><button class="play" data-mxb="play">${MX.playing ? "■ Stop" : "▶ Play the loop"}</button><span class="lnote">A 4-bar loop at ${MBPM} BPM in 4/4.</span></div>
     <div class="mixer" tabindex="0" role="region" aria-label="Mixer channels">${TR.map(([k, l]) => { const s = MX.ch[k]; return strip(k, l, s.vol, `
       <div class="ms"><button class="mbtn" data-mx="${k}:mute" aria-pressed="${s.mute}" aria-label="Mute ${l}">M</button><button class="mbtn" data-mx="${k}:solo" aria-pressed="${s.solo}" aria-label="Solo ${l}">S</button></div>
@@ -385,7 +385,7 @@ window.FAM = (() => {
     let t = 0; MEL.forEach(([, d]) => { g.gain.setValueAtTime(.35, t0 + t + .02); g.gain.linearRampToValueAtTime(.12, t0 + t + d - .02); g.gain.linearRampToValueAtTime(.35, t0 + t + d); t += d; });
     g.gain.linearRampToValueAtTime(0, t0 + T); o.start(t0); o.stop(t0 + T + .05);
   }
-  const atToy = () => { if (!AT.take) AT.take = sing(); return `<div class="toy" data-toy="at">
+  const atToy = () => { if (!AT.take) AT.take = sing(); return `<div class="toy hw" data-toy="at" style="--hwc:#9B5DE5;--hwt:#fff;--hwf:'hw-krona-one'"><div class="hwplate"><span class="hwname">Pitch Correction</span><span class="hwmodel">AT-1</span></div>
     <div class="toy-row"><button class="play" data-at="orig">▶ Original take</button><button class="play" data-at="fixed">▶ Corrected</button><button class="play" data-at="again">Sing a new take</button></div>
     <div class="toy-row"><label>Key / scale <select data-atx="key">${Object.keys(SCALES).map(k => `<option ${k === AT.key ? "selected" : ""}>${k}</option>`).join("")}</select></label>
       <label>Retune speed <input type="range" data-atx="speed" min="0" max="400" step="5" value="${AT.speed}"><output id="atSpd">${AT.speed} ms</output></label>
@@ -429,7 +429,7 @@ window.FAM = (() => {
     maRaf++; if (MX.playing) requestAnimationFrame(maMeter);
   }
   const maSl = (k, label, min, max, step, unit) => `<label class="syk">${label}<input type="range" data-ma="${k}" min="${min}" max="${max}" step="${step}" value="${MA[k]}"><output data-mao="${k}">${MA[k]} ${unit}</output></label>`;
-  const maToy = () => `<div class="toy" data-toy="ma">
+  const maToy = () => `<div class="toy hw" data-toy="ma" style="--hwc:#C9A227;--hwt:#111;--hwf:'hw-turret-road'"><div class="hwplate"><span class="hwname">Mastering</span><span class="hwmodel">MA-2</span></div>
     <div class="toy-row"><button class="play" data-mab="play">${MX.playing ? "■ Stop" : "▶ Play the mix"}</button><button class="play" data-mab="ab" aria-pressed="${MA.on}">Mastering chain ${MA.on ? "on" : "off (bypassed)"}</button><button class="play" data-mab="loud">Preset: loud</button><button class="play" data-mab="gentle">Preset: gentle</button><button class="play" data-mab="flat">Reset</button></div>
     <div class="sygrid"><fieldset><legend>1. EQ</legend>${maSl("low", "Low shelf 100 Hz", -12, 12, .5, "dB")}${maSl("high", "High shelf 8 kHz", -12, 12, .5, "dB")}</fieldset>
       <fieldset><legend>2. Bus compressor</legend>${maSl("thr", "Threshold", -40, 0, 1, "dB")}${maSl("ratio", "Ratio", 1, 10, .5, ": 1")}</fieldset>
@@ -602,7 +602,7 @@ window.FAM = (() => {
     const out = await C.startRendering(), fmt = (($q('[data-fxa="fmt"]') || {}).value) || "wav", blob = fmt === "mp3" ? await mp3Blob(out) : wavBlob(out), url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = `${FXS.src === "upload" ? FXS.upName || "clip" : FXS.src}-effects.${fmt}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); fxStatus(`Saved ${a.download}.`);
   }
-  const fxToy = () => `<div class="toy" data-toy="fx">
+  const fxToy = () => `<div class="toy hw" data-toy="fx" style="--hwc:#7BC043;--hwt:#111;--hwf:'hw-rubik-mono-one'"><div class="hwplate"><span class="hwname">Effects Chain</span><span class="hwmodel">FX-5</span></div>
     <div class="toy-row"><label>Sound <select data-fxa="src">${[["drums", "Drum loop"], ["guitar", "Strummed chords"], ["pad", "Synth pad"], ["bass", "Bass line"], ["vocal", "Synthetic voice"], ["upload", "My own file…"]].map(([v, l]) => `<option value="${v}" ${FXS.src === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label ${FXS.src === "upload" ? "" : "hidden"}>File <input type="file" accept="audio/*" data-fxa="file"></label>
       <button class="play" data-fxa="play">${FXS.playing ? "■ Stop" : "▶ Play"}</button><button class="play" data-fxa="bypass" aria-pressed="${FXS.bypass}">Bypass all (compare)</button></div>

@@ -267,7 +267,7 @@ window.FAM = (() => {
     return `<b>${TP.n} in the time of ${TP.m}.</b> Each tuplet note lasts ${fr(TP.m, TP.n)} of a regular note (${f > 1 ? "longer" : "shorter"}). Counted on a grid of ${lcm}, the regular notes fall every ${lcm / TP.m} steps and the tuplet notes every ${lcm / TP.n}${gcd(TP.n, TP.m) > 1 ? "" : "; they only line up at the start"}.`; };
   function tupletToy() {
     const opt = (id, v, lo, hi) => `<select id="${id}">${Array.from({ length: hi - lo + 1 }, (_, i) => i + lo).map(x => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>`;
-    return `<div class="toy" id="tpToy">
+    return `<div class="toy hw" id="tpToy" style="--hwc:#7A3FC4;--hwt:#fff;--hwf:'hw-righteous'"><div class="hwplate"><span class="hwname">Tuplet Player</span><span class="hwmodel">TP-9</span></div>
       <div class="toy-row" role="group" aria-label="Presets">${TP_PRE.map(([n, m, l]) => `<button class="play" data-tpp="${n},${m}" aria-pressed="${n === TP.n && m === TP.m}">${l.split(":")[0]}</button>`).join("")}</div>
       <div class="toy-row"><label>Play ${opt("tpN", TP.n, 2, 9)} notes</label><label>in the time of ${opt("tpM", TP.m, 1, 8)} regular notes</label></div>
       <div id="tpFig">${tpSVG()}</div>
@@ -372,7 +372,7 @@ window.FAM = (() => {
       return `<button type="button" class="rg-b${j === 0 ? " big" : ""}" data-rg="${r}|${key}" aria-pressed="${rgIsOn(r, key)}" aria-label="${lab ? lab + ", " : ""}beat ${b + 1}${j ? ", " + (s === "and" ? "and" : s) : ""}">${rgShow(s)}</button>`; }).join("")}</div>`).join("")}</div>`;
   function rgHTML() {
     const I = rgInfo(RG.meter), beat = RG.mode === "beat";
-    return `<div class="toy rg" id="rgToy">
+    return `<div class="toy rg hw" id="rgToy" style="--hwc:#D8232A;--hwt:#fff;--hwf:'hw-bungee'"><div class="hwplate"><span class="hwname">Rhythm Grid</span><span class="hwmodel">RG-4</span></div>
       <div class="toy-row"><div class="toy-row" role="group" aria-label="Sound"><button class="play" data-rgmode="count" aria-pressed="${!beat}">Counting</button><button class="play" data-rgmode="beat" aria-pressed="${beat}">Beatbox</button></div>
       </div>
       <div class="toy-row rg-meter"><span class="small"><b>Each beat divides into</b></span><span role="group" aria-label="Each beat divides into"><button class="play" data-rgk="0" aria-pressed="${!I.comp}">2 · simple</button><button class="play" data-rgk="1" aria-pressed="${I.comp}">3 · compound</button></span></div>

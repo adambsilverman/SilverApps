@@ -93,7 +93,7 @@ window.FAM = (() => {
     return { ev };
   }
   const acSolo = id => { const ev = []; for (let bar = 0; bar < 4; bar++) ev.push(...acBar(id, bar, bar * AC_BAR)); return { ev }; };
-  const acView = () => `<div class="toy acc" data-acc>
+  const acView = () => `<div class="toy acc hw" data-acc style="--hwc:#F5C400;--hwt:#111;--hwf:'hw-michroma'"><div class="hwplate"><span class="hwname">Layer Builder</span><span class="hwmodel">LB-16</span></div>
     <div class="acc-grid" role="img" aria-label="Arrangement of the 16-bar build: the beat plays all 16 bars; the bass hook enters at bar 5, the chords at bar 9 and the melody at bar 13.">
       <span></span>${Array.from({ length: AC_BARS }, (_, b) => `<span class="acc-n">${b % 4 === 0 ? b + 1 : ""}</span>`).join("")}
       ${AC_L.map(([id, nm], i) => `<span class="acc-lab">${nm}</span>${Array.from({ length: AC_BARS }, (_, b) => `<span class="acc-c${b >= 4 * i ? " on acc-" + id : ""}" data-b="${b}"></span>`).join("")}`).join("")}

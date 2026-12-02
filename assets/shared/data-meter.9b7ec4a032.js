@@ -58,7 +58,7 @@ window.FAM = (() => {
   }
   function kDraw() { if (!MP.on) return; let cur = null; while (kQ.length && kQ[0][0] <= KAC.currentTime) cur = kQ.shift()[1]; if (cur != null) { document.querySelectorAll(".mpd.now").forEach(e => e.classList.remove("now")); const el = document.querySelector(`.mpd[data-i="${cur}"]`); if (el) el.classList.add("now"); } requestAnimationFrame(kDraw); }
   const mpDots = () => { const g = MTR[MP.m][0]; let i = 0; return g.map((d, b) => `<span class="mpb">${Array.from({ length: d }, (_, k) => `<i class="mpd${k === 0 ? " beat" : ""}${k === 0 && b === 0 ? " one" : ""}" data-i="${i++}"></i>`).join("")}</span>`).join(""); };
-  const mpView = () => `<div class="toy" data-mp>
+  const mpView = () => `<div class="toy hw" data-mp style="--hwc:#2FAE4E;--hwt:#111;--hwf:'hw-russo-one'"><div class="hwplate"><span class="hwname">Meter Machine</span><span class="hwmodel">MT-3</span></div>
     ${[["Simple", ["2/4", "3/4", "4/4"]], ["Compound", ["6/8", "9/8", "12/8"]], ["Asymmetrical", ["5/8 (2+3)", "5/8 (3+2)", "7/8 (2+2+3)", "7/8 (3+2+2)"]]].map(([lab, ms]) => `<div class="toy-row mprow" role="group" aria-label="${lab} meters"><span class="mplab">${lab}</span>${ms.map(m => `<button class="play" data-mpm="${m}" aria-pressed="${m === MP.m}">${m}</button>`).join("")}</div>`).join("")}
     <div class="toy-row"><button class="play" data-mpx="go">${MP.on ? "■ Stop" : "▶ Play"}</button>
       <label><input type="checkbox" data-mpx="beat" ${MP.beat ? "checked" : ""}> Beats (kick, snare${"/"}tom)</label>
@@ -206,7 +206,7 @@ window.FAM = (() => {
   const mxgSyl = (bi, j) => j === 0 ? String(bi + 1) : j === 1 ? "and" : "a";
   function mxgHtml() {
     const opt = (sel) => Object.keys(MXG_M).map(m => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("");
-    return `<div class="toy" id="mxg" role="group" aria-labelledby="mxgH"><h3 id="mxgH" style="margin:0">Try it: build a mixed-meter groove</h3>
+    return `<div class="toy hw" id="mxg" role="group" aria-labelledby="mxgH" style="--hwc:#1F6FD1;--hwt:#fff;--hwf:'hw-orbitron'"><div class="hwplate"><span class="hwname" id="mxgH">Mixed Meter Groove</span><span class="hwmodel">MM-7</span></div>
       <p class="small" style="margin:0">Choose a meter for each bar, pick a sound and press Play. The eighth note stays the same speed; the groove hits the <b>first beat of every bar</b> hardest and marks <b>each beat</b>, so you hear the groups change.</p>
       <div class="toy-row" id="mxgBars">${MXG.bars.map((m, i) => `<label>Bar ${i + 1} <select data-mxgbar="${i}" aria-label="Bar ${i + 1} meter">${opt(m)}</select></label>${MXG.bars.length > 1 ? `<button type="button" data-mxgdel="${i}" aria-label="Remove bar ${i + 1}">✕</button>` : ""}`).join("")}${MXG.bars.length < 8 ? `<button type="button" id="mxgAdd">+ Add a bar</button>` : ""}</div>
       <div class="toy-row"><label>Start from <select id="mxgPre"><option value="">(choose a pattern)</option>${MXG_PRE_L.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
@@ -217,7 +217,7 @@ window.FAM = (() => {
       <div id="mxgCells" class="mxgcells" aria-hidden="true">${mxgCells()}</div>
       <div class="lfig" style="margin:0"><div class="staff" id="mxgStaff"></div></div>
       <p class="small" id="mxgSay" aria-live="polite" style="margin:0">${mxgSay()}</p>
-      <style>#mxg .mxgcells{display:flex;flex-wrap:wrap;gap:10px}#mxg .mxgbar{display:flex;flex-direction:column;gap:3px}#mxg .mxgbar b{font-size:.85rem}#mxg .mxgrow{display:flex;gap:6px}#mxg .mxgbeat{display:flex;gap:2px}#mxg .mxgc{width:30px;height:30px;border:1.5px solid var(--line,#bbb);border-radius:6px;display:grid;place-items:center;font:600 .8rem/1 var(--fi-ui,sans-serif);background:var(--card,#fff)}#mxg .mxgc.dn{border-color:var(--ink,#222);border-width:2.5px}#mxg .mxgc.bt{background:var(--field,#f3efe6)}#mxg .mxgc.now{background:#B8362F;color:#fff;border-color:#B8362F}</style>
+      <style>#mxg .mxgcells{display:flex;flex-wrap:wrap;gap:10px}#mxg .mxgbar{display:flex;flex-direction:column;gap:3px}#mxg .mxgbar b{font-size:.85rem}#mxg .mxgrow{display:flex;gap:6px}#mxg .mxgbeat{display:flex;gap:2px}#mxg .mxgc{width:30px;height:30px;border:1.5px solid var(--line,#bbb);border-radius:6px;display:grid;place-items:center;font:600 .8rem/1 var(--fi-ui,sans-serif);background:var(--card,#fff)}#mxg .mxgc.dn{border-color:var(--ink,#222);border-width:2.5px}#mxg .mxgc.bt{background:var(--field,#f3efe6)}#mxg .mxgc.now{background:var(--hwc);color:var(--hwt);border-color:var(--hwc);box-shadow:0 0 10px var(--hwc)}</style>
     </div>`;
   }
   function mxgCells() { const ev = mxgEvents(); return MXG.bars.map((m, b) => { const bars = ev.filter(e => e.b === b), beats = [...new Set(bars.map(e => e.bi))];
