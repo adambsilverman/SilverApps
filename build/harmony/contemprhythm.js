@@ -52,6 +52,60 @@ window.FAM = (() => {
 
   // figures from the Meter lesson's examples (assets/img|audio/meter); lyrics removed, excerpts used for educational purposes
   const MX = (f, w, h, alt, cap, aud, max) => `<figure class="lfig"${max ? ` style="max-width:${max}px;margin-inline:auto"` : ""}>${aud ? `<audio controls preload="none" src="assets/audio/meter/${aud[0]}.mp3" aria-label="${aud[1]}" style="width:100%">Your browser can't play this audio clip.</audio>` : ""}<img src="assets/img/meter/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+  // ===== Polyrhythm generator (step "Polyrhythm"): two arpeggiated lines on one chord, the upper a little higher than the lower.
+  // Either both lines play steady eighths, or the upper plays N notes in the time of the lower's M (one beat). Each line repeats an
+  // arpeggio pattern of its own length, so even steady eighths can cross. Sound: the lesson engine's sampled piano (tools.play), lower
+  // panned left, upper right; a strip shows one full cycle and lights each note as it sounds.
+  const PG_CH = { C: ["C major", 48, [0, 4, 7], ["C", "E", "G"]], Am: ["A minor", 45, [0, 3, 7], ["A", "C", "E"]], Fmaj7: ["F major 7", 41, [0, 4, 7, 11], ["F", "A", "C", "E"]],
+    Dm7: ["D minor 7", 50, [0, 3, 7, 10], ["D", "F", "A", "C"]], G7: ["G dominant 7", 43, [0, 4, 7, 10], ["G", "B", "D", "F"]], Em: ["E minor", 52, [0, 3, 7], ["E", "G", "B"]] };
+  const PG = { ch: "C", mode: "tup", up: 3, lo: 2, upL: 4, loL: 3, shape: "updown", bpm: 72, loop: true, playing: false, tos: [] };
+  const pgGcd = (a, b) => b ? pgGcd(b, a % b) : a, pgLcm = (a, b) => a / pgGcd(a, b) * b;
+  function pgTones(start, count) { const [, root, iv, nm] = PG_CH[PG.ch], out = []; for (let o = 0; out.length < count + 12; o++) iv.forEach((x, i) => out.push([root + 12 * o + x, nm[i] + (Math.floor((root + 12 * o + x) / 12) - 1)])); return out.filter(t => t[0] >= start).slice(0, count); }
+  function pgPattern(tones, L) { if (PG.shape === "up") return tones.slice(0, L); if (PG.shape === "down") return tones.slice(0, L).reverse();
+    const u = tones.slice(0, Math.ceil(L / 2) + 1); return u.concat(u.slice(1, -1).reverse()).slice(0, L); }
+  function pgLines() { const [, root] = PG_CH[PG.ch], lo = pgPattern(pgTones(root, 8), PG.loL), up = pgPattern(pgTones(root + 15, 8), PG.upL);
+    const n = PG.mode === "tup" ? PG.up : 2, m = PG.mode === "tup" ? PG.lo : 2;
+    // one full cycle, counted in units of 1/(n·m) of a beat: each line's pattern repeats every L notes
+    const cyc = pgLcm(PG.loL * n, PG.upL * m), beats = cyc / (n * m);
+    return { lo, up, n, m, beats }; }
+  function pgSay(L) { const rel = PG.mode === "tup" ? `The upper line plays <b>${L.n} notes in the time of ${L.m}</b> in the lower line, so the two line up on every beat.` : `Both lines play <b>steady eighth notes</b>, so they always line up.`;
+    return `${rel} The patterns repeat every <b>${PG.upL}</b> notes (upper) and <b>${PG.loL}</b> notes (lower), so both start their patterns together again only every <b>${+L.beats.toFixed(2)} beat${L.beats === 1 ? "" : "s"}</b>.`; }
+  function pgStrip(L) { const show = Math.min(L.beats, 4), W = 100 / show;
+    const row = (line, per, cls) => { const out = []; for (let k = 0; k < show * per; k++) { const t = line[k % line.length]; out.push(`<span class="pgn ${cls}" data-pgk="${cls}${k}" style="left:${k / per * W}%;width:${W / per}%">${t[1].replace(/\d+$/, "")}</span>`); } return out.join(""); };
+    const beats = Array.from({ length: Math.floor(show) + 1 }, (_, b) => `<span class="pgb" style="left:${b * W}%"></span>`).join("");
+    return `<div class="pgstrip" aria-hidden="true"><div class="pgrow">${beats}${row(L.up, L.n, "u")}</div><div class="pgrow">${beats}${row(L.lo, L.m, "l")}</div></div>${L.beats > 4 ? `<p class="small" style="margin:0">The strip shows 4 beats at a time; while it plays, the note names change as the patterns move through all ${+L.beats.toFixed(2)} beats of the cycle.</p>` : ""}`; }
+  function pgHtml() { const L = pgLines(), num = (id, v, lo, hi) => `<select id="${id}">${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(x => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+    return `<div class="toy" id="pg" role="group" aria-labelledby="pgH"><h3 id="pgH" style="margin:0">Try it: a polyrhythm generator</h3>
+      <p class="small" style="margin:0">Two arpeggios on one chord: a lower line, and an upper line a little higher. Choose how their rhythms relate, then press Play.</p>
+      <div class="toy-row"><label><input type="radio" name="pgMode" value="tup" ${PG.mode === "tup" ? "checked" : ""}> Tuplets: upper plays ${num("pgUp", PG.up, 2, 7)} in the time of ${num("pgLo", PG.lo, 2, 7)}</label>
+        <label><input type="radio" name="pgMode" value="even" ${PG.mode === "even" ? "checked" : ""}> Steady eighths in both lines</label></div>
+      <div class="toy-row"><label>Chord <select id="pgCh">${Object.entries(PG_CH).map(([k, c]) => `<option value="${k}" ${k === PG.ch ? "selected" : ""}>${c[0]}</option>`).join("")}</select></label>
+        <label>Shape <select id="pgShape">${[["up", "Up"], ["down", "Down"], ["updown", "Up and down"]].map(([v, l]) => `<option value="${v}" ${v === PG.shape ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label>Upper pattern ${num("pgUL", PG.upL, 2, 6)} notes</label><label>Lower pattern ${num("pgLL", PG.loL, 2, 6)} notes</label></div>
+      <div class="toy-row"><label>Tempo (beats per minute) <input type="number" id="pgBpm" min="40" max="140" step="2" value="${PG.bpm}"></label>
+        <label><input type="checkbox" id="pgLoop" ${PG.loop ? "checked" : ""}> Loop</label>
+        <button type="button" id="pgGo" aria-pressed="${PG.playing}">${PG.playing ? "■ Stop" : "▶ Play"}</button></div>
+      <div id="pgStrip">${pgStrip(L)}</div>
+      <p class="small" id="pgSay" aria-live="polite" style="margin:0">${pgSay(L)}</p>
+      <style>#pg .pgstrip{display:grid;gap:4px}#pg .pgrow{position:relative;height:30px;border-radius:6px;background:var(--field,#f3efe6)}#pg .pgn{position:absolute;top:3px;height:24px;box-sizing:border-box;border:1.5px solid var(--line,#bbb);border-radius:5px;display:grid;place-items:center;font:600 .72rem/1 var(--fi-ui,sans-serif);background:var(--card,#fff);overflow:hidden}#pg .pgn.u{border-color:#0F5E54}#pg .pgn.l{border-color:#3D3938}#pg .pgn.now{background:#B8362F;color:#fff;border-color:#B8362F}#pg .pgb{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink,#222);opacity:.35}</style>
+    </div>`; }
+  function pgStop(tools) { PG.playing = false; PG.tos.forEach(clearTimeout); PG.tos = []; if (tools && tools.play) tools.play({ ev: [] }); const b = document.getElementById("pgGo"); if (b) { b.textContent = "▶ Play"; b.setAttribute("aria-pressed", "false"); } document.querySelectorAll("#pg .now").forEach(x => x.classList.remove("now")); }
+  function pgStart(tools) { if (!tools || !tools.play) return; PG.playing = true; const b = document.getElementById("pgGo"); if (b) { b.textContent = "■ Stop"; b.setAttribute("aria-pressed", "true"); }
+    const L = pgLines(), sb = 60 / PG.bpm, reps = Math.max(1, Math.ceil(16 / (L.beats * sb))), total = L.beats * reps, ev = [], marks = [], show = Math.min(L.beats, 4);
+    const add = (line, per, cls, pan, vel) => { for (let k = 0; k < total * per - 1e-9; k++) { const s = k / per * sb, t = line[k % line.length]; ev.push([t[0], s, sb / per * 1.6, vel, null, null, pan]); marks.push([s, cls + (k % Math.round(show * per)), sb / per, t[1].replace(/\d+$/, "")]); } };
+    add(L.lo, L.m, "l", -.45, .62); add(L.up, L.n, "u", .45, .7);
+    tools.play({ ev }, (t0, AC) => { const now = AC.currentTime;
+      marks.forEach(([s, id, d, nm]) => { PG.tos.push(setTimeout(() => { const el = document.querySelector(`#pg [data-pgk="${id}"]`); if (el) { el.textContent = nm; el.classList.add("now"); setTimeout(() => el.classList.remove("now"), Math.max(60, d * 900)); } }, (t0 + s - now) * 1000)); });
+      PG.tos.push(setTimeout(() => { if (!PG.playing) return; if (!document.getElementById("pg")) { pgStop(); return; } if (PG.loop) { PG.tos = []; pgStart(tools); } else pgStop(); }, (t0 + total * sb - now) * 1000)); }); }
+  function pgWire(root, H, tools) { const box = root.querySelector("#pg"); if (!box) return;
+    const refresh = () => { const L = pgLines(); box.querySelector("#pgStrip").innerHTML = pgStrip(L); box.querySelector("#pgSay").innerHTML = pgSay(L); if (PG.playing) { PG.tos.forEach(clearTimeout); PG.tos = []; pgStart(tools); } };
+    box.addEventListener("change", e => { const t = e.target;
+      if (t.name === "pgMode") PG.mode = t.value; else if (t.id === "pgUp") { PG.up = +t.value; PG.mode = "tup"; } else if (t.id === "pgLo") { PG.lo = +t.value; PG.mode = "tup"; }
+      else if (t.id === "pgCh") PG.ch = t.value; else if (t.id === "pgShape") PG.shape = t.value; else if (t.id === "pgUL") PG.upL = +t.value; else if (t.id === "pgLL") PG.loL = +t.value;
+      else if (t.id === "pgBpm") PG.bpm = Math.max(40, Math.min(140, +t.value || 72)); else if (t.id === "pgLoop") { PG.loop = t.checked; return; } else return;
+      if (PG.mode === "tup" && PG.up === PG.lo) box.querySelector("#pgSay").innerHTML = "Pick two different numbers for a tuplet (equal numbers just play together).";
+      box.querySelectorAll('input[name="pgMode"]').forEach(r => { r.checked = r.value === PG.mode; }); refresh(); });
+    box.addEventListener("click", e => { if (e.target.id === "pgGo") PG.playing ? pgStop(tools) : pgStart(tools); }); }
   const lesson = { steps: [
     { title: "Beyond the steady bar", kick: "Rhythm as a composer's material", render: () => `<p>Plenty of contemporary concert music has ordinary rhythm. But many composers build a piece's character from rhythm itself: how players coordinate, how beats are grouped, how tempo changes, how several paces sound at once.</p>
       <p>This lesson walks through six approaches, each with pieces to hear: music that seems free, a propulsive beat, unbalanced and changing meters, metric modulation, additive rhythm, and polyrhythm.</p>` },
@@ -83,13 +137,13 @@ window.FAM = (() => {
         [o, a, b].forEach(e => e.addEventListener("input", go)); go(); } },
     { title: "Additive rhythm", kick: "Gestures of changing length", render: (H, k, U) => `<p>In <b>additive rhythm</b>, short units of different lengths are strung together, so the length of each gesture keeps changing. It can show up as changing time signatures or inside a single time signature.</p>
       <figure class="lfig"><img src="assets/img/contemporary-rhythm/veldhuis-caterpillar.jpg" width="529" height="520" alt="Handwritten piano score in 2, half note = 132: both hands play steady eighth notes, broken by rests into groups of different lengths, marked mf, then p and sempre legato." loading="lazy" style="width:100%;max-width:529px;height:auto;display:block;margin:0 auto;background:#fff;border-radius:8px"><audio controls preload="none" src="assets/audio/contemporary-rhythm/veldhuis-caterpillar.mp3" style="display:block;width:100%;box-sizing:border-box;margin:8px 0 0" aria-label="Jacob ter Veldhuis, Caterpillar, opening"></audio><figcaption>Jacob ter Veldhuis, <i>Caterpillar</i>, opening. The eighth notes never stop being eighth notes, but rests cut them into groups of different lengths, so each gesture starts somewhere new in the bar and the music inches forward unpredictably, like its title, even though the meter stays a steady 2 (half note = 132).<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>` },
-    { title: "Polyrhythm", kick: "Several paces at once", render: (H, k, U) => `<p><b>Polyrhythm</b> sets rhythms against each other that divide the beat differently: in 3:2, one part plays three even notes while another plays two. <b>Polymeter</b> keeps the same beat but gives the parts different bar lengths: 4/4 against 3/4 lines up only every 12 beats. <a href="https://www.youtube.com/watch?v=oDEutnQxp40" target="_blank" rel="noopener">Video: polyrhythm and polymeter</a>.</p>
+    { title: "Polyrhythm", kick: "Several paces at once", after: (root, H, k, tools) => pgWire(root, H, tools), render: (H, k, U) => `<p><b>Polyrhythm</b> sets rhythms against each other that divide the beat differently: in 3:2, one part plays three even notes while another plays two. <b>Polymeter</b> keeps the same beat but gives the parts different bar lengths: 4/4 against 3/4 lines up only every 12 beats. <a href="https://www.youtube.com/watch?v=oDEutnQxp40" target="_blank" rel="noopener">Video: polyrhythm and polymeter</a>.</p>
       <p>Composers layer these in many ways:</p>
       <ul><li><b>Tuplets:</b> in the second movement of Ives's <i>Trio</i> (about 6:22), triplets in the cello and the pianist's right hand sound against sextuplets and septuplets in the other parts.</li>
       <li><b>Layered ostinati on a shared grid:</b> from bar 5 of Adam Silverman's <i>Pounding Fists</i>, percussion ostinati of different lengths repeat over the same sixteenth-note grid, so their alignment keeps shifting.</li></ul>`
       + tbl("Pounding Fists, from bar 5: ostinato lengths", ["Instrument", "Repeats every", "In sixteenths"], [["Triangle", "2 beats", "8"], ["Bell tree", "4 beats", "16"], ["Glockenspiel", "5 eighths", "10"], ["Two vibraphones", "3 eighths", "6"], ["Two marimbas", "5 sixteenths", "5"]])
       + `<p>All five line up again only after the least common multiple of 8, 16, 10, 6 and 5: 240 sixteenths, or 60 beats. Until then every bar brings a new combination.</p>`
-      + fig(U, rh("2/4", [{ r: "qt1 qt1 qt1", r2: "q q" }, { r: "qt1 qt1 qt1", r2: "q q" }], { bpm: 72 }), "Three against two: triplet quarters on top, plain quarters below.") },
+      + pgHtml() },
     { title: "Using these approaches", kick: "In your own music", render: () => `<ul><li>Write a passage where each player repeats a figure at their own speed, cued from the score, then lock everyone into one meter for contrast, as Vrebalov does.</li>
       <li>Keep a constant stream of eighths and vary only how the bars group them.</li>
       <li>Pick an unbalanced meter and change its grouping (2 + 2 + 3, then 3 + 2 + 2) without changing the time signature.</li>
