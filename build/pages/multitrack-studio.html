@@ -224,6 +224,27 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
 .daw #fxH,.daw #fxPickH{--pc:#7cff3d;--pf:"hw-russo-one"}
 .daw #tmH{--pc:#ff9f1c;--pf:"hw-share-tech-mono"}
 .daw #edH{--pc:#ff5a4e;--pf:"hw-krona-one"}
+
+/* film clip viewer: floats over the studio, plays in sync with the song */
+.vidwin{position:fixed;right:16px;bottom:16px;z-index:60;width:400px;max-width:calc(100vw - 32px);background:#101113;border:1px solid #000;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#e8e8ea;font:13px/1.35 var(--fi-ui,"Barlow Condensed",sans-serif)}
+.vidwin.sm{width:280px}.vidwin.lg{width:600px}
+.vidwin .vh{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:#e8573f;color:#111;border-radius:8px 8px 0 0;cursor:move;user-select:none;touch-action:none}
+.vidwin .vh b{flex:1;font:400 13px/1.1 "hw-bungee",var(--fi-ui);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vidwin .vh button{background:rgba(0,0,0,.2);color:#111;border:0;border-radius:4px;font:700 12px var(--fi-ui);padding:2px 7px;cursor:pointer}
+.vidwin video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
+.vidwin .vb{padding:6px 10px 8px;display:grid;gap:5px}
+.vidwin .hit{color:#ffd166;font-weight:700}
+.vidwin .vrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vidwin .vrow input[type=number]{width:4.2em}
+.vidwin .cred{font-size:11px;color:#9a9ca3}
+.vidwin.min video,.vidwin.min .vb{display:none}
+.filmpick{max-width:640px;width:calc(100vw - 32px);background:#1b1c1f;color:#e8e8ea;border:1px solid #000;border-radius:10px;padding:14px 16px}
+.filmpick::backdrop{background:rgba(0,0,0,.55)}
+.filmpick .fl{display:grid;gap:8px;margin:10px 0;border:0;padding:0}
+.filmpick label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;padding:8px 10px;border:1px solid #333;border-radius:8px;cursor:pointer}
+.filmpick label:has(input:checked){border-color:#e8573f;background:rgba(232,87,63,.12)}
+.filmpick label input{grid-row:1/4;margin-top:4px}
+.filmpick .ft{font-weight:700;font-size:15px}.filmpick .fd{font-size:13px;color:#c9ccd2}.filmpick .fm{font-size:12px;color:#ffd166}
 </style>
 
 <main class="tool" id="main">
@@ -245,6 +266,9 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
           <button role="menuitem" type="button" id="shot"><span>Save screenshot</span><kbd>PNG</kbd></button>
           <hr>
           <button role="menuitem" type="button" id="mOpen"><span>Open audio…</span><kbd>new track</kbd></button>
+          <hr>
+          <button role="menuitem" type="button" id="mFilm"><span>Film clips to score…</span><kbd>video + hit point</kbd></button>
+          <button role="menuitem" type="button" id="mVid"><span>Open a video file…</span><kbd>your own clip</kbd></button>
         </div></div>
       <div class="mnu"><button class="mnubtn" id="mEdit" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="mEditL">Edit</button>
         <div class="mnul" id="mEditL" role="menu" aria-labelledby="mEdit" hidden>
@@ -281,6 +305,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <div class="bar" role="toolbar" aria-label="Tracks">
       <button class="tbtn sm" id="addSynth" type="button">+ Synth</button><button class="tbtn sm" id="addAudio" type="button">+ Mic</button><button class="tbtn sm" id="addDrum" type="button">+ Drums</button><button class="tbtn sm" id="addMM" type="button" aria-expanded="false" aria-controls="mm">+ Melody Maker</button><button class="tbtn sm" id="addTh" type="button">+ Theremin</button><button class="tbtn sm" id="addTT" type="button" aria-expanded="false" aria-controls="tt">+ Turntables</button><button class="tbtn sm" id="addGroove" type="button" aria-expanded="false" aria-controls="gm">+ Groove Maker</button><button class="tbtn sm" id="mxBtn" type="button" aria-expanded="false" aria-controls="mx">Mixer</button>
       <input type="file" id="file" accept="audio/*" class="sr" tabindex="-1">
+      <input type="file" id="vidFile" accept="video/*" class="sr" tabindex="-1">
       
       <span class="note">● arms a track for recording. Use headphones with the mic.</span>
     </div>
@@ -300,6 +325,14 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <div class="edv" id="edV"><canvas id="edKeys" aria-hidden="true"></canvas><div class="edh" id="edScroll"><canvas id="edC" tabindex="0" role="application" aria-roledescription="timeline editor" aria-describedby="edHelp"></canvas></div></div>
       <p class="sr" id="edSay" aria-live="polite"></p>
     </section>
+    <dialog class="filmpick" id="filmPick" aria-labelledby="filmPickH">
+      <form method="dialog">
+        <h2 class="dmh" id="filmPickH">Film clips to score</h2>
+        <p class="note">Each clip has a <b>hit point</b>: a moment your music should catch (a sudden chord, a drum hit, a silence, a key change). The video plays in sync with your song, starting at bar 1, and the hit is marked on the timeline. The clips have no sound of their own.</p>
+        <fieldset class="fl" id="filmList"><legend class="sr">Clips</legend></fieldset>
+        <div class="bar" style="padding:0;background:none;border:0"><button class="tbtn sm primary" value="go" type="submit">Open clip</button><button class="tbtn sm" value="" type="submit">Cancel</button></div>
+      </form>
+    </dialog>
     <dialog class="fxpick" id="fxPick" aria-labelledby="fxPickH">
       <form method="dialog">
         <h2 class="dmh" id="fxPickH">Add effects</h2>
@@ -437,6 +470,16 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     </div>
   </section>
 </main>
+<div class="vidwin" id="vid" role="region" aria-labelledby="vidT" hidden>
+  <div class="vh" id="vidBar"><b id="vidT">Film clip</b><button type="button" id="vidSize" title="Change the size" aria-label="Change the video size">S M L</button><button type="button" id="vidMin" aria-expanded="true" aria-label="Hide or show the picture">–</button><button type="button" id="vidX" aria-label="Close the film clip">✕</button></div>
+  <video id="vidV" muted playsinline preload="auto" aria-describedby="vidHit"></video>
+  <div class="vb">
+    <div class="hit" id="vidHit" aria-live="polite"></div>
+    <div class="vrow"><label for="vidBar1">Video starts at bar</label><input type="number" id="vidBar1" min="1" max="64" value="1"><button class="tbtn sm" type="button" id="vidSetHit" hidden>Mark the hit here</button></div>
+    <div class="vrow" id="vidFitRow"><span>Fit the tempo so the hit lands on</span><button class="tbtn sm" type="button" id="vidFitBar">a downbeat</button><button class="tbtn sm" type="button" id="vidFitBeat">a beat</button></div>
+    <div class="cred" id="vidCred"></div>
+  </div>
+</div>
 
 <script src="assets/turntables.js"></script>
 <script>
@@ -480,7 +523,8 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   const gridAt = (t, q) => { const s = segT(t); return q ? s.q * 4 / q : 0; };   // q = 4 quarter, 8 eighth, 16 sixteenth…
   const snapAt = (t, q, fl) => { const s = segT(t), g = q ? s.q * 4 / q : 0; if (!g) return t; const r = (t - s.t0) / g; return s.t0 + (fl ? Math.floor(r + 1e-6) : Math.round(r)) * g; };
   const mapLabel = s => `${s.ts} ${({ 1: "♩", 1.5: "♩.", .5: "♪", 2: "𝅗𝅥", 3: "𝅗𝅥." })[s.bq] || "♩"}=${Math.round(s.bpm)}`;
-  const projLen = () => Math.max(barT(8), ...P.tracks.map(t => t.type === "audio" ? (t.buf ? t.start + t.nudge / 1000 + t.buf.duration : 0) : t.type === "drum" ? Math.max(stepT(t.rep * spb()), ...t.hits.map(h => h.t + .3)) : t.type === "theremin" ? Math.max(0, ...t.takes.map(k => k.length ? k[k.length - 1].t + .2 : 0)) : Math.max(0, ...t.notes.map(n => n.t + n.d))));
+  const VID = { c: null, bar: 1, url: null };   // the film clip (see "film clips to score")
+  const projLen = () => Math.max(barT(8), vidEnd(), ...P.tracks.map(t => t.type === "audio" ? (t.buf ? t.start + t.nudge / 1000 + t.buf.duration : 0) : t.type === "drum" ? Math.max(stepT(t.rep * spb()), ...t.hits.map(h => h.t + .3)) : t.type === "theremin" ? Math.max(0, ...t.takes.map(k => k.length ? k[k.length - 1].t + .2 : 0)) : Math.max(0, ...t.notes.map(n => n.t + n.d))));
 
   // ---------- audio ----------
   let AC = null, MASTER = null, NZ = null, MS = null;
@@ -683,6 +727,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       if (!recording && AC.currentTime - T0 > projLen() + .5) stopAll();
     }, 30);
     raf = requestAnimationFrame(follow); if (!$("mx").hidden && !mxRaf) mxRaf = requestAnimationFrame(mxMeters);
+    if (VID.c) vidSync(P.pos - pre, true);
     return { T0, pre };
   }
   function stopAll(quiet) {
@@ -691,9 +736,9 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     if (playBus && AC) { const b = playBus; b.gain.setTargetAtTime(0, AC.currentTime, .02); setTimeout(() => b.disconnect(), 200); playBus = null; }
     if (playGrp) { endGrp(playGrp, 250); playGrp = null; }
     if (playing && !quiet) P.pos = Math.max(0, Math.min(projLen(), AC.currentTime - T0));
-    playing = false; $("play").textContent = "▶ Play"; $("rec").setAttribute("aria-pressed", "false"); draw(); clock(); if (typeof ED !== "undefined" && ED.tr) edDraw();
+    playing = false; $("play").textContent = "▶ Play"; $("rec").setAttribute("aria-pressed", "false"); if (VID.c) { $("vidV").pause(); vidSync(P.pos); } draw(); clock(); if (typeof ED !== "undefined" && ED.tr) edDraw();
   }
-  function follow() { if (!playing) return; const pos = AC.currentTime - T0; clock(pos); draw(pos); if (ED.tr) edDraw(pos);
+  function follow() { if (!playing) return; const pos = AC.currentTime - T0; clock(pos); draw(pos); if (VID.c) vidSync(pos, true); if (ED.tr) edDraw(pos);
     if (DM.tr && !$("dm").hidden && pos >= 0 && pos < stepT(DM.tr.rep * spb())) { const k = stepAt(pos) % steps(DM.tr); if (DM.lit !== k) { DM.lit = k; document.querySelectorAll(".stp.now").forEach(b => b.classList.remove("now")); document.querySelectorAll(`.stp[data-k="${k}"]`).forEach(b => b.classList.add("now")); } } const wrap = document.querySelector(".lanewrap"), x = pos * P.pps; if (x > wrap.scrollLeft + wrap.clientWidth - 40) wrap.scrollLeft = x - 60; raf = requestAnimationFrame(follow); }
   function clock(pos = P.pos) { const [br, bt] = bbOf(pos); $("clock").textContent = pos < 0 ? "count-in" : `${br}.${bt}`; }
 
@@ -843,7 +888,10 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       if (t.type === "synth" && t.notes.length) { const lo = Math.min(...t.notes.map(n => n.m)) - 1, hi = Math.max(...t.notes.map(n => n.m)) + 1, sp = (LH - 8) / Math.max(12, hi - lo); t.notes.forEach(n => g.fillRect(n.t * P.pps, y + LH - 5 - (n.m - lo) * sp, Math.max(2, n.d * P.pps - 1), Math.max(3, sp - 1))); }
       g.globalAlpha = 1;
     });
+    if (VID.c) { const o = vidOff(), x0 = o * P.pps, x1 = (o + VID.c.out - VID.c.in) * P.pps; g.fillStyle = "rgba(232,87,63,.35)"; g.fillRect(x0, 15, x1 - x0, 3);
+      if (VID.c.hit != null) { const xh = (o + VID.c.hit - VID.c.in) * P.pps; g.fillStyle = "#ffd166"; g.fillRect(Math.round(xh) - 1, 0, 3, H); g.font = "bold 10px sans-serif"; const w = g.measureText("HIT").width + 6; g.fillRect(xh + 2, 2, w, 12); g.fillStyle = "#111"; g.fillText("HIT", xh + 5, 12); } }
     g.fillStyle = "#ff5a4e"; g.fillRect(Math.max(0, pos) * P.pps, 0, 2, H);
+    if (VID.c && !playing) vidSync(pos);
   }
   $("lanes").addEventListener("pointerdown", e => { const r = $("lanes").getBoundingClientRect(), row = Math.floor((e.clientY - r.top - 18) / LH);
     if (!playing) P.pos = Math.max(0, (e.clientX - r.left) / P.pps);
@@ -1529,13 +1577,13 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     const who = $("who").value.trim(), when = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), len = projLen();
     const lines = P.tracks.map((t, i) => { const fx = fxNames(t); return `${i + 1}. ${t.name} | ${trackKind(t)} | effects: ${fx.length ? fx.join(", ") : "none"} | volume ${t.vol}, pan ${t.pan > 0 ? "R" + t.pan : t.pan < 0 ? "L" + -t.pan : "center"}${t.mute ? " | MUTED" : ""}${t.solo ? " | solo" : ""}`; });
     const mfx = fxNames(MT);
-    return { who, when, len, head: `${who || "(no name entered)"} | ${when}`, facts: `Length ${mmss(len)} | ${P.bpm} BPM | ${P.ts}${(P.map || []).length ? ` (${P.map.length} meter/tempo change${P.map.length === 1 ? "" : "s"})` : ""} | ${P.tracks.length} track${P.tracks.length === 1 ? "" : "s"}${mfx.length ? " | master effects: " + mfx.join(", ") : ""}`, lines, notes: $("notes").value.trim() };
+    return { who, when, len, head: `${who || "(no name entered)"} | ${when}`, facts: `Length ${mmss(len)} | ${P.bpm} BPM | ${P.ts}${(P.map || []).length ? ` (${P.map.length} meter/tempo change${P.map.length === 1 ? "" : "s"})` : ""} | ${P.tracks.length} track${P.tracks.length === 1 ? "" : "s"}${mfx.length ? " | master effects: " + mfx.join(", ") : ""}${VID.c ? ` | film clip: ${VID.c.title}${VID.c.hit != null ? `, hit at ${vidHitTxt()}` : ""}` : ""}`, lines, notes: $("notes").value.trim() };
   }
   const h2c = () => new Promise((ok, no) => { if (window.html2canvas) return ok(); const sc = document.createElement("script"); sc.src = "assets/html2canvas.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("couldn't load the screenshot tool")); document.head.appendChild(sc); });
   function wrap(g, text, w) { const out = []; String(text).split(/\n/).forEach(par => { let line = ""; par.split(/\s+/).forEach(word => { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { out.push(line); line = word; } else line = t; }); out.push(line); }); return out; }
   async function snapshot() {   // the summary on top, the whole studio page below
     await h2c(); const S = summary();
-    const page = await html2canvas($("main"), { backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff", scale: 1, logging: false, ignoreElements: el => el.tagName === "IFRAME" });
+    const page = await html2canvas($("main"), { backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff", scale: 1, logging: false, ignoreElements: el => el.tagName === "IFRAME" || el.id === "vid" });
     const W = page.width, pad = 24, m = document.createElement("canvas").getContext("2d"), F = "Arial, Helvetica, sans-serif";
     const rows = []; const add = (txt, font, color, gap) => { m.font = font; wrap(m, txt, W - 2 * pad).forEach((l, k) => rows.push([l, font, color, k ? 0 : gap])); };
     add("Multitrack Studio: project summary", "bold 22px " + F, "#111", 0);
@@ -1573,6 +1621,70 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     } catch (e) { status("Export failed: " + e.message); }
     btn.disabled = false;
   };
+
+  // ---------- film clips to score: a muted video in a floating window, kept in sync with the song, with a hit point ----------
+  // Public-domain and Creative Commons films, streamed from Wikimedia Commons (480p WebM). in/out/hit are times in the source film (seconds).
+  const WMC = "https://upload.wikimedia.org/wikipedia/commons/transcoded/";
+  const FILMS = [
+    { id: "steamboat", title: "The falling house", style: "Silent comedy", src: WMC + "a/a7/Steamboat_Bill_Jr._%281928%29.webm/Steamboat_Bill_Jr._%281928%29.webm.480p.vp9.webm", in: 3505, out: 3560, hit: 3548.2,
+      hitLabel: "the front of the house falls around Buster", desc: "A cyclone tears through town. Buster Keaton staggers through the wind until the two-ton front of a house falls on him, and he's saved by the open attic window.",
+      credit: "Steamboat Bill, Jr. (1928), Buster Keaton and Charles Reisner. Public domain, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Steamboat_Bill_Jr._(1928).webm" },
+    { id: "nosferatu", title: "The vampire rises", style: "Silent horror", src: WMC + "0/02/Nosferatu_%281922%2C_English_titles_1947%29.webm/Nosferatu_%281922%2C_English_titles_1947%29.webm.480p.vp9.webm", in: 3100, out: 3155, hit: 3130,
+      hitLabel: "Count Orlok rises, stiff as a board, from his coffin", desc: "Alone on a plague ship, the first mate goes below to open the coffins, and rats pour out. Then the vampire rises.",
+      credit: "Nosferatu (1922), F. W. Murnau. Public domain, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Nosferatu_(1922,_English_titles_1947).webm" },
+    { id: "moon", title: "Rocket to the Moon", style: "Fantasy / early sci-fi", src: WMC + "b/b5/Le_Voyage_dans_la_Lune_%281902%2C_color%29.webm/Le_Voyage_dans_la_Lune_%281902%2C_color%29.webm.480p.vp9.webm", in: 376, out: 436, hit: 410.3,
+      hitLabel: "the rocket lands in the Man in the Moon's eye", desc: "The astronomers climb into their capsule and are fired from a giant cannon. The Moon grows closer and closer, until…",
+      credit: "A Trip to the Moon (Le Voyage dans la Lune, 1902), Georges Méliès, hand-colored version. Public domain, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(1902,_color).webm" },
+    { id: "bunny", title: "The flying squirrel", style: "Animated comedy", src: WMC + "c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm", in: 410, out: 460, hit: 446.6,
+      hitLabel: "the flying squirrel crashes into the branch", desc: "A big, gentle rabbit has set a trap of sharpened sticks. The flying squirrel glides in, proud of himself, straight toward it.",
+      credit: "Big Buck Bunny (2008), © Blender Foundation, bigbuckbunny.org. CC BY 3.0, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm" },
+    { id: "sintel", title: "The dragon's cave", style: "Animated fantasy / action", src: WMC + "f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm.480p.vp9.webm", in: 520, out: 570, hit: 559.4,
+      hitLabel: "the dragon breathes fire", desc: "Sintel creeps into a dark cave, sword drawn, searching for the dragon. The fight comes fast.",
+      credit: "Sintel (2010), © Blender Foundation, durian.blender.org. CC BY 3.0, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm" },
+  ];
+  const vidOff = () => barT(Math.max(1, VID.bar) - 1);
+  function vidEnd() { return VID.c ? vidOff() + VID.c.out - VID.c.in : 0; }
+  const vidHitPos = () => vidOff() + VID.c.hit - VID.c.in;   // song time of the hit
+  function vidHitTxt() { const t = vidHitPos(), s = segT(t + 1e-6), r = Math.max(0, (t - s.t0) / s.b + .002), k = Math.floor(r / s.n), bar = s.bar0 + k + 1, bt = r - k * s.n + 1;
+    return `${mmss1(t)}, bar ${bar} beat ${bt.toFixed(2).replace(/\.?0+$/, "")}`; }
+  const mmss1 = t => Math.floor(t / 60) + ":" + (t % 60).toFixed(1).padStart(4, "0");
+  function vidSync(pos, run) { const v = $("vidV"); if (!VID.c || !v.src) return; const rel = pos - vidOff(), len = VID.c.out - VID.c.in;
+    if (rel < 0 || rel > len) { if (!v.paused) v.pause(); const t = VID.c.in + Math.max(0, Math.min(len, rel)); if (Math.abs(v.currentTime - t) > .05) v.currentTime = t; return; }
+    const t = VID.c.in + rel;
+    if (run) { if (Math.abs(v.currentTime - t) > .2) v.currentTime = t; if (v.paused) v.play().catch(() => {}); }
+    else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - t) > .04) v.currentTime = t; } }
+  function vidInfo() { const c = VID.c; if (!c) return;
+    $("vidT").textContent = c.title; $("vidCred").innerHTML = c.page ? `${esc(c.credit)} <a href="${c.page}" target="_blank" rel="noopener" style="color:#9ecbff">Source</a>` : esc(c.credit || "");
+    $("vidSetHit").hidden = !c.own; $("vidFitRow").hidden = c.hit == null; $("vidBar1").value = VID.bar;
+    $("vidHit").textContent = c.hit == null ? "No hit point yet: play to the moment you want to catch, stop, and press “Mark the hit here”." : `Hit point: ${c.hitLabel ? c.hitLabel + ", " : ""}at ${vidHitTxt()} (${P.bpm} BPM, ${P.ts}).`; }
+  function vidOpen(c) { if (VID.url) { URL.revokeObjectURL(VID.url); VID.url = null; } VID.c = c; const v = $("vidV"); v.src = c.src; $("vid").hidden = false; vidInfo();
+    v.addEventListener("loadedmetadata", () => { if (c.own) { c.out = v.duration; } vidSync(P.pos); draw(); }, { once: true });
+    v.onerror = () => status("That video couldn't be loaded. Check your internet connection (the clips stream from Wikimedia Commons), or try Safari/Chrome/Firefox/Edge up to date.");
+    draw(); drawTracks(); status(`Film clip “${c.title}” is open. Press Play: the picture runs with your song from bar ${VID.bar}. The yellow line on the timeline is the hit point.`); }
+  function vidClose() { const v = $("vidV"); v.pause(); v.removeAttribute("src"); v.load(); if (VID.url) URL.revokeObjectURL(VID.url); VID.url = null; VID.c = null; $("vid").hidden = true; draw(); status("Closed the film clip."); }
+  $("filmList").innerHTML = FILMS.map((c, i) => `<label><input type="radio" name="film" value="${c.id}"${i ? "" : " checked"}><span class="ft">${esc(c.style)}: ${esc(c.title)}</span><span class="fd">${esc(c.desc)}</span><span class="fm">${Math.round(c.out - c.in)} seconds · hit at ${mmss1(c.hit - c.in)}: ${esc(c.hitLabel)}</span></label>`).join("");
+  $("mFilm").onclick = () => { const d = $("filmPick"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
+  $("filmPick").addEventListener("close", () => { if ($("filmPick").returnValue !== "go") return; const id = (document.querySelector("#filmList input:checked") || {}).value, c = FILMS.find(x => x.id === id); if (c) vidOpen(Object.assign({}, c)); });
+  $("mVid").onclick = () => $("vidFile").click();
+  $("vidFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f); vidOpen({ title: f.name.replace(/\.[^.]+$/, ""), src: url, in: 0, out: 60, hit: null, own: true, credit: "Your own video (it stays on this computer)." }); VID.url = url; e.target.value = ""; };
+  $("vidX").onclick = vidClose;
+  $("vidMin").onclick = () => { const m = $("vid").classList.toggle("min"); $("vidMin").textContent = m ? "+" : "–"; $("vidMin").setAttribute("aria-expanded", String(!m)); };
+  $("vidSize").onclick = () => { const w = $("vid"), k = w.classList.contains("sm") ? "" : w.classList.contains("lg") ? "sm" : "lg"; w.classList.remove("sm", "lg"); if (k) w.classList.add(k); };
+  $("vidBar1").onchange = e => { VID.bar = Math.max(1, Math.min(64, Math.round(+e.target.value || 1))); vidInfo(); draw(); vidSync(P.pos); };
+  $("vidSetHit").onclick = () => { if (!VID.c) return; VID.c.hit = VID.c.in + Math.max(0, P.pos - vidOff()); VID.c.hitLabel = ""; vidInfo(); draw(); };
+  function vidFit(unit) { if (!VID.c || VID.c.hit == null) return; if ((P.map || []).length) { status("Fitting the tempo works when the song has one tempo. Remove the tempo changes (Changes…) first, or adjust them by hand."); return; }
+    const t = vidHitPos(), s = segT(0), L = unit === "bar" ? s.B : s.b, n = Math.max(1, Math.round(t / L)), bpm = Math.round(P.bpm * n * L / t * 100) / 100;
+    if (bpm < 40 || bpm > 220) { status("That would need a tempo outside 40–220 BPM. Try “a beat” instead, or change the bar where the video starts."); return; }
+    const busy = P.tracks.some(x => (x.notes || []).length || (x.takes || []).length || x.buf || (x.hits || []).length);
+    $("bpm").value = bpm; $("bpm").dispatchEvent(new Event("change")); vidInfo(); draw();
+    status(`Tempo set to ${bpm} BPM: the hit now lands exactly on ${unit === "bar" ? "the downbeat of" : "a beat in"} bar ${vidHitTxt().split("bar ")[1].split(" ")[0]}.${busy ? " Notes and recordings already on tracks didn't move, so check them against the new beat." : ""}`); }
+  $("vidFitBar").onclick = () => vidFit("bar"); $("vidFitBeat").onclick = () => vidFit("beat");
+  { const bar = $("vidBar"), w = $("vid"); let d = null;
+    bar.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; const r = w.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top }; bar.setPointerCapture(e.pointerId); });
+    bar.addEventListener("pointermove", e => { if (!d) return; w.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - d.x)) + "px"; w.style.top = Math.max(0, Math.min(innerHeight - 30, e.clientY - d.y)) + "px"; w.style.right = "auto"; w.style.bottom = "auto"; });
+    bar.addEventListener("pointerup", () => d = null); }
+  $("bpm").addEventListener("change", () => { if (VID.c) { vidInfo(); vidSync(P.pos); } });
+  { const m = location.search.match(/[?&]clip=([a-z]+)/); if (m) { const c = FILMS.find(x => x.id === m[1]); if (c) setTimeout(() => vidOpen(Object.assign({}, c)), 0); } }
 
   // ---------- File and Edit menus ----------
   function mnuClose(back) { document.querySelectorAll(".mnul").forEach(l => { if (!l.hidden) { l.hidden = true; const b = $(l.getAttribute("aria-labelledby")); b.setAttribute("aria-expanded", "false"); if (back) b.focus(); } }); }
