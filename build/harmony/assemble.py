@@ -185,7 +185,7 @@ APPS = [
        how=["<b>Pitch classes:</b> C = 0, C♯/D♭ = 1 … B = 11. Count on a 12-hour clock.",
             "<b>Transpose:</b> add n to every number. <b>Invert:</b> 12 − x, then transpose.",
             "<b>Name it:</b> find the most compact form starting on 0 (try the inversion): (014) = 3-3."]),
-  dict(src="Contemporary Rhythm.html", drills="contemporary-rhythm.html", lesson="contemporary-rhythm-lesson.html", lesson_title="Contemporary Rhythmic Approaches", lesson_desc="A step-by-step lesson for composers: loosely coordinated music, propulsive beats, unbalanced and changing meters, metric modulation with a calculator, additive rhythm, and polyrhythm and layered ostinati, with pieces by Messiaen, Bartók, Reich, Carter, Ives and others.", data="contemprhythm.js", title="Contemporary Rhythm",
+  dict(src="Contemporary Rhythm.html", drills="contemporary-rhythm.html", lesson="contemporary-rhythm-lesson.html", lesson_title="Contemporary Rhythmic Approaches", lesson_desc="A step-by-step lesson for composers: loosely coordinated music, propulsive beats, unbalanced and changing meters, metric modulation with a calculator, additive rhythm, and polyrhythm and layered ostinati, with pieces by Messiaen, Reich, Stravinsky, the Beatles, Ives and others.", data="contemprhythm.js", title="Contemporary Rhythm",
        desc="Unbalanced and changing meters, metric modulation, additive rhythm and polyrhythm, with the pieces that use them.",
        modes=[("meter", "Meters", "5/8 · 7/8 · groupings", "unbalanced meters and groupings"),
               ("mod", "Metric modulation", "new tempo", "calculate metric modulations"),
