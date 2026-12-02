@@ -18,7 +18,7 @@
   const FIG3 = ["(no figure)", "6", "6/4"], FIG7 = ["7", "6/5", "4/3", "4/2"];
   const PAGE = (location.pathname.split("/").pop() || "").replace(/\.html?$/, ""), FIX = PAGE === "triads-first-steps" ? "tri" : PAGE === "seventh-chords-first-steps" ? "sev" : null;
   if (FIX) {   // one kind of chord only: the kind menu goes away and the heading says which
-    $("kind").value = FIX; $("kind").closest("label").hidden = true;
+    $("kind").value = FIX; $("kind").closest("label").hidden = true; $("inv").value = "root";   // inversions come later, in Inversions and Figures (still selectable here)
     document.querySelector("header h1").innerHTML = FIX === "tri" ? 'Triads: <span>First Steps</span>' : 'Seventh Chords: <span>First Steps</span>';
     document.querySelector("header p").innerHTML = FIX === "tri"
       ? "Two step-by-step activities for <b>triads</b>, including <b>sus4</b> chords: <b>identify</b> a triad you see, or <b>spell</b> one from its root, quality and position. To identify, you read each note from the bottom up, measure the distance between neighbors, find the root, check the 3rd (or the 4th, in a sus4 chord) and the 5th above the root, then name the quality and the position. When triads feel easy, go on to <a href=\"seventh-chords-first-steps.html\">Seventh Chords: First Steps</a>."
