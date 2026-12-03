@@ -66,17 +66,72 @@ window.figSplit = function (part) {
       ${tbl("Triad chord symbols", ["Symbol", "Means", "Notes"], [[C("C"), "C major", "C–E–G"], [`${C("Am")} (or ${C("A–")})`, "A minor", "A–C–E"], [`${C("B°")} (or ${C("Bdim")})`, "B diminished", "B–D–F"], [`${C("E♭+")} (or ${C("E♭aug")})`, "E♭ augmented", "E♭–G–B"], [C("Dsus4"), "D suspended 4th", "D–G–A"]])}
       <p>To play or spell a chord symbol, start from the root and build the 3rd and 5th the quality calls for. The root doesn't have to be the lowest note you play, but for now, put it on the bottom. (A slash in a symbol, like ${C("C/E")}, names a different bass note; that comes in the <a href="inversions-and-figures-lesson.html">Inversions and Figures</a> lesson.)</p>`
       + H.check("What notes are in the chord symbol Fm?", "F–A♭–C", ["F–A–C", "F–A♭–C♭", "F–G–C"], "A minor triad: a minor 3rd (A♭) and a perfect 5th (C) above F.") };
-  const TRIAD_MEL = { title: "Melodies and chords", kick: "The melody can use any chord tone", render: (H, k, U) => `<p>Most songs are a <b>melody over chords</b>. While a chord sounds underneath, the melody can sing <b>any of its chord tones</b>, the root, the 3rd or the 5th, and it can move freely among them, in any order and any octave, for as long as the chord lasts. When the chord changes, the melody's choices change with it.</p>
-      <!-- SONG EXAMPLE: Adam will choose a song that shows a melody built from chord tones; add it here (video or audio, with a sentence pointing out the chord tones). -->
-      ${U.fig(SC([
-        { t: [[nt(["E4"], "q", "C"), nt(["G4"], "q"), nt(["C5"], "q"), nt(["G4"], "q")]], b: [[nt(["C3", "E3", "G3"], "w")]] },
-        { t: [[nt(["A4"], "q", "F"), nt(["F4"], "q"), nt(["C5"], "q"), nt(["A4"], "q")]], b: [[nt(["F2", "A2", "C3"], "w")]] },
-        { t: [[nt(["B4"], "q", "G"), nt(["D5"], "q"), nt(["G4"], "q"), nt(["B4"], "q")]], b: [[nt(["G2", "B2", "D3"], "w")]] },
-        { t: [[nt(["C5"], "w", "C")]], b: [[nt(["C3", "E3", "G3"], "w")]] }]), "Every melody note here is a chord tone. Over C, the melody uses E, G and C; over F, it uses A, F and C; over G, B, D and G; and it ends on C, the root of the last chord.", { follow: true })}
-      ${tbl("Which melody notes fit each chord?", ["Chord", "Root", "3rd", "5th"], [[C("C"), "C", "E", "G"], [C("F"), "F", "A", "C"], [C("G"), "G", "B", "D"], [C("Am"), "A", "C", "E"]])}
-      <p>Chord tones are the strongest choices, especially on <b>strong beats</b> and at the ends of phrases. Melodies also use notes <i>outside</i> the chord, such as a step between two chord tones (a <b>passing tone</b>), usually on weaker beats; those come later, in <a href="harmonization-lesson.html">Harmonization</a>.</p>
-      <p><b>Try it:</b> hold a C chord on a keyboard (or loop one in the Multitrack Studio) and sing or play any mix of C, E and G over it. Every combination fits. Then switch to an F chord and use F, A and C.</p>`
-      + H.check("A G major chord is playing. Which melody notes are chord tones?", "G, B and D", ["G, A and B", "C, E and G", "G, B♭ and D"], "G major is G–B–D; the melody can use any of them, in any octave.") };
+  // ----- "Danny Boy" (Londonderry Air; words F. Weatherly, 1913: public domain): chord tones, chord regions and non-chord tones -----
+  // each note: [pitch or "" for a rest, duration, lyric, flags]; flags: h = hyphen after, t = tied to the next, s = chord symbol starting here
+  const DB_BARS = [
+    [["B3", "q", "Oh", { s: "G" }], ["C4", "q", "Dan", { h: 1 }], ["D4", "q", "ny"]],
+    [["E4", "hd", "boy,", { s: "C", key: "e1" }], ["D4", "q", "the"]],
+    [["E4", "q", "pipes,"], ["A4", "q", "the"], ["G4", "q", "pipes"], ["E4", "q", "are"]],
+    [["D4", "q", "cal", { s: "F", h: 1 }], ["C4", "q", ""], ["A3", "h", "ling", { t: 1 }]],
+    [["A3", "q", ""], ["C4", "q", "From"], ["E4", "q", "glen"], ["F4", "q", "to"]],
+    [["G4", "hd", "glen,", { s: "C", key: "g5" }], ["A4", "q", "and"]],
+    [["G4", "q", "down"], ["E4", "q", "the"], ["C4", "q", "moun", { h: 1 }], ["E4", "q", "tain"]],
+    [["D4", "hd", "side", { s: "D" }], ["", "q", ""]],
+    [["", "q", "", { s: "G" }], ["B3", "q", "The"], ["C4", "q", "sum", { h: 1 }], ["D4", "q", "mer's"]],
+    [["E4", "hd", "gone,", { s: "C", key: "e9" }], ["D4", "q", "and"]],
+    [["E4", "q", "all"], ["A4", "q", "the"], ["G4", "q", "flow'rs"], ["E4", "q", "are"]],
+    [["D4", "q", "dy", { s: "F", h: 1 }], ["C4", "q", ""], ["A3", "h", "ing", { t: 1 }]],
+    [["A3", "q", ""], ["B3", "q", "'Tis"], ["C4", "q", "you,"], ["D4", "q", "'tis"]],
+    [["E4", "hd", "you", { s: "C" }], ["F4", "q", "must"]],
+    [["E4", "q", "go", { s: "G" }], ["D4", "q", "and"], ["C4", "q", "I"], ["B3", "q", "must"]],
+    [["C4", "hd", "bide.", { s: "C", key: "c15" }], ["", "q", ""]]];
+  const DB_CT = { G: "GBD", C: "CEG", F: "FAC", D: "DF♯A" };   // letters of each chord (D major has F♯; the melody's D-region note is D itself)
+  const DB_SHOW = { root: ["c15"], third: ["e1", "e9"], fifth: ["g5"] };
+  function dbNotes() { let chord = null, t = 0; const out = [];
+    DB_BARS.forEach((bar, bi) => bar.forEach(([k, d, ly, f = {}], ni) => { if (f.s) chord = f.s; const len = { q: 1, h: 2, hd: 3 }[d];
+      out.push({ bi, ni, k, d, ly, f, chord, t, len, ct: !k || DB_CT[chord].includes(k[0]) }); t += len; })); return out; }
+  function dbSpec(mode) { const N = dbNotes(), regions = [];
+    let lastC = null; N.forEach((n, i) => { if (!n.k) return; if (n.chord !== lastC) regions.push({ start: i, chord: n.chord }); lastC = n.chord; regions[regions.length - 1].end = i; });
+    const bars = DB_BARS.map(() => ({ t: [[]] }));
+    N.forEach((n, i) => { const o = { k: n.k ? [n.k] : [], d: n.d };
+      if (n.ly) o.ly = n.ly; if (n.f.h) o.hy = true; if (n.f.t) o.tie = true; if (n.f.s) o.sym = n.f.s;
+      if (DB_SHOW[mode] && DB_SHOW[mode].includes(n.f.key)) o.hl = true;
+      if (mode === "nct" && n.k && !n.ct) o.tag = "×";
+      if (mode === "regions" && n.k) { const ri = regions.findIndex(r => i >= r.start && i <= r.end); if (ri % 2 === 0) o.hlc = true; }   // every other region shaded
+      bars[n.bi].t[0].push(o); });
+    return { type: "score", clefs: ["treble"], time: "4/4", vf: "C", sig: {}, bpm: 72, final: true, rowW: 760, bars }; }
+  const DB_TXT = {
+    "": "Pick a button to explore the melody.",
+    root: "<b>C, the root of C major</b>, is where the melody comes to rest: the last note, on “bide.”",
+    third: "<b>E, the 3rd of C major</b>, is the long note on “boy” (bar 1) and again on “gone” (bar 9), each the first note of a C region.",
+    fifth: "<b>G, the 5th of C major</b>, is the long, high note on “glen” (bar 5), the top of the first phrase.",
+    regions: "Each chord holds until the next one begins: that stretch is its <b>region</b> (shaded and unshaded in turn here). The C chord has five regions here, the F chord two, and G and D are short ones that lead back to C.",
+    nct: "Notes marked × are <b>not in the chord</b> of their region (non-chord tones). They're usually short steps between chord tones, and almost never two in a row: after one, the melody returns to a chord tone. The only exception is “must go” (bars 13–14), where F (over C) is followed by E (over G), right at a chord change." };
+  const dbHTML = () => `<div class="toy hw" id="dby" style="--hwc:#ffd166;--hwt:#111;--hwf:'hw-righteous'"><div class="hwplate"><span class="hwname">Danny Boy</span><span class="hwmodel">Londonderry Air</span></div>
+      <div class="toy-row" role="group" aria-label="Show in the music"><button class="play" type="button" data-db="third" aria-pressed="false">C's 3rd: E</button><button class="play" type="button" data-db="fifth" aria-pressed="false">C's 5th: G</button><button class="play" type="button" data-db="root" aria-pressed="false">C's root: C</button><button class="play" type="button" data-db="regions" aria-pressed="false">Chord regions</button><button class="play" type="button" data-db="nct" aria-pressed="false">Non-chord tones</button></div>
+      <div class="staff db-staff" style="width:100%" role="img" aria-label="Danny Boy, first 16 bars, melody with chord symbols and lyrics, in C major."></div>
+      <p class="db-say" aria-live="polite">${DB_TXT[""]}</p>
+      <div class="toy-row"><button class="play" type="button" data-dbplay>▶ Play melody and chords</button><span class="small">Words by Frederic Weatherly (1913), to the traditional Irish tune “Londonderry Air.”</span></div></div>`;
+  function dbWire(root, H, tools) { const el = root.querySelector("#dby"); if (!el) return; let mode = "";
+    const draw = () => { try { H.drawStaff(el.querySelector(".db-staff"), dbSpec(mode)); } catch (e) {} el.querySelector(".db-say").innerHTML = DB_TXT[mode];
+      el.querySelectorAll("[data-db]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.db === mode))); };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.db) { mode = mode === b.dataset.db ? "" : b.dataset.db; draw(); return; }
+      if (b.hasAttribute("data-dbplay")) { const N = dbNotes(), spb = 60 / 72, ev = [], CH = { G: ["G2", "B3", "D4"], C: ["C3", "E3", "G3"], F: ["F2", "A3", "C4"], D: ["D3", "F♯3", "A3"] };
+        N.forEach((n, i) => { if (n.k && !(i && N[i - 1].f.t)) { let len = n.len; if (n.f.t) len += N[i + 1].len; ev.push([H.midi(H.parse(n.k)), n.t * spb, len * spb * .95, .8]); } });
+        const starts = N.filter(n => n.f.s); starts.forEach((n, i) => { const end = i + 1 < starts.length ? starts[i + 1].t : N[N.length - 1].t + N[N.length - 1].len;
+          CH[n.f.s].forEach(x => ev.push([H.midi(H.parse(x)), n.t * spb, (end - n.t) * spb * .97, .35])); });
+        tools.play({ ev }); } });
+    draw(); }
+  const TRIAD_MEL = { title: "Melodies and chords", kick: "The melody can use any chord tone", render: (H, k, U) => `<p>Most songs are a <b>melody over chords</b>. While a chord sounds underneath, the melody can sing <b>any of its chord tones</b>, the root, the 3rd or the 5th, in any order and any octave. The most important melody notes (long notes, high points, the notes on strong beats and at the ends of phrases) are usually chord tones.</p>
+      <p>Here is the beginning of “Danny Boy,” mostly over a C major chord (C–E–G). Click the buttons to see where each note of the C chord is used as an important melody tone:</p>
+      ${dbHTML()}
+      <p>Each chord provides the harmony for a <b>region</b>, from where it starts until the next chord begins. Within a region the melody also uses notes that are <i>not</i> in the chord: <b>non-chord tones</b>, usually short steps from one chord tone to the next (like the D between E and E in “boy, the pipes”). Rarely does more than one come in a row; the melody soon lands on a chord tone again. In this excerpt that happens only once, on “must go.”</p>
+      ${tbl("Which melody notes fit each chord?", ["Chord", "Root", "3rd", "5th"], [[C("C"), "C", "E", "G"], [C("F"), "F", "A", "C"], [C("G"), "G", "B", "D"], [C("D"), "D", "F♯", "A"]])}
+      <p>You'll meet the different kinds of non-chord tones (passing tones, neighbor tones and more) later, in <a href="harmonization-lesson.html">Harmonization</a>.</p>`
+      + H.check("A G major chord is playing. Which melody notes are chord tones?", "G, B and D", ["G, A and B", "C, E and G", "G, B♭ and D"], "G major is G–B–D; the melody can use any of them, in any octave.")
+      + H.check("In a chord's region, a non-chord tone in the melody is usually…", "a short note that steps to a chord tone", ["the longest note of the phrase", "the last note of the song", "never followed by a chord tone"], "Non-chord tones are usually brief, and the melody soon lands on a chord tone again."),
+    after: (root, H, k, tools) => dbWire(root, H, tools) };
   const TRIAD_ONE = { title: "One melody note, many chords", kick: "Root, 3rd or 5th", render: (H, k, U) => `<p>Turn the idea around: any melody note can be harmonized by <b>several different chords</b>, because it can be the <b>root</b> of one triad, the <b>3rd</b> of another, or the <b>5th</b> of a third.</p>
       ${gfig(H, U, [{ t: ["C5"], b: ["C3", "E3", "G3"], lab: "C" }, { t: ["C5"], b: ["A2", "C3", "E3"], lab: "Am" }, { t: ["C5"], b: ["F2", "A2", "C3"], lab: "F" }], "The same melody note, C, over three chords: it's the root of C major, the 3rd of A minor and the 5th of F major.")}
       <p>To find the chords for a melody note, count <b>down</b> from it: the note itself is a root; a 3rd below it is the root of a chord where it's the 3rd; a 5th below it is the root of a chord where it's the 5th. In the key of C, using only the notes of the scale:</p>
