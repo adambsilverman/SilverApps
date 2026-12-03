@@ -637,7 +637,7 @@ const lanes = {
   },
 };
 // ================= game 5: Beanstalk Bounce (an endless vertical jumper) =================
-const PEA = [["..L.L..", "...L...", ".GgGGG.", "GgDGDGG", "GGGGGGG", "GGGDGGG", ".GGGGG.", ".k...k."], ["..L.L..", "...L...", ".GgGGG.", "GgDGDGG", "GGGGGGG", "GGDDDGG", ".GGGGG.", "..k.k.."]];   // Pip the pea: bouncing, and springing
+const PEA = [["..L.L..", "...L...", ".DDDDD.", "DggGGGD", "DgDGDGD", "DGGGGGD", "DGGDGGD", ".DDDDD.", ".k...k."], ["..L.L..", "...L...", ".DDDDD.", "DggGGGD", "DgDGDGD", "DGGGGGD", "DGDDDGD", ".DDDDD.", "..k.k.."]];   // Pip the pea (outlined so it stands out against the stalk): bouncing, and springing
 const BUG = [[".D..D.", "rrDDrr", "rDrrDr", "rrrrrr", ".k..k."], [".D..D.", "rrDDrr", "rDrrDr", "rrrrrr", "k....k"]];   // a buzzing beetle
 const PUFF = ["..www..", ".wwwww.", "wwwywww", ".wwwww.", "..www..", "...G...", "...G...", "...G..."];   // a dandelion puff
 const climber = {
@@ -692,7 +692,7 @@ const climber = {
     const sky = m >= 1500 ? "#0c1030" : m >= 500 ? "#6fa8e8" : "#9ad8ff"; ctx.fillStyle = sky; ctx.fillRect(0, 0, 160, 120);
     if (m >= 1200) { for (let i = 0; i < 40; i++) { ctx.fillStyle = i % 3 ? "#8890c0" : "#ffffff"; ctx.fillRect((i * 53) % 160, ((i * 37 - cam * .2) % 120 + 120) % 120, 1, 1); } }
     else { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 4; i++) { const cy = ((i * 41 - cam * .3) % 150 + 150) % 150 - 15, cx = (i * 67) % 140; ctx.fillRect(cx, cy, 16, 4); ctx.fillRect(cx + 4, cy - 3, 8, 3); } }
-    ctx.fillStyle = k < 1 ? "#3d8b3d" : "#2f6b2f"; const sx = 78; for (let y = 0; y < 120; y++) ctx.fillRect(sx + Math.round(Math.sin((y + cam) / 9) * 3), y, 3, 1);   // the beanstalk
+    ctx.fillStyle = m >= 1500 ? "#2a5a3a" : "#5aa86a"; const sx = 78; for (let y = 0; y < 120; y++) ctx.fillRect(sx + Math.round(Math.sin((y + cam) / 9) * 3), y, 3, 1);   // the beanstalk
     if (cam > -30) { ctx.fillStyle = "#4fae3a"; ctx.fillRect(0, 110 - cam, 160, 2); ctx.fillStyle = "#3a2410"; ctx.fillRect(0, 112 - cam, 160, 40); }
     s.plats.forEach(p => { const y = Math.round(p.y - cam); if (y < -4 || y > 122) return;
       if (p.k === "leaf") { ctx.fillStyle = "#3a9a3a"; ctx.fillRect(p.x + 1, y, p.w - 2, 3); ctx.fillRect(p.x, y + 1, p.w, 1); ctx.fillStyle = "#7ee07e"; ctx.fillRect(p.x + 2, y + 1, p.w - 4, 1); }
