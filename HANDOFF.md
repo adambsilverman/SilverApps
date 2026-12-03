@@ -913,3 +913,9 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 - Moves are allowed only if they make another named chord (four triads; eight sevenths), so no augmented 3rd on top of a minor 3rd. Disabled buttons are dimmed, and a line explains each one ("Raising the 5th would make an augmented 3rd above the 3rd.").
 
 - z260 (2026-12-03): Raise/lower tool: the root can be raised and lowered too (single sharp/flat at most). The other notes stay where they are, so every interval above the root changes (C → C♯ turns C into C♯°); allowed only when the result is a named chord, with the same dimming and explanations. The root menu follows the new root.
+
+## z261 — Film and Game Scoring redesign (2026-12-03)
+- build/harmony/scoring.js lesson rewritten in the distribution-lesson style: film topics use film-strip icons/cards (sprocket holes), game topics use 8-bit pixel icons/cards (Pac-Man-style sprites drawn as SVG rects).
+- Toys: "in the story, or underscore?" sorter (step 1); streamer-and-punch hit-point trainer with click, timecode, tempo slider and "Fit the tempo" to a downbeat (step 3); AM-8 adaptive music machine, chiptune in 4 channels (2 pulse, triangle, noise) with vertical layering vs horizontal re-sequencing (switch at next bar), game states, stingers, pixel maze canvas (step 4).
+- Step order, quiz, drills, video and Multitrack Studio clip link unchanged. CSS: sc-* at the end of extra.css.
+- Idea pending Adam's go-ahead: separate game-scoring app with 4 original games (invaders-style shooter, jungle runner, sky jousting, rhythm-game charting).
