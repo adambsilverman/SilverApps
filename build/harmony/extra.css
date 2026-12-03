@@ -1028,3 +1028,11 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .spell .sp-step { margin: 6px 0 2px; }
 .spell .sp-kbbox { padding: 6px 10px; }
 .spell .seg { display: inline-flex; gap: 4px; } .spell .seg .play[aria-pressed="true"] { background: var(--ink, #222); color: var(--bg, #fff); }
+/* raise/lower a chord tone (Triads and Seventh Chords, step 1) */
+.qc .qc-grid { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.qc .qc-staff { flex: 0 0 auto; }
+.qc .qc-ctl { display: grid; gap: 6px; }
+.qc .qc-row { display: flex; align-items: center; gap: 8px; }
+.qc .qc-part { width: 3.2em; font-weight: 700; }
+.qc .qc-note { min-width: 2.4em; text-align: center; font-size: 1.15rem; }
+.qc .qc-kb { margin: 8px 0 4px; }

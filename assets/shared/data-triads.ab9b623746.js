@@ -570,6 +570,43 @@ window.figSplit = function (part) {
       <p class="lnote">The 7th always uses the letter just below the root's letter: on F it's some kind of E (E, E♭ or E𝄫). A major 7th is a half step below the root; a minor 7th is a whole step below it.</p>`
       + H.check("F half-diminished seventh (Fø7) is spelled…", "F–A♭–C♭–E♭", ["F–A♭–C–E♭", "F–A♭–B–E♭", "F–A♭–C♭–E𝄫"], "A diminished triad (F–A♭–C♭) plus a minor 7th (E♭)."),
     after: (root, H, k, tools) => spWire(root, H, tools) };
+  // ----- Interactive: change a chord's quality by raising or lowering its 3rd, 5th (and 7th) -----
+  const QC_TRI = { "4,7": ["major", ""], "3,7": ["minor", "m"], "3,6": ["diminished", "°"], "4,8": ["augmented", "+"] };
+  const QC_SEV = { "4,7,11": ["major seventh", "△7"], "4,7,10": ["dominant seventh", "7"], "3,7,10": ["minor seventh", "m7"], "3,6,10": ["half-diminished seventh", "ø7"], "3,6,9": ["fully diminished seventh", "°7"],
+    "3,7,11": ["minor-major seventh", "m(△7)"], "4,8,10": ["augmented seventh", "+7"], "4,8,11": ["augmented major seventh", "+△7"] };
+  const QC_PART = [["3rd", 2, 3, 4], ["5th", 4, 6, 8], ["7th", 6, 9, 11]];   // name, letter steps, lowest and highest half steps allowed
+  const QC_ROOTS = ROOTS_NAT.concat([{ l: 2, a: -1 }, { l: 6, a: -1 }, { l: 5, a: -1 }, { l: 3, a: 1 }]);
+  const QCS = {};
+  const qcName = (kind, semis) => (kind === "tri" ? QC_TRI : QC_SEV)[semis.join(",")] || null;
+  function qcHTML(kind) { const S = QCS[kind] || (QCS[kind] = { root: { l: 0, a: 0 }, semis: kind === "tri" ? [4, 7] : [4, 7, 10], msg: "" });
+    return `<div class="toy qc" id="qc-${kind}" data-qc="${kind}"><h3>Try it: raise and lower to change the chord</h3>
+      <p class="small" style="margin:0 0 6px">Move the ${kind === "tri" ? "3rd or 5th" : "3rd, 5th or 7th"} up or down a half step and watch the chord change. The letters stay the same; only the accidentals change.</p>
+      <div class="toy-row"><label>Root <select data-qcr aria-label="Root">${QC_ROOTS.map(r => `<option value="${r.l},${r.a}"${r.l === S.root.l && r.a === S.root.a ? " selected" : ""}>${nm(r.l, r.a)}</option>`).join("")}</select></label><button class="play" type="button" data-qcplay>▶ Play</button></div>
+      <div class="qc-grid"><div class="staff qc-staff" aria-hidden="true"></div><div class="qc-ctl" role="group" aria-label="Raise or lower a chord tone"></div></div>
+      <div class="qc-kb"></div>
+      <p class="qc-say" aria-live="polite"></p></div>`; }
+  function qcDraw(root, H, kind) { const el = root.querySelector("#qc-" + kind); if (!el) return; const S = QCS[kind], R = Object.assign({ o: 4 }, S.root);
+    const tones = [R].concat(S.semis.map((se, i) => tone(R, QC_PART[i][1], se))), q = qcName(kind, S.semis), rn = nm(R.l, R.a);
+    try { H.drawStaff(el.querySelector(".qc-staff"), { type: "score", clefs: ["treble"], time: null, vf: "C", sig: {}, bpm: 50, final: false, rowW: 260, bars: [{ t: [[{ k: tones.map(n => nm(n.l, n.a) + n.o), d: "w", sym: q ? rn + q[1] : "?" }]] }] }); } catch (e) {}
+    el.querySelector(".qc-ctl").innerHTML = S.semis.map((se, i) => { const P = QC_PART[i], n = tones[i + 1];
+      return `<div class="qc-row"><span class="qc-part">${P[0]}</span><button class="play sm" type="button" data-qcd="${i},-1" ${se <= P[2] ? "disabled" : ""} aria-label="Lower the ${P[0]}">♭ lower</button><b class="qc-note">${nm(n.l, n.a)}</b><button class="play sm" type="button" data-qcd="${i},1" ${se >= P[3] ? "disabled" : ""} aria-label="Raise the ${P[0]}">♯ raise</button><span class="small">${se} half steps</span></div>`; }).reverse().join("")
+      + `<div class="qc-row"><span class="qc-part">root</span><b class="qc-note">${rn}</b></div>`;
+    const ms = tones.map(midiOf), isB = m => [1, 3, 6, 8, 10].includes(m % 12), WK = 26, BK = 16; let whites = [], blacks = [], wx = 0;
+    for (let m = 60; m <= 83; m++) { if (!isB(m)) { whites.push({ m, x: wx }); wx += WK; } else blacks.push({ m, x: wx - BK / 2 }); }
+    const col = (m, b) => m === ms[0] ? "#2f7fd8" : ms.includes(m) ? "#2e9d4f" : b ? "#1d1d1f" : "#fff";
+    el.querySelector(".qc-kb").innerHTML = `<svg viewBox="-1 -1 ${wx + 2} 80" style="width:100%;max-width:420px;display:block" aria-hidden="true">${whites.map(k => `<rect x="${k.x}" y="0" width="${WK}" height="78" fill="${col(k.m)}" stroke="#333"/>`).join("")}${blacks.map(k => `<rect x="${k.x}" y="0" width="${BK}" height="48" fill="${col(k.m, true)}" stroke="#111"/>`).join("")}</svg>`;
+    el.querySelector(".qc-say").innerHTML = (S.msg ? S.msg + " " : "") + (q ? `<b>${rn}${q[1]}</b>, ${rn} ${q[0]}: ${tones.map(n => nm(n.l, n.a)).join("–")}.` : `<b>${tones.map(n => nm(n.l, n.a)).join("–")}</b> isn't one of the ${kind === "tri" ? "four triads" : "named seventh chords"}. Move a note back.`); }
+  function qcWire(root, H, tools, kind) { const el = root.querySelector("#qc-" + kind); if (!el) return; const S = QCS[kind];
+    const play = () => { const R = Object.assign({ o: 4 }, S.root); tools.play({ chords: [[R].concat(S.semis.map((se, i) => tone(R, QC_PART[i][1], se))).map(midiOf)], gap: 1, dur: 1.1 }); };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.qcd) { const [i, d] = b.dataset.qcd.split(",").map(Number), R = Object.assign({ o: 4 }, S.root), before = qcName(kind, S.semis), old = tone(R, QC_PART[i][1], S.semis[i]);
+        S.semis[i] += d; const now = tone(R, QC_PART[i][1], S.semis[i]), rn = nm(R.l, R.a);
+        const after = qcName(kind, S.semis), verb = d > 0 ? "Raising" : "Lowering";
+        S.msg = before && after ? `${verb} the ${QC_PART[i][0]} (${nm(old.l, old.a)} → ${nm(now.l, now.a)}) turned <b>${rn}${before[1]}</b> into <b>${rn}${after[1]}</b>.` : `${d > 0 ? "Raised" : "Lowered"} the ${QC_PART[i][0]}: ${nm(old.l, old.a)} → ${nm(now.l, now.a)}.`; qcDraw(root, H, kind); play(); return; }
+      if (b.hasAttribute("data-qcplay")) play(); });
+    el.querySelector("[data-qcr]").addEventListener("change", e => { const [l, a] = e.target.value.split(",").map(Number); S.root = { l, a }; S.semis = kind === "tri" ? [4, 7] : [4, 7, 10]; S.msg = ""; qcDraw(root, H, kind); play(); });
+    qcDraw(root, H, kind); }
+  const withQC = (st, kind) => Object.assign({}, st, { render: (H, k, U) => st.render(H, k, U) + qcHTML(kind), after: (root, H, k, tools) => { if (st.after) st.after(root, H, k, tools); qcWire(root, H, tools, kind); } });
   // ----- Inversions and Figures lesson: both triads and seventh chords -----
   const SLASH = { title: "Slash chords", kick: "Inversions in chord symbols", render: (H, k, U) => `<p>Chord symbols show inversions with a <b>slash</b>: the chord comes first, and the letter after the slash is the <b>bass note</b>.</p>
       ${tbl("Figures and symbols side by side", ["Chord and position", "Figure over the bass", "Chord symbol", "Bass note"], [["C, root position", "(none)", C("C"), "C"], ["C, 1st inversion", F(6), C("C/E"), "E"], ["C, 2nd inversion", F(6, 4), C("C/G"), "G"], ["Am, 1st inversion", F(6), C("Am/C"), "C"], ["G7, root position", F(7), C("G7"), "G"], ["G7, 1st inversion", F(6, 5), C("G7/B"), "B"], ["G7, 2nd inversion", F(4, 3), C("G7/D"), "D"], ["G7, 3rd inversion", F(4, 2), C("G7/F"), "F"]])}
@@ -579,7 +616,7 @@ window.figSplit = function (part) {
       + H.check("What does G7/B mean?", "a G dominant 7th chord with B in the bass (first inversion)", ["a G7 chord followed by B", "G7 with an added B", "a B chord over G"], "The letter after the slash is the bass note."),
     after: (root, H, k, tools) => slWire(root, Object.assign({ H }, tools)) };
   const PARTS = {
-    triads: { key: "silverapps-triads-v2", steps: [byTitle("Triads"), byTitle("Suspended chords (sus4)"), TRIAD_SYM0, TRIAD_SPELL, TRIAD_MEL, TRIAD_ONE, TRIAD_ID0],
+    triads: { key: "silverapps-triads-v2", steps: [withQC(byTitle("Triads"), "tri"), byTitle("Suspended chords (sus4)"), TRIAD_SYM0, TRIAD_SPELL, TRIAD_MEL, TRIAD_ONE, TRIAD_ID0],
       from: ["Triads", "Suspended chords (sus4)", "Chord symbols and slash chords", "Spelling triads", "Melodies and chords", "One melody note, many chords", "Identifying chords fast"],
       skip: /seventh|7th|G7|ø7|°7|B♭|7\/|\/|invers|figure|figured|in the bass|six-four|6-4/i,
       more: [{ t: "Triads", q: "Spell an F minor triad.", a: "F–A♭–C", w: ["F–A–C", "F–A♭–C♭", "F–G–C"], hint: "Minor: a minor 3rd and a perfect 5th above the root.", why: "F up a minor 3rd is A♭; up a perfect 5th is C." },
@@ -596,7 +633,7 @@ window.figSplit = function (part) {
         { t: "FIGX", q: "A triad in second inversion is figured…", a: "6/4", w: ["6", "4/3", "nothing"], hint: "Triads: nothing, 6, 6-4.", why: "The 5th is in the bass, so the root is a 4th above it and the 3rd a 6th above it: six-four." },
         { t: "FIGX", q: "F major with C in the bass is written…", a: "F/C", w: ["C/F", "Fsus4", "C7"], hint: "The letter after the slash is the bass.", why: "C is the 5th of F, so F/C is F major in second inversion." },
         { t: "FIGX", q: "A triad with its 5th in the bass is in…", a: "second inversion", w: ["first inversion", "root position", "third inversion"], hint: "Root, 3rd, 5th in the bass: root position, first, second.", why: "5th in the bass: second inversion (C/G)." }] },
-    sevenths: { key: "silverapps-sevenths-v2", steps: [byTitle("Seventh chords"), MORE7, SEVENTH_SYM0, SEVENTH_SPELL, SEVENTH_ID0],
+    sevenths: { key: "silverapps-sevenths-v2", steps: [withQC(byTitle("Seventh chords"), "sev"), MORE7, SEVENTH_SYM0, SEVENTH_SPELL, SEVENTH_ID0],
       from: ["Seventh chords", "Three more seventh chords", "Chord symbols and slash chords", "Spelling seventh chords", "Identifying chords fast"],
       keep: /seventh|7|ø|°7/i,   // from the shared steps, only the questions about seventh chords
       skip: /\/|invers|figure|in the bass/i,
@@ -629,4 +666,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("sevenths");
+figSplit("triads");
