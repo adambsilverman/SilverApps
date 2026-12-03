@@ -32,11 +32,11 @@
 .gsl-box label{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font:700 .8rem var(--mono);letter-spacing:.05em;color:var(--dim);max-width:100%;min-width:0}
 .gsl-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;min-width:0}
 .gsl .px{width:28px;height:28px;image-rendering:pixelated;flex:none}
-.gsl-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.gsl-games button{display:grid!important;grid-template-columns:auto 1fr;gap:4px 10px!important;text-align:left;align-items:start!important;justify-content:start!important;padding:10px!important;min-height:0}
-.gsl-games button .px{grid-row:span 2;width:40px;height:40px}
+.gsl-games{display:flex;flex-wrap:wrap;gap:8px}
+.gsl-games button{gap:8px!important;padding:4px 12px 4px 6px!important;min-height:40px}
+.gsl-games button .px{width:28px;height:28px}
 .gsl-games b{font-size:1rem;color:inherit}
-.gsl-games small{font:500 .8rem/1.35 var(--mono);opacity:.9}
+.gsl-games small{display:none}
 .gsl-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:880px){.gsl-main{grid-template-columns:minmax(0,1fr)}}
 .gsl-stage{display:grid;gap:10px;min-width:0}
@@ -92,6 +92,7 @@
   <section class="gsl-box" aria-labelledby="gH">
     <h2 id="gH">1 · Choose a game</h2>
     <div class="gsl-games" id="games" role="group" aria-labelledby="gH"></div>
+    <p class="gsl-help" id="gTag" aria-live="polite"></p>
   </section>
 
   <div class="gsl-main">
@@ -941,7 +942,7 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-ta
 
 // ================= games, pad, buttons =================
 const pxIcon = rows => { let r = ""; rows.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[c] || "#fff"}"/>`; })); return `<svg class="px" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${r}</svg>`; };
-function drawGames() { $("#games").innerHTML = GAMES.map(g => `<button type="button" data-game="${g.id}" aria-pressed="${g === GAME}">${pxIcon(g.icon)}<b>${g.name}</b><small>${g.tag}</small></button>`).join(""); }
+function drawGames() { $("#games").innerHTML = GAMES.map(g => `<button type="button" data-game="${g.id}" aria-pressed="${g === GAME}" title="${esc(g.tag)}">${pxIcon(g.icon)}<b>${g.name}</b></button>`).join(""); $("#gTag").innerHTML = `<b>${esc(GAME.name)}:</b> ${esc(GAME.tag)}`; }
 function drawPad() {
   $("#pad").innerHTML = GAME.pad.map(([k, l, n]) => `<button type="button" data-k="${k}" aria-label="${n}">${l}</button>`).join("");
   $("#keys").textContent = GAME.keys; $("#screen").setAttribute("aria-label", `${GAME.name} game screen`);
