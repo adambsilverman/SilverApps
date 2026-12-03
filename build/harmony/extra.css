@@ -1153,7 +1153,8 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .dr-recbar { display: flex; height: 18px; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--fi-line, #3A322C); }
 .dr-recbar .lab { background: var(--fi-navy, #2E3A59); } .dr-recbar .art { background: var(--fi-red, #E8573F); }
 .dr-recbar i { display: block; transition: width .2s; }
-.dr-cards.c2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.dr-cards.c2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 520px) { .dr-cards.c2 { grid-template-columns: 1fr; } }
 .dr-leg { display: flex; gap: 6px; align-items: center; margin: 4px 0 0; }
 .dr-leg .k { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .dr-leg .k.lab { background: var(--fi-navy, #2E3A59); } .dr-leg .k.art { background: var(--fi-red, #E8573F); margin-left: 10px; }
