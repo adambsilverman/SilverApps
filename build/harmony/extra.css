@@ -1044,3 +1044,11 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .qc .qc-part { width: 3.2em; font-weight: 700; }
 .qc .qc-note { min-width: 2.4em; text-align: center; font-size: 1.15rem; }
 .qc .qc-kb { margin: 8px 0 4px; }
+/* Music Distribution and Rights: release checklist, recoupment calculator, scenario choosers */
+.dr-list { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.dr-list label { font-weight: 400; display: flex; align-items: flex-start; gap: 8px; flex-wrap: nowrap; }
+.dr-list input { margin-top: .3em; width: 18px; height: 18px; flex: none; }
+.dr-list input:checked + span { opacity: .65; }
+.dr-pick .toy-row .play { text-align: left; }
+.dr-pick .play[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 1px; }
+.dr-say p, .dr-out { margin: 0; }
