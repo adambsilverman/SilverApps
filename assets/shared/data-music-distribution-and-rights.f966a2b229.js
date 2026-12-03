@@ -99,7 +99,7 @@ window.FAM = (() => {
   const ic = n => `<svg class="dr-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
   const badge = (n, t = "") => `<span class="dr-ib ${t}">${ic(n)}</span>`;
   // card: [icon, title, body, tint?, tag?]
-  const cards = (list, cls = "") => `<div class="dr-cards ${cls}">${list.map(([i, t, b, tint, tag]) => `<div class="dr-card">${badge(i, tint)}<h4>${t}</h4>${tag ? `<span class="dr-tag ${tint || ""}">${tag}</span>` : ""}<p>${b}</p></div>`).join("")}</div>`;
+  const cards = (list, cls = "") => `<div class="dr-cards ${cls}${list.length % 2 ? "" : " c2"}">${list.map(([i, t, b, tint, tag]) => `<div class="dr-card">${badge(i, tint)}<h4>${t}</h4>${tag ? `<span class="dr-tag ${tint || ""}">${tag}</span>` : ""}<p>${b}</p></div>`).join("")}</div>`;
   const callout = (kind, icon, title, body) => `<div class="dr-call ${kind}">${ic(icon)}<div><b>${title}</b> ${body}</div></div>`;
   const road = (items, start = 1) => `<ol class="dr-road" start="${start}">${items.map(([t, b]) => `<li><b>${t}</b>${b ? `<span>${b}</span>` : ""}</li>`).join("")}</ol>`;
   // a little picture of each kind of sheet music (64 x 44)
@@ -133,11 +133,11 @@ window.FAM = (() => {
       <svg class="dr-split" viewBox="0 0 600 46" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0v14M300 14C300 30 150 22 150 46M300 14C300 30 450 22 450 46"/></svg>
       <div class="dr-two">
         <div class="dr-side b"><h4>${ic("wave")} Recording money</h4>
-          <div class="dr-pipe"><span>streaming service</span><i>→</i><span>label or distributor</span><i>→</i><span>artist</span></div>
+          <div class="dr-pipe"><span>streaming service</span><i>↓</i><span>label or distributor</span><i>↓</i><span>artist</span></div>
           <p class="small">Internet and satellite radio pay recording owners and performers through <b>SoundExchange</b>.</p></div>
         <div class="dr-side a"><h4>${ic("pen")} Song money</h4>
-          <div class="dr-pipe"><span>performance royalty</span><i>→</i><span>PRO: ASCAP, BMI, SESAC, GMR</span><i>→</i><span>writer &amp; publisher</span></div>
-          <div class="dr-pipe"><span>mechanical royalty</span><i>→</i><span>The MLC</span><i>→</i><span>publisher &amp; writer</span></div></div>
+          <div class="dr-pipes"><div class="dr-pipe"><span>performance royalty</span><i>↓</i><span>PRO: ASCAP, BMI, SESAC, GMR</span><i>↓</i><span>writer &amp; publisher</span></div>
+          <div class="dr-pipe"><span>mechanical royalty</span><i>↓</i><span>The MLC</span><i>↓</i><span>publisher &amp; writer</span></div></div></div>
       </div></figure>`;
   const dealScale = () => `<figure class="dr-fig dr-scale" aria-label="Kinds of deals, from most artist control to most label control">
       <div class="dr-scale-ends"><span>${ic("users")} You keep more control (and more of the risk)</span><span>The label gets more rights (and gives more support) ${ic("building")}</span></div>
@@ -150,11 +150,11 @@ window.FAM = (() => {
         <li><b>360 deal</b><span>The masters plus a share of touring, merch and more.</span></li></ol></figure>`;
   const pdLine = () => `<figure class="dr-fig" aria-label="The public-domain line in the US in 2026">
       <svg class="dr-pd" viewBox="0 0 640 112" role="img" aria-label="Timeline from 1900 to 2027. Compositions published in 1930 or earlier and recordings published in 1925 or earlier are in the US public domain in 2026.">
-        <rect class="pdA" x="20" y="22" width="${(1930.99 - 1900) * 4.8}" height="22" rx="4"/><text x="28" y="38" class="lab">songs published 1930 or earlier: free to use</text>
-        <rect class="pdB" x="20" y="52" width="${(1925.99 - 1900) * 4.8}" height="22" rx="4"/><text x="28" y="68" class="lab">recordings 1925 or earlier</text>
+        <rect class="pdA" x="20" y="22" width="${(1930.99 - 1900) * 4.8}" height="22" rx="4"/><text x="${20 + 31 * 4.8 + 8}" y="38" class="lab">songs published 1930 or earlier</text>
+        <rect class="pdB" x="20" y="52" width="${(1925.99 - 1900) * 4.8}" height="22" rx="4"/><text x="${20 + 26 * 4.8 + 8}" y="68" class="lab">recordings published 1925 or earlier</text>
         <line x1="20" x2="620" y1="88" y2="88" class="ax"/>
         ${[1900, 1925, 1950, 1975, 2000, 2026].map(y => `<line x1="${20 + (y - 1900) * 4.8}" x2="${20 + (y - 1900) * 4.8}" y1="84" y2="92" class="ax"/><text x="${20 + (y - 1900) * 4.8}" y="106" text-anchor="middle" class="yr">${y}</text>`).join("")}
-        <text x="${20 + (1931 - 1900) * 4.8 + 6}" y="16" class="lab note">← each January 1, one more year joins</text>
+        <text x="20" y="14" class="lab note">In the public domain (free to use) in 2026:</text>
       </svg><figcaption>US public domain in 2026. On January 1, 2027, songs from 1931 and recordings from 1926 join. A new arrangement or recording of an old song can have its own copyright.</figcaption></figure>`;
   const ladder = () => `<figure class="dr-fig" aria-label="From least to most serious responses to unlicensed use"><ol class="dr-ladder">
       <li style="--h:1">${ic("play")}<b>Content ID</b><span>YouTube matches it automatically: take the ad money, track it or block it</span></li>
@@ -190,7 +190,7 @@ window.FAM = (() => {
         <label>Artist royalty (%) <input type="number" data-r="roy" value="20" min="1" max="100" step="1"></label></div>
       <div class="toy-row"><label>Paid to the label per stream <select data-r="pay"><option value="0.003">$0.003</option><option value="0.004" selected>$0.004</option><option value="0.005">$0.005</option></select></label>
         <label>Streams per month <input type="number" data-r="mon" value="500000" min="0" step="50000" style="width:7em"></label></div>
-      <div class="dr-recbar" aria-hidden="true"><i class="lab"></i><i class="art"></i></div>
+      <div class="dr-recbar" aria-hidden="true"><i class="lab"></i><i class="art"></i></div><p class="small dr-leg" aria-hidden="true"><span class="k lab"></span> label's share <span class="k art"></span> artist's share</p>
       <p class="dr-out" aria-live="polite"></p>
       <p class="small">A rough illustration: real per-stream payouts vary by service, country and subscription type, and contracts add other recoupable costs (recording, videos, some marketing).</p></div>`;
   function recWire(root) { const el = root.querySelector(".dr-rec"); if (!el) return;

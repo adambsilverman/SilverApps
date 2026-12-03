@@ -1332,7 +1332,8 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .dr-yes h4 { color: var(--fi-green-dk, #3E6B1E); }
 .dr-no { border-top: 6px solid var(--fi-red, #E8573F); }
 .dr-no h4 { color: var(--fi-red-dk, #B23A22); }
-.dr-pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 0; }
+.dr-pipe { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px 0; text-align: center; }
+.dr-pipes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dr-pipe span { padding: 3px 10px; border-radius: 999px; background: var(--fi-gray, #F3ECE2); border: 1px solid var(--fi-soft, #E9DFD2); font-size: .9rem; }
 .dr-pipe span:last-child { background: var(--fi-ink, #231D19); color: var(--fi-paper, #FBF6EE); border-color: transparent; font-weight: 700; }
 .dr-pipe i { font-style: normal; font-weight: 700; }
@@ -1352,7 +1353,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .dr-pd text { fill: var(--fi-ink, #231D19); font: 13px var(--fi-body, sans-serif); }
 .dr-pd .lab { font-weight: 700; } .dr-pd .note { font-weight: 400; font-style: italic; } .dr-pd .yr { font-size: 12px; }
 .dr-ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; align-items: end; }
-.dr-ladder li { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; color: #fff; min-height: calc(70px + var(--h) * 22px); background: color-mix(in srgb, var(--fi-red, #E8573F) calc(var(--h) * 20%), var(--fi-navy, #2E3A59)); }
+.dr-ladder li { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; color: #fff; min-height: calc(110px + var(--h) * 26px); justify-content: flex-end; background: color-mix(in srgb, var(--fi-purple, #8E4594) calc(var(--h) * 20%), var(--fi-navy, #2E3A59)); }
 .dr-ladder li span { font-size: .85rem; line-height: 1.3; }
 .dr-ladder .dr-ic { width: 24px; height: 24px; }
 @media (max-width: 640px) { .dr-ladder li { min-height: 0; } }
@@ -1374,7 +1375,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .dr-keyic { display: inline-flex; gap: 2px; min-width: 52px; color: #9C6110; }
 .dr-keyic.ok { color: var(--fi-green-dk, #3E6B1E); }
 .dr-keyic .dr-ic { width: 24px; height: 24px; }
-.dr-thumb { width: 100%; max-width: 128px; height: auto; display: block; margin: 0 auto 4px; background: #fff; border-radius: 8px; border: 1px solid var(--fi-soft, #E9DFD2); padding: 4px; }
+.dr-thumb { width: 100%; max-width: 150px; height: auto; display: block; margin: 0 auto 4px; background: #fff; border-radius: 8px; border: 1px solid var(--fi-soft, #E9DFD2); padding: 4px; }
 .dr-thumb line, .dr-thumb path, .dr-thumb rect { fill: none; stroke: #3A322C; stroke-width: .8; }
 .dr-thumb .f { fill: #231D19; stroke: none; }
 .dr-thumb text { fill: #231D19; font: 700 6.5px var(--fi-body, sans-serif); stroke: none; }
@@ -1385,6 +1386,10 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .dr-recbar { display: flex; height: 18px; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--fi-line, #3A322C); }
 .dr-recbar .lab { background: var(--fi-navy, #2E3A59); } .dr-recbar .art { background: var(--fi-red, #E8573F); }
 .dr-recbar i { display: block; transition: width .2s; }
+.dr-cards.c2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.dr-leg { display: flex; gap: 6px; align-items: center; margin: 4px 0 0; }
+.dr-leg .k { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.dr-leg .k.lab { background: var(--fi-navy, #2E3A59); } .dr-leg .k.art { background: var(--fi-red, #E8573F); margin-left: 10px; }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
