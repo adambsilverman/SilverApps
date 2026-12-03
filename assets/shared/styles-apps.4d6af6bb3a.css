@@ -1458,6 +1458,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .sc-am-leds i { width: 12px; height: 12px; background: #333; border: 2px solid #000; } .sc-am-leds i.on { background: #3fe0e0; } .sc-am-leds b { font-weight: 600; margin-right: 6px; }
 .sc-am-say { margin: 0; color: #ffd800; font-size: .9rem; min-height: 1.4em; }
 .sc-hp label { max-width: 100%; min-width: 0; } .sc-hp select { width: 100%; max-width: 18em; min-width: 0; }
+.sc-am { --fi-pill: 0; }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 

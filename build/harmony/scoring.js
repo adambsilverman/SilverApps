@@ -71,8 +71,8 @@ window.FAM = (() => {
   const film = n => `<svg class="sc-fi" viewBox="0 0 32 30" aria-hidden="true" focusable="false"><rect width="32" height="30" rx="2.5" fill="#1d1b1a"/>${holes(1.6)}${holes(26.4)}<rect x="3" y="5.5" width="26" height="19" rx="1" fill="#fbf3e4"/><g fill="none" stroke="#b3471b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${FI[n]}</g></svg>`;
   // --- pixel icons: one character per pixel; . is empty ---
   const PX = {
-    pac: ["..YYYY..", ".YYYYYY.", "YYYYY...", "YYYY....", "YYYY....", "YYYYY...", ".YYYYYY.", "..YYYY.."],
-    ghost: ["..RRRR..", ".RRRRRR.", "RWWRWWRR", "RWBRWBRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "R.RR.RR."],
+    worm: ["......K.", ".....K..", "....EEE.", "....EWEE", "EE.EEEEE", "EEEEEEE.", "EEEEEE..", ".K.K.K.."],
+    beetle: ["K......K", ".K.KK.K.", "..PPPP..", ".PWPPWP.", "PPPPPPPP", "PPPKPPPP", "KPPKPPPK", "K..K...K"],
     coin: ["..GGGG..", ".GYYYYG.", "GYYGYYYG", "GYYGYYYG", "GYYGYYYG", "GYYGYYYG", ".GYYYYG.", "..GGGG.."],
     star: ["...YY...", "...YY...", "YYYYYYYY", ".YYYYYY.", "..YYYY..", ".YY..YY.", ".Y....Y.", "........"],
     heart: [".RR..RR.", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", ".RRRRRR.", "..RRRR..", "...RR...", "........"],
@@ -85,7 +85,7 @@ window.FAM = (() => {
     trophy: ["GGGGGGGG", "GYYYYYYG", ".GYYYYG.", "..GYYG..", "...GG...", "...GG...", "..GGGG..", "..GGGG.."],
     sword: [".......W", "......W.", ".....W..", "W...W...", ".W.W....", "..G.....", ".G.G....", "G......."],
   };
-  const PXC = { Y: "#ffd800", R: "#ff3b3b", W: "#f4f4f4", B: "#2b6bff", G: "#f0a020", C: "#3fe0e0", M: "#ff5fd2" };
+  const PXC = { Y: "#ffd800", R: "#ff3b3b", W: "#f4f4f4", B: "#2b6bff", G: "#f0a020", C: "#3fe0e0", M: "#ff5fd2", E: "#5ad15a", K: "#1c1c1c", P: "#a46bff" };
   const pix = n => { const g = PX[n]; let r = ""; g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PXC[c]}"/>`; }));
     return `<svg class="sc-px" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${r}</svg>`; };
   const fcards = list => `<div class="sc-cards film">${list.map(([i, t, b]) => `<div class="sc-card">${film(i)}<h4>${t}</h4><p>${b}</p></div>`).join("")}</div>`;
@@ -194,19 +194,19 @@ window.FAM = (() => {
     const x = cv.getContext("2d"), AC = AM.ac, now = AC.currentTime - (AC.outputLatency || AC.baseLatency || 0); let cur = null; for (const h of AM.hist) if (h[0] <= now) cur = h;
     const s = cur ? cur[1] : 0, W = 64, Hh = 24; x.fillStyle = "#0a0a2a"; x.fillRect(0, 0, W, Hh);
     x.fillStyle = "#2b6bff"; x.fillRect(0, 3, W, 1); x.fillRect(0, 20, W, 1);
-    const pos = Math.floor(s / 2) % 32, px = 2 + pos * 2;   // one dot per eighth note
-    x.fillStyle = "#ffd0a0"; for (let i = 0; i < 32; i++) if (i * 2 + 2 > px + 3) x.fillRect(i * 2 + 2, 11, 1, 1);
-    const open = s % 2 === 0, P = ["..YYY.", ".YYYYY", open ? "YYY..." : "YYYYYY", open ? "YY...." : "YYYYYY", open ? "YYY..." : "YYYYYY", ".YYYYY", "..YYY."];
+    const pos = Math.floor(s / 2) % 32, px = 2 + pos * 2;   // the caterpillar munches one pea per eighth note
+    x.fillStyle = "#7ee07e"; for (let i = 0; i < 32; i++) if (i * 2 + 2 > px + 3) x.fillRect(i * 2 + 2, 11, 1, 1);
+    const step = s % 2 === 0, P = ["....EE.", "...EEWE", "EE.EEEE", "EEEEEE.", step ? ".K.K.K." : "K.K.K.."];
     const draw = (spr, ox, oy, col) => spr.forEach((r, yy) => [...r].forEach((c, xx) => { if (c !== ".") { x.fillStyle = col || PXC[c]; x.fillRect(ox + xx, oy + yy, 1, 1); } }));
-    draw(P, px - 2, 8);
-    const st = AM.mode === "horiz" ? AM.seg : AM.state, gh = ["..RR..", ".RRRR.", "RWRWRR", "RRRRRR", "RRRRRR", "R.R.RR"];
-    if (st !== "explore") draw(gh, Math.max(0, px - (st === "combat" ? 10 : 22)), 9, st === "combat" && s % 4 < 2 ? "#ff3b3b" : "#ff5fd2");
+    draw(P, px - 3, 9);
+    const st = AM.mode === "horiz" ? AM.seg : AM.state, gh = ["K....K", ".KPPK.", "PPWPWP", "PPPPPP", s % 2 ? "K.KK.K" : ".K..K."];   // a beetle gives chase
+    if (st !== "explore") draw(gh, Math.max(0, px - (st === "combat" ? 11 : 23)), 9, st === "combat" && s % 4 < 2 ? "#ff3b3b" : null);
     const now2 = performance.now(); document.querySelectorAll("#amLeds i").forEach((l, i) => l.classList.toggle("on", now2 - AM.lights[i] < 110));
     AM.raf = requestAnimationFrame(amAnim);
   }
-  const AMSTATE = [["explore", "Explore", "pac"], ["danger", "Danger", "ghost"], ["combat", "Combat", "sword"]];
+  const AMSTATE = [["explore", "Explore", "worm"], ["danger", "Danger", "beetle"], ["combat", "Combat", "sword"]];
   const amHTML = () => `<div class="toy sc-am" id="scAM"><div class="sc-am-plate"><span class="sc-am-name">AM-8</span><span class="sc-am-sub">ADAPTIVE MUSIC MACHINE</span></div>
-    <canvas id="amCv" width="64" height="24" class="sc-am-cv" role="img" aria-label="A little maze game: the character eats one dot per eighth note; ghosts appear in danger and combat."></canvas>
+    <canvas id="amCv" width="64" height="24" class="sc-am-cv" role="img" aria-label="A little garden game: a caterpillar munches one pea per eighth note; a beetle chases it in danger and combat."></canvas>
     <div class="sc-am-row" role="group" aria-label="Technique"><span class="sc-am-l">TECHNIQUE</span><button type="button" data-am="layer" aria-pressed="${AM.mode === "layer"}">Vertical layering</button><button type="button" data-am="horiz" aria-pressed="${AM.mode === "horiz"}">Horizontal re-sequencing</button></div>
     <div class="sc-am-row" role="group" aria-label="Game state"><span class="sc-am-l">GAME STATE</span>${AMSTATE.map(([k, l, ic]) => `<button type="button" data-ams="${k}" aria-pressed="${AM.state === k}">${pix(ic)}${l}</button>`).join("")}</div>
     <div class="sc-am-row" role="group" aria-label="Stingers"><span class="sc-am-l">STINGERS</span>${[["coin", "Coin", "coin"], ["power", "Power-up", "star"], ["clear", "Level clear", "trophy"], ["over", "Game over", "heart"]].map(([k, l, ic]) => `<button type="button" data-amg="${k}">${pix(ic)}${l}</button>`).join("")}</div>
@@ -248,7 +248,7 @@ window.FAM = (() => {
       + pcards([["loop", "Loops", "Sections that repeat seamlessly while the player explores."], ["arrows", "Horizontal re-sequencing", "Switching between segments (explore → combat) at the next bar line or phrase."], ["layers", "Vertical layering", "Adding or removing stems (percussion, brass…) as the intensity changes."], ["coin", "Stingers", "Short phrases triggered by events: a discovery, a victory, a defeat."], ["star", "Transitions", "Short bridges written to move between states smoothly."], ["dice", "Generative", "Rules or randomness recombine the material so it never repeats exactly."]])
       + `<div class="sc-pixcall">${pix("gear")}<p>Composers deliver stems and segments and set how they behave in <b>middleware</b> such as FMOD or Wwise, or in the game engine itself.</p></div>
       <p>Try both techniques on the AM-8. It plays in the four voices of an 8-bit game console: two pulse waves, a triangle wave and noise. Change the game state while it plays, and fire stingers on top.</p>`
-      + amHTML() + `<p>Ready to score a whole game? The <a href="game-scoring-lab.html">Game Scoring Lab</a> has four retro-style games for you to write adaptive music for, including a rhythm game whose chart you write yourself.</p>`; } },
+      + amHTML() + `<p>Ready to score a whole game? The <a href="game-scoring-lab.html">Game Scoring Lab</a> has four vegetable-themed retro games for you to write adaptive music for, including a rhythm game whose chart you write yourself.</p>`; } },
     { title: "The team", kick: "Who else works on the music", render: () => `<h3 class="sc-sub">In film and TV</h3>`
       + fcards([["clap", "Director", "Whose vision the music serves."], ["list", "Music supervisor", "Chooses and licenses existing songs."], ["redo", "Music editor", "Syncs, temps and conforms the music as the edit changes."], ["score", "Orchestrators and copyists", "Turn sketches into scores and parts."], ["slider", "Score mixer and re-recording mixer", "Mix the music, then balance it with dialogue and effects."]])
       + `<h3 class="sc-sub">In games</h3>`

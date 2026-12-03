@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Scoring Lab · SilverApps Interactive Music Training</title>
-<meta name="description" content="Score four original retro games with adaptive chip music: write loops in four 8-bit channels, set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
+<meta name="description" content="Score four vegetable-themed retro games with adaptive chip music: write loops in four 8-bit channels, set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
 <link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
 <script src="assets/audio-unlock.js?v=216dcd36"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
 </head>
@@ -78,7 +78,7 @@
 <main class="gsl" id="main">
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose a game, write its music in four 8-bit channels, then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
+    <p>Choose one of four vegetable-themed games, write its music in four 8-bit channels, then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -188,9 +188,9 @@ function link(sc) {
 }
 const STARTERS = {
   shooter: () => link({
-    start: "Invasion", songBars: 16,
+    start: "Veggie march", songBars: 16,
     cues: [
-      cue("Invasion", 2, 100, 9, "minor", {
+      cue("Veggie march", 2, 100, 9, "minor", {
         bass: { n: rep("7...6...5...4...", 2), len: "held" },
         harm: { n: "..9...9...9...9.|..8...8...7...7.", lvl: 2, duty: .25, vol: .3 },
         drums: { k: rep("x.......x.......", 2), h: rep("..x...x...x...x.", 2), lvl: 2 },
@@ -202,14 +202,14 @@ const STARTERS = {
       rule("clear", "sting", "Wave clear", "beat"), rule("clear", "tempo", "reset", "bar"), rule("clear", "int", "1", "bar"), rule("over", "cue", "Game over")],
   }),
   runner: () => link({
-    start: "Surface", songBars: 16,
+    start: "Garden", songBars: 16,
     cues: [
-      cue("Surface", 2, 126, 0, "major", {
+      cue("Garden", 2, 126, 0, "major", {
         bass: { n: "0...4...0...4...|3...5...4...4..." },
         lead: { n: "7.9.b.9.7...4...|8.a.8.5.7.......", len: "held", vol: .4 },
         harm: { n: "0247024702470247|3575357524642464", lvl: 2, duty: .125, vol: .25 },
         drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("..x...x...x...x.", 2), lvl: 2 } }),
-      cue("Underground", 2, 92, 0, "minor", {
+      cue("Root cellar", 2, 92, 0, "minor", {
         bass: { n: "0.......3.......|5.......4.......", len: "held" },
         lead: { n: "7.......6...5...|4...............", len: "held", vol: .35, duty: .25 },
         harm: { n: "..0...0...0...0.|..2...2...1...1.", lvl: 2, duty: .125, vol: .2 },
@@ -217,18 +217,18 @@ const STARTERS = {
       cue("Game over", 1, 90, 0, "major", { lead: { n: "7.6.5.4.0......." , len: "held" }, bass: { n: "0..............." , len: "held" } }, "stop"),
     ],
     stingers: [sting("Treasure", 0, "major", "4.7.9.b.", { len: "held" }), sting("Ouch", 0, "major", "ba987654", { duty: .25 }), sting("Bump", 0, "major", "20", { duty: .125, duck: false }), sting("Vine", 0, "major", "047", { duty: .25, duck: false })],
-    rules: [rule("start", "int", "1"), rule("under", "cue", "Underground", "bar"), rule("surface", "cue", "Surface", "bar"), rule("treasure", "sting", "Treasure", "beat"), rule("fall", "sting", "Ouch"), rule("scorpion", "sting", "Ouch"), rule("log", "sting", "Bump"), rule("vine", "sting", "Vine"),
+    rules: [rule("start", "int", "1"), rule("under", "cue", "Root cellar", "bar"), rule("surface", "cue", "Garden", "bar"), rule("treasure", "sting", "Treasure", "beat"), rule("fall", "sting", "Ouch"), rule("scorpion", "sting", "Ouch"), rule("log", "sting", "Bump"), rule("vine", "sting", "Vine"),
       rule("timelow", "tempo", "+15", "bar"), rule("timelow", "int", "3", "bar"), rule("over", "cue", "Game over")],
   }),
   jouster: () => link({
-    start: "Arena", songBars: 16,
+    start: "Joust", songBars: 16,
     cues: [
-      cue("Arena", 2, 116, 2, "dorian", {
+      cue("Joust", 2, 116, 2, "dorian", {
         bass: { n: "0...0.4.0...0.4.|6...6.2.3...3.4." },
         harm: { n: "..7...7...7...7.|..6...6...7...7.", lvl: 2, duty: .25, vol: .3 },
         drums: { k: rep("x.....x.x.......", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 2 },
         lead: { n: "7...9.a.b...a.9.|8...7.6.7.......", lvl: 3, len: "held", vol: .4 } }),
-      cue("Victory", 1, 116, 2, "dorian", { lead: { n: "7.9.b...9.b.....", len: "held" }, bass: { n: "0...4...7...0..." }, drums: { k: "x...x...x...x...", s: "", h: "" } }, "Arena"),
+      cue("Victory", 1, 116, 2, "dorian", { lead: { n: "7.9.b...9.b.....", len: "held" }, bass: { n: "0...4...7...0..." }, drums: { k: "x...x...x...x...", s: "", h: "" } }, "Joust"),
       cue("Game over", 2, 80, 2, "dorian", { lead: { n: "7...6...5...4...|3...............", len: "held" }, bass: { n: "0...............|0...............", len: "held" } }, "stop"),
     ],
     stingers: [sting("Clang", 2, "dorian", "bb", { duty: .125, duck: false }), sting("Defeat", 2, "dorian", "047b", { duty: .25, duck: false }), sting("Ouch", 2, "dorian", "b.9.7.5.", { len: "held" }), sting("Warning", 2, "dorian", "9.9.", { duty: .25 })],
@@ -347,19 +347,19 @@ function spr(ctx, rows, X, Y, pal, flip) { rows.forEach((r, y) => { for (let x =
 const rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-// ================= game 1: Star Sentry (a fixed shooter) =================
-const AL = [   // three invader types, two frames each
-  [["..yy..", ".yyyy.", "yy.y.yy".slice(0, 6), "yyyyyy", ".y..y.", "y....y"], ["..yy..", ".yyyy.", "yy.y.y", "yyyyyy", "y.yy.y", ".y..y."]],
-  [[".c..c.", "..cc..", ".cccc.", "cc.c.c", "cccccc", "c....c"], [".c..c.", "c.cc.c", "cccccc", "cc.c.c", ".cccc.", ".c..c."]],
-  [["mmmmmm", "m.mm.m", "mmmmmm", ".m..m.", "m.mm.m", "......"], ["mmmmmm", "m.mm.m", "mmmmmm", ".m..m.", ".m..m.", "m....m"]],
+// ================= game 1: Salad Siege (a fixed shooter) =================
+const AL = [   // three marching vegetables (tomato, broccoli, eggplant), two frames each
+  [["..LL..", ".rrrr.", "rDrrDr", "rrrrrr", ".rrrr.", ".L..L."], ["..LL..", ".rrrr.", "rDrrDr", "rrrrrr", ".rrrr.", "L....L"]],
+  [["LgLgL.", "gLgLgL", "LDggDL", ".LgLg.", "..gg..", ".g..g."], ["LgLgL.", "gLgLgL", "LDggDL", ".LgLg.", "..gg..", "g....g"]],
+  [["...LL.", "..ppL.", ".pppp.", "pDpDpp", "pppppp", ".p..p."], ["...LL.", "..ppL.", ".pppp.", "pDpDpp", "pppppp", "p....p"]],
 ];
-const SHIP = ["....g....", "...ggg...", ".ggggggg.", "ggggggggg", "ggggggggg"], UFO = ["...rrrrrr...", ".rrrrrrrrrr.", "rr.rr.rr.rrr", "rrrrrrrrrrrr", "..r......r.."];
-const PAL = { y: "#ffd800", c: "#3fe0e0", m: "#ff5fd2", g: "#7ee07e", r: "#ff4d4d", w: "#f4f4f4", b: "#2b6bff", o: "#ff8a3d", k: "#5a3a1a", s: "#ffcc99", n: "#9b6b3a", d: "#222", G: "#3a9a3a", p: "#b070ff" };
+const SHIP = ["....L....", "....L....", ".kkkkkkk.", "kkkkkkkkk", ".D.....D."], UFO = ["....kL......", ".PPPPPPPPPP.", "PPDPPPPPDPPP", "PPPPDDDDPPPP", ".PPPPPPPPPP."];   // a garden cart with a pea shooter; a flying pumpkin
+const PAL = { R: "#e63b5a", P: "#ff9a1f", L: "#4fae3a", D: "#141414", T: "#c9a26b", t: "#8a6a3e", M: "#6b5a4a", S: "#ff9db0", y: "#ffd800", c: "#3fe0e0", m: "#ff5fd2", g: "#7ee07e", r: "#ff4d4d", w: "#f4f4f4", b: "#2b6bff", o: "#ff8a3d", k: "#5a3a1a", s: "#ffcc99", n: "#9b6b3a", d: "#222", G: "#3a9a3a", p: "#b070ff" };
 const shooter = {
-  id: "shooter", name: "Star Sentry", tag: "Fixed shooter: rows of invaders march down and speed up as you clear them.",
+  id: "shooter", name: "Salad Siege", tag: "Fixed shooter: rows of rogue vegetables march on your garden and speed up as you clear them.",
   keys: "Arrow keys or A and D move; Space fires.", pad: [["l", "◀", "Left"], ["a", "FIRE", "Fire"], ["r", "▶", "Right"]],
-  icon: ["....g....", "...ggg...", "ggggggggg", "g.g.g.g.g", ".........", ".c..c..c.", "ccc.ccc.c", "c.c.c.c.c"],
-  events: [["start", "Game starts"], ["march", "Invaders take a step"], ["hit", "Invader destroyed"], ["half", "Half the invaders gone"], ["few", "Three invaders left"], ["low", "Invaders reach the danger zone"], ["ufo", "Mystery ship appears"], ["ufohit", "Mystery ship destroyed"], ["phit", "Player hit"], ["clear", "Wave cleared"], ["over", "Game over"]],
+  icon: ["...LL...", "..LLLL..", ".rrrrrr.", "rrDrrDrr", "rrrrrrrr", "rrrDDrrr", ".rrrrrr.", "..L..L.."],
+  events: [["start", "Game starts"], ["march", "Vegetables take a step"], ["hit", "Vegetable picked off"], ["half", "Half the vegetables gone"], ["few", "Three vegetables left"], ["low", "Vegetables reach the garden fence"], ["ufo", "Flying pumpkin appears"], ["ufohit", "Flying pumpkin hit"], ["phit", "Garden cart hit"], ["clear", "Wave cleared"], ["over", "Game over"]],
   init() { this.s = { px: 76, lives: 3, score: 0, wave: 1, shot: null, bombs: [], ufo: null, fx: [], dead: 0, over: false, pause: 0 }; this.wave(); },
   wave() { const s = this.s; s.al = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) s.al.push({ x: 18 + c * 15, y: 16 + r * 10 + Math.min(12, (s.wave - 1) * 4), t: r === 0 ? 2 : r < 2 ? 1 : 0, alive: true });
     Object.assign(s, { dir: 1, mt: 0, fr: 0, half: false, few: false, low: false, bombs: [], shot: null }); },
@@ -392,28 +392,29 @@ const shooter = {
     s.bombs = s.bombs.filter(b => b.y < 114);
   },
   draw(ctx) {
-    const s = this.s; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 160, 120);
-    for (let i = 0; i < 30; i++) { ctx.fillStyle = i % 3 ? "#334" : "#557"; ctx.fillRect((i * 53) % 160, (i * 37) % 100 + 8, 1, 1); }
+    const s = this.s; ctx.fillStyle = "#0c1830"; ctx.fillRect(0, 0, 160, 120);
+    for (let i = 0; i < 30; i++) { ctx.fillStyle = i % 3 ? "#2a3a5a" : "#55678a"; ctx.fillRect((i * 53) % 160, (i * 37) % 80 + 8, 1, 1); }
+    ctx.fillStyle = "#3a2a18"; ctx.fillRect(0, 113, 160, 7); ctx.fillStyle = "#6b4a24"; for (let x = 0; x < 160; x += 6) ctx.fillRect(x, 92, 1, 21); ctx.fillRect(0, 96, 160, 1); ctx.fillRect(0, 104, 160, 1);
     text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "WAVE " + s.wave, 70, 2, "#3fe0e0"); for (let i = 0; i < s.lives; i++) spr(ctx, SHIP, 124 + i * 11, 1, PAL);
     s.al.forEach(a => { if (a.alive) spr(ctx, AL[a.t][s.fr], a.x, a.y, PAL); });
     if (s.ufo) spr(ctx, UFO, s.ufo.x, 9, PAL);
     if (!s.dead || s.dead % 8 < 4) spr(ctx, SHIP, s.px, 105, PAL);
-    if (s.shot) { ctx.fillStyle = "#fff"; ctx.fillRect(s.shot.x, s.shot.y, 1, 4); }
-    ctx.fillStyle = "#ff8a3d"; s.bombs.forEach(b => { ctx.fillRect(b.x, b.y, 1, 3); ctx.fillRect(b.x + ((b.y | 0) % 4 < 2 ? 1 : -1), b.y + 1, 1, 1); });
+    if (s.shot) { ctx.fillStyle = "#7ee07e"; ctx.fillRect(s.shot.x - 1, s.shot.y, 2, 2); }
+    ctx.fillStyle = "#e8d8a0"; s.bombs.forEach(b => { ctx.fillRect(b.x, b.y, 1, 3); ctx.fillRect(b.x + ((b.y | 0) % 4 < 2 ? 1 : -1), b.y + 1, 1, 1); });
     s.fx.forEach(f => { ctx.fillStyle = f.t % 4 < 2 ? "#ffd800" : "#ff4d4d"; for (let k = 0; k < 8; k++) ctx.fillRect(f.x + Math.round(Math.cos(k) * (14 - f.t % 14) / 3), f.y + Math.round(Math.sin(k) * (14 - f.t % 14) / 3), 1, 1); });
-    ctx.fillStyle = "#7ee07e"; ctx.fillRect(0, 112, 160, 1);
+    ctx.fillStyle = "#4fae3a"; ctx.fillRect(0, 112, 160, 1);
     if (s.pause) textC(ctx, "WAVE CLEAR!", 56, "#ffd800");
   },
 };
 
-// ================= game 2: Jungle Run (a side-scrolling explorer) =================
-const EXP = [["..kk..", ".kkkk.", "..ss..", "..ss..", ".gggg.", "g.gg.g", "..gg..", "..nn..", ".n..n.", ".n..n."], ["..kk..", ".kkkk.", "..ss..", "..ss..", ".gggg.", ".ggg.g", "..gg..", "..nn..", "..nn..", "..n.n."]];
-const LOG = [".nnnnn.", "nkknkkn", "nnnnnnn", "nkknkkn", ".nnnnn."], GOLD = [".yyyyy.", "yywyyyy", "yyyyyyy", ".ooooo."], SCORP = ["r.....", ".r..rr", "rrrrr.", "r.r.r."];
+// ================= game 2: Root Run (a side-scrolling garden explorer) =================
+const EXP = [["L.L.L.", ".LLL..", "PPPPP.", "PDPDP.", "PPPPP.", ".PPP..", ".PPP..", "..P...", ".k.k..", "k...k."], ["L.L.L.", ".LLL..", "PPPPP.", "PDPDP.", "PPPPP.", ".PPP..", ".PPP..", "..P...", ".k.k..", ".k.k.."]];   // a carrot
+const LOG = [".TTTTT.", "TTtTTTT", "TTTTTtT", "TtTTTTT", ".TTTTT."], GOLD = ["..LL...", ".yyyyy.", "yywyyyy", ".yyyyy.", "...y..."], SCORP = [".MMMM.", "MDMMMS", "MMMMMM", "k.k.k."];   // a rolling potato, a golden turnip, a mole
 const runner = {
-  id: "runner", name: "Jungle Run", tag: "Side-scrolling explorer: jump pits and logs, swing on vines, dive underground for treasure.",
-  keys: "Arrow keys or A and D run; Space or Up jumps (and lets go of a vine); Down climbs down a ladder.", pad: [["l", "◀", "Left"], ["d", "▼", "Down"], ["a", "JUMP", "Jump"], ["r", "▶", "Right"]],
-  icon: ["...yy...", "..yyyy..", "...ss...", "..gggg..", ".g.gg.g.", "...gg...", "..n..n..", "nnnnnnnn"],
-  events: [["start", "Game starts"], ["jump", "Player jumps"], ["vine", "Grabs a vine"], ["treasure", "Finds treasure"], ["log", "Hit by a rolling log"], ["fall", "Falls into a pit"], ["under", "Goes underground"], ["scorpion", "Stung by a scorpion"], ["surface", "Back to the surface"], ["screen", "Runs to a new screen"], ["timelow", "30 seconds left"], ["over", "Game over"]],
+  id: "runner", name: "Root Run", tag: "Garden explorer: you're a carrot. Jump gopher holes and rolling potatoes, swing on bean vines, and find golden turnips.",
+  keys: "Arrow keys or A and D run; Space or Up jumps (and lets go of a bean vine); Down climbs into the root cellar.", pad: [["l", "◀", "Left"], ["d", "▼", "Down"], ["a", "JUMP", "Jump"], ["r", "▶", "Right"]],
+  icon: ["..L.L.L.", "...LLL..", "..PPPPP.", "..PDPDP.", "..PPPPP.", "...PPP..", "....P...", "kkkkkkkk"],
+  events: [["start", "Game starts"], ["jump", "Player jumps"], ["vine", "Grabs a bean vine"], ["treasure", "Finds a golden turnip"], ["log", "Hit by a rolling potato"], ["fall", "Falls into a gopher hole"], ["under", "Goes down to the root cellar"], ["scorpion", "Bitten by a mole"], ["surface", "Back up to the garden"], ["screen", "Runs to a new garden bed"], ["timelow", "30 seconds left"], ["over", "Game over"]],
   type(i) { if (i === 0) return "plain"; const h = Math.abs((i * 2654435761) >>> 0) % 5; return ["plain", "pit", "logs", "ladder", "pitT"][h]; },
   init() { this.s = { i: 0, x: 10, y: 70, vy: 0, vx: 0, on: true, under: false, lives: 3, score: 0, time: 120 * 60, got: {}, logs: [], vine: null, cd: 0, dead: 0, over: false, fr: 0, low: false, t: 0, fall: false }; this.enter(); },
   enter() { const s = this.s, ty = this.type(s.i); s.logs = ty === "logs" ? [{ x: 100 }, { x: 140 }] : []; s.sx = 40; },
@@ -456,15 +457,15 @@ const runner = {
   },
   draw(ctx) {
     const s = this.s, ty = s.under ? "tunnel" : this.type(s.i);
-    ctx.fillStyle = "#0d2a12"; ctx.fillRect(0, 0, 160, 120);
-    ctx.fillStyle = "#1f5c2a"; for (let x = 0; x < 160; x += 6) ctx.fillRect(x, 10 + ((x * 7) % 5), 6, 6); ctx.fillRect(0, 8, 160, 6);
-    ctx.fillStyle = "#5a3a1a"; [14, 46, 112, 146].forEach(x => ctx.fillRect(x, 14, 4, 66));
-    ctx.fillStyle = "#c8a040"; ctx.fillRect(0, 80, 160, 6); ctx.fillStyle = "#3a2410"; ctx.fillRect(0, 86, 160, 34);
+    ctx.fillStyle = "#24507e"; ctx.fillRect(0, 0, 160, 120); ctx.fillStyle = "#ffe27a"; ctx.fillRect(132, 12, 8, 8);
+    ctx.fillStyle = "#2f6b2f"; for (let x = 0; x < 160; x += 8) ctx.fillRect(x, 66 - ((x * 5) % 7), 8, 14);   // hedges
+    [14, 46, 112, 146].forEach(x => { ctx.fillStyle = "#3d8b3d"; ctx.fillRect(x, 20, 2, 60); for (let y = 30; y < 76; y += 10) { ctx.fillRect(x - 3, y + 2, 3, 1); ctx.fillRect(x + 2, y - 3, 3, 1); } ctx.fillStyle = "#f5d442"; ctx.fillRect(x + 2, 38, 2, 6); ctx.fillStyle = "#d9b04a"; ctx.fillRect(x - 1, 16, 4, 4); });   // corn stalks
+    ctx.fillStyle = "#4fae3a"; ctx.fillRect(0, 80, 160, 2); ctx.fillStyle = "#7a5230"; ctx.fillRect(0, 82, 160, 4); ctx.fillStyle = "#3a2410"; ctx.fillRect(0, 86, 160, 34);
     ctx.fillStyle = "#6b4a24"; for (let x = 0; x < 160; x += 8) ctx.fillRect(x + ((x / 8) % 2) * 4, 88, 4, 1);
     ctx.fillStyle = "#151008"; ctx.fillRect(0, 92, 160, 20); ctx.fillStyle = "#6b4a24"; ctx.fillRect(0, 112, 160, 2);
-    if (ty === "pit" || ty === "pitT") { ctx.fillStyle = "#000"; ctx.fillRect(56, 80, 48, 12); const ang = Math.sin(s.t / 38) * .85; ctx.fillStyle = "#4fae3a"; for (let k = 0; k <= 40; k += 1) ctx.fillRect(80 + Math.sin(ang) * k, 22 + Math.cos(ang) * k, 1, 1); }
+    if (ty === "pit" || ty === "pitT") { ctx.fillStyle = "#000"; ctx.fillRect(56, 80, 48, 12); const ang = Math.sin(s.t / 38) * .85; ctx.fillStyle = "#3d8b3d"; ctx.fillRect(60, 18, 40, 3); for (let k = 0; k <= 40; k += 1) { ctx.fillStyle = "#4fae3a"; ctx.fillRect(80 + Math.sin(ang) * k, 22 + Math.cos(ang) * k, 1, 1); if (k % 8 === 4) { ctx.fillStyle = "#7ee07e"; ctx.fillRect(81 + Math.sin(ang) * k, 22 + Math.cos(ang) * k, 2, 2); } } }
     if (ty === "ladder") { ctx.fillStyle = "#000"; ctx.fillRect(74, 80, 12, 12); ctx.fillStyle = "#c8a040"; for (let y = 82; y < 112; y += 4) ctx.fillRect(75, y, 10, 1); ctx.fillRect(75, 80, 1, 32); ctx.fillRect(84, 80, 1, 32); }
-    if (ty === "tunnel") { ctx.fillStyle = "#c8a040"; for (let y = 90; y < 112; y += 4) ctx.fillRect(150, y, 8, 1); ctx.fillRect(150, 88, 1, 24); ctx.fillRect(157, 88, 1, 24); spr(ctx, SCORP, s.sx, 108, PAL, Math.cos(s.t / 60) > 0); }
+    if (ty === "tunnel") { ctx.fillStyle = "#8a6a3e"; for (let x = 10; x < 150; x += 17) ctx.fillRect(x, 92, 1, 3 + (x % 5)); ctx.fillStyle = "#c8a040"; for (let y = 90; y < 112; y += 4) ctx.fillRect(150, y, 8, 1); ctx.fillRect(150, 88, 1, 24); ctx.fillRect(157, 88, 1, 24); spr(ctx, SCORP, s.sx, 108, PAL, Math.cos(s.t / 60) > 0); }
     if ((ty === "plain" || ty === "pitT") && !s.got[s.i]) spr(ctx, GOLD, 125, 76, PAL);
     s.logs.forEach(l => spr(ctx, LOG, l.x, 75, PAL));
     if (!s.dead || s.dead % 8 < 4) if (!(s.cd && s.cd % 6 < 3)) spr(ctx, EXP[s.on ? s.fr : 1], s.x, s.y, PAL, s.vx < 0);
@@ -472,14 +473,14 @@ const runner = {
   },
 };
 
-// ================= game 3: Sky Lancers (flying jousts) =================
-const BIRD = [["..ww....", ".wwwww..", "..ss.lll", "..bb.l..", "yyyyyy..", ".yyyyyyo", "..y..y..", "........"], ["..ww....", ".wwwww..", "..ss.lll", "yybb.l..", ".yyyyyy.", "..yyyyyo", "..y..y..", "........"]];
+// ================= game 3: Bumble Lancers (jousts on bumblebees) =================
+const BIRD = [["..LL....", ".RRRR...", ".RDR.nnn", "..ww.n..", "ydydyd..", ".ydydydk", "..D..D..", "........"], ["..LL....", ".RRRR...", ".RDR.nnn", "ww...n..", "ydydyd..", ".ydydydk", "..D..D..", "........"]];   // a radish knight on a bumblebee
 const PLAT = [{ x: 0, y: 36, w: 34 }, { x: 126, y: 36, w: 34 }, { x: 58, y: 56, w: 44 }, { x: 0, y: 78, w: 40 }, { x: 120, y: 78, w: 40 }, { x: 44, y: 100, w: 72 }];
 const jouster = {
-  id: "jouster", name: "Sky Lancers", tag: "Flying jousts: flap to rise; when two riders meet, the higher one wins. Keep clear of the lava.",
-  keys: "Space or Up flaps; arrow keys or A and D steer.", pad: [["l", "◀", "Left"], ["a", "FLAP", "Flap"], ["r", "▶", "Right"]],
-  icon: ["..ww....", ".wwwww..", "..ss.lll", "..bb.l..", "yyyyyy..", ".yyyyyyo", "..y..y..", "rrorrorr"],
-  events: [["start", "Game starts"], ["flap", "Player flaps"], ["defeat", "Rival unseated"], ["clash", "Lances clash (same height)"], ["lose", "Player unseated"], ["lava", "Player swoops near the lava"], ["last", "One rival left"], ["clear", "Wave cleared"], ["over", "Game over"]],
+  id: "jouster", name: "Bumble Lancers", tag: "Veggie knights joust on bumblebees: flap to rise; when two riders meet, the higher one wins. Stay out of the soup.",
+  keys: "Space or Up flaps the bee's wings; arrow keys or A and D steer.", pad: [["l", "◀", "Left"], ["a", "FLAP", "Flap"], ["r", "▶", "Right"]],
+  icon: ["..LL....", ".RRRR...", ".RDR.nnn", "..ww.n..", "ydydyd..", ".ydydydk", "..D..D..", "PPoPPoPP"],
+  events: [["start", "Game starts"], ["flap", "Player flaps"], ["defeat", "Rival unseated"], ["clash", "Lances clash (same height)"], ["lose", "Player unseated"], ["lava", "Player buzzes low over the soup"], ["last", "One rival left"], ["clear", "Wave cleared"], ["over", "Game over"]],
   init() { this.s = { p: this.rider(74, 92, "y"), lives: 3, score: 0, wave: 1, en: [], fx: [], dead: 0, inv: 120, over: false, cd: 0, pause: 0, lava: false, t: 0 }; this.wave(); },
   rider(x, y, c) { return { x, y, vx: 0, vy: 0, c, on: false, fl: 0, face: 1, alive: true }; },
   wave() { const s = this.s, n = Math.min(6, 2 + s.wave); s.en = []; for (let i = 0; i < n; i++) { const p = PLAT[i % 3]; const e = this.rider(p.x + 6 + (i > 2 ? 12 : 0), p.y - 8, i % 2 ? "r" : "G"); e.ai = rnd(.08, .14) + s.wave * .01; s.en.push(e); } s.lastDone = false; },
@@ -516,11 +517,11 @@ const jouster = {
     if (!s.pause && s.en.length && !s.en.some(e => e.alive)) { emit("clear"); s.pause = 110; }
   },
   draw(ctx) {
-    const s = this.s; ctx.fillStyle = "#0b0b22"; ctx.fillRect(0, 0, 160, 120);
-    for (let x = 0; x < 160; x++) { const h = 3 + Math.sin(x / 5 + s.t / 12) * 1.5; ctx.fillStyle = x % 3 ? "#ff4d1a" : "#ffb01a"; ctx.fillRect(x, 120 - 6 - h + 3, 1, 9); }
-    PLAT.forEach(p => { ctx.fillStyle = "#8a7a6a"; ctx.fillRect(p.x, p.y, p.w, 3); ctx.fillStyle = "#4a3f36"; ctx.fillRect(p.x + 2, p.y + 3, p.w - 4, 2); });
+    const s = this.s; ctx.fillStyle = "#1a1230"; ctx.fillRect(0, 0, 160, 120);
+    for (let x = 0; x < 160; x++) { const h = 3 + Math.sin(x / 5 + s.t / 12) * 1.5; ctx.fillStyle = x % 3 ? "#c8641a" : "#e8962a"; ctx.fillRect(x, 120 - 6 - h + 3, 1, 9); if ((x * 7 + (s.t >> 2)) % 41 === 0) { ctx.fillStyle = "#ffe0a0"; ctx.fillRect(x, 113 - h + 3 - ((s.t >> 3) + x) % 4, 2, 2); } }   // bubbling soup
+    PLAT.forEach(p => { ctx.fillStyle = "#4fae3a"; ctx.fillRect(p.x, p.y, p.w, 3); ctx.fillStyle = "#9be07e"; ctx.fillRect(p.x + 2, p.y + 1, p.w - 4, 1); ctx.fillStyle = "#2e7d32"; ctx.fillRect(p.x + 3, p.y + 3, p.w - 6, 2); });   // lettuce leaves
     const draw = (r, pal) => spr(ctx, BIRD[r.fl ? 1 : 0], r.x, r.y, pal, r.face < 0);
-    s.en.forEach(e => { if (e.alive) draw(e, Object.assign({}, PAL, { y: e.c === "r" ? "#ff4d4d" : "#4fd14f", b: "#555", w: "#bbb" })); });
+    s.en.forEach(e => { if (e.alive) draw(e, Object.assign({}, PAL, e.c === "r" ? { R: "#a46bff", L: "#3d8b3d" } : { R: "#efe6c8", L: "#7ee07e" })); });
     if (!s.dead && (!s.inv || s.inv % 8 < 5)) draw(s.p, PAL);
     s.fx.forEach(f => { ctx.fillStyle = f.t % 4 < 2 ? "#fff" : "#ffd800"; for (let k = 0; k < 6; k++) ctx.fillRect(f.x + Math.round(Math.cos(k + f.t) * (30 - f.t) / 4), f.y + Math.round(Math.sin(k + f.t) * (30 - f.t) / 4), 1, 1); });
     text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "WAVE " + s.wave, 70, 2, "#3fe0e0"); text(ctx, "x" + s.lives, 146, 2, "#ffd800");
@@ -528,8 +529,8 @@ const jouster = {
   },
 };
 
-// ================= game 4: Beat Lanes (a rhythm game; the chart is yours) =================
-const LANEC = ["#ff4d4d", "#ffd800", "#3fe0e0", "#b070ff"], LANEK = ["D", "F", "J", "K"], LX = [44, 64, 84, 104], HITY = 100, LA = 1.5;
+// ================= game 4: Veggie Beats (a rhythm game; the chart is yours) =================
+const LANEC = ["#ff4d4d", "#ffd800", "#7ee07e", "#b070ff"], LANEK = ["D", "F", "J", "K"], LX = [44, 64, 84, 104], HITY = 100, LA = 1.5;
 const audioNow = () => A.ac.currentTime - (A.ac.outputLatency || A.ac.baseLatency || 0);
 function timeline(from, to) {   // the steps already scheduled, plus a prediction of the steps still to come
   const out = M.hist.filter(h => h.t >= from && h.t <= to);
@@ -539,9 +540,9 @@ function timeline(from, to) {   // the steps already scheduled, plus a predictio
   return out;
 }
 const lanes = {
-  id: "lanes", name: "Beat Lanes", tag: "Rhythm game: notes slide down four lanes in time with your music. You write the chart.",
+  id: "lanes", name: "Veggie Beats", tag: "Rhythm game: tomatoes, corn, peas and eggplants drop down four lanes in time with your music. You write the chart.",
   keys: "Press D, F, J and K (or tap the four buttons) as each note reaches the line.", pad: [["0", "D", "Lane 1"], ["1", "F", "Lane 2"], ["2", "J", "Lane 3"], ["3", "K", "Lane 4"]],
-  icon: ["r.y.c.p.", "r.y.c.p.", "rry.c.pp", "r.yyc.p.", "r.y.ccp.", "r.y.c.p.", "wwwwwwww", "r.y.c.p."],
+  icon: ["..L..L..", ".rr..yy.", ".rr..yy.", "...L..L.", "..gg.pp.", "..gg.pp.", "wwwwwwww", "........"],
   events: [["start", "Song starts"], ["hit", "Note hit"], ["perfect", "Perfect hit"], ["miss", "Note missed"], ["s10", "Streak of 10"], ["s25", "Streak of 25"], ["break", "Streak of 10+ broken"], ["crowd", "Crowd goes wild"], ["end", "Song ends"]],
   init() { this.s = { score: 0, streak: 0, best: 0, crowd: 40, judged: {}, msg: "", msgT: 0, flash: [0, 0, 0, 0], over: false, wild: false, hits: 0, misses: 0, ended: false }; },
   notes(now) { const out = []; for (const h of timeline(now - .3, now + LA)) { const ch = (S.charts || {})[h.cue]; const l = ch && ch[h.step]; if (l) l.forEach(k => out.push({ t: h.t, lane: k, id: h.abs + ":" + k })); } return out; },
@@ -573,10 +574,10 @@ const lanes = {
     ctx.fillStyle = "#fff"; ctx.fillRect(36, HITY, 76, 1);
     LX.forEach((x, k) => { ctx.fillStyle = LANEC[k]; ctx.fillRect(x - 6, HITY - 1, 12, 3); text(ctx, LANEK[k], x - 1, HITY + 6, s.flash[k] ? "#fff" : LANEC[k]); });
     if (A.ac) for (const n of this.notes(now)) { const j = s.judged[n.id]; if (j === "P" || j === "G") continue; const y = HITY - (n.t - now) / LA * HITY; if (y < -4) continue;
-      ctx.fillStyle = j === "M" ? "#555" : LANEC[n.lane]; ctx.fillRect(LX[n.lane] - 6, Math.round(y) - 2, 12, 4); ctx.fillStyle = "#fff"; if (j !== "M") ctx.fillRect(LX[n.lane] - 4, Math.round(y) - 2, 8, 1); }
+      ctx.fillStyle = j === "M" ? "#555" : LANEC[n.lane]; ctx.fillRect(LX[n.lane] - 5, Math.round(y) - 2, 10, 4); ctx.fillRect(LX[n.lane] - 4, Math.round(y) - 3, 8, 6); if (j !== "M") { ctx.fillStyle = "#2e8b2e"; ctx.fillRect(LX[n.lane] - 1, Math.round(y) - 5, 2, 2); ctx.fillStyle = "#fff"; ctx.fillRect(LX[n.lane] - 3, Math.round(y) - 2, 2, 1); } }
     text(ctx, "SCORE", 2, 2, "#c8c8ff"); text(ctx, s.score, 2, 9, "#fff"); text(ctx, "STREAK", 2, 22, "#c8c8ff"); text(ctx, s.streak, 2, 29, s.streak >= 10 ? "#ffd800" : "#fff");
     text(ctx, "CROWD", 118, 2, "#c8c8ff"); ctx.fillStyle = "#222"; ctx.fillRect(140, 10, 8, 80); ctx.fillStyle = s.crowd >= 80 ? "#7ee07e" : s.crowd >= 40 ? "#ffd800" : "#ff4d4d"; const h = s.crowd * .8; ctx.fillRect(140, 90 - h, 8, h);
-    for (let i = 0; i < 5; i++) { const j = s.crowd >= 60 && (Math.floor(now * 4) + i) % 2 ? 2 : 0; ctx.fillStyle = ["#ff5fd2", "#3fe0e0", "#ffd800", "#7ee07e", "#ff8a3d"][i]; ctx.fillRect(117 + i * 4, 104 - j, 3, 3); ctx.fillRect(118 + i * 4, 101 - j, 1, 2); }
+    for (let i = 0; i < 5; i++) { const j = s.crowd >= 60 && (Math.floor(now * 4) + i) % 2 ? 2 : 0; ctx.fillStyle = ["#ff4d4d", "#ffd800", "#7ee07e", "#b070ff", "#ff9a1f"][i]; ctx.fillRect(117 + i * 4, 102 - j, 3, 4); ctx.fillStyle = "#4fae3a"; ctx.fillRect(118 + i * 4, 100 - j, 1, 2); }
     if (s.msgT) textC(ctx, s.msg, 60, s.msg === "MISS" ? "#ff4d4d" : s.msg === "PERFECT" ? "#7ee07e" : "#ffd800");
     if (!Object.keys((S.charts || {})[M.cue] || {}).length && M.on) { textC(ctx, "NO CHART FOR", 40, "#ff8a3d"); textC(ctx, "THIS CUE YET", 48, "#ff8a3d"); }
     if (s.ended) { textC(ctx, "SONG OVER", 40, "#ffd800"); textC(ctx, `HIT ${s.hits}  MISS ${s.misses}`, 50, "#fff"); textC(ctx, "BEST STREAK " + s.best, 58, "#fff"); }
@@ -721,7 +722,7 @@ function rulePanel() {
       <select data-ri="${i}" data-rf="act" aria-label="Music change">${opt(ACTS, r.act)}</select>${argSel(r, i)}<select data-ri="${i}" data-rf="when" aria-label="Timing">${opt(WHEN, r.when)}</select>
       <button type="button" data-ri="${i}" data-rf="try">Try</button><button type="button" data-ri="${i}" data-rf="del" aria-label="Delete rule ${i + 1}">✕</button></div>`).join("")}</div>
     <div class="gsl-row"><button type="button" data-e="addrule">+ Add a rule</button></div>
-    <p class="gsl-help">“On the next beat” and “at the next bar line” wait for the music, so changes land in time; “right away” answers the player instantly. <b>Try</b> runs a rule now so you can hear it.${GAME.id === "shooter" ? " Idea: connect “Invaders take a step” to a one-note stinger, and the music will speed up as the invaders do." : ""}</p>`;
+    <p class="gsl-help">“On the next beat” and “at the next bar line” wait for the music, so changes land in time; “right away” answers the player instantly. <b>Try</b> runs a rule now so you can hear it.${GAME.id === "shooter" ? " Idea: connect “Vegetables take a step” to a one-note stinger, and you'll hear the march speed up as the vegetables do." : ""}</p>`;
 }
 function chartPanel() {
   let c = cueById(E.chartCue); if (!c) { c = cueById(S.start) || S.cues[0]; E.chartCue = c.id; } if (E.cbar >= c.bars) E.cbar = 0;
