@@ -118,6 +118,13 @@ window.FAM = (() => {
   };
   const thumb = k => `<svg class="dr-thumb" viewBox="0 0 64 44" aria-hidden="true" focusable="false">${THUMB[k]}</svg>`;
 
+
+  // US recorded-music revenue by format, 2025 (RIAA 2025 Year-End Revenue Report, wholesale, published March 2026). Single series, one color, direct labels.
+  const FORMATS25 = [["play", "Streaming", 9470, "paid subscriptions, ad-supported and other streaming"], ["disc", "Physical", 1381, "vinyl $1.04 billion, CDs $312 million"], ["film", "Sync", 407.1, "licensing for film, TV, ads and games"], ["down", "Downloads", 221.8, "single tracks and albums"]];
+  const formatChart = () => { const tot = 11535.3, max = FORMATS25[0][2], fmt = m => m >= 1000 ? "$" + (m / 1000).toFixed(2) + " billion" : "$" + Math.round(m) + " million";
+    return `<figure class="dr-fig dr-bars"><h3 class="dr-h">Where the money came from in 2025</h3><p class="small">Share of US recorded-music revenue, by format (total: $11.5 billion)</p>
+      <div class="dr-bars-rows">${FORMATS25.map(([i, t, m, note]) => { const pct = 100 * m / tot; return `<div class="dr-brow" title="${t}: ${fmt(m)} (${pct.toFixed(1)}%), ${note}" tabindex="0"><span class="dr-blab">${ic(i)} ${t}</span><span class="dr-btrack"><i style="width:${(100 * m / max).toFixed(1)}%"></i></span><span class="dr-bval"><b>${pct < 10 ? pct.toFixed(1) : Math.round(pct)}%</b> ${fmt(m)}</span></div>`; }).join("")}</div>
+      <figcaption>Source: RIAA 2025 Year-End Recorded Music Revenue Report (wholesale revenue). Sheet music isn't included: it earns publishing income, which the RIAA doesn't count.</figcaption></figure>`; };
   // ---- step graphics ----
   const twoCopyrights = () => `<figure class="dr-fig" aria-label="One recorded song carries two copyrights: the song (composition) and the recording (master).">
       <div class="dr-song">${ic("music")} One recorded song</div>
@@ -240,6 +247,7 @@ window.FAM = (() => {
       ${cards([["check", "It's automatic", "Copyright exists as soon as music is written down or recorded. You don't have to register, though registering with the US Copyright Office adds legal benefits.", "t-green"], ["cal", "It lasts a long time", "For works created today, usually the author's life plus 70 years. After that, the work enters the public domain.", "t-navy"]])}` },
     { title: "How music reaches listeners", kick: "Five roads to an audience", render: () => `<p class="dr-lead">Music reaches people in more ways than streaming. Most artists use several of these at once.</p>
       ${cards([["play", "Streaming", "Spotify, Apple Music, YouTube Music, Amazon Music… Independent artists get there through a digital distributor; labels have their own distribution.", ""], ["down", "Downloads", "Single tracks and albums bought from iTunes, Bandcamp or Amazon.", "t-navy"], ["disc", "Physical", "CDs and vinyl, sold online, in shops and at concerts. Vinyl has made a strong comeback.", "t-brass"], ["film", "Sync", "Music licensed for film, TV, ads, games and online video, often through music supervisors and music libraries.", "t-purple"], ["sheet", "Sheet music", "Printed and digital editions, self-published scores, and rentals of large orchestral works.", "t-green"]])}
+      ${formatChart()}
       ${callout("dr-warn", "tag", "Money follows the metadata.", "Every release carries data: the writers, performers, publishers and ID codes. If it's wrong or missing, the royalties go to the wrong people, or nowhere.")}` },
     { title: "Royalties", kick: "Follow the money", render: () => `<p class="dr-lead">Because there are two copyrights, a single play of a song sends money down two separate pipes.</p>
       ${moneyMap()}

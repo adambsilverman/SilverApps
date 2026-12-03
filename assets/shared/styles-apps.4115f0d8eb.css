@@ -1391,6 +1391,15 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .dr-leg { display: flex; gap: 6px; align-items: center; margin: 4px 0 0; }
 .dr-leg .k { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .dr-leg .k.lab { background: var(--fi-navy, #2E3A59); } .dr-leg .k.art { background: var(--fi-red, #E8573F); margin-left: 10px; }
+.dr-bars-rows { display: grid; gap: 8px; margin: 10px 0 4px; }
+.dr-brow { display: grid; grid-template-columns: 120px 1fr 150px; gap: 10px; align-items: center; border-radius: 8px; padding: 2px 4px; }
+.dr-brow:hover, .dr-brow:focus { background: var(--fi-gray, #F3ECE2); outline: none; }
+.dr-blab { font-weight: 700; display: flex; gap: 6px; align-items: center; }
+.dr-btrack { height: 22px; background: var(--fi-soft, #E9DFD2); border-radius: 0 6px 6px 0; overflow: hidden; }
+.dr-btrack i { display: block; height: 100%; min-width: 3px; background: var(--fi-red, #E8573F); border-radius: 0 4px 4px 0; }
+.dr-bval { font-size: .92rem; } .dr-bval b { font-size: 1.05rem; margin-right: 4px; }
+@media (max-width: 560px) { .dr-brow { grid-template-columns: 1fr; gap: 2px; } }
+.dr-bars figcaption { text-align: left; }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
