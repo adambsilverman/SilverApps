@@ -661,7 +661,7 @@ window.figSplit = function (part) {
       + H.check("What does G7/B mean?", "a G dominant 7th chord with B in the bass (first inversion)", ["a G7 chord followed by B", "G7 with an added B", "a B chord over G"], "The letter after the slash is the bass note."),
     after: (root, H, k, tools) => slWire(root, Object.assign({ H }, tools)) };
   const PARTS = {
-    triads: { key: "silverapps-triads-v2", steps: [withQC(byTitle("Triads"), "tri"), byTitle("Suspended chords (sus4)"), TRIAD_SYM0, TRIAD_SPELL, TRIAD_MEL, TRIAD_ONE, TRIAD_ID0],
+    triads: { intro: { kick: "The building blocks of harmony", html: "<p>Triads, three-note chords built in 3rds, are the basic building blocks of harmony in almost every style you'll hear, from hymns to rock to film music. Once you can build a triad on any note and recognize its quality, you can read chord symbols, accompany a song and start writing your own progressions.</p><p>This lesson covers the four triad qualities and sus4 chords, their symbols, how to spell them step by step, how melodies use chord tones, and quick ways to identify triads.</p>" }, key: "silverapps-triads-v2", steps: [withQC(byTitle("Triads"), "tri"), byTitle("Suspended chords (sus4)"), TRIAD_SYM0, TRIAD_SPELL, TRIAD_MEL, TRIAD_ONE, TRIAD_ID0],
       from: ["Triads", "Suspended chords (sus4)", "Chord symbols and slash chords", "Spelling triads", "Melodies and chords", "One melody note, many chords", "Identifying chords fast"],
       skip: /seventh|7th|G7|ø7|°7|B♭|7\/|\/|invers|figure|figured|in the bass|six-four|6-4/i,
       more: [{ t: "Triads", q: "Spell an F minor triad.", a: "F–A♭–C", w: ["F–A–C", "F–A♭–C♭", "F–G–C"], hint: "Minor: a minor 3rd and a perfect 5th above the root.", why: "F up a minor 3rd is A♭; up a perfect 5th is C." },
@@ -678,7 +678,7 @@ window.figSplit = function (part) {
         { t: "FIGX", q: "A triad in second inversion is figured…", a: "6/4", w: ["6", "4/3", "nothing"], hint: "Triads: nothing, 6, 6-4.", why: "The 5th is in the bass, so the root is a 4th above it and the 3rd a 6th above it: six-four." },
         { t: "FIGX", q: "F major with C in the bass is written…", a: "F/C", w: ["C/F", "Fsus4", "C7"], hint: "The letter after the slash is the bass.", why: "C is the 5th of F, so F/C is F major in second inversion." },
         { t: "FIGX", q: "A triad with its 5th in the bass is in…", a: "second inversion", w: ["first inversion", "root position", "third inversion"], hint: "Root, 3rd, 5th in the bass: root position, first, second.", why: "5th in the bass: second inversion (C/G)." }] },
-    sevenths: { key: "silverapps-sevenths-v2", steps: [withQC(byTitle("Seventh chords"), "sev"), MORE7, SEVENTH_SYM0, SEVENTH_SPELL, SEVENTH_ID0],
+    sevenths: { intro: { kick: "One more 3rd", html: "<p>Add one more 3rd on top of a triad and you get a seventh chord. Sevenths give harmony extra tension and color: the dominant seventh pulls strongly toward home, while major and minor sevenths give jazz and R&amp;B much of their smooth sound.</p><p>This lesson covers the common seventh-chord qualities, their symbols, how to spell them step by step and how to identify them quickly. It builds on Understanding Triads.</p>" }, key: "silverapps-sevenths-v2", steps: [withQC(byTitle("Seventh chords"), "sev"), MORE7, SEVENTH_SYM0, SEVENTH_SPELL, SEVENTH_ID0],
       from: ["Seventh chords", "Three more seventh chords", "Chord symbols and slash chords", "Spelling seventh chords", "Identifying chords fast"],
       keep: /seventh|7|ø|°7/i,   // from the shared steps, only the questions about seventh chords
       skip: /\/|invers|figure|in the bass/i,
@@ -694,7 +694,7 @@ window.figSplit = function (part) {
         { t: "Identifying chords fast", q: "B, D, F and A♭, in any order. What is it?", a: "B fully diminished seventh (B°7)", w: ["B half-diminished seventh (Bø7)", "D minor seventh (Dm7)", "G dominant seventh (G7)"], hint: "Measure the 7th above B.", why: "B–D–F is diminished, and A♭ is a diminished 7th above B: B°7." },
         { t: "Identifying chords fast", q: "E, G♯, B and D, stacked in 3rds. What is it?", a: "E7 (dominant seventh)", w: ["E△7 (major seventh)", "Em7 (minor seventh)", "G♯ø7 (half-diminished)"], hint: "Major triad, then which 7th?", why: "E–G♯–B is major, and D is a minor 7th above E: dominant seventh." },
         { t: "Seventh chords", q: "Spell a D dominant seventh chord.", a: "D–F♯–A–C", w: ["D–F♯–A–C♯", "D–F–A–C", "D–F♯–A♯–C"], hint: "A major triad plus a minor 7th.", why: "D major triad D–F♯–A plus a minor 7th, C." }] },
-    figures: { key: "silverapps-invfig-v1", steps: [TRIAD_INV, SEVENTH_INV, TRIAD_FIG, SEVENTH_FIG, byTitle("Accidentals in figures"), SLASH, byTitle("Identifying chords fast")],
+    figures: { intro: { kick: "What's in the bass", html: "<p>Chords don't always have their root in the bass. Putting the 3rd, 5th or 7th in the bass (an inversion) changes how a chord sounds and lets bass lines move smoothly. Musicians show inversions in two ways: figured-bass numbers in classical analysis, and slash chords such as C/E on lead sheets.</p><p>This lesson covers inversions of triads and seventh chords, their figures, accidentals in figures, slash chords, and quick ways to identify chords in any position.</p>" }, key: "silverapps-invfig-v1", steps: [TRIAD_INV, SEVENTH_INV, TRIAD_FIG, SEVENTH_FIG, byTitle("Accidentals in figures"), SLASH, byTitle("Identifying chords fast")],
       from: ["Inversions", "Inversions of seventh chords", "Figures", "Figures for seventh chords", "Accidentals in figures", "Chord symbols and slash chords", "Identifying chords fast"],
       more: [] }
   };
@@ -707,8 +707,8 @@ window.figSplit = function (part) {
   const oldTitle = s => (all[s - 1] || {}).title;
   const quiz = bank.filter(q => P.from.includes(oldTitle(q.s)) && !(P.skip && P.skip.test(q.q + " " + q.a)) && (!P.keep || oldTitle(q.s) === "Seventh chords" || P.keep.test(q.q + " " + q.a))).map(q => Object.assign({}, q, { s: P.from.indexOf(oldTitle(q.s)) + 1 }))
     .concat(P.more.map(q => Object.assign({ s: P.from.indexOf(q.t) + 1 }, q, { t: undefined })));
-  window.FAM = Object.assign({}, FULL, { key: P.key, lesson: { steps: P.steps } });
+  window.FAM = Object.assign({}, FULL, { key: P.key, lesson: { intro: P.intro, steps: P.steps } });
   window.FAM.quiz = quiz;
 };
 
-figSplit("figures");
+figSplit("sevenths");

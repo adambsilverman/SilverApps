@@ -193,7 +193,7 @@ window.FAM = (() => {
     box.addEventListener("keydown", e => { const c = e.target.closest("[data-chord]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); c.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
     draw();
   }
-  const lesson = { defMode: "major", steps: [
+  const lesson = { intro: { kick: "Why chords go where they go", html: "<p>The chords in a key don't follow each other at random. In most tonal music, from Bach to pop, chords take on a few roles (tonic, pre-dominant and dominant), and progressions usually move through those roles in a predictable order, building tension and releasing it.</p><p>This lesson introduces those functions and shows them on a progression chart and in the phrase model, then looks at circle progressions, progressions that move “backwards,” and chords that only decorate other chords.</p>" }, defMode: "major", steps: [
     { title: "Chord functions", kick: "Tonic, pre-dominant, dominant", keyed: "both", nokeys: true, render: (H, k, U) => `<p>Chord <b>progression</b> (the succession from one harmony to the next) follows patterns typical of a style. In common-practice music, diatonic chords group into three <b>functions</b>:</p>
       <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Function</th><th scope="col">In ${k.label}</th></tr></thead><tbody>
       <tr><td><b>Tonic (T)</b></td><td>{rn:${H.rnOf(k, 1)}} (home)</td></tr><tr><td><b>Pre-dominant (PD)</b></td><td>{rn:${H.rnOf(k, 4)}}, {rn:${H.rnOf(k, 2)}} (and {rn:${H.rnOf(k, 6)}} in {rn:${H.rnOf(k, 6)}}–{rn:V})</td></tr><tr><td><b>Dominant (D)</b></td><td>{rn:V}, {rn:vii°}</td></tr></tbody></table></div>

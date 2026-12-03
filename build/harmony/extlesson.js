@@ -35,7 +35,7 @@ window.FAM = (() => {
     draw();
   }
   const armFig = (H, U, idx, cap) => U.fig({ type: "score", clefs: ["treble", "bass"], time: null, vf: "C", sig: {}, bpm: 50, final: false, minBar: 120, bars: idx.map(i => ({ t: [[{ k: ARM[i][2], d: "w", sym: ARM[i][0] }]], b: [[{ k: [ARM[i][1]], d: "w" }]] })) }, cap, { play: { chords: idx.map(i => [ARM[i][1]].concat(ARM[i][2]).map(s => H.midi(H.parse(s)))), gap: 1.6, dur: .9 } });
-  const lesson = { steps: [
+  const lesson = { intro: { kick: "Beyond triads", html: "<p>Jazz, R&amp;B, gospel, neo-soul and a lot of pop use chords richer than simple triads: sevenths, 9ths, 11ths and 13ths, and chords with altered notes. On a lead sheet they appear as chord symbols such as Cmaj7, G7(♭9) or Dm11, and reading them quickly is a core skill for anyone who plays or writes from charts.</p><p>This lesson shows how these chords are built by stacking 3rds, how to read and write their symbols, which notes players leave out, and how they work in real music.</p>" }, steps: [
     { title: "Chord tones and extensions", kick: "Stacking 3rds", render: (H, k, U) => `<p>This lesson covers the chord symbols in lead sheets and jazz/pop charts beyond basic triads: seventh chords, added tones (6, add2, sus), extended chords (9, 11, 13), altered tones (♭5, ♯5, ♭9, ♯9, ♯11, ♭13), and N.C. and (omit 5).</p>
       <p><b>Extended chords</b> keep stacking 3rds above a seventh chord: the <b>9th</b>, <b>11th</b> and <b>13th</b>. Another 3rd above the 13th would repeat the root, so 13 is the highest.</p>`
       + fig(H, U, [[S(H, "C", ["r", "3", "5", "7", "9", "11", "13"]), "C13"]], "The tones of C13: C (root), E (3rd), G (5th), B♭ (7th), D (9th), F (11th), A (13th).")

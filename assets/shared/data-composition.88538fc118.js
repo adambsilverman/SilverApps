@@ -118,7 +118,7 @@ window.FAM = (() => {
         if (b <= bars) requestAnimationFrame(tick); else { cells.forEach(c => c.classList.remove("now")); if (which === "build") { AC.on = false; if (btn) btn.textContent = "▶ Play the build"; } } };
         requestAnimationFrame(tick); });
     }); }
-  const lesson = { steps: [
+  const lesson = { intro: { kick: "Making decisions", html: "<p>Composing is making decisions: where an idea comes from, how to make more of it, how long to keep it going and when to change, and how to end. Everyone who writes music, from a songwriter with a voice memo to a film composer, works through the same questions.</p><p>This lesson walks through the process: finding ideas, developing them, shaping a whole piece, choosing textures and instruments, building in layers, ending well, and the habits that get pieces finished.</p>" }, steps: [
     { title: "Finding ideas", kick: "Starting points", render: () => `<p>Composers start in many places, and most use several:</p>
       <ul><li><b>A motive</b>: a few notes with a distinctive rhythm or interval.</li><li><b>Improvising</b> at an instrument or with the voice, recording everything, and keeping the best moments.</li><li><b>A text</b>: its rhythm, sound and meaning suggest melody and form.</li><li><b>A sound or texture</b>: an unusual instrument technique, a drone, a rhythm loop.</li><li><b>A plan or constraint</b>: a form, a set of pitches, a time limit, a dramatic shape, or a performer's strengths.</li><li><b>Models</b>: studying how pieces you admire handle form, texture and orchestration, then making your own choices.</li></ul>
       <p>Write ideas down quickly as <b>sketches</b> (notation, voice memos, DAW clips). Judging comes later.</p>` },

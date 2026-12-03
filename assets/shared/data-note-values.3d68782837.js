@@ -646,7 +646,7 @@ window.FAM = (() => {
       },
     },
   };
-  const lesson = { steps: [
+  const lesson = { intro: { kick: "How long, and when", html: "<p>Pitch tells you which note to play; rhythm tells you when, and for how long. Written rhythm works like fractions of time: each note value is half the one before, and the time signature tells you how those values group into beats and bars.</p><p>This lesson builds up from single note values and rests to dots and ties, time signatures, simple and compound meter, tempo and tuplets, and then shows how to count rhythms aloud and build them on a grid.</p>" }, steps: [
     { title: "Note values", kick: "Each one half the last", render: (H, k, U) => `<p>Each note value is half the one before it: one <b>whole note</b> = two <b>halves</b> = four <b>quarters</b> = eight <b>eighths</b> = sixteen <b>sixteenths</b>.</p>`
       + U.fig(capd(rh("4/4", ["w", "h h", "q q q q", "8 8 8 8 8 8 8 8", "16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16"]), ["Whole note", "Half notes", "Quarter notes", "Eighth notes", "Sixteenth notes"]), "Each bar of 4/4 holds the same amount of time, divided into smaller and smaller values.", { small: false, play: H.withClick(rh("4/4", ["w", "h h", "q q q q", "8 8 8 8 8 8 8 8", "16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16"])) })
       + `<div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Note value</th><th scope="col">In 4/4</th></tr></thead><tbody><tr><td>whole note</td><td>4 beats</td></tr><tr><td>half note</td><td>2 beats</td></tr><tr><td>quarter note</td><td>1 beat</td></tr><tr><td>eighth note</td><td>½ beat</td></tr><tr><td>sixteenth note</td><td>¼ beat</td></tr></tbody></table></div>` + TOYS.order.html(), after: root => TOYS.order.wire(root) },

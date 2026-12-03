@@ -695,7 +695,7 @@ window.FAM = (() => {
     return c;
   }
   const part = (k, name, defMode) => F[k].lesson.steps.map(s => Object.assign({}, s, { part: name, defMode: s.keyed === "both" ? defMode : undefined }));
-  const lesson = { steps: [...part("mix", "Mode mixture", "major"), ...part("nea", "Neapolitan", "minor"), ...part("aug", "Augmented sixths", "minor"), ...part("med", "Chromatic mediants", "major"), ...part("poly", "Polychords and slash chords", "major")] };
+  const lesson = { intro: { kick: "Color from outside the key", html: "<p>Chromatic chords use notes from outside the key to add color and drama: a sudden dark chord in a happy song, an intense chord just before a cadence, a surprising lurch to a distant key. Film composers, pop songwriters and Romantic composers all rely on them.</p><p>This lesson covers five families of chords, each in its own part. Each part explains how the chords are built, labeled and used, with examples to hear.</p>" }, steps: [...part("mix", "Mode mixture", "major"), ...part("nea", "Neapolitan", "minor"), ...part("aug", "Augmented sixths", "minor"), ...part("med", "Chromatic mediants", "major"), ...part("poly", "Polychords and slash chords", "major")] };
   const reference = H => `<h3>Mode mixture</h3>${F.mix.reference(H)}<h3>Neapolitan</h3>${F.nea.reference(H)}<h3>Augmented sixths</h3>${F.aug.reference(H)}<h3>Chromatic mediants</h3>${F.med.reference(H)}`;
   // ---------- "Label it": build any Roman numeral from parts (accidental, numeral, quality, figure, applied-to), or pick an augmented sixth ----------
   const PARTS = {

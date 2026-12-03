@@ -290,7 +290,7 @@ window.FAM = (() => {
         requestAnimationFrame(step); } }); }
 
   // ---------- clef history pictures ----------
-  const lesson = { steps: [
+  const lesson = { intro: { kick: "Pitch on the page", html: "<p>Written music shows pitch as height: the higher a note sits on the staff, the higher it sounds. A clef tells you which notes the lines and spaces stand for, so the same five lines can show a tuba part or a flute part.</p><p>This lesson starts with the staff and the clefs, then covers accidentals, writing notes clearly by hand, and two other ways of showing pitch: guitar tablature and the piano roll in a DAW.</p>" }, steps: [
     { title: "The staff", kick: "Lines, spaces, letters", render: (H, k, U) => {
       // a bare staff (no clef yet): notes stepping up line, space, line…, numbered from the bottom
       const pos = ["1st line", "1st space", "2nd line", "2nd space", "3rd line", "3rd space", "4th line", "4th space", "5th line"];

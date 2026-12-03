@@ -247,7 +247,7 @@ window.FAM = (() => {
   }
 
   const ex2 = (H, k, s1, s2, b1, b2) => ({ spec: voicesSpec(k, [{ t: [s1], b: [b1] }, { t: [s2], b: [b2] }]), play: { chords: [[H.midi(H.parse(s1)), H.midi(H.parse(b1))], [H.midi(H.parse(s2)), H.midi(H.parse(b2))]], timbre: "voice" } });
-  const lesson = { steps: [
+  const lesson = { intro: { kick: "Several melodies at once", html: "<p>Music with several parts is really several melodies sounding at once. How those lines move against each other (together, in contrast, or one imitating another) shapes the sound as much as the chords they make.</p><p>This lesson starts with four-voice writing and the kinds of motion between voices, then the guidelines for smooth voice leading, and widens out to textures and the history of polyphony, from early church music to imitation.</p>" }, steps: [
     { title: "Four voices", kick: "Ranges and stems", render: (H, k, U) => {
       const C = H.key("G", "major");
       const sp = voicesSpec(C, [{ t: ["B4"], a: ["G4"], tn: ["D4"], b: ["G2"] }, { t: ["C5"], a: ["G4"], tn: ["E4"], b: ["C3"] }], {});

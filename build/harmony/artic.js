@@ -252,7 +252,7 @@ window.FAM = (() => {
   };
   const ST = [["tomorrow", 2, 3], ["remember", 2, 3], ["morning", 1, 2], ["believe", 2, 2], ["river", 1, 2], ["together", 2, 3], ["yesterday", 1, 3], ["forever", 2, 3], ["afraid", 2, 2], ["window", 1, 2], ["beautiful", 1, 3], ["December", 2, 3], ["melody", 1, 3], ["away", 2, 2], ["carry", 1, 2], ["nobody", 1, 3], ["photograph", 1, 3], ["guitar", 2, 2], ["imagine", 2, 3], ["everybody", 1, 4]];
 
-  const lesson = { steps: [
+  const lesson = { intro: { kick: "Same notes, different music", html: "<p>Two performers can play exactly the same notes and sound completely different. The difference is in how each note starts and ends, how loud it is, and how the notes group into phrases that rise and relax, like a sentence spoken aloud.</p><p>This lesson covers the marks composers use to show these things (articulation marks, dynamics, slurs and phrase marks), then how phrasing works in songs, where the stresses of the words have to fit the beat.</p>" }, steps: [
     { title: "Articulation marks", kick: "How each note starts and ends", render: (H, k, U) => `<p><b>Articulation</b> is how a note begins, how long it lasts and how it ends. The same four notes sound different depending on the marks over them.</p>
       ${tbl("Articulation marks", ["Mark", "What it looks like", "How it sounds"], ARTS.map(([, nm, look, how]) => [nm[0].toUpperCase() + nm.slice(1), look, how]).concat([["Legato (slur)", "a curve over notes of different pitches", "smooth and connected, no gaps"]]))}
       <h3>Hear them</h3>
