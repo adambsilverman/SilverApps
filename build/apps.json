@@ -576,6 +576,13 @@
           "blurb": "Build progressions from diatonic and chromatic Roman numerals, drag them into order, give them a style, meter, bass line and beat, transpose and export audio.",
           "open": "groove-maker.html",
           "note": "Creative tool"
+        },
+        {
+          "name": "Game Scoring Lab",
+          "topic": "Adaptive music for games",
+          "blurb": "Score four retro-style games in 8-bit sound: write loops and layers, add stingers, connect game events to musical changes, and chart your own rhythm game.",
+          "open": "game-scoring-lab.html",
+          "note": "Creative tool"
         }
       ]
     },

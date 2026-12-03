@@ -919,3 +919,9 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 - Toys: "in the story, or underscore?" sorter (step 1); streamer-and-punch hit-point trainer with click, timecode, tempo slider and "Fit the tempo" to a downbeat (step 3); AM-8 adaptive music machine, chiptune in 4 channels (2 pulse, triangle, noise) with vertical layering vs horizontal re-sequencing (switch at next bar), game states, stingers, pixel maze canvas (step 4).
 - Step order, quiz, drills, video and Multitrack Studio clip link unchanged. CSS: sc-* at the end of extra.css.
 - Idea pending Adam's go-ahead: separate game-scoring app with 4 original games (invaders-style shooter, jungle runner, sky jousting, rhythm-game charting).
+
+## z262 — Game Scoring Lab (2026-12-03)
+- New page build/pages/game-scoring-lab.html (Creating Music, after Groove Maker in apps.json; linked from Film and Game Scoring step 4).
+- Chip-music score editor: cues (bars, tempo, key/scale, "when it ends": loop/stop/go to cue) with 4 channels (pulse 1, pulse 2, triangle, noise), each with an intensity level (vertical layering); stingers; rules (game event → switch cue / set intensity / tempo / stinger / stop, timed now / next beat / next bar); charts for the rhythm game (grid, record by tapping D F J K, auto-chart from lead).
+- Four original games on a 160×120 canvas: Star Sentry (fixed shooter), Jungle Run (explorer with vines, logs, tunnel), Sky Lancers (flying jousts), Beat Lanes (rhythm, judged on the audio clock). Each has a starter score; scores saved per game in localStorage "silverapps-gamescore-v1", file save/open, share link (#g=…&s=base64).
+- window.__gsl exposes state for tests.
