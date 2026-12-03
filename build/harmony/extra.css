@@ -1011,3 +1011,13 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .tmfx { border-top: 1px solid var(--line, #444); padding-top: 8px; }
 .tmfx > summary { cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--hwc, inherit); }
 .tmfx > summary span { color: var(--muted, #aaa); text-transform: none; letter-spacing: 0; font-weight: 600; }
+/* chord spellers and the chord detective (Triads / Seventh Chords lessons) */
+.spell .sp-btns, #idt .sp-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.spell .sp-btns .play, #idt .sp-btns .play { min-width: 2.8em; justify-content: center; }
+.spell .sp-ok, #idt .sp-ok { color: #7cff3d; margin: 4px 0; }
+.spell .sp-no, #idt .sp-no { color: #ff8a7a; margin: 4px 0; }
+.spell .sp-done, #idt .sp-done { color: #ffe066; }
+.spell .sp-tbl tr.sp-now { outline: 2px solid var(--hwc); outline-offset: -2px; }
+.spell .sp-tbl .sp-q { font-weight: 400; opacity: .75; font-size: .9em; }
+.spell .sp-staff, #idt .id-staff { overflow-x: auto; }
+.spell .sp-tbl tbody th { text-transform: none; letter-spacing: 0; }

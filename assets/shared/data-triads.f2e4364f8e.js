@@ -337,9 +337,10 @@ window.figSplit = function (part) {
   const TRIAD_ID0 = { title: "Identifying triads fast", kick: "A routine", render: (H, k, U) => `<ol><li><b>Stack the notes in 3rds</b> (ignore octaves and doublings). If they don't stack, look for a 4th where the 3rd should be: a sus4.</li>
       <li>The bottom of the stack is the <b>root</b>.</li>
       <li>Measure the 3rd and 5th above the root to find the <b>quality</b>, and write the chord symbol.</li></ol>
-      ${gfig(H, U, [{ t: ["D4", "G4", "B4"], b: ["G2"], lab: "?" }], "Try it: G in the bass, D–G–B above.")}
-      <p>Answer: stacked, the notes are G–B–D: a major 3rd and a perfect 5th above G, so a G major triad (${C("G")}). Here the root is also the lowest note; when it isn't, the chord is <b>inverted</b>, which comes in the <a href="inversions-and-figures-lesson.html">Inversions and Figures</a> lesson.</p>`
-      + H.check("The notes A, F and C, in any order. What triad is it?", "F major", ["A minor", "C major", "F minor"], "Stacked in 3rds: F–A–C. F to A is a major 3rd, so F major.") };
+      <p>Practice the routine one step at a time. Here the lowest note is always the root (when it isn't, the chord is <b>inverted</b>; that comes in the <a href="inversions-and-figures-lesson.html">Inversions and Figures</a> lesson), but the notes above it are in any order.</p>
+      ${idHTML()}`
+      + H.check("The notes A, F and C, in any order. What triad is it?", "F major", ["A minor", "C major", "F minor"], "Stacked in 3rds: F–A–C. F to A is a major 3rd, so F major."),
+    after: (root, H, k, tools) => idWire(root, H, tools) };
   // ----- Seventh Chords lesson, without inversions -----
   const SEVENTH_SYM0 = { title: "Chord symbols", kick: "Lead-sheet style", render: (H, k, U) => `<p>Seventh-chord symbols add the type of 7th after the root:</p>
       ${tbl("Seventh-chord symbols", ["Symbol", "Means", "Notes"], [[`${C("C△7")} (or ${C("Cmaj7")})`, "C major seventh", "C–E–G–B"], [C("C7"), "C dominant seventh", "C–E–G–B♭"], [`${C("Cm7")} (or ${C("C–7")})`, "C minor seventh", "C–E♭–G–B♭"], [`${C("Cø7")} (or ${C("Cm7♭5")})`, "C half-diminished seventh", "C–E♭–G♭–B♭"], [`${C("C°7")} (or ${C("Cdim7")})`, "C fully diminished seventh", "C–E♭–G♭–B𝄫"], [C("Cm(△7)"), "C minor-major seventh", "C–E♭–G–B"], [C("C+7"), "C augmented seventh", "C–E–G♯–B♭"]])}
@@ -352,6 +353,111 @@ window.figSplit = function (part) {
       ${gfig(H, U, [{ t: ["D4", "F4", "A4"], b: ["B2"], lab: "?" }], "Try it: B in the bass, D–F–A above.")}
       <p>Answer: stacked, the notes are B–D–F–A. B–D–F is a diminished triad and A is a minor 7th above B, so it's a half-diminished seventh chord, ${C("Bø7")}.</p>`
       + H.check("The notes F, D, A and C, in any order. What is it?", "D minor seventh (Dm7)", ["F major seventh (F△7)", "F6", "A minor seventh"], "Stacked in 3rds: D–F–A–C. D minor triad plus a minor 7th: Dm7.") };
+  // ----- Interactive: spell chords step by step (Triads and Seventh Chords lessons), and identify a triad step by step -----
+  const SPL = "CDEFGAB", SPC = [0, 2, 4, 5, 7, 9, 11], SACC = { "-2": "𝄫", "-1": "♭", "0": "", "1": "♯", "2": "𝄪" }, SACCB = { "-2": "𝄫", "-1": "♭", "0": "♮", "1": "♯", "2": "𝄪" };
+  const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
+  const nm = (l, a) => SPL[l] + SACC[a];
+  const tone = (r, steps, semis) => { const l = (r.l + steps) % 7; let a = semis - (SPC[l] - SPC[r.l] - r.a); a = ((a % 12) + 18) % 12 - 6; return { l, a, o: 4 + Math.floor((r.l + steps) / 7) }; };
+  const SPK = {
+    tri: { id: "ts", plate: ["Triad Speller", "TS-3"], col: "#2fb5ff", font: "hw-audiowide", parts: ["root", "3rd", "5th"],
+      q: [["major", "", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"]]], ["minor", "m", [[2, 3, "minor 3rd"], [4, 7, "perfect 5th"]]], ["diminished", "°", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"]]], ["augmented", "+", [[2, 4, "major 3rd"], [4, 8, "augmented 5th"]]], ["sus4", "sus4", [[3, 5, "perfect 4th"], [4, 7, "perfect 5th"]]]] },
+    sev: { id: "ss", plate: ["Seventh Speller", "SS-7"], col: "#ff7a1a", font: "hw-russo-one", parts: ["root", "3rd", "5th", "7th"],
+      q: [["major seventh", "△7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 11, "major 7th"]]], ["dominant seventh", "7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["minor seventh", "m7", [[2, 3, "minor 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["half-diminished seventh", "ø7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 10, "minor 7th"]]], ["fully diminished seventh", "°7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 9, "diminished 7th"]]]] } };
+  const ROOTS_NAT = [0, 1, 2, 3, 4, 5, 6].map(l => ({ l, a: 0 })), ROOTS_RAND = ROOTS_NAT.concat([{ l: 2, a: -1 }, { l: 6, a: -1 }, { l: 5, a: -1 }]);
+  const SPS = {};
+  function spState(kind, root) { const K = SPK[kind]; return SPS[kind] = { kind, root: root || { l: 3, a: 0 }, ans: K.q.map(() => []), ci: 0, ti: 0, stage: "letter", sets: (SPS[kind] || {}).sets || 0, msg: "", wrong: 0 }; }
+  function spHTML(kind) { const K = SPK[kind], S = SPS[kind] || spState(kind);
+    return `<div class="toy hw spell" id="${K.id}" data-spell="${kind}" style="--hwc:${K.col};--hwt:#111;--hwf:'${K.font}'"><div class="hwplate"><span class="hwname">${K.plate[0]}</span><span class="hwmodel">${K.plate[1]}</span></div>
+      <div class="toy-row"><label>Root <select data-spr aria-label="Root note">${ROOTS_NAT.map(r => `<option value="${r.l},0"${r.l === S.root.l && !S.root.a ? " selected" : ""}>${nm(r.l, 0)}</option>`).join("")}${S.root.a ? `<option value="${S.root.l},${S.root.a}" selected>${nm(S.root.l, S.root.a)}</option>` : ""}</select></label>
+        <button class="play" type="button" data-sprand ${S.sets ? "" : "hidden"}>New random root</button><button class="play" type="button" data-spplay>Play all</button></div>
+      <div class="staff sp-staff" aria-hidden="true"></div>
+      <div class="sp-ask" aria-live="polite"></div>
+      <div class="sp-btns" role="group" aria-label="Answer choices"></div>
+      <div class="ltable-wrap" tabindex="0" role="region" aria-label="Chords so far"><table class="ltable sp-tbl"><thead><tr><th scope="col">Chord</th>${K.parts.map(p => `<th scope="col">${p}</th>`).join("")}<th scope="col"></th></tr></thead><tbody></tbody></table></div></div>`; }
+  function spDraw(root, H, tools) { const el = root.querySelector(".spell"); if (!el) return; const kind = el.dataset.spell, K = SPK[kind], S = SPS[kind], R = S.root;
+    const done = (ci, ti) => ci < S.ci || (ci === S.ci && ti < S.ti);
+    const notesOf = ci => [Object.assign({ o: 4 }, R)].concat(K.q[ci][2].map((t, ti) => done(ci, ti) ? tone(R, t[0], t[1]) : null)).filter(Boolean);
+    const sym = ci => nm(R.l, R.a) + K.q[ci][1];
+    try { H.drawStaff(el.querySelector(".sp-staff"), { type: "score", clefs: ["treble"], time: null, vf: "C", sig: {}, bpm: 50, final: false, rowW: 680, bars: K.q.map((q, ci) => ({ t: [[{ k: notesOf(ci).map(n => nm(n.l, n.a) + n.o), d: "w", sym: sym(ci) }]] })) }); } catch (e) {}
+    el.querySelector(".sp-tbl tbody").innerHTML = K.q.map((q, ci) => `<tr${ci === S.ci && S.ci < K.q.length ? ' class="sp-now"' : ""}><th scope="row"><b class="sp-sym">${sym(ci)}</b> <span class="sp-q">${q[0]}</span></th><td>${nm(R.l, R.a)}</td>${q[2].map((t, ti) => `<td>${done(ci, ti) ? nm(tone(R, t[0], t[1]).l, tone(R, t[0], t[1]).a) : ci === S.ci && ti === S.ti ? "?" : ""}</td>`).join("")}<td>${ci < S.ci ? `<button class="play sm" type="button" data-sppc="${ci}" aria-label="Play ${sym(ci)}">▶</button>` : ""}</td></tr>`).join("");
+    const ask = el.querySelector(".sp-ask"), btns = el.querySelector(".sp-btns");
+    if (S.ci >= K.q.length) { ask.innerHTML = `<p class="sp-done"><b>All ${K.q.length} chords on ${nm(R.l, R.a)} are spelled.</b> Compare them: only the ${kind === "tri" ? "3rd and 5th" : "3rd, 5th and 7th"} change, never the root. Play them, then pick another root or press <b>New random root</b> (it can also be E♭, B♭ or A♭).</p>${S.msg}`; btns.innerHTML = ""; el.querySelector("[data-sprand]").hidden = false; return; }
+    const q = K.q[S.ci], t = q[2][S.ti], partName = t[2].split(" ")[1], letter = (R.l + t[0]) % 7, natSemis = ((SPC[letter] - SPC[R.l] - R.a) % 12 + 12) % 12;
+    const head = `<p class="sp-step"><b>${sym(S.ci)}</b>, ${q[0]}: the <b>${partName === "4th" ? "4th" : partName}</b> above ${nm(R.l, R.a)} is a <b>${t[2]}</b> (${t[1]} half steps).</p>`;
+    if (S.stage === "letter") {
+      ask.innerHTML = head + `<p><b>Step 1, the letter.</b> Count up letter names from ${SPL[R.l]}, counting ${SPL[R.l]} as 1, to the ${ORD[t[0]]} letter. Which letter is it?</p>${S.msg}`;
+      btns.innerHTML = SPL.split("").map((L, i) => `<button class="play" type="button" data-spl="${i}">${L}</button>`).join("");
+    } else {
+      ask.innerHTML = head + `<p><b>Step 2, the accidental.</b> ${SPL[R.l]}${SACC[R.a]} up to ${SPL[letter]} (no accidental) is <b>${natSemis} half step${natSemis === 1 ? "" : "s"}</b>. You need <b>${t[1]}</b>. Which ${SPL[letter]}?</p>${S.msg}`;
+      btns.innerHTML = [-2, -1, 0, 1, 2].map(a => `<button class="play" type="button" data-spa="${a}">${SPL[letter]}${SACCB[a]}</button>`).join("");
+    } }
+  function spWire(root, H, tools) { const el = root.querySelector(".spell"); if (!el) return; const kind = el.dataset.spell, K = SPK[kind]; if (!SPS[kind]) spState(kind);
+    const redraw = () => spDraw(root, H, tools), S = () => SPS[kind];
+    const chordMidi = ci => { const R = S().root; return [Object.assign({ o: 4 }, R)].concat(K.q[ci][2].map(t => tone(R, t[0], t[1]))).map(n => H.midi(H.parse(nm(n.l, n.a) + n.o))); };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const s = S();
+      if (b.dataset.spl != null) { const q = K.q[s.ci], t = q[2][s.ti], want = (s.root.l + t[0]) % 7, got = +b.dataset.spl;
+        if (got === want) { s.stage = "acc"; s.msg = `<p class="sp-ok">Yes: ${SPL.slice(s.root.l).concat(SPL).slice(0, t[0] + 1).split("").join("–")}.</p>`; }
+        else s.msg = `<p class="sp-no">Not ${SPL[got]}. Count again: ${SPL[s.root.l]} is 1, then each letter after it (they wrap from G back to A).</p>`;
+        redraw(); return; }
+      if (b.dataset.spa != null) { const q = K.q[s.ci], t = q[2][s.ti], n = tone(s.root, t[0], t[1]), got = +b.dataset.spa;
+        if (got === n.a) { s.msg = `<p class="sp-ok">Right: <b>${nm(n.l, n.a)}</b> is a ${t[2]} above ${nm(s.root.l, s.root.a)}.</p>`; s.stage = "letter"; s.ti++;
+          if (s.ti >= q[2].length) { s.ti = 0; s.ci++; s.msg = `<p class="sp-ok"><b>${nm(s.root.l, s.root.a)}${q[1]}</b> = ${[s.root].concat(q[2].map(x => tone(s.root, x[0], x[1]))).map(x => nm(x.l, x.a)).join("–")}.</p>`; tools.play({ chords: [chordMidi(s.ci - 1)], gap: 1, dur: .9 }); if (s.ci >= K.q.length) s.sets++; } }
+        else { const sem = ((SPC[n.l] + got - SPC[s.root.l] - s.root.a) % 12 + 12) % 12; s.msg = `<p class="sp-no">${SPL[n.l]}${SACCB[got]} is ${sem} half steps above ${nm(s.root.l, s.root.a)}, not ${t[1]}. ${sem < t[1] ? "Raise it." : "Lower it."}</p>`; }
+        redraw(); return; }
+      if (b.dataset.sppc != null) { tools.play({ chords: [chordMidi(+b.dataset.sppc)], gap: 1, dur: 1.2 }); return; }
+      if (b.hasAttribute("data-spplay")) { const n = Math.max(1, S().ci); tools.play({ chords: K.q.slice(0, n).map((_, ci) => chordMidi(ci)), gap: 1.1, dur: .9 }); return; }
+      if (b.hasAttribute("data-sprand")) { const cur = S().root; let r; do { r = ROOTS_RAND[Math.floor(Math.random() * ROOTS_RAND.length)]; } while (r.l === cur.l && r.a === cur.a); spState(kind, r); const sel = el.querySelector("[data-spr]");
+        sel.innerHTML = ROOTS_NAT.map(x => `<option value="${x.l},0"${x.l === r.l && !r.a ? " selected" : ""}>${nm(x.l, 0)}</option>`).join("") + (r.a ? `<option value="${r.l},${r.a}" selected>${nm(r.l, r.a)}</option>` : ""); redraw(); return; } });
+    el.querySelector("[data-spr]").addEventListener("change", e => { const [l, a] = e.target.value.split(",").map(Number); spState(kind, { l, a }); redraw(); });
+    redraw(); }
+  // ----- identify a triad, step by step -----
+  const IDQ = [["major", "", 4, 7, 2], ["minor", "m", 3, 7, 2], ["diminished", "°", 3, 6, 2], ["augmented", "+", 4, 8, 2], ["sus4", "sus4", 5, 7, 3]];
+  const ID = { c: null, stage: 0, msg: "", right: 0, tries: 0, first: true };
+  function idNew() { const r = ROOTS_RAND.concat([{ l: 3, a: 1 }])[Math.floor(Math.random() * 11)], q = IDQ[Math.floor(Math.random() * IDQ.length)];
+    const t3 = tone(r, q[4], q[2]), t5 = tone(r, 4, q[3]), tones = [r, t3, t5], rot = Math.floor(Math.random() * 3);
+    let dn = 4 * 7 + 2, upper = [];   // close position from E4 up, starting on a random chord tone, so the notes aren't stacked root-3rd-5th
+    for (let i = 0; i < 3; i++) { const t = tones[(rot + i) % 3]; while (((dn % 7) + 7) % 7 !== t.l) dn++; upper.push(nm(t.l, t.a) + Math.floor(dn / 7)); dn++; }
+    ID.c = { r, q, tones, upper, bass: nm(r.l, r.a) + 3 }; ID.stage = 0; ID.msg = ""; ID.first = true; }
+  const dnOfName = s => +s.slice(-1) * 7 + SPL.indexOf(s[0]);
+  const idHTML = () => `<div class="toy hw" id="idt" style="--hwc:#7cff3d;--hwt:#111;--hwf:'hw-share-tech-mono'"><div class="hwplate"><span class="hwname">Chord Detective</span><span class="hwmodel">ID-3</span></div>
+      <div class="staff id-staff" aria-hidden="true"></div><p class="id-names"></p>
+      <div class="id-ask" aria-live="polite"></div><div class="sp-btns id-btns" role="group" aria-label="Answer choices"></div>
+      <div class="toy-row"><button class="play" type="button" data-idplay>▶ Play</button><button class="play" type="button" data-idnew>New chord</button><span class="small id-score"></span></div></div>`;
+  function idDraw(root, H) { const el = root.querySelector("#idt"); if (!el) return; if (!ID.c) idNew(); const c = ID.c, R = c.r, q = c.q, rn = nm(R.l, R.a);
+    try { H.drawStaff(el.querySelector(".id-staff"), { type: "grand", vf: "C", sig: {}, cols: [{ t: c.upper, b: [c.bass], sym: ID.stage >= 3 ? rn + q[1] : "?" }], syms: true }); } catch (e) {}
+    el.querySelector(".id-names").innerHTML = `Notes, bottom to top: <b>${[c.bass].concat(c.upper).map(s => s.replace(/-?\d$/, "")).join(", ")}</b>`;
+    el.querySelector(".id-score").textContent = ID.tries ? `${ID.right} of ${ID.tries} right the first time` : "";
+    const ask = el.querySelector(".id-ask"), btns = el.querySelector(".id-btns"), names = [...new Set(c.tones.map(t => nm(t.l, t.a)))];
+    const stack = c.tones.map(t => nm(t.l, t.a)).join("–");
+    if (ID.stage === 0) { ask.innerHTML = `<p><b>Step 1: find the root.</b> Ignore octaves and doublings and stack the notes in 3rds (every other letter: ${"C E G B D F A".split(" ").join("–")}…). If they won't stack, look for a 4th where the 3rd should be: a sus4. Which note is the root?</p>${ID.msg}`;
+      btns.innerHTML = names.slice().sort().map(n => `<button class="play" type="button" data-idr="${n}">${n}</button>`).join(""); }
+    else if (ID.stage === 1) { ask.innerHTML = `<p class="sp-ok">The root is <b>${rn}</b>: ${q[0] === "sus4" ? `${rn}–${nm(c.tones[1].l, c.tones[1].a)}–${nm(c.tones[2].l, c.tones[2].a)} has a 4th, not a 3rd, above the root` : `stacked, the notes are ${stack}`}.</p><p><b>Step 2: the note above the root</b> (${nm(c.tones[1].l, c.tones[1].a)}). How far is it above ${rn}?</p>${ID.msg}`;
+      btns.innerHTML = [["3", "minor 3rd (3 half steps)"], ["4", "major 3rd (4 half steps)"], ["5", "perfect 4th (5 half steps)"]].map(([v, l]) => `<button class="play" type="button" data-id3="${v}">${l}</button>`).join(""); }
+    else if (ID.stage === 2) { ask.innerHTML = `<p class="sp-ok">${nm(c.tones[1].l, c.tones[1].a)} is ${q[2] === 4 ? "a major 3rd" : q[2] === 3 ? "a minor 3rd" : "a perfect 4th"} above ${rn}.</p><p><b>Step 3: the 5th</b> (${nm(c.tones[2].l, c.tones[2].a)}). How far is it above ${rn}?</p>${ID.msg}`;
+      btns.innerHTML = [["6", "diminished 5th (6 half steps)"], ["7", "perfect 5th (7 half steps)"], ["8", "augmented 5th (8 half steps)"]].map(([v, l]) => `<button class="play" type="button" data-id5="${v}">${l}</button>`).join(""); }
+    else if (ID.stage === 3) { ask.innerHTML = `<p class="sp-ok">${nm(c.tones[2].l, c.tones[2].a)} is ${q[3] === 7 ? "a perfect 5th" : q[3] === 6 ? "a diminished 5th" : "an augmented 5th"} above ${rn}.</p><p><b>Step 4: name it.</b> Put the two together: what kind of chord is it?</p>${ID.msg}`;
+      btns.innerHTML = IDQ.map(x => `<button class="play" type="button" data-idq="${x[0]}">${x[0]}</button>`).join(""); }
+    else { ask.innerHTML = `<p class="sp-done"><b>${rn}${q[1]}</b>, ${rn} ${q[0]}: ${stack}. ${ID.first ? "Every step right the first time!" : ""} Press <b>New chord</b> for another.</p>`; btns.innerHTML = ""; } }
+  function idWire(root, H, tools) { const el = root.querySelector("#idt"); if (!el) return; const redraw = () => idDraw(root, H);
+    const miss = t => { ID.first = false; ID.msg = `<p class="sp-no">${t}</p>`; redraw(); }, next = () => { ID.stage++; ID.msg = ""; if (ID.stage === 4) { ID.tries++; if (ID.first) ID.right++; } redraw(); };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const c = ID.c; if (!c) return; const rn = nm(c.r.l, c.r.a);
+      if (b.dataset.idr) b.dataset.idr === rn ? next() : miss(`Not ${b.dataset.idr}. Try stacking from each note: from the root, the other two notes are a 3rd (or a 4th) and a 5th above.`);
+      else if (b.dataset.id3) +b.dataset.id3 === c.q[2] ? next() : miss(`Count the half steps from ${rn} up to ${nm(c.tones[1].l, c.tones[1].a)} on a keyboard: it's ${c.q[2]}.`);
+      else if (b.dataset.id5) +b.dataset.id5 === c.q[3] ? next() : miss(`Count the half steps from ${rn} up to ${nm(c.tones[2].l, c.tones[2].a)}: it's ${c.q[3]}.`);
+      else if (b.dataset.idq) b.dataset.idq === c.q[0] ? next() : miss(`Check the table: ${c.q[2] === 5 ? "a 4th instead of a 3rd is sus4" : (c.q[2] === 4 ? "major 3rd" : "minor 3rd") + " + " + (c.q[3] === 7 ? "perfect 5th" : c.q[3] === 6 ? "diminished 5th" : "augmented 5th")}.`);
+      else if (b.hasAttribute("data-idplay")) tools.play({ chords: [[c.bass].concat(c.upper).map(s => H.midi(H.parse(s)))], gap: 1, dur: 1.4 });
+      else if (b.hasAttribute("data-idnew")) { idNew(); redraw(); } });
+    redraw(); }
+  const TRIAD_SPELL = { title: "Spelling triads, step by step", kick: "Four triads (and sus4) on one root", render: (H, k, U) => `<p>To spell any triad, start on the root and build up in two steps for each note: first the <b>letter</b> (a 3rd is three letter names up, counting the root as 1; a 5th is five), then the <b>accidental</b> that gives the right number of half steps. Spell all four triads (and the sus4) on F, side by side, and watch which notes change.</p>
+      ${spHTML("tri")}
+      <p class="lnote">A 3rd always uses the letter two above the root, and a 5th the letter four above, whatever the accidentals: F–A–C, F–A♭–C, F–A♭–C♭, F–A–C♯. That is why C♭ (not B) is the 5th of F diminished.</p>`
+      + H.check("F diminished is spelled…", "F–A♭–C♭", ["F–G♯–B", "F–A♭–B", "F–A–C♭"], "Letters F–A–C (every other letter), then a minor 3rd (A♭) and a diminished 5th (C♭)."),
+    after: (root, H, k, tools) => spWire(root, H, tools) };
+  const SEVENTH_SPELL = { title: "Spelling seventh chords, step by step", kick: "Five seventh chords on one root", render: (H, k, U) => `<p>Spelling a seventh chord is spelling a triad plus one more note: the <b>7th</b>, seven letter names up from the root (or one letter below it). Find the letter first, then the accidental that gives the right number of half steps. Spell all five common seventh chords on F, side by side.</p>
+      ${spHTML("sev")}
+      <p class="lnote">The 7th always uses the letter just below the root's letter: on F it's some kind of E (E, E♭ or E𝄫). A major 7th is a half step below the root; a minor 7th is a whole step below it.</p>`
+      + H.check("F half-diminished seventh (Fø7) is spelled…", "F–A♭–C♭–E♭", ["F–A♭–C–E♭", "F–A♭–B–E♭", "F–A♭–C♭–E𝄫"], "A diminished triad (F–A♭–C♭) plus a minor 7th (E♭)."),
+    after: (root, H, k, tools) => spWire(root, H, tools) };
   // ----- Inversions and Figures lesson: both triads and seventh chords -----
   const SLASH = { title: "Slash chords", kick: "Inversions in chord symbols", render: (H, k, U) => `<p>Chord symbols show inversions with a <b>slash</b>: the chord comes first, and the letter after the slash is the <b>bass note</b>.</p>
       ${tbl("Figures and symbols side by side", ["Chord and position", "Figure over the bass", "Chord symbol", "Bass note"], [["C, root position", "(none)", C("C"), "C"], ["C, 1st inversion", F(6), C("C/E"), "E"], ["C, 2nd inversion", F(6, 4), C("C/G"), "G"], ["Am, 1st inversion", F(6), C("Am/C"), "C"], ["G7, root position", F(7), C("G7"), "G"], ["G7, 1st inversion", F(6, 5), C("G7/B"), "B"], ["G7, 2nd inversion", F(4, 3), C("G7/D"), "D"], ["G7, 3rd inversion", F(4, 2), C("G7/F"), "F"]])}
@@ -361,8 +467,8 @@ window.figSplit = function (part) {
       + H.check("What does G7/B mean?", "a G dominant 7th chord with B in the bass (first inversion)", ["a G7 chord followed by B", "G7 with an added B", "a B chord over G"], "The letter after the slash is the bass note."),
     after: (root, H, k, tools) => slWire(root, Object.assign({ H }, tools)) };
   const PARTS = {
-    triads: { key: "silverapps-triads-v2", steps: [byTitle("Triads"), byTitle("Suspended chords (sus4)"), TRIAD_SYM0, TRIAD_MEL, TRIAD_ONE, TRIAD_ID0],
-      from: ["Triads", "Suspended chords (sus4)", "Chord symbols and slash chords", "Melodies and chords", "One melody note, many chords", "Identifying chords fast"],
+    triads: { key: "silverapps-triads-v2", steps: [byTitle("Triads"), byTitle("Suspended chords (sus4)"), TRIAD_SYM0, TRIAD_SPELL, TRIAD_MEL, TRIAD_ONE, TRIAD_ID0],
+      from: ["Triads", "Suspended chords (sus4)", "Chord symbols and slash chords", "Spelling triads", "Melodies and chords", "One melody note, many chords", "Identifying chords fast"],
       skip: /seventh|7th|G7|ø7|°7|B♭|7\/|\/|invers|figure|figured|in the bass|six-four|6-4/i,
       more: [{ t: "Triads", q: "Spell an F minor triad.", a: "F–A♭–C", w: ["F–A–C", "F–A♭–C♭", "F–G–C"], hint: "Minor: a minor 3rd and a perfect 5th above the root.", why: "F up a minor 3rd is A♭; up a perfect 5th is C." },
         { t: "Triads", q: "A major triad is built from…", a: "a major 3rd with a minor 3rd on top", w: ["two major 3rds", "a minor 3rd with a major 3rd on top", "two minor 3rds"], hint: "Check the table of four triad qualities.", why: "C–E is a major 3rd and E–G a minor 3rd." },
@@ -370,20 +476,24 @@ window.figSplit = function (part) {
         { t: "Chord symbols and slash chords", q: "The chord symbol B° means…", a: "B–D–F, a diminished triad", w: ["B–D♯–F♯, a major triad", "B–D–F♯, a minor triad", "B♭–D–F, a major triad"], hint: "° means diminished: two minor 3rds.", why: "B diminished: B, a minor 3rd up (D), a diminished 5th up (F)." },
         { t: "Chord symbols and slash chords", q: "A chord symbol that is just a letter, like E♭, means…", a: "a major triad on that root", w: ["a minor triad", "a single note, with no chord", "a seventh chord"], hint: "Minor adds an m.", why: "A letter alone is a major triad: E♭–G–B♭." },
         { t: "Identifying chords fast", q: "C, A♭ and E♭, in any order. What triad is it?", a: "A♭ major", w: ["C minor", "E♭ major", "A♭ minor"], hint: "Stack them in 3rds first.", why: "Stacked: A♭–C–E♭. A♭ to C is a major 3rd, so A♭ major." },
+        { t: "Spelling triads", q: "What is the 5th of an E♭ minor triad?", a: "B♭", w: ["A♯", "B", "C"], hint: "Five letters up from E, then a perfect 5th.", why: "E–F–G–A–B: the letter is B; a perfect 5th above E♭ is B♭ (E♭–G♭–B♭)." },
+        { t: "Spelling triads", q: "Why is the 3rd of A♭ major written C and not B♯?", a: "A 3rd always uses the letter two above the root: A–B–C", w: ["B♯ is not a real note", "C is easier to read", "Major chords never use sharps"], hint: "Letters first, then accidentals.", why: "A♭–C–E♭: every other letter. B♯ sounds the same as C but is the wrong letter for a 3rd." },
         { t: "Melodies and chords", q: "While a C major chord sounds, a melody can use…", a: "C, E or G, in any order and any octave", w: ["only C", "only the note in the bass", "any note of the C major scale on strong beats"], hint: "Root, 3rd and 5th of the chord.", why: "Any chord tone fits: C, E or G, and the melody can move among them." },
         { t: "One melody note, many chords", q: "The melody note G could be the 3rd of which chord?", a: "E minor", w: ["G major", "C major", "D minor"], hint: "Count down a 3rd from G.", why: "A 3rd below G is E; E–G–B is E minor." },
         { t: "One melody note, many chords", q: "Why can one melody note be harmonized in several ways?", a: "It can be the root, the 3rd or the 5th of different chords", w: ["Because every chord contains every note", "Only if the note is the tonic", "Because the melody note must always be the root"], hint: "Think of the chords that contain the note.", why: "C, for example, is the root of C, the 3rd of Am and the 5th of F." },
         { t: "FIGX", q: "A triad in second inversion is figured…", a: "6/4", w: ["6", "4/3", "nothing"], hint: "Triads: nothing, 6, 6-4.", why: "The 5th is in the bass, so the root is a 4th above it and the 3rd a 6th above it: six-four." },
         { t: "FIGX", q: "F major with C in the bass is written…", a: "F/C", w: ["C/F", "Fsus4", "C7"], hint: "The letter after the slash is the bass.", why: "C is the 5th of F, so F/C is F major in second inversion." },
         { t: "FIGX", q: "A triad with its 5th in the bass is in…", a: "second inversion", w: ["first inversion", "root position", "third inversion"], hint: "Root, 3rd, 5th in the bass: root position, first, second.", why: "5th in the bass: second inversion (C/G)." }] },
-    sevenths: { key: "silverapps-sevenths-v2", steps: [byTitle("Seventh chords"), MORE7, SEVENTH_SYM0, SEVENTH_ID0],
-      from: ["Seventh chords", "Three more seventh chords", "Chord symbols and slash chords", "Identifying chords fast"],
+    sevenths: { key: "silverapps-sevenths-v2", steps: [byTitle("Seventh chords"), MORE7, SEVENTH_SYM0, SEVENTH_SPELL, SEVENTH_ID0],
+      from: ["Seventh chords", "Three more seventh chords", "Chord symbols and slash chords", "Spelling seventh chords", "Identifying chords fast"],
       keep: /seventh|7|ø|°7/i,   // from the shared steps, only the questions about seventh chords
       skip: /\/|invers|figure|in the bass/i,
       more: [{ t: "Three more seventh chords", q: "A minor triad with a major 7th is a…", a: "minor-major seventh", w: ["minor seventh", "major seventh", "half-diminished seventh"], hint: "Name the triad, then the 7th.", why: "Minor triad + major 7th: Cm(△7), C–E♭–G–B." },
         { t: "Three more seventh chords", q: "C–E–G♯–B♭ is a…", a: "augmented seventh", w: ["dominant seventh", "augmented major seventh", "half-diminished seventh"], hint: "Look at the 5th first.", why: "An augmented triad (C–E–G♯) plus a minor 7th (B♭): C+7, also written C7(♯5)." },
         { t: "FIGX", q: "Dm7 with C in the bass is in…", a: "third inversion", w: ["second inversion", "first inversion", "root position"], hint: "C is which member of D–F–A–C?", why: "C is the 7th of Dm7; the 7th in the bass is third inversion (Dm7/C, figured 4/2)." },
         { t: "FIGX", q: "Only seventh chords have a third inversion because…", a: "they have a 4th chord member (the 7th) that can be in the bass", w: ["triads can't be inverted", "the 7th is always on top", "third inversion needs a sus4"], hint: "Count the chord members.", why: "Root, 3rd, 5th, 7th: four possible bass notes, so four positions." },
+        { t: "Spelling seventh chords", q: "What is the 7th of B♭△7?", a: "A", w: ["A♭", "B", "G♯"], hint: "A major 7th is a half step below the root.", why: "Seven letters up from B is A; a major 7th above B♭ is A (B♭–D–F–A)." },
+        { t: "Spelling seventh chords", q: "Spell G°7 (fully diminished seventh).", a: "G–B♭–D♭–F♭", w: ["G–B♭–D♭–F", "G–B♭–D♭–E", "G–B–D–F"], hint: "A diminished triad plus a diminished 7th.", why: "G–B♭–D♭ is diminished; a diminished 7th above G is F♭ (letter F, three half steps below G)." },
         { t: "Chord symbols and slash chords", q: "What notes does C7 stand for?", a: "C–E–G–B♭, a dominant seventh", w: ["C–E–G–B, a major seventh", "C–E♭–G–B♭, a minor seventh", "C–E–G plus B"], hint: "A plain 7 is the dominant seventh.", why: "C7 is a major triad plus a minor 7th: B♭." },
         { t: "Chord symbols and slash chords", q: "Which symbol means a C major seventh chord?", a: "C△7 (or Cmaj7)", w: ["C7", "Cm7", "C+7"], hint: "Look for the triangle or maj.", why: "△7 or maj7 means a major 7th (B) over a major triad." },
         { t: "Chord symbols and slash chords", q: "Cø7 is also written…", a: "Cm7♭5", w: ["C°7", "Cm7", "C7♭9"], hint: "A minor seventh with a lowered 5th.", why: "Half-diminished: C–E♭–G♭–B♭, a minor 7th chord with a ♭5." },
@@ -407,4 +517,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("figures");
+figSplit("triads");
