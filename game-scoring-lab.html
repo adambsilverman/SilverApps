@@ -549,7 +549,7 @@ const BIRD = [["..LL....", ".RRRR...", ".RDR.nnn", "..ww.n..", "ydydyd..", ".ydy
 const PLAT = [{ x: 0, y: 36, w: 34 }, { x: 126, y: 36, w: 34 }, { x: 58, y: 56, w: 44 }, { x: 0, y: 78, w: 40 }, { x: 120, y: 78, w: 40 }, { x: 44, y: 100, w: 72 }];
 const jouster = {
   id: "jouster", name: "Bumble Lancers", tag: "Veggie knights joust on bumblebees: flap to rise; when two riders meet, the higher one wins. Stay out of the soup.",
-  keys: "Space or Up flaps the bee's wings; arrow keys or A and D steer.", pad: [["l", "◀", "Left"], ["a", "FLAP", "Flap"], ["r", "▶", "Right"]],
+  keys: "Space or Up flaps the bee's wings; arrow keys or A and D steer (on a phone or tablet, tilt it to steer and tap FLAP).", pad: [["l", "◀", "Left"], ["a", "FLAP", "Flap"], ["r", "▶", "Right"]],
   icon: ["..LL....", ".RRRR...", ".RDR.nnn", "..ww.n..", "ydydyd..", ".ydydydk", "..D..D..", "PPoPPoPP"],
   events: [["start", "Game starts"], ["flap", "Player flaps"], ["defeat", "Rival unseated"], ["clash", "Lances clash (same height)"], ["lose", "Player unseated"], ["lava", "Player buzzes low over the soup"], ["last", "One rival left"], ["clear", "Wave cleared"], ["over", "Game over"]],
   init() { this.s = { p: this.rider(74, 92, "y"), lives: 3, score: 0, wave: 1, en: [], fx: [], dead: 0, inv: 120, over: false, cd: 0, pause: 0, lava: false, t: 0 }; this.wave(); },
@@ -557,7 +557,7 @@ const jouster = {
   wave() { const s = this.s, n = Math.min(6, 2 + s.wave); s.en = []; for (let i = 0; i < n; i++) { const p = PLAT[i % 3]; const e = this.rider(p.x + 6 + (i > 2 ? 12 : 0), p.y - 8, i % 2 ? "r" : "G"); e.ai = rnd(.08, .14) + s.wave * .01; s.en.push(e); } s.lastDone = false; },
   phys(r, flap, dir) {
     if (flap) { r.vy = Math.max(-2, r.vy - 1.05); r.fl = 8; r.on = false; }
-    if (dir) { r.vx += dir * (r.on ? .12 : .07); r.face = dir; } else if (r.on) r.vx *= .85;
+    if (dir) { r.vx += dir * (r.on ? .12 : .07); r.face = Math.sign(dir); } else if (r.on) r.vx *= .85;
     r.vx = Math.max(-1.7, Math.min(1.7, r.vx)); r.vy = Math.min(2.2, r.vy + .065); if (r.fl) r.fl--;
     const oy = r.y; r.x += r.vx; r.y += r.vy; if (r.x < -8) r.x += 168; if (r.x > 160) r.x -= 168;
     r.on = false;
@@ -571,7 +571,7 @@ const jouster = {
     if (s.pause) { if (!--s.pause) { s.wave++; this.wave(); } }
     if (s.dead) { if (!--s.dead) { if (s.lives <= 0) { s.over = true; emit("over"); return; } s.p = this.rider(74, 92, "y"); s.inv = 120; } }
     const p = s.p;
-    if (!s.dead) { const fl = I.aP; this.phys(p, fl, I.l ? -1 : I.r ? 1 : 0); if (fl) emit("flap");
+    if (!s.dead) { const fl = I.aP; this.phys(p, fl, I.l ? -1 : I.r ? 1 : TILT.g != null && Math.abs(TILT.g) > 4 ? Math.max(-1, Math.min(1, TILT.g / 14)) : 0); if (fl) emit("flap");
       if (p.y + 8 >= 113) { s.lives--; s.dead = 70; s.fx.push({ x: p.x + 4, y: 112, t: 30 }); emit("lose"); }
       const near = p.y > 96 && !p.on; if (near && !s.lava) { s.lava = true; emit("lava"); } if (p.y < 80) s.lava = false; }
     for (const e of s.en) { if (!e.alive) continue;
@@ -730,7 +730,7 @@ const climber = {
   },
 };
 
-// tilt steering (phones and tablets): Beanstalk Bounce steers by tilting the device as well as with the arrows
+// tilt steering (phones and tablets): Beanstalk Bounce and Bumble Lancers steer by tilting the device as well as with the arrows
 const TILT = { g: null, asked: false };
 function tiltListen() {
   if (TILT.asked || !matchMedia("(pointer: coarse)").matches) return; TILT.asked = true;
@@ -972,7 +972,7 @@ function fsToggle() { const st = $("#stage");
 $("#fs").addEventListener("click", fsToggle);
 document.addEventListener("fullscreenchange", fsSync); document.addEventListener("webkitfullscreenchange", fsSync);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#stage").classList.contains("gsl-fs")) fsToggle(); });
-$("#go").addEventListener("click", () => { if (GAME.id === "climber") tiltListen(); if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
+$("#go").addEventListener("click", () => { if (GAME.id === "climber" || GAME.id === "jouster") tiltListen(); if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
 $("#hear").addEventListener("click", () => { if (M.on && !RUN) { stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); } else { if (!soundsReady()) { loadSounds().then(() => $("#hear").click()); return; } if (RUN) endGame(true); startMusic(S.start); $("#hear").setAttribute("aria-pressed", "true"); statLoop(); } showStat(); });
 $("#vol").addEventListener("input", e => { if (A.master) A.master.gain.value = +e.target.value; });
 window.addEventListener("blur", () => { for (const k in I) I[k] = false; });
