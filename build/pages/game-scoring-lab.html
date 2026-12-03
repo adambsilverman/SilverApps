@@ -110,6 +110,8 @@
   <section class="gsl-box" aria-labelledby="fH">
     <h2 id="fH">Save and share</h2>
     <div class="gsl-row"><button type="button" id="save">Save to a file</button><button type="button" id="open">Open a file</button><input type="file" id="file" class="gsl-file" accept=".json,application/json" aria-label="Score file"><button type="button" id="share">Copy a share link</button><button type="button" id="reset">Back to the starter score</button></div>
+    <div class="gsl-row"><label for="who">Your name</label><input type="text" id="who" autocomplete="name" maxlength="80" style="min-width:14em"><button type="button" id="report">Export a report for grading</button></div>
+    <p class="gsl-help"><b>Handing in your work?</b> Type your name and choose <b>Export a report for grading</b>. It saves a web page (HTML) to your Downloads folder that shows what you changed from the starter score: cues, notes, stingers and rules, plus how much you played. It includes a link that opens your score here.</p>
     <p class="gsl-help">Your scores are kept in this browser automatically. Save a file or copy a link to hand one in or move it to another device.</p>
     <p class="gsl-help">The lesson behind this lab: <a href="film-and-game-scoring-lesson.html">Film and Game Scoring</a>, step 4.</p>
   </section>
@@ -642,7 +644,7 @@ const BUG = [[".D..D.", "rrDDrr", "rDrrDr", "rrrrrr", ".k..k."], [".D..D.", "rrD
 const PUFF = ["..www..", ".wwwww.", "wwwywww", ".wwwww.", "..www..", "...G...", "...G...", "...G..."];   // a dandelion puff
 const climber = {
   id: "climber", name: "Beanstalk Bounce", tag: "Endless climber: Pip the pea bounces up a beanstalk from leaf to leaf. Mushrooms spring, dry leaves crumble, dandelion puffs float you up. Don't fall!",
-  keys: "Pip bounces by itself. Arrow keys or A and D steer left and right; going off one side brings Pip back on the other.", pad: [["l", "◀", "Left"], ["r", "▶", "Right"]],
+  keys: "Pip bounces by itself. Arrow keys or A and D steer left and right (on a phone or tablet, tilt it, or use the arrows); going off one side brings Pip back on the other.", pad: [["l", "◀", "Left"], ["r", "▶", "Right"]],
   icon: ["..L.L...", "...L....", ".GgGGG..", "GgDGDGG.", "GGGGGGG.", "GGGDGGG.", ".GGGGG..", "LLLLLLLL"],
   events: [["start", "Game starts"], ["bounce", "Lands on a leaf"], ["spring", "Springs off a mushroom"], ["crumble", "A dry leaf crumbles"], ["boost", "Catches a dandelion puff"], ["stomp", "Stomps a beetle"], ["bump", "Knocked off by a beetle"], ["m100", "Every 100 meters climbed"], ["sky", "Reaches the clouds (500 m)"], ["space", "Reaches the stars (1500 m)"], ["falling", "Starts to fall off the bottom"], ["over", "Game over"]],
   init() { this.s = { x: 76, y: 90, vy: -3.2, vx: 0, cam: 0, top: 90, best: 0, plats: [], bugs: [], puffs: [], fr: 0, boost: 0, knocked: false, over: false, t: 0, m100: 0, sky: false, space: false, fx: [], falling: false };
@@ -658,7 +660,7 @@ const climber = {
     if (h > 20 && Math.random() < .025) s.puffs.push({ x: Math.min(150, p.x + 6), y: y - 9 }); },
   step(I, emit) {
     const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0);
-    if (!s.knocked) { const a = .22, max = 1.6; if (I.l) s.vx = Math.max(-max, s.vx - a); else if (I.r) s.vx = Math.min(max, s.vx + a); else s.vx *= .85; }
+    if (!s.knocked) { const a = .22, max = 1.6; if (I.l) s.vx = Math.max(-max, s.vx - a); else if (I.r) s.vx = Math.min(max, s.vx + a); else if (TILT.g != null && Math.abs(TILT.g) > 3) s.vx = Math.max(-max, Math.min(max, TILT.g / 20 * max)); else s.vx *= .85; }
     s.x += s.vx; if (s.x < -6) s.x += 166; else if (s.x > 160) s.x -= 166;
     if (s.boost) { s.boost--; s.vy = -4.2; if (!s.boost) s.vy = -2; } else s.vy = Math.min(4, s.vy + .12);
     const feet0 = s.y + 8; s.y += s.vy; const feet = s.y + 8;
@@ -708,6 +710,13 @@ const climber = {
   },
 };
 
+// tilt steering (phones and tablets): Beanstalk Bounce steers by tilting the device as well as with the arrows
+const TILT = { g: null, asked: false };
+function tiltListen() {
+  if (TILT.asked || !matchMedia("(pointer: coarse)").matches) return; TILT.asked = true;
+  const on = () => window.addEventListener("deviceorientation", e => { if (e.gamma == null) return; const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0; TILT.g = ang === 90 ? e.beta : ang === -90 || ang === 270 ? -e.beta : e.gamma; });
+  const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === "function") D.requestPermission().then(r => { if (r === "granted") on(); }).catch(() => {}); else if (D) on();
+}
 const GAMES = [shooter, runner, jouster, climber, lanes];
 
 // ================= the game loop and input =================
@@ -722,6 +731,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("keyup", e => { const k = keyOf(e); if (k != null) I[k] = false; });
 function emit(ev) {
+  { const A = act(); A.ev[ev] = (A.ev[ev] || 0) + 1; }
   const rs = S.rules.filter(r => r.ev === ev), name = (GAME.events.find(x => x[0] === ev) || [, ev])[1];
   rs.forEach(doRule);
   if (ev !== "march" && ev !== "flap" && ev !== "jump" && ev !== "bounce" && ev !== "hit" && ev !== "perfect" || rs.length) logLine(name, rs.map(actText).join("; "), "");
@@ -737,12 +747,13 @@ function frame(ts) {
 const ctx = () => { const c = $("#cv").getContext("2d"); c.imageSmoothingEnabled = false; return c; };
 function startGame() {
   audio(); if (!soundsReady()) { $("#go").disabled = true; loadSounds().then(() => { $("#go").disabled = false; startGame(); statLoop(); }); return; }
-  stopMusic(); GAME.init(); RUN = true; last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
+  stopMusic(); GAME.init(); RUN = true; act().games++; actSave(); last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
   $("#log").innerHTML = ""; startMusic(S.start); emit("start");
   $("#go").textContent = "■ Stop game"; $("#go").setAttribute("aria-pressed", "true"); $("#screen").focus({ preventScroll: true }); say(`${GAME.name} started. ${GAME.keys}`);
   cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
 function endGame(user) {
+  { const A = act(); A.playSec += (performance.now() - T0) / 1000; A.best = Math.max(A.best || 0, gameScore()); actSave(); }
   RUN = false; cancelAnimationFrame(raf); $("#go").textContent = "▶ Start game"; $("#go").setAttribute("aria-pressed", "false");
   if (user) { stopMusic(); showStat(); } else { const c = ctx(); c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(0, 100 - 50, 160, 22); textC(c, "GAME OVER", 54, "#ff4d4d"); textC(c, "PRESS START", 63, "#fff"); }
   say(user ? "Game stopped." : "Game over.");
@@ -941,7 +952,7 @@ function fsToggle() { const st = $("#stage");
 $("#fs").addEventListener("click", fsToggle);
 document.addEventListener("fullscreenchange", fsSync); document.addEventListener("webkitfullscreenchange", fsSync);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#stage").classList.contains("gsl-fs")) fsToggle(); });
-$("#go").addEventListener("click", () => { if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
+$("#go").addEventListener("click", () => { if (GAME.id === "climber") tiltListen(); if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
 $("#hear").addEventListener("click", () => { if (M.on && !RUN) { stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); } else { if (!soundsReady()) { loadSounds().then(() => $("#hear").click()); return; } if (RUN) endGame(true); startMusic(S.start); $("#hear").setAttribute("aria-pressed", "true"); statLoop(); } showStat(); });
 $("#vol").addEventListener("input", e => { if (A.master) A.master.gain.value = +e.target.value; });
 window.addEventListener("blur", () => { for (const k in I) I[k] = false; });
@@ -960,6 +971,75 @@ $("#file").addEventListener("change", e => { const f = e.target.files[0]; if (!f
 $("#share").addEventListener("click", () => { const url = location.origin + location.pathname + "#g=" + GAME.id + "&s=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(S))))); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => say("Share link copied."), () => { prompt("Copy this link:", url); }); });
 $("#reset").addEventListener("click", () => { if (!confirm(`Replace your ${GAME.name} score with the starter score?`)) return; SC[GAME.id] = STARTERS[GAME.id](); chooseGame(GAME.id); say("Starter score restored."); });
 
+// ================= grading report: what the student changed from the starter score, and how much they played =================
+const AK = "silverapps-gamescore-activity-v1"; let ACT = {}; try { ACT = JSON.parse(localStorage.getItem(AK) || "{}") || {}; } catch (e) {}
+const act = () => (ACT[GAME.id] = ACT[GAME.id] || { first: Date.now(), games: 0, playSec: 0, edits: 0, best: 0, ev: {} });
+const actSave = () => { try { localStorage.setItem(AK, JSON.stringify(ACT)); } catch (e) {} };
+const gameScore = () => GAME.height ? GAME.height() : (GAME.s && GAME.s.score) || 0;
+$("#panel").addEventListener("click", e => { if (e.target.closest("button")) { act().edits++; actSave(); } });
+$("#panel").addEventListener("change", () => { act().edits++; actSave(); });
+try { $("#who").value = localStorage.getItem(AK + ":who") || ""; } catch (e) {}
+$("#who").addEventListener("input", () => { try { localStorage.setItem(AK + ":who", $("#who").value); } catch (e) {} });
+function nameMap(sc) { const m = {}; sc.cues.forEach(c => m[c.id] = c.name); sc.stingers.forEach(t => m[t.id] = t.name); return m; }
+function noteDiff(a, b) { a = a || {}; b = b || {}; let add = 0, del = 0, chg = 0; Object.keys(b).forEach(k => { if (!(k in a)) add++; else if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) chg++; }); Object.keys(a).forEach(k => { if (!(k in b)) del++; }); return { add, del, chg, n: Object.keys(b).length }; }
+function ruleSig(r, nm) { return [r.ev, r.act, r.act === "cue" || r.act === "sting" ? nm[r.arg] || r.arg : r.arg, r.when].join("|"); }
+function ruleWords(r, nm) {
+  const ev = (GAME.events.find(x => x[0] === r.ev) || [, r.ev])[1], w = r.when === "now" ? "" : r.when === "beat" ? " on the beat" : " at the bar line";
+  const a = r.act === "cue" ? `switch to “${nm[r.arg] || "?"}”` : r.act === "sting" ? `stinger “${nm[r.arg] || "?"}”` : r.act === "int" ? `intensity ${r.arg[0] === "+" ? "up 1" : r.arg[0] === "-" ? "down 1" : "→ " + r.arg}` : r.act === "tempo" ? `tempo ${r.arg === "reset" ? "back to normal" : r.arg + "%"}` : "stop the music";
+  return `When “${ev}” → ${a}${w}`;
+}
+function reportHTML() {
+  const st = STARTERS[GAME.id](), A = act(), who = $("#who").value.trim(), nmS = nameMap(S), nmT = nameMap(st), when = new Date();
+  const chNames = { lead: "Lead", harm: "Harmony", bass: "Bass", drums: "Drums" }, h = esc;
+  let tot = 0, mine = 0;
+  const cueRows = S.cues.map(c => {
+    const o = st.cues.find(x => x.name === c.name), notes = k => Object.keys(c.ch[k].notes).length;
+    const set = []; if (o) { if (o.bpm !== c.bpm) set.push(`tempo ${o.bpm} → ${c.bpm}`); if (o.root !== c.root || o.scale !== c.scale) set.push(`key ${NN[o.root]} ${SCN[o.scale]} → ${NN[c.root]} ${SCN[c.scale]}`); if (o.bars !== c.bars) set.push(`bars ${o.bars} → ${c.bars}`);
+      const af = x => x.after === "loop" ? "loops" : x.after === "stop" ? "stops" : "goes to “" + ((x === c ? nmS : nmT)[x.after] || "?") + "”"; if (af(o) !== af(c)) set.push(`when it ends: ${af(o)} → ${af(c)}`); }
+    const chs = Object.keys(chNames).map(k => { const now = c.ch[k], was = o && o.ch[k], d = noteDiff(was ? was.notes : {}, now.notes); tot += d.n; mine += o ? d.add + d.chg : d.n;
+      const other = []; if (was) { if ((was.snd || was.kit || "chip") !== (now.snd || now.kit || "chip")) other.push(`sound: ${sndName(was.snd || was.kit || "chip")} → ${sndName(now.snd || now.kit || "chip")}`); if (was.lvl !== now.lvl) other.push(`plays at intensity ${was.lvl} → ${now.lvl}`); if (k !== "drums" && was.len !== now.len) other.push(`notes ${was.len} → ${now.len}`); if (Math.abs((was.vol || 0) - (now.vol || 0)) > .01) other.push("volume changed"); }
+      else other.push(`sound: ${sndName(now.snd || now.kit || "chip")}, intensity ${now.lvl}`);
+      return `<tr><td>${chNames[k]}</td><td>${d.n}</td><td>${o ? d.add : d.n}</td><td>${o ? d.del : "–"}</td><td>${o ? d.chg : "–"}</td><td>${h(other.join("; ") || "–")}</td></tr>`; }).join("");
+    const untouched = o && !set.length && JSON.stringify(Object.keys(chNames).map(k => [c.ch[k].notes, c.ch[k].snd, c.ch[k].kit, c.ch[k].lvl, c.ch[k].len])) === JSON.stringify(Object.keys(chNames).map(k => [o.ch[k].notes, o.ch[k].snd, o.ch[k].kit, o.ch[k].lvl, o.ch[k].len]));
+    return `<h3>${h(c.name)} <span class="tag ${o ? untouched ? "same" : "chg" : "new"}">${o ? untouched ? "unchanged from the starter" : "changed from the starter" : "new: written by the student"}</span></h3>
+      <p class="meta">${c.bars} bar${c.bars > 1 ? "s" : ""}, ${c.bpm} BPM, ${NN[c.root]} ${SCN[c.scale]}${set.length ? " · <b>Changed:</b> " + h(set.join("; ")) : ""}</p>
+      <table><tr><th>Channel</th><th>Notes now</th><th>Added</th><th>Removed</th><th>Changed</th><th>Other changes</th></tr>${chs}</table>`; }).join("");
+  const goneCues = st.cues.filter(o => !S.cues.some(c => c.name === o.name)).map(o => o.name);
+  const stRows = S.stingers.map(t => { const o = st.stingers.find(x => x.name === t.name), d = noteDiff(o ? o.notes : {}, t.notes); tot += d.n; mine += o ? d.add + d.chg : d.n;
+    const ch = []; if (o) { if (o.root !== t.root || o.scale !== t.scale) ch.push("key"); if ((o.snd || "chip") !== (t.snd || "chip")) ch.push(`sound → ${sndName(t.snd || "chip")}`); if (o.steps !== t.steps) ch.push("length"); if (o.duck !== t.duck) ch.push("ducking"); if (d.add + d.del + d.chg) ch.push(`notes: ${d.add} added, ${d.del} removed, ${d.chg} changed`); }
+    return `<tr><td>${h(t.name)}</td><td>${o ? ch.length ? "changed" : "unchanged" : "<b>new</b>"}</td><td>${d.n}</td><td>${h(ch.join("; ") || (o ? "–" : `${sndName(t.snd || "chip")}`))}</td></tr>`; }).join("");
+  const goneSt = st.stingers.filter(o => !S.stingers.some(t => t.name === o.name)).map(o => o.name);
+  const sigT = st.rules.map(r => ruleSig(r, nmT)), sigS = S.rules.map(r => ruleSig(r, nmS));
+  const ruleRows = S.rules.map((r, i) => `<li class="${sigT.includes(sigS[i]) ? "" : "newr"}">${h(ruleWords(r, nmS))}${sigT.includes(sigS[i]) ? "" : " <span class=\"tag new\">new or changed</span>"}</li>`).join("");
+  const goneRules = st.rules.filter((r, i) => !sigS.includes(sigT[i])).map(r => `<li>${h(ruleWords(r, nmT))}</li>`).join("");
+  let chart = ""; if (GAME.id === "lanes" && S.charts) { const cnt = x => Object.values(x || {}).reduce((n, v) => n + v.length, 0), now = Object.values(S.charts).reduce((n, x) => n + cnt(x), 0), was = Object.values(st.charts || {}).reduce((n, x) => n + cnt(x), 0); chart = `<p><b>Note chart:</b> ${now} notes for players to hit (the starter chart has ${was}).</p>`; }
+  const pct = tot ? Math.round(100 * mine / tot) : 0, newRules = sigS.filter(s => !sigT.includes(s)).length, evs = Object.entries(A.ev).filter(([k]) => k !== "start").sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const link = location.origin + location.pathname + "#g=" + GAME.id + "&s=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(S)))));
+  const mins = s => s < 60 ? Math.round(s) + " s" : Math.round(s / 60) + " min";
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${h(who || "Student")} · ${h(GAME.name)} · Game Scoring Lab report</title>
+<style>body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1d1d1f;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:1.5rem;margin:0}h2{font-size:1.15rem;margin:26px 0 6px;border-bottom:2px solid #c4242a;padding-bottom:3px}h3{font-size:1rem;margin:16px 0 2px}
+.meta{color:#555;margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:.92rem}th,td{border:1px solid #ccc;padding:3px 7px;text-align:left;vertical-align:top}th{background:#f2f2f2}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.kpis div{border:1px solid #ccc;border-radius:8px;padding:8px 10px}.kpis b{display:block;font-size:1.35rem}
+.tag{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;vertical-align:2px}.tag.new{background:#d9f2dc;color:#17602a}.tag.chg{background:#fdf0cf;color:#7a5200}.tag.same{background:#eee;color:#555}li.newr{font-weight:600}
+.bar{height:12px;background:#eee;border-radius:99px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:#c4242a}@media print{a{color:#000}}</style></head><body>
+<h1>Game Scoring Lab: report for grading</h1>
+<p class="meta"><b>${h(who || "(no name entered)")}</b> · ${h(GAME.name)} · ${when.toLocaleString()}</p>
+<div class="kpis"><div><b>${pct}%</b>of the notes were written or changed by the student</div><div><b>${S.cues.filter(c => !st.cues.some(o => o.name === c.name)).length}</b>new cues (of ${S.cues.length})</div><div><b>${S.stingers.filter(t => !st.stingers.some(o => o.name === t.name)).length}</b>new stingers (of ${S.stingers.length})</div><div><b>${newRules}</b>new or changed rules (of ${S.rules.length})</div><div><b>${A.games}</b>games played (${mins(A.playSec)})</div><div><b>${A.edits}</b>edits in the Score it panel</div></div>
+<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+<p class="meta">Activity is counted in this browser since ${new Date(A.first).toLocaleDateString()}. Best ${GAME.height ? "height" : "score"} in a game: ${A.best}${GAME.height ? " m" : ""}. Everything below is compared with the starter score that comes with ${h(GAME.name)}.</p>
+<p><a href="${h(link)}">Open this score in the Game Scoring Lab</a> to hear it and play the game with it.</p>
+<h2>Cues (the music that loops)</h2>${cueRows}${goneCues.length ? `<p><b>Starter cues deleted:</b> ${h(goneCues.join(", "))}</p>` : ""}
+<h2>Stingers (short sound effects)</h2>${stRows ? `<table><tr><th>Stinger</th><th>Status</th><th>Notes</th><th>Changes</th></tr>${stRows}</table>` : "<p>No stingers.</p>"}${goneSt.length ? `<p><b>Starter stingers deleted:</b> ${h(goneSt.join(", "))}</p>` : ""}
+<h2>Rules (how the music reacts to the game)</h2><ol>${ruleRows || "<li>No rules.</li>"}</ol>${goneRules ? `<p><b>Starter rules removed or changed:</b></p><ul>${goneRules}</ul>` : ""}${chart}
+<h2>What happened while playing</h2>${evs.length ? `<table><tr><th>Game event</th><th>Times</th></tr>${evs.map(([k, n]) => `<tr><td>${h((GAME.events.find(x => x[0] === k) || [, k])[1])}</td><td>${n}</td></tr>`).join("")}</table>` : "<p>The game hasn't been played yet.</p>"}
+</body></html>`;
+}
+$("#report").addEventListener("click", () => {
+  if (!$("#who").value.trim()) { $("#who").focus(); say("Type your name first, then export the report."); return; }
+  const html = reportHTML(), a = document.createElement("a"), name = `${$("#who").value.trim()} - ${GAME.name} - report.html`.replace(/[\\/:*?"<>|]+/g, "");
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  say(`Saved “${name}” to your Downloads folder. Hand it in with your assignment.`);
+});
 load(); chooseGame(GAME.id);
 window.__gsl = { M, E, audioNow, A, get S() { return S; }, GAMES, emit, startGame, endGame, chooseGame, I, press };   // used by automated tests
 })();

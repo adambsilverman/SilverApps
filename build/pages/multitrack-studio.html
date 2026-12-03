@@ -259,6 +259,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <div class="mnu"><button class="mnubtn" id="mFile" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="mFileL">File</button>
         <div class="mnul" id="mFileL" role="menu" aria-labelledby="mFile" hidden>
           <button role="menuitem" type="button" id="kit"><span>Export for an assignment…</span><kbd>MP3 + PNG + TXT</kbd></button>
+          <button role="menuitem" type="button" id="mReport"><span>Export a report for grading</span><kbd>HTML</kbd></button>
           <button role="menuitem" type="button" id="mPdf"><span>Export PDF</span><kbd>summary + screenshot</kbd></button>
           <hr>
           <button role="menuitem" type="button" id="mWav"><span>Export the mix as WAV</span><kbd>16-bit</kbd></button>
@@ -710,7 +711,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   // ---------- transport ----------
   let playGrp = null, playing = false, recording = false, T0 = 0, tick = 0, raf = 0, nodes = [], playBus = null, nextClick = 0, recInfo = null;
   function play(rec = false) {
-    if (!ac()) return; stopAll(true); if (DM.aud) audStop();
+    if (!ac()) return; if (!rec) ACT.plays++; stopAll(true); if (DM.aud) audStop();
     playBus = AC.createGain(); playBus.connect(MASTER); nodes = [];
     const cs = segT(P.pos), pre = rec && P.countIn ? cs.B : 0, now = AC.currentTime + .12;
     T0 = now + pre - P.pos;   // song time zero
@@ -753,7 +754,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     return true;
   }
   async function record() {
-    if (recording) { stopAll(); return; }
+    if (recording) { stopAll(); return; } ACT.recs++;
     const tr = P.tracks[P.sel]; if (!tr) { status("Select or add a track to record on first."); return; }
     if (!ac()) return;
     if (tr.type === "audio" && !(await micReady())) return;
@@ -1167,6 +1168,8 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   // After each interaction (and once a second, for things that finish later, like a Groove Maker render or a recording),
   // the song is compared with the last snapshot; any change becomes one undo step. Audio clips are shared, not copied.
   const HIST = { u: [], r: [], last: null, sig: "", busy: false, down: false };
+  const ACT = { t0: Date.now(), active: 0, last: 0, edits: 0, plays: 0, recs: 0, undos: 0 };   // this session's activity, for the grading report
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { const n = Date.now(); if (ACT.last && n - ACT.last < 120000) ACT.active += n - ACT.last; ACT.last = n; }, true));
   const BUFID = new WeakMap(); let bufN = 0; const bufId = b => { if (!b) return null; if (!BUFID.has(b)) BUFID.set(b, ++bufN); return "buf" + BUFID.get(b); };
   function cloneTr(t) { const o = {}; for (const k of Object.keys(t)) { const v = t[k]; o[k] = k === "buf" || k === "peaks" ? v : v && typeof v === "object" ? (typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v))) : v; } return o; }
   const histSnap = () => ({ P: { ts: P.ts, bpm: P.bpm, meter: P.meter, click: P.click, countIn: P.countIn, map: (P.map || []).map(c => Object.assign({}, c)) }, tracks: P.tracks.map(cloneTr), nextId,
@@ -1176,7 +1179,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   function histCommit() {
     if (HIST.busy || HIST.down || recording) return;
     let s, g; try { s = histSnap(); g = histSig(s); } catch (e) { return; }
-    if (g === HIST.sig) return;
+    if (g === HIST.sig) return; ACT.edits++;
     if (HIST.last) { HIST.u.push(HIST.last); if (HIST.u.length > 100) HIST.u.shift(); HIST.r = []; }
     HIST.last = s; HIST.sig = g; histBtns();
   }
@@ -1520,7 +1523,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   function syClose() { $("sy").hidden = true; SYT.tr = null; }
   const syTry = () => { if (!ac() || playing) return; const m = 60, v = vox(AC, SYT.tr, m, AC.currentTime, .9, liveOut(SYT.tr)); v.stop(AC.currentTime + .6); };
   $("syClose").onclick = syClose;
-  $("syPre").addEventListener("click", e => { const b = e.target.closest("[data-syp]"); if (!b || !SYT.tr) return; Object.assign(SYT.tr.sy, SYD, SYP[b.dataset.syp]); syDraw(); syTry(); if (playing) liveEdit(); });
+  $("syPre").addEventListener("click", e => { const b = e.target.closest("[data-syp]"); if (!b || !SYT.tr) return; SYT.tr.syPre = b.dataset.syp; Object.assign(SYT.tr.sy, SYD, SYP[b.dataset.syp]); syDraw(); syTry(); if (playing) liveEdit(); });
   $("syG").addEventListener("input", e => { if (!SYT.tr) return; const k = e.target.dataset.sk; if (!k) return; const x = SYS.flatMap(s => s[1]).find(y => y[0] === k); SYT.tr.sy[k] = +e.target.value; e.target.nextElementSibling.textContent = syFmt(x, SYT.tr.sy[k]); });
   $("syG").addEventListener("change", e => { if (!SYT.tr) return; const w = e.target.dataset.sw; if (w === "wave") SYT.tr.sy.wave = e.target.value; if (w === "osc2") SYT.tr.sy.osc2 = e.target.checked; if (e.target.dataset.sk || w) { syTry(); if (playing) liveEdit(); } });
 
@@ -1620,6 +1623,45 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       window.__lastKit = { dur: buf.duration, len: S.len, files: files.map(([n, b]) => [n, b.size]), where };
     } catch (e) { status("Export failed: " + e.message); }
     btn.disabled = false;
+  };
+
+  // ---------- report for grading: what the student made, what came from presets, and how they worked ----------
+  const NOTE12 = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], nname = m => NOTE12[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  const SYLAB = { wave: "waveform", det: "detune", osc2: "second oscillator", cut: "filter cutoff", q: "resonance", env: "filter envelope", a: "attack", d: "decay", s: "sustain", r: "release", lfoR: "vibrato speed", lfoD: "vibrato depth", vol: "volume" };
+  function trackReport(t) {
+    const made = [], pre = [];
+    if (t.type === "synth") { const n = (t.notes || []).length, ms = (t.notes || []).map(x => x.m);
+      made.push(n ? `${n} note${n === 1 ? "" : "s"}, ${nname(Math.min(...ms))}–${nname(Math.max(...ms))}` : "no notes yet");
+      if (t.mm) pre.push("notes came from the Melody Maker (written there by the student)");
+      if (t.sy) { if (t.syPre && SYP[t.syPre]) { const base = Object.assign({}, SYD, SYP[t.syPre]), ch = Object.keys(SYLAB).filter(k => JSON.stringify(base[k]) !== JSON.stringify(t.sy[k])); pre.push(`synth sound: the “${t.syPre}” preset${ch.length ? `, then adjusted (${ch.map(k => SYLAB[k]).join(", ")})` : ", unchanged"}`); }
+        else { const ch = Object.keys(SYLAB).filter(k => JSON.stringify(SYD[k]) !== JSON.stringify(t.sy[k])); pre.push(ch.length ? `synth sound designed by the student (${ch.length} setting${ch.length === 1 ? "" : "s"} changed: ${ch.map(k => SYLAB[k]).join(", ")})` : "synth sound: the default settings"); } }
+      else pre.push(`instrument: ${(INST[t.inst] || t.inst).replace("…", "")}${arpOn(t) ? ", arpeggiator on" : ""}`); }
+    else if (t.type === "drum") { const g = (t.grid || []).reduce((n, r) => n + r.filter(Boolean).length, 0), h = (t.hits || []).length; made.push(`${g} step${g === 1 ? "" : "s"} programmed${h ? `, ${h} hit${h === 1 ? "" : "s"} played in live` : ""} (${t.bars || "?"} bar${t.bars === 1 ? "" : "s"})`); pre.push(`kit: ${(DK[t.kit] || [t.kit])[0]}`); }
+    else if (t.type === "theremin") made.push(`${(t.takes || []).length} theremin take${(t.takes || []).length === 1 ? "" : "s"}`);
+    else { const d = t.buf ? mmss(t.buf.duration) : "empty"; if (t.src === "Groove Maker") pre.push(`a ready-made loop from the Groove Maker (${d})`); else made.push(t.src === "Microphone" || !t.src ? `audio recorded by the student (${d})` : `audio file “${t.src}” (${d})`); }
+    const fx = fxNames(t); return { made, pre, fx };
+  }
+  function reportHTML() {
+    const S = summary(), h = esc, rows = P.tracks.map((t, i) => { const r = trackReport(t);
+      return `<tr><td>${i + 1}. ${h(t.name)}</td><td>${h(trackKind(t))}</td><td>${h(r.made.join("; ") || "–")}</td><td>${h(r.pre.join("; ") || "–")}</td><td>${h(r.fx.join(", ") || "none")}</td><td>vol ${t.vol}, ${t.pan > 0 ? "R" + t.pan : t.pan < 0 ? "L" + -t.pan : "center"}${t.mute ? ", muted" : ""}</td></tr>`; }).join("");
+    const own = P.tracks.filter(t => !(t.type === "audio" && t.src === "Groove Maker")).length, groove = P.tracks.length - own, notes = P.tracks.reduce((n, t) => n + (t.notes || []).length, 0), steps = P.tracks.reduce((n, t) => n + (t.grid || []).reduce((m, r) => m + r.filter(Boolean).length, 0) + (t.hits || []).length, 0);
+    const mins = ms => Math.max(1, Math.round(ms / 60000)) + " min", film = VID.c ? `<p><b>Film clip:</b> ${h(VID.c.title)} (hit point: ${h(VID.c.hitLabel || "")}).</p>` : "";
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${h(S.who || "Student")} · Multitrack Studio report</title>
+<style>body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1d1d1f;max-width:1000px;margin:24px auto;padding:0 18px}h1{font-size:1.5rem;margin:0}h2{font-size:1.15rem;margin:24px 0 6px;border-bottom:2px solid #c4242a;padding-bottom:3px}
+.meta{color:#555;margin:0 0 6px}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #ccc;padding:4px 7px;text-align:left;vertical-align:top}th{background:#f2f2f2}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.kpis div{border:1px solid #ccc;border-radius:8px;padding:8px 10px}.kpis b{display:block;font-size:1.35rem}</style></head><body>
+<h1>Multitrack Studio: report for grading</h1><p class="meta"><b>${h(S.who || "(no name entered)")}</b> · ${new Date().toLocaleString()}</p>
+<p>${h(S.facts)}</p>
+<div class="kpis"><div><b>${own}</b>tracks the student made${groove ? ` (+${groove} ready-made Groove Maker loop${groove === 1 ? "" : "s"})` : ""}</div><div><b>${notes}</b>notes on synth tracks</div><div><b>${steps}</b>drum steps and hits</div><div><b>${ACT.edits}</b>edits this session</div><div><b>${ACT.recs}</b>recordings started</div><div><b>${mins(ACT.active)}</b>active in the studio this session</div></div>
+<p class="meta">“Edits” counts every change to the project (the same changes Undo can step back through). Activity covers this browser session only, since the page was opened at ${new Date(ACT.t0).toLocaleTimeString()}.</p>${film}
+<h2>Tracks</h2><table><tr><th>Track</th><th>Kind</th><th>Made by the student</th><th>Presets and built-in material</th><th>Effects</th><th>Mix</th></tr>${rows || "<tr><td colspan=6>No tracks.</td></tr>"}</table>
+<h2>The student's notes</h2><p>${h(S.notes || "(no notes written)").replace(/\n/g, "<br>")}</p>
+<p class="meta">Hand this report in with the song (File › Export for an assignment saves the MP3).</p></body></html>`;
+  }
+  $("mReport").onclick = () => {
+    if (!$("who").value.trim()) { status("Type your name in the box at the top first, then export the report."); $("who").focus(); return; }
+    const S = summary(); save(new Blob([reportHTML()], { type: "text/html" }), slug(`${S.who} - Multitrack Studio report`) + ".html");
+    status("Saved the report for grading (an HTML page) to your Downloads folder.");
   };
 
   // ---------- film clips to score: a muted video in a floating window, kept in sync with the song, with a hit point ----------
