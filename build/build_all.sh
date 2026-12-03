@@ -16,4 +16,5 @@ python3 build/harmony/assemble.py
 python3 build/build_trainers.py && python3 build/build_chordlab.py && python3 build/build_foreign_terms.py && python3 build/build_tuner.py && python3 build/build_index.py && python3 build/build_verify.py && python3 build/build_pages.py
 python3 build/externalize.py
 python3 build/build_quizlist.py
+python3 build/build_readme.py
 python3 build/cachebust.py

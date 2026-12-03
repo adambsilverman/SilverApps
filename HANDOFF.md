@@ -107,6 +107,8 @@ SilverApps for Music Training/
 
 ## Rebuilding
 
+- **README.md is generated** from `build/apps.json` by `build/build_readme.py` (run by `build_all.sh`), so it stays current as apps are added or renamed. Don't edit it by hand; change `apps.json` (names, blurbs, links) or the intro/feature text in `build_readme.py`.
+
 ```sh
 cd "SilverApps for Music Training"
 sh build/build_all.sh          # needs python3 only

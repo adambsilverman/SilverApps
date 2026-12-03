@@ -580,7 +580,7 @@
         {
           "name": "Game Scoring Lab",
           "topic": "Adaptive music for games",
-          "blurb": "Score five vegetable-themed retro games in 8-bit sound: write loops and layers, add stingers, connect game events to musical changes, and chart your own rhythm game.",
+          "blurb": "Score five vegetable-themed retro games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading.",
           "open": "game-scoring-lab.html",
           "note": "Creative tool"
         }
@@ -618,7 +618,7 @@
         {
           "name": "Music Distribution and Rights",
           "topic": "Music business",
-          "blurb": "Streaming, shops and sheet music; lead sheets to full scores; arrangements, covers, licenses and royalties.",
+          "blurb": "The two copyrights, royalties, releasing and promoting music independently, what record labels do, covers, samples, and what happens when music is used without permission.",
           "lesson": "music-distribution-and-rights-lesson.html",
           "drills": "music-distribution-and-rights.html",
           "class": true
@@ -647,7 +647,7 @@
         {
           "name": "Multitrack Studio",
           "topic": "Recording and layering",
-          "blurb": "Layer synth melodies and your own recordings over a backing track, mix them and export audio.",
+          "blurb": "Record, program and mix songs: synth and drum tracks, your own recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading.",
           "open": "multitrack-studio.html",
           "note": "Creative tool"
         },
