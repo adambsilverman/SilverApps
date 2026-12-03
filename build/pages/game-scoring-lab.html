@@ -653,15 +653,17 @@ const climber = {
   icon: ["..L.L...", "...L....", ".GgGGG..", "GgDGDGG.", "GGGGGGG.", "GGGDGGG.", ".GGGGG..", "LLLLLLLL"],
   events: [["start", "Game starts"], ["bounce", "Lands on a leaf"], ["spring", "Springs off a mushroom"], ["crumble", "A dry leaf crumbles"], ["boost", "Catches a dandelion puff"], ["stomp", "Stomps a beetle"], ["bump", "Knocked off by a beetle"], ["m100", "Every 100 meters climbed"], ["sky", "Reaches the clouds (500 m)"], ["space", "Reaches the stars (1500 m)"], ["falling", "Starts to fall off the bottom"], ["over", "Game over"]],
   init() { this.s = { x: 76, y: 90, vy: -3.2, vx: 0, cam: 0, top: 90, best: 0, plats: [], bugs: [], puffs: [], fr: 0, boost: 0, knocked: false, over: false, t: 0, m100: 0, sky: false, space: false, fx: [], falling: false };
-    const s = this.s; s.plats.push({ x: 68, y: 100, w: 22, k: "leaf" }); let y = 100; while (y > -40) { y -= 16 + Math.random() * 8; this.add(y); } s.genY = y; },
+    const s = this.s; s.plats.push({ x: 68, y: 100, w: 22, k: "leaf" }); let y = 100; while (y > -40) { y -= this.gap(y); this.add(y); } s.genY = y; },
+  // easier at the start: close, wide leaves, nothing tricky until 60 m, and the ground still catches Pip below 40 m; it gets harder as Pip climbs
+  gap(y) { const h = Math.max(0, (90 - y) / 5); return Math.min(30, 12 + Math.random() * 6 + Math.min(6, h / 25) + h / 150); },
   height() { return Math.max(0, Math.round((90 - this.s.top) / 5)); },
-  add(y) { const s = this.s, h = Math.max(0, (90 - y) / 5), r = Math.random(), w = 20;
-    const k = h > 60 && r < Math.min(.28, .08 + h / 4000) ? "dry" : h > 30 && r < Math.min(.55, .28 + h / 3000) ? "cuke" : "leaf";
+  add(y) { const s = this.s, h = Math.max(0, (90 - y) / 5), r = Math.random(), w = Math.round(Math.max(20, 30 - h / 15));
+    const k = h > 120 && r < Math.min(.28, .06 + h / 4000) ? "dry" : h > 60 && r < Math.min(.55, .2 + h / 3000) ? "cuke" : "leaf";
     const p = { x: 4 + Math.random() * (152 - w), y, w, k, dx: k === "cuke" ? (Math.random() < .5 ? -1 : 1) * (.35 + Math.min(.6, h / 2500)) : 0 };
     if (k !== "dry" && Math.random() < .07) p.mush = true;
     s.plats.push(p);
     if (k === "dry") { s.plats.push({ x: 4 + Math.random() * 132, y: y - 6 - Math.random() * 6, w, k: "leaf" }); }   // a dry leaf never blocks the way up
-    if (h > 80 && Math.random() < Math.min(.12, .03 + h / 8000)) s.bugs.push({ x: Math.random() * 150, y: y - 14, dx: Math.random() < .5 ? -.4 : .4, alive: true });
+    if (h > 150 && Math.random() < Math.min(.12, .03 + h / 8000)) s.bugs.push({ x: Math.random() * 150, y: y - 14, dx: Math.random() < .5 ? -.4 : .4, alive: true });
     if (h > 20 && Math.random() < .025) s.puffs.push({ x: Math.min(150, p.x + 6), y: y - 9 }); },
   step(I, emit) {
     const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0);
@@ -670,6 +672,7 @@ const climber = {
     if (s.boost) { s.boost--; s.vy = -4.2; if (!s.boost) s.vy = -2; } else s.vy = Math.min(4, s.vy + .12);
     const feet0 = s.y + 8; s.y += s.vy; const feet = s.y + 8;
     s.plats.forEach(p => { if (p.dx) { p.x += p.dx; if (p.x < 2 || p.x + p.w > 158) p.dx *= -1; } if (p.fall) p.y += 2.5; });
+    if (s.vy > 0 && !s.knocked && this.height() < 40 && feet0 <= 110 && feet >= 110) { s.y = 102; s.vy = -3.2; emit("bounce"); }
     if (s.vy > 0 && !s.knocked && !s.boost) for (const p of s.plats) {
       if (p.fall || feet0 > p.y || feet < p.y || s.x + 6 < p.x || s.x > p.x + p.w) continue;
       if (p.k === "dry") { p.fall = true; emit("crumble"); continue; }
@@ -688,11 +691,12 @@ const climber = {
       if (Math.floor(m / 100) > s.m100) { s.m100 = Math.floor(m / 100); emit("m100"); }
       if (!s.sky && m >= 500) { s.sky = true; emit("sky"); }
       if (!s.space && m >= 1500) { s.space = true; emit("space"); } }
-    while (s.genY > s.cam - 30) { s.genY -= Math.min(30, 16 + Math.random() * 8 + this.height() / 120); this.add(s.genY); }
+    while (s.genY > s.cam - 30) { s.genY -= this.gap(s.genY); this.add(s.genY); }
     const low = s.cam + 140; s.plats = s.plats.filter(p => p.y < low); s.bugs = s.bugs.filter(b => b.y < low); s.puffs = s.puffs.filter(f => f.y < low);
-    if (!s.falling && s.vy > 0 && s.y - s.cam > 100 && !s.plats.some(p => !p.fall && p.y > s.y && p.y - s.cam < 122)) { s.falling = true; emit("falling"); }
+    if (!s.falling && this.height() >= 40 && s.vy > 0 && s.y - s.cam > 100 && !s.plats.some(p => !p.fall && p.y > s.y && p.y - s.cam < 122)) { s.falling = true; emit("falling"); }
     if (s.falling && s.vy < 0) s.falling = false;
-    if (s.y - s.cam > 124) { s.over = true; emit("over"); }
+    if (this.height() < 40 && s.y - s.cam > 96) s.cam = Math.min(0, s.y - 96);   // below 40 m the view follows Pip down to the ground, which bounces Pip back up
+    if (this.height() >= 40 && s.y - s.cam > 124) { s.over = true; emit("over"); }
   },
   draw(ctx) {
     const s = this.s, m = this.height(), k = Math.min(1, m / 1500), cam = s.cam;
