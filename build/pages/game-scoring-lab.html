@@ -88,7 +88,7 @@
     <section class="gsl-box" aria-labelledby="pH">
       <h2 id="pH">2 · Play</h2>
       <div class="gsl-stage" id="stage">
-      <div class="gsl-screen" id="screen" tabindex="0" role="application" aria-roledescription="game" aria-describedby="keys"><canvas id="cv" width="160" height="120" aria-hidden="true"></canvas></div>
+      <div class="gsl-screen" id="screen" tabindex="0" role="application" aria-roledescription="game" aria-describedby="keys"><canvas id="cv" width="640" height="480" aria-hidden="true"></canvas></div>
       <p class="gsl-help" id="keys"></p>
       <div class="gsl-row"><button type="button" id="go">▶ Start game</button><button type="button" id="hear">♪ Music only</button>
         <button type="button" id="fs" aria-pressed="false">⛶ Full screen</button>
@@ -396,10 +396,27 @@ const FONT = {};
 ("A010101111101101B110101110101110C011100100100011D110101101101110E111100110100111F111100110100100G011100101101011H101101111101101I111010010010111J001001001101010K101101110101101L100100100100111M101111111101101N110101101101101O010101101101010P110101110100100Q010101101110011R110101110101101S011100010001110T111010010010010U101101101101111V101101101101010W101101111111101X101101010101101Y101101010010010Z111001010100111"
  + "0111101101101111101011001001011121100010101001113110001010001110410110111100100151111001100011106011100111101111711100101001001081111011111011119111101111001110:000010000010000!010010010000010-000000111000000.000000000000010 000000000000000x000101010101000/001001010100100")
   .match(/.{16}/g).forEach(g => { FONT[g[0]] = g.slice(1); });
-function txt(x, ctx, s, X, Y, col) { ctx.fillStyle = col; let cx = X; for (const ch of String(s).toUpperCase()) { const g = FONT[ch] || FONT[" "]; for (let i = 0; i < 15; i++) if (g[i] === "1") ctx.fillRect(cx + i % 3, Y + (i / 3 | 0), 1, 1); cx += 4; } }
+function txt(x, ctx, s, X, Y, col) { ctx.save(); ctx.fillStyle = col; ctx.font = "800 6px ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"; ctx.textBaseline = "top"; const str = String(s).toUpperCase(); let cx = X; for (const ch of str) { ctx.fillText(ch, cx - .2, Y - .6); cx += 4; } ctx.restore(); }
 const text = (ctx, s, X, Y, col) => txt(0, ctx, s, X, Y, col || "#fff");
 const textC = (ctx, s, Y, col) => text(ctx, s, Math.round(80 - String(s).length * 2), Y, col);
-function spr(ctx, rows, X, Y, pal, flip) { rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const c = r[flip ? r.length - 1 - x : x]; if (c !== ".") { ctx.fillStyle = pal[c]; ctx.fillRect(Math.round(X) + x, Math.round(Y) + y, 1, 1); } } }); }
+const SPRC = new Map();
+function scale2x(g, w, h) {   // g: array of color strings ("" = clear), w x h -> 2w x 2h (EPX / Scale2x: smooths diagonals without blurring)
+  const o = new Array(w * h * 4), at = (x, y) => g[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const E = at(x, y), B = y ? at(x, y - 1) : "", D = x ? at(x - 1, y) : "", F = x < w - 1 ? at(x + 1, y) : "", H = y < h - 1 ? at(x, y + 1) : "", W = 2 * w;
+    let e0 = E, e1 = E, e2 = E, e3 = E; if (B !== H && D !== F) { if (D === B) e0 = D; if (B === F) e1 = F; if (D === H) e2 = D; if (H === F) e3 = F; }
+    o[2 * y * W + 2 * x] = e0; o[2 * y * W + 2 * x + 1] = e1; o[(2 * y + 1) * W + 2 * x] = e2; o[(2 * y + 1) * W + 2 * x + 1] = e3; }
+  return o;
+}
+function sprImg(rows, pal, flip) {
+  const key = rows.join("/") + (flip ? "|f" : "") + (pal === PAL ? "" : JSON.stringify(pal)); let c = SPRC.get(key); if (c) return c;
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length; let g = [];
+  rows.forEach(r => { for (let x = 0; x < w; x++) { const ch = r[flip ? r.length - 1 - x : x]; g.push(ch && ch !== "." ? pal[ch] : ""); } });
+  g = scale2x(g, w, h); g = scale2x(g, w * 2, h * 2);
+  c = document.createElement("canvas"); c.width = w * 4; c.height = h * 4; const x = c.getContext("2d");
+  g.forEach((col, i) => { if (col) { x.fillStyle = col; x.fillRect(i % (w * 4), Math.floor(i / (w * 4)), 1, 1); } });
+  SPRC.set(key, c); return c;
+}
+function spr(ctx, rows, X, Y, pal, flip) { const c = sprImg(rows, pal, flip); ctx.drawImage(c, Math.round(X * 4) / 4, Math.round(Y * 4) / 4, c.width / 4, c.height / 4); }
 const rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -753,7 +770,7 @@ function frame(ts) {
     GAME.step(inp, emit); if (GAME.s.over) { GAME.draw(ctx()); endGame(); return; } }
   const c = ctx(); GAME.draw(c); if (GAME.s.over) {} showStat();
 }
-const ctx = () => { const c = $("#cv").getContext("2d"); c.imageSmoothingEnabled = false; return c; };
+const ctx = () => { const c = $("#cv").getContext("2d"); c.setTransform(4, 0, 0, 4, 0, 0); c.imageSmoothingEnabled = false; return c; };   // 4x canvas: games draw in 160 x 120 units, sharper than 1 unit = 1 pixel
 function startGame() {
   audio(); if (!soundsReady()) { $("#go").disabled = true; loadSounds().then(() => { $("#go").disabled = false; startGame(); statLoop(); }); return; }
   stopMusic(); GAME.init(); RUN = true; act().games++; actSave(); last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
