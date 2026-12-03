@@ -435,7 +435,7 @@ window.figSplit = function (part) {
       q: [["major seventh", "△7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 11, "major 7th"]]], ["dominant seventh", "7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["minor seventh", "m7", [[2, 3, "minor 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["half-diminished seventh", "ø7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 10, "minor 7th"]]], ["fully diminished seventh", "°7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 9, "diminished 7th"]]]] } };
   const ROOTS_NAT = [0, 1, 2, 3, 4, 5, 6].map(l => ({ l, a: 0 })), ROOTS_RAND = ROOTS_NAT.concat([{ l: 2, a: -1 }, { l: 6, a: -1 }, { l: 5, a: -1 }]);
   const SPS = {};
-  function spState(kind, root) { const K = SPK[kind]; return SPS[kind] = { kind, root: root || { l: 3, a: 0 }, ans: K.q.map(() => []), ci: 0, ti: 0, stage: "letter", sets: (SPS[kind] || {}).sets || 0, msg: "", wrong: 0 }; }
+  function spState(kind, root) { const K = SPK[kind]; return SPS[kind] = { kind, root: root || { l: 3, a: 0 }, ans: K.q.map(() => []), ci: 0, ti: 0, stage: "pick", sets: (SPS[kind] || {}).sets || 0, msg: "", wrong: 0 }; }
   function spHTML(kind) { const K = SPK[kind], S = SPS[kind] || spState(kind);
     return `<div class="toy spell" id="${K.id}" data-spell="${kind}"><h3>Try it: ${K.plate[0].toLowerCase().replace("speller", "spelling")}</h3>
       <div class="toy-row"><label>Root <select data-spr aria-label="Root note">${ROOTS_NAT.map(r => `<option value="${r.l},0"${r.l === S.root.l && !S.root.a ? " selected" : ""}>${nm(r.l, 0)}</option>`).join("")}${S.root.a ? `<option value="${S.root.l},${S.root.a}" selected>${nm(S.root.l, S.root.a)}</option>` : ""}</select></label>
@@ -443,36 +443,63 @@ window.figSplit = function (part) {
       <div class="staff sp-staff" aria-hidden="true"></div>
       <div class="sp-ask" aria-live="polite"></div>
       <div class="sp-btns" role="group" aria-label="Answer choices"></div>
+      <div class="sp-kbbox"><div class="toy-row small">Count half steps on the keyboard: click a key to hear it and see how far it is above the root (the red dot is the plain letter). <label><input type="checkbox" data-spnum> Number the keys</label></div>
+        <div class="sp-kb"></div><p class="sp-kbsay small" aria-live="polite"></p></div>
       <div class="ltable-wrap" tabindex="0" role="region" aria-label="Chords so far"><table class="ltable sp-tbl"><thead><tr><th scope="col">Chord</th>${K.parts.map(p => `<th scope="col">${p}</th>`).join("")}<th scope="col"></th></tr></thead><tbody></tbody></table></div></div>`; }
+  // a two-octave keyboard (C4–B5) for counting half steps up from the root
+  const midiOf = n => (n.o + 1) * 12 + SPC[n.l] + n.a, KBNAME = ["C", "C♯/D♭", "D", "D♯/E♭", "E", "F", "F♯/G♭", "G", "G♯/A♭", "A", "A♯/B♭", "B"];
+  function spKb(el, S, K, showNum) { const R = Object.assign({ o: 4 }, S.root), r0 = midiOf(R), WK = 30, BK = 19, H1 = 92, H2 = 58, lo = 60, hi = 83;
+    const done = [], ci = Math.min(S.ci, K.q.length - 1);
+    if (S.ci < K.q.length) K.q[ci][2].forEach((t, ti) => { if (ti < S.ti) done.push(midiOf(tone(R, t[0], t[1]))); });
+    const cur = S.ci < K.q.length ? (() => { const t = K.q[ci][2][S.ti], L = (R.l + t[0]) % 7; return (4 + Math.floor((R.l + t[0]) / 7) + 1) * 12 + SPC[L]; })() : null;
+    const isB = m => [1, 3, 6, 8, 10].includes(m % 12); let whites = [], blacks = [], wx = 0;
+    for (let m = lo; m <= hi; m++) { if (!isB(m)) { whites.push({ m, x: wx }); wx += WK; } else blacks.push({ m, x: wx - BK / 2 }); }
+    const fill = (m, black) => m === r0 ? "#2f7fd8" : done.includes(m) ? "#2e9d4f" : m === S.kbSel ? "#f2b632" : black ? "#1d1d1f" : "#fff";
+    const lab = (m, x, w, y, black) => { const n = m - r0, on = m === r0 || done.includes(m) || m === S.kbSel;
+      let t = ""; if (m === r0) t += `<text x="${x + w / 2}" y="${y + 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">root</text>`;
+      if ((showNum || m === S.kbSel) && n >= 0 && n <= 14) t += `<text x="${x + w / 2}" y="${black ? y : y - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="${black || on ? "#fff" : "#222"}">${n}</text>`;
+      if (m === cur) t += `<circle cx="${x + w / 2}" cy="${y - (black ? 30 : 34)}" r="5" fill="#C2381F"/>`; return t; };
+    let g = whites.map(k => `<g data-kbm="${k.m}" role="button" tabindex="0" aria-label="${KBNAME[k.m % 12]}${Math.floor(k.m / 12) - 1}"><rect x="${k.x}" y="0" width="${WK}" height="${H1}" fill="${fill(k.m)}" stroke="#333"/>${lab(k.m, k.x, WK, H1 - 10, false)}</g>`).join("");
+    g += blacks.map(k => `<g data-kbm="${k.m}" role="button" tabindex="0" aria-label="${KBNAME[k.m % 12]}${Math.floor(k.m / 12) - 1}"><rect x="${k.x}" y="0" width="${BK}" height="${H2}" fill="${fill(k.m, true)}" stroke="#111"/>${lab(k.m, k.x, BK, H2 - 8, true)}</g>`).join("");
+    el.innerHTML = `<svg viewBox="-1 -1 ${wx + 2} ${H1 + 2}" style="width:100%;max-width:470px;display:block;cursor:pointer" role="group" aria-label="Keyboard, C4 to B5">${g}</svg>`; }
   function spDraw(root, H, tools) { const el = root.querySelector(".spell"); if (!el) return; const kind = el.dataset.spell, K = SPK[kind], S = SPS[kind], R = S.root;
     const done = (ci, ti) => ci < S.ci || (ci === S.ci && ti < S.ti);
     const notesOf = ci => [Object.assign({ o: 4 }, R)].concat(K.q[ci][2].map((t, ti) => done(ci, ti) ? tone(R, t[0], t[1]) : null)).filter(Boolean);
     const sym = ci => nm(R.l, R.a) + K.q[ci][1];
     try { H.drawStaff(el.querySelector(".sp-staff"), { type: "score", clefs: ["treble"], time: null, vf: "C", sig: {}, bpm: 50, final: false, rowW: 680, bars: K.q.map((q, ci) => ({ t: [[{ k: notesOf(ci).map(n => nm(n.l, n.a) + n.o), d: "w", sym: sym(ci) }]] })) }); } catch (e) {}
     el.querySelector(".sp-tbl tbody").innerHTML = K.q.map((q, ci) => `<tr${ci === S.ci && S.ci < K.q.length ? ' class="sp-now"' : ""}><th scope="row"><b class="sp-sym">${sym(ci)}</b> <span class="sp-q">${q[0]}</span></th><td>${nm(R.l, R.a)}</td>${q[2].map((t, ti) => `<td>${done(ci, ti) ? nm(tone(R, t[0], t[1]).l, tone(R, t[0], t[1]).a) : ci === S.ci && ti === S.ti ? "?" : ""}</td>`).join("")}<td>${ci < S.ci ? `<button class="play sm" type="button" data-sppc="${ci}" aria-label="Play ${sym(ci)}">▶</button>` : ""}</td></tr>`).join("");
+    spKb(el.querySelector(".sp-kb"), S, K, !!(el.querySelector("[data-spnum]") || {}).checked);
     const ask = el.querySelector(".sp-ask"), btns = el.querySelector(".sp-btns");
     if (S.ci >= K.q.length) { ask.innerHTML = `<p class="sp-done"><b>All ${K.q.length} chords on ${nm(R.l, R.a)} are spelled.</b> Compare them: only the ${kind === "tri" ? "3rd and 5th" : "3rd, 5th and 7th"} change, never the root. Play them, then pick another root or press <b>New random root</b> (it can also be E♭, B♭ or A♭).</p>${S.msg}`; btns.innerHTML = ""; el.querySelector("[data-sprand]").style.display = ""; return; }
     const q = K.q[S.ci], t = q[2][S.ti], partName = t[2].split(" ")[1], letter = (R.l + t[0]) % 7, natSemis = ((SPC[letter] - SPC[R.l] - R.a) % 12 + 12) % 12;
     const head = `<p class="sp-step"><b>${sym(S.ci)}</b>, ${q[0]}: the <b>${partName === "4th" ? "4th" : partName}</b> above ${nm(R.l, R.a)} is a <b>${t[2]}</b> (${t[1]} half steps).</p>`;
-    if (S.stage === "letter") {
-      ask.innerHTML = head + `<p><b>Step 1, the letter.</b> Count up letter names from ${SPL[R.l]}, counting ${SPL[R.l]} as 1, to the ${ORD[t[0]]} letter. Which letter is it?</p>${S.msg}`;
-      btns.innerHTML = SPL.split("").map((L, i) => `<button class="play" type="button" data-spl="${i}">${L}</button>`).join("");
-    } else {
-      ask.innerHTML = head + `<p><b>Step 2, the accidental.</b> ${SPL[R.l]}${SACC[R.a]} up to ${SPL[letter]} (no accidental) is <b>${natSemis} half step${natSemis === 1 ? "" : "s"}</b>. You need <b>${t[1]}</b>. Which ${SPL[letter]}?</p>${S.msg}`;
-      btns.innerHTML = [-2, -1, 0, 1, 2].map(a => `<button class="play" type="button" data-spa="${a}">${SPL[letter]}${SACCB[a]}</button>`).join("");
-    } }
+    const want = tone(R, t[0], t[1]), opts = [];
+    const add = (l, a) => { if (a < -2 || a > 2 || opts.some(o => o.l === l && o.a === a)) return; opts.push({ l, a }); };
+    [-1, 0, 1, want.a].forEach(a => add(letter, a));
+    [(letter + 6) % 7, (letter + 1) % 7].forEach(l => { const a = ((SPC[letter] + want.a - SPC[l] + 18) % 12) - 6; if (Math.abs(a) <= 1) add(l, a); });   // the same key, spelled with a neighboring letter
+    const pcOf = o => SPC[o.l] + o.a + (o.l < R.l ? 12 : 0); opts.sort((x, y) => pcOf(x) - pcOf(y));
+    const lets = SPL.repeat(2).slice(R.l, R.l + t[0] + 1).split("").join("–");
+    ask.innerHTML = `<p class="sp-step"><b>${sym(S.ci)}</b> (${q[0]}): the <b>${t[2]}</b> above ${nm(R.l, R.a)}, <b>${t[1]} half steps</b> up. Its letter is ${SPL[letter]} (${lets}); which ${SPL[letter]}, or is it another note?</p>${S.msg}`;
+    btns.innerHTML = opts.map(o => `<button class="play" type="button" data-spn="${o.l},${o.a}">${SPL[o.l]}${SACC[o.a]}</button>`).join("");
+    }
   function spWire(root, H, tools) { const el = root.querySelector(".spell"); if (!el) return; const kind = el.dataset.spell, K = SPK[kind]; if (!SPS[kind]) spState(kind);
     const redraw = () => spDraw(root, H, tools), S = () => SPS[kind];
     const chordMidi = ci => { const R = S().root; return [Object.assign({ o: 4 }, R)].concat(K.q[ci][2].map(t => tone(R, t[0], t[1]))).map(n => H.midi(H.parse(nm(n.l, n.a) + n.o))); };
+    const kbHit = k => { const s = S(), m = +k.dataset.kbm, R = Object.assign({ o: 4 }, s.root), n = m - midiOf(R); s.kbSel = m;
+      tools.play({ chords: [[m]], gap: .5, dur: .5 });
+      el.querySelector(".sp-kbsay").innerHTML = n === 0 ? `That's the root, ${nm(R.l, R.a)}.` : n > 0 ? `${KBNAME[m % 12]} is <b>${n} half step${n === 1 ? "" : "s"}</b> above ${nm(R.l, R.a)}.` : `That key is below the root; count up from ${nm(R.l, R.a)}.`;
+      spKb(el.querySelector(".sp-kb"), s, K, !!el.querySelector("[data-spnum]").checked); };
+    el.querySelector(".sp-kb").addEventListener("click", e => { const k = e.target.closest("[data-kbm]"); if (k) kbHit(k); });
+    el.querySelector(".sp-kb").addEventListener("keydown", e => { const k = e.target.closest("[data-kbm]"); if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); kbHit(k); } });
+    el.querySelector("[data-spnum]").addEventListener("change", () => spKb(el.querySelector(".sp-kb"), S(), K, el.querySelector("[data-spnum]").checked));
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const s = S();
-      if (b.dataset.spl != null) { const q = K.q[s.ci], t = q[2][s.ti], want = (s.root.l + t[0]) % 7, got = +b.dataset.spl;
-        if (got === want) { s.stage = "acc"; s.msg = `<p class="sp-ok">Yes: ${SPL.slice(s.root.l).concat(SPL).slice(0, t[0] + 1).split("").join("–")}.</p>`; }
-        else s.msg = `<p class="sp-no">Not ${SPL[got]}. Count again: ${SPL[s.root.l]} is 1, then each letter after it (they wrap from G back to A).</p>`;
-        redraw(); return; }
-      if (b.dataset.spa != null) { const q = K.q[s.ci], t = q[2][s.ti], n = tone(s.root, t[0], t[1]), got = +b.dataset.spa;
-        if (got === n.a) { s.msg = `<p class="sp-ok">Right: <b>${nm(n.l, n.a)}</b> is a ${t[2]} above ${nm(s.root.l, s.root.a)}.</p>`; s.stage = "letter"; s.ti++;
-          if (s.ti >= q[2].length) { s.ti = 0; s.ci++; s.msg = `<p class="sp-ok"><b>${nm(s.root.l, s.root.a)}${q[1]}</b> = ${[s.root].concat(q[2].map(x => tone(s.root, x[0], x[1]))).map(x => nm(x.l, x.a)).join("–")}.</p>`; tools.play({ chords: [chordMidi(s.ci - 1)], gap: 1, dur: .9 }); if (s.ci >= K.q.length) s.sets++; } }
-        else { const sem = ((SPC[n.l] + got - SPC[s.root.l] - s.root.a) % 12 + 12) % 12; s.msg = `<p class="sp-no">${SPL[n.l]}${SACCB[got]} is ${sem} half steps above ${nm(s.root.l, s.root.a)}, not ${t[1]}. ${sem < t[1] ? "Raise it." : "Lower it."}</p>`; }
+      if (b.dataset.spn != null) { const q = K.q[s.ci], t = q[2][s.ti], n = tone(s.root, t[0], t[1]), [gl, ga] = b.dataset.spn.split(",").map(Number);
+        const sem = ((SPC[gl] + ga - SPC[s.root.l] - s.root.a) % 12 + 12) % 12;
+        if (gl === n.l && ga === n.a) { s.msg = ""; s.ti++; s.kbSel = null;
+          if (s.ti >= q[2].length) { s.ti = 0; s.ci++; s.msg = `<p class="sp-ok"><b>${nm(s.root.l, s.root.a)}${q[1]}</b> = ${[s.root].concat(q[2].map(x => tone(s.root, x[0], x[1]))).map(x => nm(x.l, x.a)).join("–")}.</p>`; tools.play({ chords: [chordMidi(s.ci - 1)], gap: 1, dur: .9 }); if (s.ci >= K.q.length) s.sets++; }
+          else s.msg = `<p class="sp-ok">Yes, ${nm(n.l, n.a)}.</p>`; }
+        else if (gl !== n.l) s.msg = `<p class="sp-no">${nm(gl, ga)} ${sem === t[1] ? "is the right key, but" : "is " + sem + " half steps up, and"} a ${t[2].split(" ")[1]} above ${SPL[s.root.l]} has to use the letter ${SPL[n.l]}.</p>`;
+        else s.msg = `<p class="sp-no">${nm(gl, ga)} is ${sem} half steps above ${nm(s.root.l, s.root.a)}, not ${t[1]}. ${sem < t[1] ? "Raise it." : "Lower it."}</p>`;
         redraw(); return; }
       if (b.dataset.sppc != null) { tools.play({ chords: [chordMidi(+b.dataset.sppc)], gap: 1, dur: 1.2 }); return; }
       if (b.hasAttribute("data-spplay")) { const n = Math.max(1, S().ci); tools.play({ chords: K.q.slice(0, n).map((_, ci) => chordMidi(ci)), gap: 1.1, dur: .9 }); return; }
@@ -518,12 +545,12 @@ window.figSplit = function (part) {
       else if (b.hasAttribute("data-idplay")) tools.play({ chords: [[c.bass].concat(c.upper).map(s => H.midi(H.parse(s)))], gap: 1, dur: 1.4 });
       else if (b.hasAttribute("data-idnew")) { idNew(); redraw(); } });
     redraw(); }
-  const TRIAD_SPELL = { title: "Spelling triads, step by step", kick: "Four triads (and sus4) on one root", render: (H, k, U) => `<p>To spell any triad, start on the root and build up in two steps for each note: first the <b>letter</b> (a 3rd is three letter names up, counting the root as 1; a 5th is five), then the <b>accidental</b> that gives the right number of half steps. Spell all four triads (and the sus4) on F, side by side, and watch which notes change.</p>
+  const TRIAD_SPELL = { title: "Spelling triads, step by step", kick: "Four triads (and sus4) on one root", render: (H, k, U) => `<p>To spell a triad, take every other letter from the root (F–A–C), then pick the accidental that gives each note the right number of half steps. Spell the four triads (and the sus4) on F, side by side, and watch which notes change.</p>
       ${spHTML("tri")}
       <p class="lnote">A 3rd always uses the letter two above the root, and a 5th the letter four above, whatever the accidentals: F–A–C, F–A♭–C, F–A♭–C♭, F–A–C♯. That is why C♭ (not B) is the 5th of F diminished.</p>`
       + H.check("F diminished is spelled…", "F–A♭–C♭", ["F–G♯–B", "F–A♭–B", "F–A–C♭"], "Letters F–A–C (every other letter), then a minor 3rd (A♭) and a diminished 5th (C♭)."),
     after: (root, H, k, tools) => spWire(root, H, tools) };
-  const SEVENTH_SPELL = { title: "Spelling seventh chords, step by step", kick: "Five seventh chords on one root", render: (H, k, U) => `<p>Spelling a seventh chord is spelling a triad plus one more note: the <b>7th</b>, seven letter names up from the root (or one letter below it). Find the letter first, then the accidental that gives the right number of half steps. Spell all five common seventh chords on F, side by side.</p>
+  const SEVENTH_SPELL = { title: "Spelling seventh chords, step by step", kick: "Five seventh chords on one root", render: (H, k, U) => `<p>A seventh chord is a triad plus a <b>7th</b>: every other letter from the root (F–A–C–E), each with the accidental that gives the right number of half steps. Spell the five common seventh chords on F, side by side.</p>
       ${spHTML("sev")}
       <p class="lnote">The 7th always uses the letter just below the root's letter: on F it's some kind of E (E, E♭ or E𝄫). A major 7th is a half step below the root; a minor 7th is a whole step below it.</p>`
       + H.check("F half-diminished seventh (Fø7) is spelled…", "F–A♭–C♭–E♭", ["F–A♭–C–E♭", "F–A♭–B–E♭", "F–A♭–C♭–E𝄫"], "A diminished triad (F–A♭–C♭) plus a minor 7th (E♭)."),
@@ -587,4 +614,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("triads");
+figSplit("figures");
