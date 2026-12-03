@@ -421,6 +421,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
         <button class="tbtn sm" id="mmClr" type="button">Clear</button>
         <button class="tbtn sm" id="mmClose" type="button" style="margin-left:auto">Close ✕</button>
       </div>
+      <p class="note">Pick a note length, then click a square: the note starts there and fills as many squares as it lasts. Drag a note to move it (sideways in time, up or down in pitch), or drag a length from the row above onto the grid. Click a note to select it: arrow keys move it, Delete removes it. Thick lines are bar lines, shaded columns are beats, and the counts on top show where each beat and division falls. A note outlined in red crosses a bar line: shorten it or tie it in your written score. <b>Put the melody on a track</b> copies it into the song as a synth track you can record over, mix and export.</p>
       <div class="mmdur" role="radiogroup" aria-label="Note length: choose one, then click the grid (or drag the length onto the grid)" id="mmDur"></div>
       <div class="mmwrap"><div class="mmgrid" id="mmGrid"></div></div>
       <p class="mmfill" id="mmFill" aria-live="polite"></p>
@@ -430,7 +431,6 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
         <label for="mmRep"><span class="lbl">times</span><input type="number" id="mmRep" min="1" max="16" value="1" style="width:4em"></label>
         <button class="tbtn sm" id="mmBeat" type="button">+ Beat track</button>
       </div>
-      <p class="note">Pick a note length, then click a square: the note starts there and fills as many squares as it lasts. Drag a note to move it (sideways in time, up or down in pitch), or drag a length from the row above onto the grid. Click a note to select it: arrow keys move it, Delete removes it. Thick lines are bar lines, shaded columns are beats, and the counts on top show where each beat and division falls. A note outlined in red crosses a bar line: shorten it or tie it in your written score. <b>Put the melody on a track</b> copies it into the song as a synth track you can record over, mix and export.</p>
       <p class="sr" id="mmSay" aria-live="polite"></p>
     </section>
     <section class="dmwrap" id="dm" aria-labelledby="dmH" hidden>

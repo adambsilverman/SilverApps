@@ -126,8 +126,9 @@ window.FAM = (() => {
     return `<svg class="tmwave" viewBox="0 0 300 80" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="0" y1="40" x2="300" y2="40" stroke="currentColor" stroke-opacity=".3"/></svg>`;
   }
   const buildToy = () => `<div class="toy hw" id="tmBuild" style="--hwc:#14B8A6;--hwt:#111;--hwf:'hw-zen-dots'"><div class="hwplate"><span class="hwname">Tone Builder</span><span class="hwmodel">TB-9</span></div><div class="toy-row"><label>Start from <select id="tmPre"><option value="">choose…</option>${Object.keys(SPEC).map(k => `<option>${k}</option>`).join("")}</select></label>${btn("Play (2.5 s)", { tm: "build" })}<button class="play" data-tmshare="1">Copy link to this timbre</button><span class="lnote" id="tmShareMsg" aria-live="polite"></span></div>
+    <p class="lnote">Move sliders while it plays to hear the color change. The pitch never changes: only the levels of partials.</p>
     <div class="sygrid">${TS.amps.map((a, i) => `<label class="syk">Partial ${i + 1}<input type="range" min="0" max="1" step=".01" value="${a}" data-tp="${i}"><output data-tpo="${i}">${a.toFixed(2)}</output></label>`).join("")}</div>
-    ${specSVG(TS.amps, "Your spectrum", "tmSpec")}<p class="lnote">Move sliders while it plays to hear the color change. The pitch never changes: only the levels of partials.</p></div>`;
+    ${specSVG(TS.amps, "Your spectrum", "tmSpec")}</div>`;
   const adsrToy = () => `<div class="toy hw" style="--hwc:#FFD23F;--hwt:#111;--hwf:'hw-wallpoet'"><div class="hwplate"><span class="hwname">Envelope Shaper</span><span class="hwmodel">EG-4</span></div><div class="sygrid">${[["Attack", 0, 0, 2, .005], ["Decay", 1, .01, 2, .01], ["Sustain level", 2, 0, 1, .01], ["Release", 3, .01, 3, .01]].map(([l, i, mn, mx, st]) => `<label class="syk">${l}<input type="range" min="${mn}" max="${mx}" step="${st}" value="${TS.env[i]}" data-te="${i}"><output data-teo="${i}">${TS.env[i]}${i === 2 ? "" : " s"}</output></label>`).join("")}</div>${row(btn("Play the same tone with this envelope", { tm: "adsr" }))}</div>`;
 
   // ---------- drills ----------

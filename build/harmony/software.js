@@ -89,8 +89,8 @@ window.FAM = (() => {
       <button class="play" id="midiSus" data-mt="sus" aria-pressed="${MS.sus}">Sustain pedal</button>
       ${navigator.requestMIDIAccess ? `<button class="play" data-mt="dev">Use my MIDI keyboard</button>` : ""}</div>
     <div class="toy-row wheels"><label class="wheel">Pitch bend<input type="range" data-mt="bend" min="-8192" max="8191" value="0" step="1"></label><label class="wheel">Mod wheel (CC1)<input type="range" data-mt="mod" min="0" max="127" value="${MS.mod}"></label></div>
-    ${keyboard("midi", 48, 72)}
     <p class="lnote">Click lower on a key for a harder (louder) hit. The pitch bend springs back to the center when you let go.</p>
+    ${keyboard("midi", 48, 72)}
     <div class="midimon"><p><b>MIDI monitor</b> (newest first): status byte, data bytes, meaning</p><ol id="midiLog" aria-live="polite" tabindex="0" aria-label="MIDI messages">${MS.log.map(x => `<li><code>${x.bytes.map(hex).join(" ")}</code><span>${esc(x.text)}</span></li>`).join("")}</ol></div></div>`;
   document.addEventListener("input", e => {
     const t = e.target.closest("[data-mt]"); if (!t) return; const k = t.dataset.mt;
@@ -247,8 +247,8 @@ window.FAM = (() => {
       <fieldset><legend>Envelope (ADSR)</legend>${sl("a", "Attack", 0, 2, .01, FMT.a)}${sl("d", "Decay", 0, 2, .01, FMT.d)}${sl("s", "Sustain", 0, 1, .01, FMT.s)}${sl("r", "Release", 0, 3, .01, FMT.r)}<div id="syEnv">${envSVG()}</div></fieldset>
       <fieldset><legend>LFO</legend>${sl("lfoRate", "Rate", .1, 15, .1, FMT.lfoRate)}${sl("lfoDepth", "Depth", 0, 1, .01, FMT.lfoDepth)}<label class="syk">Moves<select data-sy="lfoTo">${["pitch", "filter", "volume"].map(w => `<option ${w === SY.lfoTo ? "selected" : ""}>${w}</option>`).join("")}</select></label></fieldset>
     </div>
-    ${keyboard("synth", 48, 72)}
-    <p class="lnote">Click the keyboard or the box above it, then use the computer keys A W S E D F T G Y H U J K. Hold a note while moving the sliders: new settings apply to the next note.</p></div>`;
+    <p class="lnote">Click the keyboard below, then use the computer keys A W S E D F T G Y H U J K. Hold a note while moving the sliders: new settings apply to the next note.</p>
+    ${keyboard("synth", 48, 72)}</div>`;
   document.addEventListener("input", e => { const x = e.target.closest("[data-sy]"); if (!x || x.tagName !== "INPUT") return; const k = x.dataset.sy; SY[k] = +x.value; const o = $q(`[data-syo="${k}"]`); if (o) o.textContent = FMT[k](SY[k]); if ("adsr".includes(k)) { const ev = $q("#syEnv"); if (ev) ev.innerHTML = envSVG(); } });
   document.addEventListener("change", e => { const x = e.target.closest("[data-sy]"); if (!x || x.tagName !== "SELECT") return; const k = x.dataset.sy; SY[k] = k === "wave" || k === "lfoTo" ? x.value : x.value === "off" ? null : +x.value; });
   document.addEventListener("click", e => { if (e.target.closest('[data-sym="dev"]')) connectMidi(t => { const s = $q("#syMidi"); if (s) s.textContent = t; }); });

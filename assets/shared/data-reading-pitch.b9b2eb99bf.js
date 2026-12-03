@@ -123,9 +123,9 @@ window.FAM = (() => {
   function mvToy(H) {
     HC = H;
     return `<div class="toy mvtoy" id="mvToy"><div class="toy-row" role="group" aria-label="Clef">${["treble", "bass", "alto", "tenor"].map(c => `<button class="play" data-mvc="${c}" aria-pressed="${MV.clef === c}">${c}</button>`).join("")}</div>
+      <p class="lnote">Drag the note up or down, use the buttons, or select the staff and press the arrow keys.</p>
       <div id="mvStaff" class="mvstaff">${mvInner(H)}</div>
-      <div class="toy-row"><button class="play" data-mv="1">▲ Up a step</button><button class="play" data-mv="-1">▼ Down a step</button><span role="group" aria-label="Accidental">${[[-1, "♭"], [0, "none"], [1, "♯"]].map(([a, l]) => `<button class="play" data-mva="${a}" aria-pressed="${MV.a === a}">${l}</button>`).join("")}</span></div>
-      <p class="lnote">Drag the note up or down, use the buttons, or select the staff and press the arrow keys.</p></div>`;
+      <div class="toy-row"><button class="play" data-mv="1">▲ Up a step</button><button class="play" data-mv="-1">▼ Down a step</button><span role="group" aria-label="Accidental">${[[-1, "♭"], [0, "none"], [1, "♯"]].map(([a, l]) => `<button class="play" data-mva="${a}" aria-pressed="${MV.a === a}">${l}</button>`).join("")}</span></div></div>`;
   }
   function mvSet(st, sound = true) {
     MV.s = Math.max(-6, Math.min(14, st)); const box = document.getElementById("mvStaff"); if (!box || !HC) return; box.innerHTML = mvInner(HC);

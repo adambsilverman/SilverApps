@@ -375,6 +375,7 @@ window.FAM = (() => {
     return `<div class="toy rg hw" id="rgToy" style="--hwc:#D8232A;--hwt:#fff;--hwf:'hw-bungee'"><div class="hwplate"><span class="hwname">Rhythm Grid</span><span class="hwmodel">RG-4</span></div>
       <div class="toy-row"><div class="toy-row" role="group" aria-label="Sound"><button class="play" data-rgmode="count" aria-pressed="${!beat}">Counting</button><button class="play" data-rgmode="beat" aria-pressed="${beat}">Beatbox</button></div>
       </div>
+      <p class="small rg-try"><b>Try this:</b> keep the same number of beats and switch between <b>2 · simple</b> and <b>3 · compound</b>: the beats stay put, but each one splits in two (1 &amp;) or in three (1 &amp; a). Then keep the kind of beat and step through <b>duple, triple, quadruple</b>: the bar gets longer, and beat 1 still gets the high click. Or press a <b>Hear the difference</b> button and listen while the grid changes.</p>
       <div class="toy-row rg-meter"><span class="small"><b>Each beat divides into</b></span><span role="group" aria-label="Each beat divides into"><button class="play" data-rgk="0" aria-pressed="${!I.comp}">2 · simple</button><button class="play" data-rgk="1" aria-pressed="${I.comp}">3 · compound</button></span></div>
       <div class="toy-row rg-meter"><span class="small"><b>Beats in a bar</b></span><span role="group" aria-label="Beats in a bar">${[2, 3, 4, 5].map(n => `<button class="play" data-rgn="${n}" aria-pressed="${I.beats === n}">${n} · ${RG_NB[n]}</button>`).join("")}</span></div>
       <p class="rg-what" id="rgWhat" aria-live="polite">${rgWhat(RG.meter)}</p>
@@ -382,14 +383,13 @@ window.FAM = (() => {
       <div class="toy-row" role="group" aria-label="Patterns">${beat ? `<button class="play" data-rgp="groove">Basic groove</button>` : `<button class="play" data-rgp="beats">Beats only</button><button class="play" data-rgp="div">Divisions (eighths)</button><button class="play" data-rgp="all">Every box</button>`}<button class="play" data-rgp="rand">Surprise me</button><button class="play" data-rgp="clear">Clear</button></div>
       <div class="staff rg-staff" id="rgStaff" aria-hidden="true"></div>
       <p class="sr" id="rgSay" aria-live="polite"></p>
+      <p class="small" style="margin:0">Each box is one ${I.comp ? "eighth note (beats divide in three: 1 &amp; a)" : "sixteenth note (beats divide in four: 1 e &amp; a)"}. A note lasts until the next box that's on, or the end of its beat; empty boxes at the start of a beat are rests.${beat ? " Each sound sits on its own line or space of the staff, and each box holds one sound: turning on a new sound in a box replaces the old one." : ""}</p>
       <div class="rg-wrap" tabindex="0" role="region" aria-label="Rhythm grid"><div class="rg-grid${beat ? " bb" : ""}" role="group" aria-label="One box per ${I.comp ? "eighth note" : "sixteenth note"}; turn boxes on to make the rhythm">${beat ? BB.map(x => rgRowHTML(x[0], x[1], I)).join("") : rgRowHTML("c", "", I)}</div></div>
       <div class="toy-row"><button class="play" id="rgGo" aria-pressed="${RG.playing}">${RG.playing ? "■ Stop" : "▶ Play (loops)"}</button>
         <label><input type="checkbox" id="rgClick" ${RG.click ? "checked" : ""}> Click on the beat</label>
         <label>Tempo <input type="range" id="rgBpm" min="40" max="140" step="1" value="${RG.bpm}"><output id="rgBpmO">${RG.bpm}</output></label></div>
       <div class="toy-row"><label>Reverb <input type="range" id="rgRev" min="0" max="100" step="1" value="${RG.rev}"><output id="rgRevO">${RG.rev}</output></label>
-        ${beat ? `<label>Distortion <input type="range" id="rgDist" min="0" max="100" step="1" value="${RG.dist}"><output id="rgDistO">${RG.dist}</output></label>` : ""}</div>
-      <p class="small rg-try"><b>Try this:</b> keep the same number of beats and switch between <b>2 · simple</b> and <b>3 · compound</b>: the beats stay put, but each one splits in two (1 &amp;) or in three (1 &amp; a). Then keep the kind of beat and step through <b>duple, triple, quadruple</b>: the bar gets longer, and beat 1 still gets the high click. Or press a <b>Hear the difference</b> button and listen while the grid changes.</p>
-      <p class="small" style="margin:0">Each box is one ${I.comp ? "eighth note (beats divide in three: 1 &amp; a)" : "sixteenth note (beats divide in four: 1 e &amp; a)"}. A note lasts until the next box that's on, or the end of its beat; empty boxes at the start of a beat are rests.${beat ? " Each sound sits on its own line or space of the staff, and each box holds one sound: turning on a new sound in a box replaces the old one." : ""}</p></div>`;
+        ${beat ? `<label>Distortion <input type="range" id="rgDist" min="0" max="100" step="1" value="${RG.dist}"><output id="rgDistO">${RG.dist}</output></label>` : ""}</div></div>`;
   }
   // ---------- audio ----------
   const RGB = {};   // url → AudioBuffer (with ._lv), null if it failed

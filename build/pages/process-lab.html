@@ -68,10 +68,10 @@ main.tool .daw .fxh .tbtn{min-height:24px!important;padding:2px 8px!important;fo
       <label class="fld" for="stepv">Step<select id="stepv"><option value="2">eighth note</option><option value="4">sixteenth note</option><option value="3">eighth-note triplet</option><option value="1">quarter note</option></select></label>
       <label class="fld" for="bpm">Tempo: <output id="bpmO">96</output> BPM<input type="range" id="bpm" min="40" max="200" value="96"></label>
     </div>
+    <p class="note">Press a cell to add a note, drag to the right to hold it longer, press a note to remove it. Changing the key or scale moves the whole fragment.</p>
     <div class="gridwrap" tabindex="0" role="region" aria-label="Fragment grid"><div class="grid" id="grid" role="group" aria-label="Fragment: rows are pitches, columns are steps. Press a cell to add a note; drag right to lengthen it; press a note to remove it."></div></div>
     <div class="row"><button class="tbtn" id="audition" type="button">▶ Hear the fragment</button><button class="tbtn" id="clear" type="button">Clear</button><button class="tbtn" id="rand" type="button">Random fragment</button>
       <label class="fld" for="preset">Preset<select id="preset"><option value="">Choose a preset…</option><option value="phase">Phasing (step by step)</option><option value="drift">Phasing (gradual drift)</option><option value="canon">Canon at the 4th and octave</option><option value="additive">Additive process</option><option value="subtractive">Subtractive process</option><option value="ambient">Ambient: augmentation and drone</option><option value="chords">Chord loop and arpeggio</option><option value="swells">Pulsing chord swells</option></select></label></div>
-    <p class="note">Press a cell to add a note, drag to the right to hold it longer, press a note to remove it. Changing the key or scale moves the whole fragment.</p>
   </section>
 
   <section class="panel2" aria-labelledby="h-voices" id="vsec">
