@@ -311,3 +311,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* course mode (site.js): no links to Test Yourself or drills; their separators go too */
 html.sa-course .sa-practice-link,html.sa-course .sep:has(+ .sa-practice-link),html.sa-course .sa-practice-link + .sep{display:none!important}
 html.sa-course .btns:not(:has(a.btn:not(.sa-practice-link)))::after{content:"Practice and quiz: in your course";font:600 13px var(--fi-ui,system-ui);opacity:.85}
+.sa-course-note{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;background:#2E2E2C;color:#fff!important;font:600 13px/1.3 var(--fi-ui,system-ui);padding:7px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);text-align:center}
+.sa-course-note:hover{text-decoration:underline}

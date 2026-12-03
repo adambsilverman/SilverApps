@@ -265,7 +265,8 @@ window.SAquiz = (function () {
    keeps them for everyone else. ?course=0 turns course mode off in this browser. ===== */
 (function () {
   var KEY = "silverapps-course", root = document.documentElement, m = /[?&]course=([01])\b/.exec(location.search), on = false;
-  try { if (m) { if (m[1] === "1") localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } on = localStorage.getItem(KEY) === "1"; } catch (e) { on = !!(m && m[1] === "1"); }
+  // remembered for this browser tab only (sessionStorage), so a course link doesn't hide the drills on the public site later
+  try { localStorage.removeItem(KEY); if (m) { if (m[1] === "1") sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } on = sessionStorage.getItem(KEY) === "1"; } catch (e) { on = !!(m && m[1] === "1"); }
   var PR = /^(Drills|Test Yourself|Practice\b|Start the drills|Next: Test Yourself)/i;
   function practice(a) { var h = (a.getAttribute("href") || "").split(/[?#]/)[0].split("/").pop(), t = (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim();
     return /-quiz\.html$/.test(h) || PR.test(t); }
@@ -276,6 +277,9 @@ window.SAquiz = (function () {
   }
   function enable() { root.classList.add("sa-course"); apply(); }
   if (on) enable();
+  if (on && window.parent === window) document.addEventListener("DOMContentLoaded", function () {   // outside an LMS: say so, with a way out
+    var b = document.createElement("a"); b.className = "sa-course-note"; b.href = location.pathname + "?course=0" + location.hash;
+    b.textContent = "Course view: drills and Test Yourself are hidden. Show everything"; document.body.appendChild(b); });
   var t = null;
   new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; if (root.classList.contains("sa-in-lms") && !root.classList.contains("sa-course")) enable(); else apply(); }, 30); })
     .observe(root, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
