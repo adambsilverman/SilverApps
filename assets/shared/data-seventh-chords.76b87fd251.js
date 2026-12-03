@@ -607,7 +607,7 @@ window.figSplit = function (part) {
   }
   function qcHTML(kind) { const S = QCS[kind] || (QCS[kind] = { root: { l: 0, a: 0 }, semis: kind === "tri" ? [4, 7] : [4, 7, 10], msg: "" });
     return `<div class="toy qc" id="qc-${kind}" data-qc="${kind}"><h3>Try it: raise and lower to change the chord</h3>
-      <p class="small" style="margin:0 0 6px">Move the ${kind === "tri" ? "3rd or 5th" : "3rd, 5th or 7th"} up or down a half step and watch the stacked 3rds change size: a major 3rd is 4 half steps, a minor 3rd 3. The letters stay the same; only the accidentals change.</p>
+      <p class="small" style="margin:0 0 6px">Move the root, ${kind === "tri" ? "3rd or 5th" : "3rd, 5th or 7th"} up or down a half step and watch the stacked 3rds change size: a major 3rd is 4 half steps, a minor 3rd 3. The letters stay the same; only the accidentals change.</p>
       <div class="toy-row"><label>Root <select data-qcr aria-label="Root">${QC_ROOTS.map(r => `<option value="${r.l},${r.a}"${r.l === S.root.l && r.a === S.root.a ? " selected" : ""}>${nm(r.l, r.a)}</option>`).join("")}</select></label><button class="play" type="button" data-qcplay>▶ Play</button></div>
       <div class="qc-grid"><div class="qc-stack"></div><div class="qc-ctl" role="group" aria-label="Raise or lower a chord tone"></div></div>
       <div class="qc-kb"></div>
@@ -624,7 +624,13 @@ window.figSplit = function (part) {
         return false; };
       const lo = ok(-1), hi = ok(1);
       return `<div class="qc-row"><span class="qc-part">${P[0]}</span><button class="play sm" type="button" data-qcd="${i},-1" ${lo ? "" : "disabled"} aria-label="Lower the ${P[0]}">♭ lower</button><b class="qc-note">${nm(n.l, n.a)}</b><button class="play sm" type="button" data-qcd="${i},1" ${hi ? "" : "disabled"} aria-label="Raise the ${P[0]}">♯ raise</button></div>`; }).reverse().join("")
-      + `<div class="qc-row"><span class="qc-part">root</span><b class="qc-note">${rn}</b></div>`
+      + (() => {   // the root moves too: the other notes stay where they are, so every interval above the root changes
+        const okR = d => { const a = S.root.a + d, t = S.semis.map(x => x - d); if (Math.abs(a) > 1) return false; if (t.every((x, i) => x >= QC_PART[i][2] && x <= QC_PART[i][3]) && qcName(kind, t)) return true;
+          const was = qcGaps(S.semis), g = qcGaps(t)[0], bad = g !== was[0] && (g < 3 || g > 4) ? g : null, nm3 = x => QC_IV[x] ? (/^[aeiou]/.test(QC_IV[x]) ? "an " : "a ") + QC_IV[x] : `a gap of ${x} half steps`;
+          why.push(`${d > 0 ? "Raising" : "Lowering"} the root would make ${bad ? nm3(bad) + " up to the 3rd" : t[1] !== S.semis[1] ? `a ${t[1]}-half-step 5th` : "a chord that isn't one of these"}.`);
+          return false; };
+        const lo = okR(-1), hi = okR(1);
+        return `<div class="qc-row"><span class="qc-part">root</span><button class="play sm" type="button" data-qcd="r,-1" ${lo ? "" : "disabled"} aria-label="Lower the root">♭ lower</button><b class="qc-note">${rn}</b><button class="play sm" type="button" data-qcd="r,1" ${hi ? "" : "disabled"} aria-label="Raise the root">♯ raise</button></div>`; })()
       + (why.length ? `<p class="small qc-why">${kind === "tri" ? "Triads stack only major and minor 3rds, so some moves are off: " : "Only moves that make one of the eight seventh chords are on: "}${why.join(" ")}</p>` : "");
     const ms = tones.map(midiOf), isB = m => [1, 3, 6, 8, 10].includes(m % 12), WK = 26, BK = 16; let whites = [], blacks = [], wx = 0;
     for (let m = 60; m <= 83; m++) { if (!isB(m)) { whites.push({ m, x: wx }); wx += WK; } else blacks.push({ m, x: wx - BK / 2 }); }
@@ -634,6 +640,10 @@ window.figSplit = function (part) {
   function qcWire(root, H, tools, kind) { const el = root.querySelector("#qc-" + kind); if (!el) return; const S = QCS[kind];
     const play = () => { const R = Object.assign({ o: 4 }, S.root); tools.play({ chords: [[R].concat(S.semis.map((se, i) => tone(R, QC_PART[i][1], se))).map(midiOf)], gap: 1, dur: 1.1 }); };
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.qcd && b.dataset.qcd[0] === "r") { const d = +b.dataset.qcd.split(",")[1], R0 = nm(S.root.l, S.root.a), before = qcName(kind, S.semis);
+        S.root = { l: S.root.l, a: S.root.a + d }; S.semis = S.semis.map(x => x - d); const R1 = nm(S.root.l, S.root.a), after = qcName(kind, S.semis);
+        const sel = el.querySelector("[data-qcr]"), v = `${S.root.l},${S.root.a}`; if (sel) { if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML("beforeend", `<option value="${v}">${R1}</option>`); sel.value = v; }
+        S.msg = `${d > 0 ? "Raising" : "Lowering"} the root (${R0} → ${R1}) turned <b>${R0}${before[1]}</b> into <b>${R1}${after[1]}</b>: the other notes stayed put, so every interval above the root changed.`; qcDraw(root, H, kind); play(); return; }
       if (b.dataset.qcd) { const [i, d] = b.dataset.qcd.split(",").map(Number), R = Object.assign({ o: 4 }, S.root), before = qcName(kind, S.semis), old = tone(R, QC_PART[i][1], S.semis[i]);
         S.semis[i] += d; const now = tone(R, QC_PART[i][1], S.semis[i]), rn = nm(R.l, R.a);
         const after = qcName(kind, S.semis), verb = d > 0 ? "Raising" : "Lowering";

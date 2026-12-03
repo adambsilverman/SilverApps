@@ -911,3 +911,5 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 ## z259 — Triads / Seventh Chords "raise and lower" tool: stacked-3rds graphic (2026-12-03)
 - figsplit.js qcStack(): the staff is replaced by an SVG stack of 3rds (block height = half steps, dashed line per half step; major 3rd orange, minor 3rd blue, others gray), note names at each boundary, labels "major 3rd (4)" etc., and a bracket naming root–5th (diminished / perfect / augmented 5th). Name line under it.
 - Moves are allowed only if they make another named chord (four triads; eight sevenths), so no augmented 3rd on top of a minor 3rd. Disabled buttons are dimmed, and a line explains each one ("Raising the 5th would make an augmented 3rd above the 3rd.").
+
+- z260 (2026-12-03): Raise/lower tool: the root can be raised and lowered too (single sharp/flat at most). The other notes stay where they are, so every interval above the root changes (C → C♯ turns C into C♯°); allowed only when the result is a named chord, with the same dimming and explanations. The root menu follows the new root.
