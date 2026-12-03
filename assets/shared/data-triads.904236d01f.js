@@ -586,19 +586,46 @@ window.figSplit = function (part) {
   const QC_ROOTS = ROOTS_NAT.concat([{ l: 2, a: -1 }, { l: 6, a: -1 }, { l: 5, a: -1 }, { l: 3, a: 1 }]);
   const QCS = {};
   const qcName = (kind, semis) => (kind === "tri" ? QC_TRI : QC_SEV)[semis.join(",")] || null;
+  const QC_IV = { 2: "diminished 3rd", 3: "minor 3rd", 4: "major 3rd", 5: "augmented 3rd" };
+  const qcGaps = semis => semis.map((x, i) => x - (i ? semis[i - 1] : 0));   // the stacked 3rds, in half steps
+  // the chord as a stack of 3rds: each block is as tall as its half steps, with a line for every half step
+  function qcStack(semis, tones, q, rn) {
+    const U = 17, gaps = qcGaps(semis), tot = semis[semis.length - 1], H0 = tot * U + 24, X = 44, W = 84, y = st => H0 - 12 - st * U;
+    const fill = g => g === 4 ? "#e8913a" : g === 3 ? "#4a90d9" : "#9a948d", name = n => nm(n.l, n.a);
+    let svg = "", acc = 0;
+    gaps.forEach((g, i) => { const y0 = y(acc + g), h = g * U;
+      svg += `<rect x="${X}" y="${y0}" width="${W}" height="${h}" rx="3" fill="${fill(g)}" stroke="#231d19" stroke-width="1.5"/>`;
+      for (let k = 1; k < g; k++) svg += `<line x1="${X + 4}" x2="${X + W - 4}" y1="${y0 + k * U}" y2="${y0 + k * U}" stroke="#fff" stroke-opacity=".7" stroke-dasharray="3 3"/>`;
+      svg += `<text x="${X + W + 8}" y="${y0 + h / 2 + 5}" class="qc-lab">${QC_IV[g] || g + " half steps"} <tspan class="qc-n">(${g})</tspan></text>`;
+      acc += g; });
+    [0].concat(semis).forEach((st, i) => svg += `<text x="${X - 10}" y="${y(st) + 5}" text-anchor="end" class="qc-tone">${name(tones[i])}</text><line x1="${X - 6}" x2="${X}" y1="${y(st)}" y2="${y(st)}" stroke="#231d19"/>`);
+    const P5 = { 6: "diminished 5th", 7: "perfect 5th", 8: "augmented 5th" }[semis[1]] || "";
+    svg += `<path d="M${X + W + 128} ${y(0)} h6 V${y(semis[1])} h-6" fill="none" stroke="#5f5650"/><text x="${X + W + 140}" y="${(y(0) + y(semis[1])) / 2 + 4}" class="qc-lab sm">${P5}</text>`;
+    const desc = gaps.map((g, i) => `${QC_IV[g] || g + " half steps"} from ${name(tones[i])} to ${name(tones[i + 1])}`).join(", then ");
+    return `<svg viewBox="0 0 ${X + W + 236} ${H0}" class="qc-svg" role="img" aria-label="${q ? `${rn}${q[1]}, ${rn} ${q[0]}` : "Not a named chord"}: ${desc}; root to 5th, ${P5}.">${svg}</svg>
+      <p class="qc-name">${q ? `<b>${rn}${q[1]}</b> ${q[0]}` : "?"}</p>`;
+  }
   function qcHTML(kind) { const S = QCS[kind] || (QCS[kind] = { root: { l: 0, a: 0 }, semis: kind === "tri" ? [4, 7] : [4, 7, 10], msg: "" });
     return `<div class="toy qc" id="qc-${kind}" data-qc="${kind}"><h3>Try it: raise and lower to change the chord</h3>
-      <p class="small" style="margin:0 0 6px">Move the ${kind === "tri" ? "3rd or 5th" : "3rd, 5th or 7th"} up or down a half step and watch the chord change. The letters stay the same; only the accidentals change.</p>
+      <p class="small" style="margin:0 0 6px">Move the ${kind === "tri" ? "3rd or 5th" : "3rd, 5th or 7th"} up or down a half step and watch the stacked 3rds change size: a major 3rd is 4 half steps, a minor 3rd 3. The letters stay the same; only the accidentals change.</p>
       <div class="toy-row"><label>Root <select data-qcr aria-label="Root">${QC_ROOTS.map(r => `<option value="${r.l},${r.a}"${r.l === S.root.l && r.a === S.root.a ? " selected" : ""}>${nm(r.l, r.a)}</option>`).join("")}</select></label><button class="play" type="button" data-qcplay>▶ Play</button></div>
-      <div class="qc-grid"><div class="staff qc-staff" aria-hidden="true"></div><div class="qc-ctl" role="group" aria-label="Raise or lower a chord tone"></div></div>
+      <div class="qc-grid"><div class="qc-stack"></div><div class="qc-ctl" role="group" aria-label="Raise or lower a chord tone"></div></div>
       <div class="qc-kb"></div>
       <p class="qc-say" aria-live="polite"></p></div>`; }
   function qcDraw(root, H, kind) { const el = root.querySelector("#qc-" + kind); if (!el) return; const S = QCS[kind], R = Object.assign({ o: 4 }, S.root);
     const tones = [R].concat(S.semis.map((se, i) => tone(R, QC_PART[i][1], se))), q = qcName(kind, S.semis), rn = nm(R.l, R.a);
-    try { H.drawStaff(el.querySelector(".qc-staff"), { type: "score", clefs: ["treble"], time: null, vf: "C", sig: {}, bpm: 50, final: false, rowW: 260, bars: [{ t: [[{ k: tones.map(n => nm(n.l, n.a) + n.o), d: "w", sym: q ? rn + q[1] : "?" }]] }] }); } catch (e) {}
+    el.querySelector(".qc-stack").innerHTML = qcStack(S.semis, tones, q, rn);
+    // a move is allowed only if it makes another named chord: triads stack only major and minor 3rds (no augmented 3rd on a minor 3rd, for example)
+    const why = [];
     el.querySelector(".qc-ctl").innerHTML = S.semis.map((se, i) => { const P = QC_PART[i], n = tones[i + 1];
-      return `<div class="qc-row"><span class="qc-part">${P[0]}</span><button class="play sm" type="button" data-qcd="${i},-1" ${se <= P[2] ? "disabled" : ""} aria-label="Lower the ${P[0]}">♭ lower</button><b class="qc-note">${nm(n.l, n.a)}</b><button class="play sm" type="button" data-qcd="${i},1" ${se >= P[3] ? "disabled" : ""} aria-label="Raise the ${P[0]}">♯ raise</button><span class="small">${se} half steps</span></div>`; }).reverse().join("")
-      + `<div class="qc-row"><span class="qc-part">root</span><b class="qc-note">${rn}</b></div>`;
+      const ok = d => { const t = S.semis.slice(); t[i] += d; if (t[i] >= P[2] && t[i] <= P[3] && qcName(kind, t)) return true;
+        const was = qcGaps(S.semis), bad = qcGaps(t).map((g, j) => [g, j]).find(([g, j]) => g !== was[j] && (g < 3 || g > 4)), nm3 = g => QC_IV[g] ? (/^[aeiou]/.test(QC_IV[g]) ? "an " : "a ") + QC_IV[g] : `a gap of ${g} half step${g === 1 ? "" : "s"}`;
+        if (bad) why.push(`${d > 0 ? "Raising" : "Lowering"} the ${P[0]} would make ${nm3(bad[0])} above the ${bad[1] ? QC_PART[bad[1] - 1][0] : "root"}.`);
+        return false; };
+      const lo = ok(-1), hi = ok(1);
+      return `<div class="qc-row"><span class="qc-part">${P[0]}</span><button class="play sm" type="button" data-qcd="${i},-1" ${lo ? "" : "disabled"} aria-label="Lower the ${P[0]}">♭ lower</button><b class="qc-note">${nm(n.l, n.a)}</b><button class="play sm" type="button" data-qcd="${i},1" ${hi ? "" : "disabled"} aria-label="Raise the ${P[0]}">♯ raise</button></div>`; }).reverse().join("")
+      + `<div class="qc-row"><span class="qc-part">root</span><b class="qc-note">${rn}</b></div>`
+      + (why.length ? `<p class="small qc-why">${kind === "tri" ? "Triads stack only major and minor 3rds, so some moves are off: " : "Only moves that make one of the eight seventh chords are on: "}${why.join(" ")}</p>` : "");
     const ms = tones.map(midiOf), isB = m => [1, 3, 6, 8, 10].includes(m % 12), WK = 26, BK = 16; let whites = [], blacks = [], wx = 0;
     for (let m = 60; m <= 83; m++) { if (!isB(m)) { whites.push({ m, x: wx }); wx += WK; } else blacks.push({ m, x: wx - BK / 2 }); }
     const col = (m, b) => m === ms[0] ? "#2f7fd8" : ms.includes(m) ? "#2e9d4f" : b ? "#1d1d1f" : "#fff";
@@ -674,4 +701,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("figures");
+figSplit("triads");
