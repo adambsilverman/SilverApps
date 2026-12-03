@@ -930,3 +930,8 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 - Film and Game Scoring lesson: the Pac-Man-style icons and maze sprites (yellow chomper, ghost) were replaced with original ones: a caterpillar that munches peas and a beetle that chases it (PX.worm / PX.beetle, AM-8 canvas). Keep it that way: no recognizable characters from existing games.
 - .sc-am sets --fi-pill: 0 so its buttons stay square (site rule .wrap :is(button…) was rounding them).
 - Game Scoring Lab games re-themed around vegetables, all original names and art: Salad Siege (marching tomatoes/broccoli/eggplants, garden-cart pea shooter, flying pumpkin), Root Run (carrot hero, gopher holes, rolling potatoes, bean vines, golden turnips, root cellar with a mole), Bumble Lancers (radish/eggplant/onion knights on bumblebees over lettuce leaves and boiling soup), Veggie Beats (vegetable notes, veggie crowd). Event ids unchanged; labels and starter cue names updated.
+
+## z264 — Game Scoring Lab: other sounds (2026-12-03)
+- Each melodic channel and each stinger has a Sound: 8-bit chip (default), saw synth, soft sine, or the site's sampled instruments via assets/samplers.js (piano, Fender Rhodes, Wurlitzer, steel/nylon/electric guitar, trumpet, trombone, accordion). Drums have a Kit: 8-bit noise, drum kit (SAMP drums) or beatbox (assets/audio/beatbox kick/snare/hihat takes, round-robin, level-matched).
+- Data: ch.snd, drums.kit, stinger.snd (missing = chip, so older saved scores still load). Page meta samp: 1.
+- Starting a game / music only / hear cue / try / record waits for the score's samples to load (loadSounds, 9 s cap) so the first notes aren't chip fallbacks. Veggie Beats starter now uses Rhodes harmony and the drum kit.

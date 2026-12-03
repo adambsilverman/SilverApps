@@ -1,4 +1,4 @@
-<!-- title: Game Scoring Lab | sound: 1 | desc: Score four vegetable-themed retro games with adaptive chip music: write loops in four 8-bit channels, set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself. -->
+<!-- title: Game Scoring Lab | sound: 1 | desc: Score four vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself. | samp: 1 -->
 <style>
 .gsl{--bg:#10102a;--panel:#191940;--ink:#f4f4f4;--dim:#c8c8ff;--y:#ffd800;--c:#3fe0e0;--m:#ff5fd2;--b:#2b6bff;--r:#ff6b6b;--g:#7ee07e;--mono:ui-monospace,"Cascadia Mono","Courier New",monospace;
   max-width:1120px;margin:0 auto;padding:20px 16px 44px;display:grid;gap:14px}
@@ -68,7 +68,7 @@
 <main class="gsl" id="main">
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose one of four vegetable-themed games, write its music in four 8-bit channels, then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
+    <p>Choose one of four vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -141,13 +141,41 @@ function audio() {
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function tone(dest, at, m, dur, wave, vol) {
   const AC = A.ac, o = AC.createOscillator(), g = AC.createGain();
-  if (wave === "tri") o.type = "triangle"; else o.setPeriodicWave(A.pulse[wave] || A.pulse[.5]);
+  if (wave === "tri") o.type = "triangle"; else if (wave === "saw" || wave === "sine") o.type = wave === "saw" ? "sawtooth" : "sine"; else o.setPeriodicWave(A.pulse[wave] || A.pulse[.5]);
   o.frequency.value = mtof(m); const end = at + Math.max(.03, dur);
   g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .004); g.gain.setValueAtTime(vol, end - .015); g.gain.linearRampToValueAtTime(0, end);
   o.connect(g); g.connect(dest); o.start(at); o.stop(end + .02);
 }
-function drum(dest, at, k, vol) {
+// ---- other sounds: synths, the site's sampled instruments (assets/samplers.js), the drum kit and the beatbox samples ----
+const SOUNDS = [["chip", "8-bit chip"], ["saw", "saw synth"], ["sine", "soft sine"], ["piano", "piano"], ["rhodes", "Fender Rhodes"], ["wurli", "Wurlitzer"], ["steel", "acoustic guitar"], ["nylon", "nylon guitar"], ["egtr", "electric guitar"], ["trumpet", "trumpet"], ["trombone", "trombone"], ["accordion", "accordion"]];
+const KITS = [["chip", "8-bit noise"], ["kit", "drum kit"], ["beatbox", "beatbox"]];
+const sndName = k => (SOUNDS.find(x => x[0] === k) || KITS.find(x => x[0] === k) || [, "8-bit chip"])[1];
+const sampled = k => !!(window.SAMP && k && !["chip", "saw", "sine"].includes(k));
+function voice(dest, at, m, dur, snd, chipWave, vol) {
+  if (sampled(snd)) { if (SAMP.ready(A.ac, snd)) { const g = A.ac.createGain(); g.gain.value = vol * 6.5; g.connect(dest); SAMP.note(A.ac, snd, m, at, .8, g, dur); return; } SAMP.load(A.ac, snd); }
+  tone(dest, at, m, dur, snd === "saw" || snd === "sine" ? snd : chipWave, vol * (snd === "saw" ? 1.25 : snd === "sine" ? 1.4 : 1));
+}
+const BX = { kick: ["kick", 4], snare: ["snare", 4], hat: ["hihat", 5] }, BXB = {}, BXR = {}; let BXP = null;
+function bxLoad() {
+  if (BXP) return BXP; const urls = Object.values(BX).flatMap(([f, n]) => Array.from({ length: n }, (_, i) => `assets/audio/beatbox/${f}-${i + 1}.wav`));
+  const lv = b => { const d = b.getChannelData(0); let ss = 0, n = 0, pk = 0; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; if (a > .01) { ss += a * a; n++; } } const r = n ? Math.sqrt(ss / n) : .1; return Math.min(.14 / Math.max(r, 1e-4), .95 / Math.max(pk, 1e-4)); };
+  return BXP = Promise.all(urls.map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => A.ac.decodeAudioData(a, ok, no))).then(b => { b._lv = lv(b); BXB[u] = b; }).catch(() => {})));
+}
+function needSounds() {   // every sampled sound the current score uses
+  const snd = new Set(), kit = new Set(); S.cues.forEach(c => { ["lead", "harm", "bass"].forEach(k => snd.add(c.ch[k].snd || "chip")); kit.add(c.ch.drums.kit || "chip"); }); S.stingers.forEach(t => snd.add(t.snd || "chip"));
+  return { snd: [...snd].filter(sampled), kit: [...kit] };
+}
+function soundsReady() { if (!window.SAMP) return true; const n = needSounds(); return n.snd.every(k => SAMP.ready(A.ac, k)) && (!n.kit.includes("kit") || SAMP.drumsReady(A.ac)) && (!n.kit.includes("beatbox") || Object.keys(BXB).length); }
+function loadSounds() {
+  audio(); if (soundsReady()) return Promise.resolve(); const n = needSounds(); say("Loading sounds…");
+  const jobs = n.snd.map(k => SAMP.load(A.ac, k)); if (n.kit.includes("kit")) jobs.push(SAMP.loadDrums(A.ac)); if (n.kit.includes("beatbox")) jobs.push(bxLoad());
+  return Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 9000))]).then(() => say(""));
+}
+function drum(dest, at, k, vol, kit) {
   const AC = A.ac;
+  if (kit === "kit" && window.SAMP) { if (SAMP.drumsReady(AC)) { const g = AC.createGain(); g.gain.value = vol * 2.2; g.connect(dest); if (SAMP.drum(AC, k, at, .85, g)) return; } else SAMP.loadDrums(AC); }
+  if (kit === "beatbox") { const [f, n] = BX[k], i = BXR[k] = ((BXR[k] || 0) + 1) % n, b = BXB[`assets/audio/beatbox/${f}-${i + 1}.wav`];
+    if (b) { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; g.gain.value = b._lv * vol * 2.6; src.connect(g); g.connect(dest); src.start(at); return; } bxLoad(); }
   if (k === "kick") { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(170, at); o.frequency.exponentialRampToValueAtTime(42, at + .11); g.gain.setValueAtTime(vol * 1.3, at); g.gain.exponentialRampToValueAtTime(.001, at + .16); o.connect(g); g.connect(dest); o.start(at); o.stop(at + .2); return; }
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), d = k === "snare" ? .13 : .035;
   s.buffer = A.noise; f.type = "highpass"; f.frequency.value = k === "snare" ? 1400 : 7500;
@@ -162,11 +190,11 @@ const drm = (k, sn, h) => { const o = {}, K = k.replace(/\|/g, ""), S = sn.repla
 const rep = (s, n) => Array(n).fill(s).join("|");
 function cue(name, bars, bpm, root, scale, ch, after) {
   const c = { id: uid(), name, bars, bpm, root, scale, after: after || "loop", ch: {} };
-  for (const k of ["lead", "harm", "bass"]) { const x = ch[k] || {}; c.ch[k] = { notes: mel(x.n || ""), lvl: x.lvl || 1, len: x.len || "short", duty: x.duty || (k === "harm" ? .25 : .5), vol: x.vol == null ? (k === "bass" ? .8 : .5) : x.vol }; }
-  const d = ch.drums || {}; c.ch.drums = { notes: d.k ? drm(d.k, d.s || "", d.h || "") : {}, lvl: d.lvl || 1, vol: d.vol == null ? .7 : d.vol };
+  for (const k of ["lead", "harm", "bass"]) { const x = ch[k] || {}; c.ch[k] = { notes: mel(x.n || ""), lvl: x.lvl || 1, len: x.len || "short", snd: x.snd || "chip", duty: x.duty || (k === "harm" ? .25 : .5), vol: x.vol == null ? (k === "bass" ? .8 : .5) : x.vol }; }
+  const d = ch.drums || {}; c.ch.drums = { notes: d.k ? drm(d.k, d.s || "", d.h || "") : {}, lvl: d.lvl || 1, kit: d.kit || "chip", vol: d.vol == null ? .7 : d.vol };
   return c;
 }
-const sting = (name, root, scale, n, o) => Object.assign({ id: uid(), name, root, scale, steps: n.length, duty: .5, len: "short", duck: true, notes: mel(n) }, o || {});
+const sting = (name, root, scale, n, o) => Object.assign({ id: uid(), name, root, scale, steps: n.length, snd: "chip", duty: .5, len: "short", duck: true, notes: mel(n) }, o || {});
 const rule = (ev, act, arg, when) => ({ ev, act, arg: arg == null ? "" : String(arg), when: when || "now" });
 
 // ================= starter scores (rules name cues and stingers; ids are filled in by link()) =================
@@ -231,8 +259,8 @@ const STARTERS = {
       cue("Song", 4, 112, 7, "major", {
         lead: { n: "4.4.5.4.2...0...|1.1.2.1.0...4...|5.5.7.5.4...2...|1...2...0.......", vol: .45 },
         bass: { n: "0...0.0.4...0...|4...4.4.1...4...|3...3.3.5...3...|4...4...0......." },
-        drums: { k: rep("x.......x.x.....", 4), s: rep("....x.......x...", 4), h: rep("x.x.x.x.x.x.x.x.", 4), lvl: 2 },
-        harm: { n: "0247024702470247|468b468b468b468b|357a357a357a357a|468b468b0247024.", lvl: 3, duty: .125, vol: .22 } }),
+        drums: { k: rep("x.......x.x.....", 4), s: rep("....x.......x...", 4), h: rep("x.x.x.x.x.x.x.x.", 4), lvl: 2, kit: "kit" },
+        harm: { n: "0247024702470247|468b468b468b468b|357a357a357a357a|468b468b0247024.", lvl: 3, snd: "rhodes", vol: .3 } }),
       cue("Finale", 1, 112, 7, "major", { lead: { n: "7.......", len: "held" }, bass: { n: "0......." , len: "held" }, drums: { k: "x...............", s: "", h: "" } }, "stop"),
     ],
     stingers: [sting("Cheer", 7, "major", "02479b", { duty: .25, duck: false }), sting("Groan", 7, "major", "7.6.5.4.", { duty: .125, len: "held" })],
@@ -258,9 +286,9 @@ function playStep(c, s, at) {
   for (const k of ["lead", "harm", "bass"]) {
     const ch = c.ch[k], r = ch.notes[s]; if (r == null || ch.lvl > M.int || !ch.vol) continue;
     let len = 1; if (ch.len === "held") { while (s + len < N && ch.notes[s + len] == null) len++; }
-    tone(A.music, at, midiOf(c, CH[k].base, r), sd * len * (ch.len === "held" ? .97 : .8), k === "bass" ? "tri" : ch.duty, ch.vol * (k === "bass" ? .55 : .22));
+    voice(A.music, at, midiOf(c, CH[k].base, r), sd * len * (ch.len === "held" ? .97 : .8), ch.snd, k === "bass" ? "tri" : ch.duty, ch.vol * (k === "bass" ? .55 : .22));
   }
-  const d = c.ch.drums, v = d.notes[s]; if (v && d.lvl <= M.int && d.vol) DRUMS.forEach(([k], i) => { if (v[i]) drum(A.music, at, k, d.vol * .5); });
+  const d = c.ch.drums, v = d.notes[s]; if (v && d.lvl <= M.int && d.vol) DRUMS.forEach(([k], i) => { if (v[i]) drum(A.music, at, k, d.vol * .5, d.kit); });
 }
 function boundary(kind, at) {   // apply changes waiting for a beat or a bar line
   const due = M.pend.filter(p => p.when === "beat" || (kind === "bar" && p.when === "bar"));
@@ -294,7 +322,7 @@ function stopMusic() {
 function playSting(st, at) {
   audio(); const AC = A.ac, c = cueById(M.cue), bpm = M.on && c ? c.bpm * M.mul : 120, sd = 15 / bpm; at = Math.max(at || 0, AC.currentTime + .01);
   for (let s = 0; s < st.steps; s++) { const r = st.notes[s]; if (r == null) continue; let len = 1; if (st.len === "held") while (s + len < st.steps && st.notes[s + len] == null) len++;
-    tone(A.sting, at + s * sd, midiOf(st, CH.lead.base, r), sd * len * (st.len === "held" ? .97 : .75), st.duty, .2); }
+    voice(A.sting, at + s * sd, midiOf(st, CH.lead.base, r), sd * len * (st.len === "held" ? .97 : .75), st.snd, st.duty, .2); }
   const end = at + st.steps * sd;
   if (st.duck && M.on) { const g = A.music.gain; g.cancelScheduledValues(at); g.setValueAtTime(g.value, at); g.linearRampToValueAtTime(.3, at + .03); g.setValueAtTime(.3, end); g.linearRampToValueAtTime(1, end + .12); }
   return end;
@@ -601,7 +629,8 @@ function frame(ts) {
 }
 const ctx = () => { const c = $("#cv").getContext("2d"); c.imageSmoothingEnabled = false; return c; };
 function startGame() {
-  audio(); stopMusic(); GAME.init(); RUN = true; last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
+  audio(); if (!soundsReady()) { $("#go").disabled = true; loadSounds().then(() => { $("#go").disabled = false; startGame(); statLoop(); }); return; }
+  stopMusic(); GAME.init(); RUN = true; last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
   $("#log").innerHTML = ""; startMusic(S.start); emit("start");
   $("#go").textContent = "■ Stop game"; $("#go").setAttribute("aria-pressed", "true"); $("#screen").focus({ preventScroll: true }); say(`${GAME.name} started. ${GAME.keys}`);
   cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
@@ -676,10 +705,11 @@ function cuePanel() {
     <div class="gsl-row"><label>Name <input type="text" id="eName" maxlength="24" value="${esc(c.name)}"></label><label>Tempo <input type="number" id="eBpm" min="50" max="220" value="${c.bpm}"></label>
       <label>Bars <select id="eBars">${opt([[1, 1], [2, 2], [4, 4]], c.bars)}</select></label><label>Key <select id="eRoot">${opt(KEYS, c.root)}</select></label><label>Scale <select id="eScale">${opt(SCS, c.scale)}</select></label>
       <label>When it ends <select id="eAfter">${opt([["loop", "loop it"], ["stop", "stop the music"], ...S.cues.filter(x => x.id !== c.id).map(x => [x.id, "go to “" + x.name + "”"])], c.after)}</select></label></div>
-    <div class="gsl-chs" role="group" aria-label="Channel">${Object.entries(CH).map(([id, x]) => `<button type="button" data-ch="${id}" aria-pressed="${k === id}"><i style="background:${x.col}" aria-hidden="true"></i>${x.name} <small>(${x.chip})</small></button>`).join("")}</div>
+    <div class="gsl-chs" role="group" aria-label="Channel">${Object.entries(CH).map(([id, x]) => `<button type="button" data-ch="${id}" aria-pressed="${k === id}"><i style="background:${x.col}" aria-hidden="true"></i>${x.name} <small>(${id === "drums" ? (c.ch.drums.kit || "chip") === "chip" ? x.chip : sndName(c.ch.drums.kit) : (c.ch[id].snd || "chip") === "chip" ? x.chip : sndName(c.ch[id].snd)})</small></button>`).join("")}</div>
     <div class="gsl-row"><label>Plays at intensity <select id="eLvl">${opt([[1, "1 and up (always)"], [2, "2 and up"], [3, "3 only"]], ch.lvl)}</select></label>
       ${k !== "drums" ? `<label>Notes <select id="eLen">${opt([["short", "short"], ["held", "held to the next note"]], ch.len)}</select></label>` : ""}
-      ${k === "lead" || k === "harm" ? `<label>Tone <select id="eDuty">${opt([[.5, "square (50%)"], [.25, "pulse 25%"], [.125, "thin pulse 12.5%"]], ch.duty)}</select></label>` : ""}
+      ${k === "drums" ? `<label>Kit <select id="eKit">${opt(KITS, ch.kit || "chip")}</select></label>` : `<label>Sound <select id="eSnd">${opt(SOUNDS.map(([v, l]) => [v, v === "chip" ? (k === "bass" ? "8-bit triangle" : "8-bit pulse") : l]), ch.snd || "chip")}</select></label>`}
+      ${(k === "lead" || k === "harm") && (ch.snd || "chip") === "chip" ? `<label>Tone <select id="eDuty">${opt([[.5, "square (50%)"], [.25, "pulse 25%"], [.125, "thin pulse 12.5%"]], ch.duty)}</select></label>` : ""}
       <label>Volume <input type="range" id="eVol" min="0" max="1" step="0.05" value="${ch.vol}"></label></div>
     ${c.bars > 1 ? `<div class="gsl-row" role="group" aria-label="Bar">${Array.from({ length: c.bars }, (_, i) => `<button type="button" data-bar="${i}" aria-pressed="${E.bar === i}">Bar ${i + 1}</button>`).join("")}</div>` : ""}
     <div class="gsl-gridwrap" role="region" aria-label="Note grid" tabindex="0">${g}</div>
@@ -694,7 +724,7 @@ function stingPanel() {
   return `<div class="gsl-row"><label for="sSel">Stinger</label><select id="sSel">${opt(S.stingers.map(x => [x.id, x.name]), st.id)}</select><button type="button" data-e="newsting">+ New</button><button type="button" data-e="delsting">Delete</button><button type="button" data-e="playsting">▶ Play it</button></div>
     <div class="gsl-row"><label>Name <input type="text" id="sName" maxlength="24" value="${esc(st.name)}"></label><label>Length <select id="sSteps">${opt(Array.from({ length: 15 }, (_, i) => [i + 2, `${i + 2} sixteenths`]), st.steps)}</select></label>
       <label>Key <select id="sRoot">${opt(KEYS, st.root)}</select></label><label>Scale <select id="sScale">${opt(SCS, st.scale)}</select></label>
-      <label>Tone <select id="sDuty">${opt([[.5, "square (50%)"], [.25, "pulse 25%"], [.125, "thin pulse 12.5%"]], st.duty)}</select></label><label>Notes <select id="sLen">${opt([["short", "short"], ["held", "held to the next note"]], st.len)}</select></label>
+      <label>Sound <select id="sSnd">${opt(SOUNDS.map(([v, l]) => [v, v === "chip" ? "8-bit pulse" : l]), st.snd || "chip")}</select></label>${(st.snd || "chip") === "chip" ? `<label>Tone <select id="sDuty">${opt([[.5, "square (50%)"], [.25, "pulse 25%"], [.125, "thin pulse 12.5%"]], st.duty)}</select></label>` : ""}<label>Notes <select id="sLen">${opt([["short", "short"], ["held", "held to the next note"]], st.len)}</select></label>
       <label><input type="checkbox" id="sDuck"${st.duck ? " checked" : ""}> Lower the music while it plays</label></div>
     <div class="gsl-gridwrap" role="region" aria-label="Stinger grid" tabindex="0">${grid(st.steps, melRows(st, CH.lead.base, "#7ee07e"), (s, r) => { const x = hs[s]; return x && x[0] === r ? x[1] : ""; }, "sg", { label: st.name + " notes" })}</div>
     <p class="gsl-help">A stinger plays over whatever music is running, at the music's tempo. Short ones answer an event at once; longer ones can mark a big moment. Make it fit the key of the cue it plays over.</p>`;
@@ -727,23 +757,23 @@ function chartPanel() {
 
 // ================= editing =================
 let saveT = 0; function changed(redraw) { clearTimeout(saveT); saveT = setTimeout(store, 300); if (redraw !== false) panel(); }
-function preview(key, base, r, wave) { if (M.on || RUN) return; audio(); tone(A.music, A.ac.currentTime + .01, midiOf(key, base, r), .18, wave, .2); }
+function preview(key, base, r, snd, wave) { if (M.on || RUN) return; audio(); voice(A.music, A.ac.currentTime + .01, midiOf(key, base, r), .25, snd, wave, .2); }
 $("#panel").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const c = cueById(E.cue);
-  if (b.dataset.g) { const [r, s] = b.dataset.g.split(",").map(Number), st = E.bar * 16 + s, n = c.ch[E.ch].notes; if (n[st] === r) delete n[st]; else { n[st] = r; preview(c, CH[E.ch].base, r, E.ch === "bass" ? "tri" : c.ch[E.ch].duty); } changed(); return; }
-  if (b.dataset.d) { const [r, s] = b.dataset.d.split(",").map(Number), st = E.bar * 16 + s, n = c.ch.drums.notes, v = n[st] || [0, 0, 0]; v[r] = v[r] ? 0 : 1; if (v.some(Boolean)) n[st] = v; else delete n[st]; if (v[r] && !M.on && !RUN) { audio(); drum(A.music, A.ac.currentTime + .01, DRUMS[r][0], .4); } changed(); return; }
-  if (b.dataset.sg) { const st = stingById(E.sting), [r, s] = b.dataset.sg.split(",").map(Number); if (st.notes[s] === r) delete st.notes[s]; else { st.notes[s] = r; preview(st, CH.lead.base, r, st.duty); } changed(); return; }
+  if (b.dataset.g) { const [r, s] = b.dataset.g.split(",").map(Number), st = E.bar * 16 + s, n = c.ch[E.ch].notes; if (n[st] === r) delete n[st]; else { n[st] = r; preview(c, CH[E.ch].base, r, c.ch[E.ch].snd, E.ch === "bass" ? "tri" : c.ch[E.ch].duty); } changed(); return; }
+  if (b.dataset.d) { const [r, s] = b.dataset.d.split(",").map(Number), st = E.bar * 16 + s, n = c.ch.drums.notes, v = n[st] || [0, 0, 0]; v[r] = v[r] ? 0 : 1; if (v.some(Boolean)) n[st] = v; else delete n[st]; if (v[r] && !M.on && !RUN) { audio(); drum(A.music, A.ac.currentTime + .01, DRUMS[r][0], .4, c.ch.drums.kit); } changed(); return; }
+  if (b.dataset.sg) { const st = stingById(E.sting), [r, s] = b.dataset.sg.split(",").map(Number); if (st.notes[s] === r) delete st.notes[s]; else { st.notes[s] = r; preview(st, CH.lead.base, r, st.snd, st.duty); } changed(); return; }
   if (b.dataset.cg) { const [l, s] = b.dataset.cg.split(",").map(Number), st = E.cbar * 16 + s, ch = S.charts[E.chartCue] = S.charts[E.chartCue] || {}, L = ch[st] || []; const i = L.indexOf(l); if (i >= 0) L.splice(i, 1); else L.push(l); if (L.length) ch[st] = L; else delete ch[st]; changed(); return; }
   if (b.dataset.ch) { E.ch = b.dataset.ch; panel(); return; }
   if (b.dataset.bar) { E.bar = +b.dataset.bar; panel(); return; }
   if (b.dataset.cbar) { E.cbar = +b.dataset.cbar; panel(); return; }
   if (b.dataset.rf === "del") { S.rules.splice(+b.dataset.ri, 1); changed(); return; }
-  if (b.dataset.rf === "try") { const r = S.rules[+b.dataset.ri]; if (!M.on) { startMusic(S.start); M.int = 1; statLoop(); } doRule(r); logLine("Try: " + ((GAME.events.find(x => x[0] === r.ev) || [])[1] || r.ev), actText(r)); return; }
+  if (b.dataset.rf === "try") { if (!soundsReady()) { loadSounds().then(() => b.click()); return; } const r = S.rules[+b.dataset.ri]; if (!M.on) { startMusic(S.start); M.int = 1; statLoop(); } doRule(r); logLine("Try: " + ((GAME.events.find(x => x[0] === r.ev) || [])[1] || r.ev), actText(r)); return; }
   const a = b.dataset.e; if (!a) return;
   if (a === "newcue") { const n = cue("New cue", 2, c.bpm, c.root, c.scale, {}); S.cues.push(n); E.cue = n.id; E.bar = 0; changed(); say("New cue added."); }
   else if (a === "dupcue") { const n = JSON.parse(JSON.stringify(c)); n.id = uid(); n.name = (c.name + " 2").slice(0, 24); S.cues.push(n); E.cue = n.id; changed(); say("Cue duplicated."); }
   else if (a === "delcue") { if (S.cues.length < 2) return; S.cues = S.cues.filter(x => x !== c); S.cues.forEach(x => { if (x.after === c.id) x.after = "loop"; }); if (S.start === c.id) S.start = S.cues[0].id; S.rules = S.rules.filter(r => !(r.act === "cue" && r.arg === c.id)); delete (S.charts || {})[c.id]; E.cue = S.cues[0].id; changed(); say("Cue deleted."); }
-  else if (a === "hearcue") { if (M.on && !RUN && M.cue === c.id) { stopMusic(); } else { if (RUN) endGame(true); startMusic(c.id); M.int = E.hearInt; statLoop(); } panel(); }
+  else if (a === "hearcue") { if (M.on && !RUN && M.cue === c.id) { stopMusic(); } else { if (!soundsReady()) { loadSounds().then(() => b.click()); return; } if (RUN) endGame(true); startMusic(c.id); M.int = E.hearInt; statLoop(); } panel(); }
   else if (a === "clearch") { c.ch[E.ch].notes = {}; changed(); say(CH[E.ch].name + " cleared."); }
   else if (a === "copybar") { const n = c.ch[E.ch].notes, src = E.bar * 16; for (let b2 = 0; b2 < c.bars; b2++) if (b2 !== E.bar) { for (let s = 0; s < 16; s++) { delete n[b2 * 16 + s]; if (n[src + s] != null) n[b2 * 16 + s] = JSON.parse(JSON.stringify(n[src + s])); } } changed(); say(`Bar ${E.bar + 1} copied.`); }
   else if (a === "newsting") { const base = cueById(S.start) || S.cues[0], n = sting("New stinger", base.root, base.scale, "0.2.4.", {}); n.notes = { 0: 0, 2: 2, 4: 4 }; n.steps = 8; S.stingers.push(n); E.sting = n.id; changed(); }
@@ -752,14 +782,14 @@ $("#panel").addEventListener("click", e => {
   else if (a === "addrule") { S.rules.push(rule(GAME.events[0][0], "int", "+1", "beat")); changed(); const l = document.querySelectorAll(".gsl-rule"); const f = l[l.length - 1] && l[l.length - 1].querySelector("select"); if (f) f.focus(); }
   else if (a === "auto") { const cc = cueById(E.chartCue); S.charts[cc.id] = autoChart(cc, E.snap); changed(); say("Chart made from the lead."); }
   else if (a === "clearchart") { S.charts[E.chartCue] = {}; changed(); say("Chart cleared."); }
-  else if (a === "rec") { E.rec = !E.rec; if (E.rec) { if (RUN) endGame(true); startMusic(E.chartCue); M.int = 3; statLoop(); say("Recording: tap D, F, J and K with the music."); } else { stopMusic(); say("Recording stopped."); } panel(); }
+  else if (a === "rec") { if (!E.rec && !soundsReady()) { loadSounds().then(() => b.click()); return; } E.rec = !E.rec; if (E.rec) { if (RUN) endGame(true); startMusic(E.chartCue); M.int = 3; statLoop(); say("Recording: tap D, F, J and K with the music."); } else { stopMusic(); say("Recording stopped."); } panel(); }
 });
 $("#panel").addEventListener("change", e => {
   const t = e.target, c = cueById(E.cue), st = stingById(E.sting), v = t.value;
   const set = { eCue: () => { E.cue = v; E.bar = 0; }, eName: () => { c.name = v.trim() || "Cue"; }, eBpm: () => { c.bpm = Math.max(50, Math.min(220, +v || 120)); }, eBars: () => { c.bars = +v; const N = c.bars * 16; for (const k in c.ch) for (const s in c.ch[k].notes) if (+s >= N) delete c.ch[k].notes[s]; },
-    eRoot: () => { c.root = +v; }, eScale: () => { c.scale = v; }, eAfter: () => { c.after = v; }, eLvl: () => { c.ch[E.ch].lvl = +v; }, eLen: () => { c.ch[E.ch].len = v; }, eDuty: () => { c.ch[E.ch].duty = +v; }, eVol: () => { c.ch[E.ch].vol = +v; },
+    eRoot: () => { c.root = +v; }, eScale: () => { c.scale = v; }, eAfter: () => { c.after = v; }, eLvl: () => { c.ch[E.ch].lvl = +v; }, eLen: () => { c.ch[E.ch].len = v; }, eSnd: () => { c.ch[E.ch].snd = v; if (sampled(v)) { audio(); SAMP.load(A.ac, v); } }, eKit: () => { c.ch.drums.kit = v; audio(); if (v === "kit" && window.SAMP) SAMP.loadDrums(A.ac); if (v === "beatbox") bxLoad(); }, eDuty: () => { c.ch[E.ch].duty = +v; }, eVol: () => { c.ch[E.ch].vol = +v; },
     eHearInt: () => { E.hearInt = +v; if (M.on && !RUN) M.int = +v; },
-    sSel: () => { E.sting = v; }, sName: () => { st.name = v.trim() || "Stinger"; }, sSteps: () => { st.steps = +v; for (const s in st.notes) if (+s >= st.steps) delete st.notes[s]; }, sRoot: () => { st.root = +v; }, sScale: () => { st.scale = v; }, sDuty: () => { st.duty = +v; }, sLen: () => { st.len = v; }, sDuck: () => { st.duck = t.checked; },
+    sSel: () => { E.sting = v; }, sName: () => { st.name = v.trim() || "Stinger"; }, sSteps: () => { st.steps = +v; for (const s in st.notes) if (+s >= st.steps) delete st.notes[s]; }, sRoot: () => { st.root = +v; }, sScale: () => { st.scale = v; }, sSnd: () => { st.snd = v; if (sampled(v)) { audio(); SAMP.load(A.ac, v); } }, sDuty: () => { st.duty = +v; }, sLen: () => { st.len = v; }, sDuck: () => { st.duck = t.checked; },
     rStart: () => { S.start = v; }, cCue: () => { E.chartCue = v; E.cbar = 0; }, cSnap: () => { E.snap = +v; }, cLen: () => { S.songBars = +v; } }[t.id];
   if (set) { set(); changed(!["eVol", "eHearInt", "eName", "sName"].includes(t.id)); return; }
   if (t.dataset.ri != null) { const r = S.rules[+t.dataset.ri], f = t.dataset.rf; r[f] = v;
@@ -794,7 +824,7 @@ const padUp = e => { const b = e.target.closest("[data-k]"); if (b) I[b.dataset.
 $("#pad").addEventListener("pointerdown", padDown); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => $("#pad").addEventListener(t, padUp));
 $("#pad").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b && RUN && e.detail === 0) { press(b.dataset.k, true); setTimeout(() => { I[b.dataset.k] = false; }, 120); } });
 $("#go").addEventListener("click", () => { if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
-$("#hear").addEventListener("click", () => { if (M.on && !RUN) { stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); } else { if (RUN) endGame(true); startMusic(S.start); $("#hear").setAttribute("aria-pressed", "true"); statLoop(); } showStat(); });
+$("#hear").addEventListener("click", () => { if (M.on && !RUN) { stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); } else { if (!soundsReady()) { loadSounds().then(() => $("#hear").click()); return; } if (RUN) endGame(true); startMusic(S.start); $("#hear").setAttribute("aria-pressed", "true"); statLoop(); } showStat(); });
 $("#vol").addEventListener("input", e => { if (A.master) A.master.gain.value = +e.target.value; });
 window.addEventListener("blur", () => { for (const k in I) I[k] = false; });
 
