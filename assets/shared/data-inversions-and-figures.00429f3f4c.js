@@ -435,10 +435,18 @@ window.figSplit = function (part) {
       q: [["major seventh", "△7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 11, "major 7th"]]], ["dominant seventh", "7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["minor seventh", "m7", [[2, 3, "minor 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["half-diminished seventh", "ø7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 10, "minor 7th"]]], ["fully diminished seventh", "°7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 9, "diminished 7th"]]]] } };
   const ROOTS_NAT = [0, 1, 2, 3, 4, 5, 6].map(l => ({ l, a: 0 })), ROOTS_RAND = ROOTS_NAT.concat([{ l: 2, a: -1 }, { l: 6, a: -1 }, { l: 5, a: -1 }]);
   const SPS = {};
-  function spState(kind, root) { const K = SPK[kind]; return SPS[kind] = { kind, root: root || { l: 3, a: 0 }, ans: K.q.map(() => []), ci: 0, ti: 0, stage: "pick", sets: (SPS[kind] || {}).sets || 0, msg: "", wrong: 0 }; }
+  // tasks: one chord tone at a time (chord order), or the speed method: every chord that needs the same interval at once
+  function spSeq(K, speed) {
+    if (!speed) return K.q.flatMap((q, ci) => q[2].map((t, ti) => ({ cells: [[ci, ti]], t })));
+    const groups = [];
+    K.q.forEach((q, ci) => q[2].forEach((t, ti) => { let g = groups.find(x => x.t[0] === t[0] && x.t[1] === t[1]); if (!g) groups.push(g = { t, cells: [] }); g.cells.push([ci, ti]); }));
+    return groups.sort((a, b) => a.t[0] - b.t[0] || a.t[1] - b.t[1]); }
+  function spState(kind, root, speed) { const K = SPK[kind], old = SPS[kind] || {}, sp = speed == null ? !!old.speed : speed;
+    return SPS[kind] = { kind, root: root || old.root || { l: 3, a: 0 }, speed: sp, seq: spSeq(K, sp), k: 0, filled: new Set(), sets: old.sets || 0, msg: "" }; }
   function spHTML(kind) { const K = SPK[kind], S = SPS[kind] || spState(kind);
     return `<div class="toy spell" id="${K.id}" data-spell="${kind}"><h3>Try it: ${K.plate[0].toLowerCase().replace("speller", "spelling")}</h3>
       <div class="toy-row"><label>Root <select data-spr aria-label="Root note">${ROOTS_NAT.map(r => `<option value="${r.l},0"${r.l === S.root.l && !S.root.a ? " selected" : ""}>${nm(r.l, 0)}</option>`).join("")}${S.root.a ? `<option value="${S.root.l},${S.root.a}" selected>${nm(S.root.l, S.root.a)}</option>` : ""}</select></label>
+        <span class="seg" role="group" aria-label="Method"><button class="play" type="button" data-spm="0" aria-pressed="${!S.speed}">One chord at a time</button><button class="play" type="button" data-spm="1" aria-pressed="${S.speed}">Speed method</button></span>
         <button class="play" type="button" data-sprand${S.sets ? "" : ' style="display:none"'}>New random root</button><button class="play" type="button" data-spplay>Play all</button></div>
       <div class="staff sp-staff" aria-hidden="true"></div>
       <div class="sp-ask" aria-live="polite"></div>
@@ -448,43 +456,45 @@ window.figSplit = function (part) {
       <div class="ltable-wrap" tabindex="0" role="region" aria-label="Chords so far"><table class="ltable sp-tbl"><thead><tr><th scope="col">Chord</th>${K.parts.map(p => `<th scope="col">${p}</th>`).join("")}<th scope="col"></th></tr></thead><tbody></tbody></table></div></div>`; }
   // a two-octave keyboard (C4–B5) for counting half steps up from the root
   const midiOf = n => (n.o + 1) * 12 + SPC[n.l] + n.a, KBNAME = ["C", "C♯/D♭", "D", "D♯/E♭", "E", "F", "F♯/G♭", "G", "G♯/A♭", "A", "A♯/B♭", "B"];
-  function spKb(el, S, K, showNum) { const R = Object.assign({ o: 4 }, S.root), r0 = midiOf(R), WK = 30, BK = 19, H1 = 92, H2 = 58, lo = 60, hi = 83;
-    const done = [], ci = Math.min(S.ci, K.q.length - 1);
-    if (S.ci < K.q.length) K.q[ci][2].forEach((t, ti) => { if (ti < S.ti) done.push(midiOf(tone(R, t[0], t[1]))); });
-    const cur = S.ci < K.q.length ? (() => { const t = K.q[ci][2][S.ti], L = (R.l + t[0]) % 7; return (4 + Math.floor((R.l + t[0]) / 7) + 1) * 12 + SPC[L]; })() : null;
+  const spTask = S => S.seq[S.k] || null;
+  function spKb(el, S, K, showNum) { const R = Object.assign({ o: 4 }, S.root), r0 = midiOf(R), WK = 30, BK = 19, H1 = 92, H2 = 58, lo = 60, hi = 83, T = spTask(S);
+    const done = T ? [...new Set(T.cells.map(c => c[0]))].flatMap(ci => K.q[ci][2].filter((t, ti) => S.filled.has(ci + ":" + ti)).map(t => midiOf(tone(R, t[0], t[1])))) : [];
+    const cur = T ? (4 + Math.floor((R.l + T.t[0]) / 7) + 1) * 12 + SPC[(R.l + T.t[0]) % 7] : null;
     const isB = m => [1, 3, 6, 8, 10].includes(m % 12); let whites = [], blacks = [], wx = 0;
     for (let m = lo; m <= hi; m++) { if (!isB(m)) { whites.push({ m, x: wx }); wx += WK; } else blacks.push({ m, x: wx - BK / 2 }); }
     const fill = (m, black) => m === r0 ? "#2f7fd8" : done.includes(m) ? "#2e9d4f" : m === S.kbSel ? "#f2b632" : black ? "#1d1d1f" : "#fff";
     const lab = (m, x, w, y, black) => { const n = m - r0, on = m === r0 || done.includes(m) || m === S.kbSel;
       let t = ""; if (m === r0) t += `<text x="${x + w / 2}" y="${y + 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">root</text>`;
       if ((showNum || m === S.kbSel) && n >= 0 && n <= 14) t += `<text x="${x + w / 2}" y="${black ? y : y - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="${black || on ? "#fff" : "#222"}">${n}</text>`;
-      if (m === cur) t += `<circle cx="${x + w / 2}" cy="${y - (black ? 30 : 34)}" r="5" fill="#C2381F"/>`; return t; };
+      if (m === cur) t += `<circle cx="${x + w / 2}" cy="${y - (black ? 30 : 16)}" r="5" fill="#C2381F"/>`; return t; };
     let g = whites.map(k => `<g data-kbm="${k.m}" role="button" tabindex="0" aria-label="${KBNAME[k.m % 12]}${Math.floor(k.m / 12) - 1}"><rect x="${k.x}" y="0" width="${WK}" height="${H1}" fill="${fill(k.m)}" stroke="#333"/>${lab(k.m, k.x, WK, H1 - 10, false)}</g>`).join("");
     g += blacks.map(k => `<g data-kbm="${k.m}" role="button" tabindex="0" aria-label="${KBNAME[k.m % 12]}${Math.floor(k.m / 12) - 1}"><rect x="${k.x}" y="0" width="${BK}" height="${H2}" fill="${fill(k.m, true)}" stroke="#111"/>${lab(k.m, k.x, BK, H2 - 8, true)}</g>`).join("");
     el.innerHTML = `<svg viewBox="-1 -1 ${wx + 2} ${H1 + 2}" style="width:100%;max-width:470px;display:block;cursor:pointer" role="group" aria-label="Keyboard, C4 to B5">${g}</svg>`; }
-  function spDraw(root, H, tools) { const el = root.querySelector(".spell"); if (!el) return; const kind = el.dataset.spell, K = SPK[kind], S = SPS[kind], R = S.root;
-    const done = (ci, ti) => ci < S.ci || (ci === S.ci && ti < S.ti);
+  function spDraw(root, H, tools) { const el = root.querySelector(".spell"); if (!el) return; const kind = el.dataset.spell, K = SPK[kind], S = SPS[kind], R = S.root, T = spTask(S);
+    const done = (ci, ti) => S.filled.has(ci + ":" + ti), now = (ci, ti) => T && T.cells.some(c => c[0] === ci && c[1] === ti);
     const notesOf = ci => [Object.assign({ o: 4 }, R)].concat(K.q[ci][2].map((t, ti) => done(ci, ti) ? tone(R, t[0], t[1]) : null)).filter(Boolean);
-    const sym = ci => nm(R.l, R.a) + K.q[ci][1];
+    const sym = ci => nm(R.l, R.a) + K.q[ci][1], full = ci => K.q[ci][2].every((t, ti) => done(ci, ti));
+    el.querySelectorAll("[data-spm]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.spm === "1") === S.speed)));
     try { H.drawStaff(el.querySelector(".sp-staff"), { type: "score", clefs: ["treble"], time: null, vf: "C", sig: {}, bpm: 50, final: false, rowW: 680, bars: K.q.map((q, ci) => ({ t: [[{ k: notesOf(ci).map(n => nm(n.l, n.a) + n.o), d: "w", sym: sym(ci) }]] })) }); } catch (e) {}
-    el.querySelector(".sp-tbl tbody").innerHTML = K.q.map((q, ci) => `<tr${ci === S.ci && S.ci < K.q.length ? ' class="sp-now"' : ""}><th scope="row"><b class="sp-sym">${sym(ci)}</b> <span class="sp-q">${q[0]}</span></th><td>${nm(R.l, R.a)}</td>${q[2].map((t, ti) => `<td>${done(ci, ti) ? nm(tone(R, t[0], t[1]).l, tone(R, t[0], t[1]).a) : ci === S.ci && ti === S.ti ? "?" : ""}</td>`).join("")}<td>${ci < S.ci ? `<button class="play sm" type="button" data-sppc="${ci}" aria-label="Play ${sym(ci)}">▶</button>` : ""}</td></tr>`).join("");
+    el.querySelector(".sp-tbl tbody").innerHTML = K.q.map((q, ci) => `<tr${q[2].some((t, ti) => now(ci, ti)) ? ' class="sp-now"' : ""}><th scope="row"><b class="sp-sym">${sym(ci)}</b> <span class="sp-q">${q[0]}</span></th><td>${nm(R.l, R.a)}</td>${q[2].map((t, ti) => `<td>${done(ci, ti) ? nm(tone(R, t[0], t[1]).l, tone(R, t[0], t[1]).a) : now(ci, ti) ? "?" : ""}</td>`).join("")}<td>${full(ci) ? `<button class="play sm" type="button" data-sppc="${ci}" aria-label="Play ${sym(ci)}">▶</button>` : ""}</td></tr>`).join("");
     spKb(el.querySelector(".sp-kb"), S, K, !!(el.querySelector("[data-spnum]") || {}).checked);
     const ask = el.querySelector(".sp-ask"), btns = el.querySelector(".sp-btns");
-    if (S.ci >= K.q.length) { ask.innerHTML = `<p class="sp-done"><b>All ${K.q.length} chords on ${nm(R.l, R.a)} are spelled.</b> Compare them: only the ${kind === "tri" ? "3rd and 5th" : "3rd, 5th and 7th"} change, never the root. Play them, then pick another root or press <b>New random root</b> (it can also be E♭, B♭ or A♭).</p>${S.msg}`; btns.innerHTML = ""; el.querySelector("[data-sprand]").style.display = ""; return; }
-    const q = K.q[S.ci], t = q[2][S.ti], partName = t[2].split(" ")[1], letter = (R.l + t[0]) % 7, natSemis = ((SPC[letter] - SPC[R.l] - R.a) % 12 + 12) % 12;
-    const head = `<p class="sp-step"><b>${sym(S.ci)}</b>, ${q[0]}: the <b>${partName === "4th" ? "4th" : partName}</b> above ${nm(R.l, R.a)} is a <b>${t[2]}</b> (${t[1]} half steps).</p>`;
-    const want = tone(R, t[0], t[1]), opts = [];
+    if (!T) { ask.innerHTML = `<p class="sp-done"><b>All ${K.q.length} chords on ${nm(R.l, R.a)} are spelled.</b> Compare them: the root never changes; only the ${kind === "tri" ? "3rd (or 4th) and 5th" : "3rd, 5th and 7th"} do. ${S.speed ? "" : "Next time, try the <b>Speed method</b>. "}Play them, then pick another root or press <b>New random root</b> (it can also be E♭, B♭ or A♭).</p>${S.msg}`; btns.innerHTML = ""; el.querySelector("[data-sprand]").style.display = ""; return; }
+    const t = T.t, letter = (R.l + t[0]) % 7, want = tone(R, t[0], t[1]), opts = [];
     const add = (l, a) => { if (a < -2 || a > 2 || opts.some(o => o.l === l && o.a === a)) return; opts.push({ l, a }); };
     [-1, 0, 1, want.a].forEach(a => add(letter, a));
     [(letter + 6) % 7, (letter + 1) % 7].forEach(l => { const a = ((SPC[letter] + want.a - SPC[l] + 18) % 12) - 6; if (Math.abs(a) <= 1) add(l, a); });   // the same key, spelled with a neighboring letter
     const pcOf = o => SPC[o.l] + o.a + (o.l < R.l ? 12 : 0); opts.sort((x, y) => pcOf(x) - pcOf(y));
     const lets = SPL.repeat(2).slice(R.l, R.l + t[0] + 1).split("").join("–");
-    ask.innerHTML = `<p class="sp-step"><b>${sym(S.ci)}</b> (${q[0]}): the <b>${t[2]}</b> above ${nm(R.l, R.a)}, <b>${t[1]} half steps</b> up. Its letter is ${SPL[letter]} (${lets}); which ${SPL[letter]}, or is it another note?</p>${S.msg}`;
+    const who = T.cells.map(c => `<b>${sym(c[0])}</b>`), list = who.length > 1 ? who.slice(0, -1).join(", ") + (who.length > 2 ? "," : "") + " and " + who[who.length - 1] : who[0];
+    const lead = S.speed ? `<b>Speed method:</b> ${list} ${who.length > 2 ? "all have" : who.length === 2 ? "both have" : "has"} a <b>${t[2]}</b> above ${nm(R.l, R.a)} (${t[1]} half steps), so ${who.length > 1 ? "they share the same note. Fill them in at once." : "it gets this note."}`
+      : `${list} (${K.q[T.cells[0][0]][0]}): the <b>${t[2]}</b> above ${nm(R.l, R.a)}, <b>${t[1]} half steps</b> up.`;
+    ask.innerHTML = `<p class="sp-step">${lead} Its letter is ${SPL[letter]} (${lets}); which ${SPL[letter]}, or is it another note?</p>${S.msg}`;
     btns.innerHTML = opts.map(o => `<button class="play" type="button" data-spn="${o.l},${o.a}">${SPL[o.l]}${SACC[o.a]}</button>`).join("");
-    }
+  }
   function spWire(root, H, tools) { const el = root.querySelector(".spell"); if (!el) return; const kind = el.dataset.spell, K = SPK[kind]; if (!SPS[kind]) spState(kind);
     const redraw = () => spDraw(root, H, tools), S = () => SPS[kind];
-    const chordMidi = ci => { const R = S().root; return [Object.assign({ o: 4 }, R)].concat(K.q[ci][2].map(t => tone(R, t[0], t[1]))).map(n => H.midi(H.parse(nm(n.l, n.a) + n.o))); };
+    const chordMidi = ci => { const R = S().root; return [Object.assign({ o: 4 }, R)].concat(K.q[ci][2].filter((t, ti) => S().filled.has(ci + ":" + ti)).map(t => tone(R, t[0], t[1]))).map(n => H.midi(H.parse(nm(n.l, n.a) + n.o))); };
     const kbHit = k => { const s = S(), m = +k.dataset.kbm, R = Object.assign({ o: 4 }, s.root), n = m - midiOf(R); s.kbSel = m;
       tools.play({ chords: [[m]], gap: .5, dur: .5 });
       el.querySelector(".sp-kbsay").innerHTML = n === 0 ? `That's the root, ${nm(R.l, R.a)}.` : n > 0 ? `${KBNAME[m % 12]} is <b>${n} half step${n === 1 ? "" : "s"}</b> above ${nm(R.l, R.a)}.` : `That key is below the root; count up from ${nm(R.l, R.a)}.`;
@@ -493,16 +503,19 @@ window.figSplit = function (part) {
     el.querySelector(".sp-kb").addEventListener("keydown", e => { const k = e.target.closest("[data-kbm]"); if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); kbHit(k); } });
     el.querySelector("[data-spnum]").addEventListener("change", () => spKb(el.querySelector(".sp-kb"), S(), K, el.querySelector("[data-spnum]").checked));
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const s = S();
-      if (b.dataset.spn != null) { const q = K.q[s.ci], t = q[2][s.ti], n = tone(s.root, t[0], t[1]), [gl, ga] = b.dataset.spn.split(",").map(Number);
+      if (b.dataset.spm != null) { spState(kind, s.root, b.dataset.spm === "1"); redraw(); return; }
+      if (b.dataset.spn != null) { const T = spTask(s); if (!T) return; const t = T.t, n = tone(s.root, t[0], t[1]), [gl, ga] = b.dataset.spn.split(",").map(Number);
         const sem = ((SPC[gl] + ga - SPC[s.root.l] - s.root.a) % 12 + 12) % 12;
-        if (gl === n.l && ga === n.a) { s.msg = ""; s.ti++; s.kbSel = null;
-          if (s.ti >= q[2].length) { s.ti = 0; s.ci++; s.msg = `<p class="sp-ok"><b>${nm(s.root.l, s.root.a)}${q[1]}</b> = ${[s.root].concat(q[2].map(x => tone(s.root, x[0], x[1]))).map(x => nm(x.l, x.a)).join("–")}.</p>`; tools.play({ chords: [chordMidi(s.ci - 1)], gap: 1, dur: .9 }); if (s.ci >= K.q.length) s.sets++; }
-          else s.msg = `<p class="sp-ok">Yes, ${nm(n.l, n.a)}.</p>`; }
+        if (gl === n.l && ga === n.a) { s.kbSel = null; T.cells.forEach(c => s.filled.add(c[0] + ":" + c[1])); s.k++;
+          const fin = [...new Set(T.cells.map(c => c[0]))].filter(ci => K.q[ci][2].every((x, ti) => s.filled.has(ci + ":" + ti)));
+          s.msg = `<p class="sp-ok">Yes, ${nm(n.l, n.a)}${T.cells.length > 1 ? ` in all ${T.cells.length}` : ""}.${fin.map(ci => ` <b>${nm(s.root.l, s.root.a)}${K.q[ci][1]}</b> = ${[s.root].concat(K.q[ci][2].map(x => tone(s.root, x[0], x[1]))).map(x => nm(x.l, x.a)).join("–")}.`).join("")}</p>`;
+          if (fin.length) tools.play({ chords: fin.map(chordMidi), gap: 1, dur: .9 });
+          if (!spTask(s)) s.sets++; }
         else if (gl !== n.l) s.msg = `<p class="sp-no">${nm(gl, ga)} ${sem === t[1] ? "is the right key, but" : "is " + sem + " half steps up, and"} a ${t[2].split(" ")[1]} above ${SPL[s.root.l]} has to use the letter ${SPL[n.l]}.</p>`;
         else s.msg = `<p class="sp-no">${nm(gl, ga)} is ${sem} half steps above ${nm(s.root.l, s.root.a)}, not ${t[1]}. ${sem < t[1] ? "Raise it." : "Lower it."}</p>`;
         redraw(); return; }
       if (b.dataset.sppc != null) { tools.play({ chords: [chordMidi(+b.dataset.sppc)], gap: 1, dur: 1.2 }); return; }
-      if (b.hasAttribute("data-spplay")) { const n = Math.max(1, S().ci); tools.play({ chords: K.q.slice(0, n).map((_, ci) => chordMidi(ci)), gap: 1.1, dur: .9 }); return; }
+      if (b.hasAttribute("data-spplay")) { tools.play({ chords: K.q.map((_, ci) => chordMidi(ci)), gap: 1.1, dur: .9 }); return; }
       if (b.hasAttribute("data-sprand")) { const cur = S().root; let r; do { r = ROOTS_RAND[Math.floor(Math.random() * ROOTS_RAND.length)]; } while (r.l === cur.l && r.a === cur.a); spState(kind, r); const sel = el.querySelector("[data-spr]");
         sel.innerHTML = ROOTS_NAT.map(x => `<option value="${x.l},0"${x.l === r.l && !r.a ? " selected" : ""}>${nm(x.l, 0)}</option>`).join("") + (r.a ? `<option value="${r.l},${r.a}" selected>${nm(r.l, r.a)}</option>` : ""); redraw(); return; } });
     el.querySelector("[data-spr]").addEventListener("change", e => { const [l, a] = e.target.value.split(",").map(Number); spState(kind, { l, a }); redraw(); });
@@ -546,11 +559,13 @@ window.figSplit = function (part) {
       else if (b.hasAttribute("data-idnew")) { idNew(); redraw(); } });
     redraw(); }
   const TRIAD_SPELL = { title: "Spelling triads, step by step", kick: "Four triads (and sus4) on one root", render: (H, k, U) => `<p>To spell a triad, take every other letter from the root (F–A–C), then pick the accidental that gives each note the right number of half steps. Spell the four triads (and the sus4) on F, side by side, and watch which notes change.</p>
+      <p><b>Speed method:</b> the chords share intervals, so you can fill in several at once. Major and augmented both have a <b>major 3rd</b>; minor and diminished both have a <b>minor 3rd</b>; major, minor and sus4 all have a <b>perfect 5th</b>. Only three notes are left: the 4th of the sus4, the diminished 5th and the augmented 5th. Choose <b>Speed method</b> in the tool to work this way.</p>
       ${spHTML("tri")}
       <p class="lnote">A 3rd always uses the letter two above the root, and a 5th the letter four above, whatever the accidentals: F–A–C, F–A♭–C, F–A♭–C♭, F–A–C♯. That is why C♭ (not B) is the 5th of F diminished.</p>`
       + H.check("F diminished is spelled…", "F–A♭–C♭", ["F–G♯–B", "F–A♭–B", "F–A–C♭"], "Letters F–A–C (every other letter), then a minor 3rd (A♭) and a diminished 5th (C♭)."),
     after: (root, H, k, tools) => spWire(root, H, tools) };
   const SEVENTH_SPELL = { title: "Spelling seventh chords, step by step", kick: "Five seventh chords on one root", render: (H, k, U) => `<p>A seventh chord is a triad plus a <b>7th</b>: every other letter from the root (F–A–C–E), each with the accidental that gives the right number of half steps. Spell the five common seventh chords on F, side by side.</p>
+      <p><b>Speed method:</b> the major seventh and dominant seventh share a <b>major 3rd</b>; the minor, half-diminished and fully diminished sevenths share a <b>minor 3rd</b>; the major, dominant and minor sevenths share a <b>perfect 5th</b>, and the two diminished kinds a <b>diminished 5th</b>; the dominant, minor and half-diminished sevenths share a <b>minor 7th</b>. That leaves just the major 7th and the diminished 7th. Choose <b>Speed method</b> in the tool to fill them in that way.</p>
       ${spHTML("sev")}
       <p class="lnote">The 7th always uses the letter just below the root's letter: on F it's some kind of E (E, E♭ or E𝄫). A major 7th is a half step below the root; a minor 7th is a whole step below it.</p>`
       + H.check("F half-diminished seventh (Fø7) is spelled…", "F–A♭–C♭–E♭", ["F–A♭–C–E♭", "F–A♭–B–E♭", "F–A♭–C♭–E𝄫"], "A diminished triad (F–A♭–C♭) plus a minor 7th (E♭)."),
@@ -614,4 +629,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("triads");
+figSplit("figures");

@@ -1260,6 +1260,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .spell .sp-btns { margin: 2px 0 6px; }
 .spell .sp-step { margin: 6px 0 2px; }
 .spell .sp-kbbox { padding: 6px 10px; }
+.spell .seg { display: inline-flex; gap: 4px; } .spell .seg .play[aria-pressed="true"] { background: var(--ink, #222); color: var(--bg, #fff); }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
