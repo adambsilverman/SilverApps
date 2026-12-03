@@ -347,20 +347,35 @@ window.figSplit = function (part) {
       if (mode === "regions" && n.k) { const ri = regions.findIndex(r => i >= r.start && i <= r.end); if (ri % 2 === 0) o.hlc = true; }   // every other region shaded
       bars[n.bi].t[0].push(o); });
     return { type: "score", clefs: ["treble"], time: "4/4", vf: "C", sig: {}, bpm: 72, final: true, rowW: 760, bars }; }
+  // where each event of DB_BARS sits in Adam's engraving (assets/img/triads/danny-boy.jpg, 2224×1312): [x, y, system]
+  const DB_XY = [[205,228,0],[305,218,0],[408,208,0],[542,198,0],[747,208,0],[880,198,0],[998,168,0],[1107,177,0],[1218,198,0],[1350,210,0],[1455,218,0],[1550,238,0],[1760,238,0],[1862,218,0],[1988,198,0],[2088,187,0],
+    [163,500,1],[440,490,1],[610,503,1],[747,523,1],[885,543,1],[1025,523,1],[1190,535,1],[1465,495,1],[1630,495,1],[1775,553,1],[1915,543,1],[2055,535,1],
+    [160,850,2],[428,858,2],[590,850,2],[720,818,2],[855,828,2],[985,850,2],[1148,860,2],[1278,868,2],[1405,890,2],[1662,887,2],[1797,880,2],[1930,870,2],[2060,860,2],
+    [162,1170,3],[400,1163,3],[550,1175,3],[668,1187,3],[785,1195,3],[905,1205,3],[1048,1195,3],[1285,1145,3]];
+  const DB_SYS = [[90, 262, 2178], [415, 580, 2178], [740, 910, 2178], [1065, 1225, 1395]];   // per system: shade top, shade bottom, end of the staff
+  function dbOverlay(mode) { const N = dbNotes(), RED = "#C2381F"; let g = "";
+    if (DB_SHOW[mode]) N.forEach((n, i) => { if (DB_SHOW[mode].includes(n.f.key)) { const [x, y] = DB_XY[i]; g += `<ellipse cx="${x}" cy="${y}" rx="40" ry="32" fill="none" stroke="${RED}" stroke-width="7"/>`; } });
+    if (mode === "nct") N.forEach((n, i) => { if (n.k && !n.ct) { const [x, y] = DB_XY[i]; g += `<text x="${x}" y="${Math.min(y - 48, DB_SYS[DB_XY[i][2]][0] + 22)}" text-anchor="middle" font-size="46" font-weight="700" fill="${RED}">×</text>`; } });
+    if (mode === "regions") { let lastC = null, ri = -1; const seg = [];
+      N.forEach((n, i) => { if (n.f.s && n.f.s !== lastC) { ri++; lastC = n.f.s; } const [x, , sy] = DB_XY[i], nx = i + 1 < N.length && DB_XY[i + 1][2] === sy ? DB_XY[i + 1][0] - 46 : DB_SYS[sy][2];
+        seg.push({ ri, sy, x0: x - 46, x1: nx, c: lastC }); });
+      const merged = []; seg.forEach(s2 => { const m = merged[merged.length - 1]; if (m && m.ri === s2.ri && m.sy === s2.sy) m.x1 = s2.x1; else merged.push(Object.assign({}, s2)); });
+      merged.forEach(m => { const [t, b] = DB_SYS[m.sy]; g += `<rect x="${m.x0}" y="${t}" width="${m.x1 - m.x0 - 6}" height="${b - t}" rx="16" fill="${m.ri % 2 ? "#4f8fd6" : "#f2b632"}" fill-opacity=".22" stroke="${m.ri % 2 ? "#4f8fd6" : "#d99a12"}" stroke-width="4"/>`; }); }
+    return g; }
   const DB_TXT = {
     "": "Pick a button to explore the melody.",
     root: "<b>C, the root of C major</b>, is where the melody comes to rest: the last note, on “bide.”",
     third: "<b>E, the 3rd of C major</b>, is the long note on “boy” (bar 1) and again on “gone” (bar 9), each the first note of a C region.",
     fifth: "<b>G, the 5th of C major</b>, is the long, high note on “glen” (bar 5), the top of the first phrase.",
-    regions: "Each chord holds until the next one begins: that stretch is its <b>region</b> (shaded and unshaded in turn here). The C chord has five regions here, the F chord two, and G and D are short ones that lead back to C.",
+    regions: "Each chord holds until the next one begins: that stretch is its <b>region</b> (outlined here, in alternating colors). The C chord has five regions here, the F chord two, and G and D are short ones that lead back to C.",
     nct: "Notes marked × are <b>not in the chord</b> of their region (non-chord tones). They're usually short steps between chord tones, and almost never two in a row: after one, the melody returns to a chord tone. The only exception is “must go” (bars 13–14), where F (over C) is followed by E (over G), right at a chord change." };
   const dbHTML = () => `<div class="toy" id="dby"><h3>Try it: chord tones in “Danny Boy”</h3>
       <div class="toy-row" role="group" aria-label="Show in the music"><button class="play" type="button" data-db="third" aria-pressed="false">C's 3rd: E</button><button class="play" type="button" data-db="fifth" aria-pressed="false">C's 5th: G</button><button class="play" type="button" data-db="root" aria-pressed="false">C's root: C</button><button class="play" type="button" data-db="regions" aria-pressed="false">Chord regions</button><button class="play" type="button" data-db="nct" aria-pressed="false">Non-chord tones</button></div>
-      <div class="staff db-staff" style="width:100%" role="img" aria-label="Danny Boy, first 16 bars, melody with chord symbols and lyrics, in C major."></div>
+      <div class="db-img" style="position:relative;background:#fff;border-radius:10px;overflow:hidden"><img src="assets/img/triads/danny-boy.jpg" alt="Danny Boy, the first 16 bars in C major: the melody with lyrics and the chord symbols G, C, F, C, D, G, C, F, C, G, C." style="display:block;width:100%;height:auto"><svg class="db-ov" viewBox="0 0 2224 1312" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg></div>
       <p class="db-say" aria-live="polite">${DB_TXT[""]}</p>
       <div class="toy-row"><button class="play" type="button" data-dbplay>▶ Play melody and chords</button><span class="small">Words by Frederic Weatherly (1913), to the traditional Irish tune “Londonderry Air.”</span></div></div>`;
   function dbWire(root, H, tools) { const el = root.querySelector("#dby"); if (!el) return; let mode = "";
-    const draw = () => { try { H.drawStaff(el.querySelector(".db-staff"), dbSpec(mode)); } catch (e) {} el.querySelector(".db-say").innerHTML = DB_TXT[mode];
+    const draw = () => { el.querySelector(".db-ov").innerHTML = dbOverlay(mode); el.querySelector(".db-say").innerHTML = DB_TXT[mode];
       el.querySelectorAll("[data-db]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.db === mode))); };
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.db) { mode = mode === b.dataset.db ? "" : b.dataset.db; draw(); return; }
@@ -414,17 +429,17 @@ window.figSplit = function (part) {
   const nm = (l, a) => SPL[l] + SACC[a];
   const tone = (r, steps, semis) => { const l = (r.l + steps) % 7; let a = semis - (SPC[l] - SPC[r.l] - r.a); a = ((a % 12) + 18) % 12 - 6; return { l, a, o: 4 + Math.floor((r.l + steps) / 7) }; };
   const SPK = {
-    tri: { id: "ts", plate: ["Triad Speller", "TS-3"], col: "#2fb5ff", font: "hw-audiowide", parts: ["root", "3rd", "5th"],
+    tri: { id: "ts", plate: ["Triad Speller", ""], col: "#2fb5ff", font: "hw-audiowide", parts: ["root", "3rd", "5th"],
       q: [["major", "", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"]]], ["minor", "m", [[2, 3, "minor 3rd"], [4, 7, "perfect 5th"]]], ["diminished", "°", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"]]], ["augmented", "+", [[2, 4, "major 3rd"], [4, 8, "augmented 5th"]]], ["sus4", "sus4", [[3, 5, "perfect 4th"], [4, 7, "perfect 5th"]]]] },
-    sev: { id: "ss", plate: ["Seventh Speller", "SS-7"], col: "#ff7a1a", font: "hw-russo-one", parts: ["root", "3rd", "5th", "7th"],
+    sev: { id: "ss", plate: ["Seventh-chord Speller", ""], col: "#ff7a1a", font: "hw-russo-one", parts: ["root", "3rd", "5th", "7th"],
       q: [["major seventh", "△7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 11, "major 7th"]]], ["dominant seventh", "7", [[2, 4, "major 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["minor seventh", "m7", [[2, 3, "minor 3rd"], [4, 7, "perfect 5th"], [6, 10, "minor 7th"]]], ["half-diminished seventh", "ø7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 10, "minor 7th"]]], ["fully diminished seventh", "°7", [[2, 3, "minor 3rd"], [4, 6, "diminished 5th"], [6, 9, "diminished 7th"]]]] } };
   const ROOTS_NAT = [0, 1, 2, 3, 4, 5, 6].map(l => ({ l, a: 0 })), ROOTS_RAND = ROOTS_NAT.concat([{ l: 2, a: -1 }, { l: 6, a: -1 }, { l: 5, a: -1 }]);
   const SPS = {};
   function spState(kind, root) { const K = SPK[kind]; return SPS[kind] = { kind, root: root || { l: 3, a: 0 }, ans: K.q.map(() => []), ci: 0, ti: 0, stage: "letter", sets: (SPS[kind] || {}).sets || 0, msg: "", wrong: 0 }; }
   function spHTML(kind) { const K = SPK[kind], S = SPS[kind] || spState(kind);
-    return `<div class="toy hw spell" id="${K.id}" data-spell="${kind}" style="--hwc:${K.col};--hwt:#111;--hwf:'${K.font}'"><div class="hwplate"><span class="hwname">${K.plate[0]}</span><span class="hwmodel">${K.plate[1]}</span></div>
+    return `<div class="toy spell" id="${K.id}" data-spell="${kind}"><h3>Try it: ${K.plate[0].toLowerCase().replace("speller", "spelling")}</h3>
       <div class="toy-row"><label>Root <select data-spr aria-label="Root note">${ROOTS_NAT.map(r => `<option value="${r.l},0"${r.l === S.root.l && !S.root.a ? " selected" : ""}>${nm(r.l, 0)}</option>`).join("")}${S.root.a ? `<option value="${S.root.l},${S.root.a}" selected>${nm(S.root.l, S.root.a)}</option>` : ""}</select></label>
-        <button class="play" type="button" data-sprand ${S.sets ? "" : "hidden"}>New random root</button><button class="play" type="button" data-spplay>Play all</button></div>
+        <button class="play" type="button" data-sprand${S.sets ? "" : ' style="display:none"'}>New random root</button><button class="play" type="button" data-spplay>Play all</button></div>
       <div class="staff sp-staff" aria-hidden="true"></div>
       <div class="sp-ask" aria-live="polite"></div>
       <div class="sp-btns" role="group" aria-label="Answer choices"></div>
@@ -436,7 +451,7 @@ window.figSplit = function (part) {
     try { H.drawStaff(el.querySelector(".sp-staff"), { type: "score", clefs: ["treble"], time: null, vf: "C", sig: {}, bpm: 50, final: false, rowW: 680, bars: K.q.map((q, ci) => ({ t: [[{ k: notesOf(ci).map(n => nm(n.l, n.a) + n.o), d: "w", sym: sym(ci) }]] })) }); } catch (e) {}
     el.querySelector(".sp-tbl tbody").innerHTML = K.q.map((q, ci) => `<tr${ci === S.ci && S.ci < K.q.length ? ' class="sp-now"' : ""}><th scope="row"><b class="sp-sym">${sym(ci)}</b> <span class="sp-q">${q[0]}</span></th><td>${nm(R.l, R.a)}</td>${q[2].map((t, ti) => `<td>${done(ci, ti) ? nm(tone(R, t[0], t[1]).l, tone(R, t[0], t[1]).a) : ci === S.ci && ti === S.ti ? "?" : ""}</td>`).join("")}<td>${ci < S.ci ? `<button class="play sm" type="button" data-sppc="${ci}" aria-label="Play ${sym(ci)}">▶</button>` : ""}</td></tr>`).join("");
     const ask = el.querySelector(".sp-ask"), btns = el.querySelector(".sp-btns");
-    if (S.ci >= K.q.length) { ask.innerHTML = `<p class="sp-done"><b>All ${K.q.length} chords on ${nm(R.l, R.a)} are spelled.</b> Compare them: only the ${kind === "tri" ? "3rd and 5th" : "3rd, 5th and 7th"} change, never the root. Play them, then pick another root or press <b>New random root</b> (it can also be E♭, B♭ or A♭).</p>${S.msg}`; btns.innerHTML = ""; el.querySelector("[data-sprand]").hidden = false; return; }
+    if (S.ci >= K.q.length) { ask.innerHTML = `<p class="sp-done"><b>All ${K.q.length} chords on ${nm(R.l, R.a)} are spelled.</b> Compare them: only the ${kind === "tri" ? "3rd and 5th" : "3rd, 5th and 7th"} change, never the root. Play them, then pick another root or press <b>New random root</b> (it can also be E♭, B♭ or A♭).</p>${S.msg}`; btns.innerHTML = ""; el.querySelector("[data-sprand]").style.display = ""; return; }
     const q = K.q[S.ci], t = q[2][S.ti], partName = t[2].split(" ")[1], letter = (R.l + t[0]) % 7, natSemis = ((SPC[letter] - SPC[R.l] - R.a) % 12 + 12) % 12;
     const head = `<p class="sp-step"><b>${sym(S.ci)}</b>, ${q[0]}: the <b>${partName === "4th" ? "4th" : partName}</b> above ${nm(R.l, R.a)} is a <b>${t[2]}</b> (${t[1]} half steps).</p>`;
     if (S.stage === "letter") {
@@ -474,7 +489,7 @@ window.figSplit = function (part) {
     for (let i = 0; i < 3; i++) { const t = tones[(rot + i) % 3]; while (((dn % 7) + 7) % 7 !== t.l) dn++; upper.push(nm(t.l, t.a) + Math.floor(dn / 7)); dn++; }
     ID.c = { r, q, tones, upper, bass: nm(r.l, r.a) + 3 }; ID.stage = 0; ID.msg = ""; ID.first = true; }
   const dnOfName = s => +s.slice(-1) * 7 + SPL.indexOf(s[0]);
-  const idHTML = () => `<div class="toy hw" id="idt" style="--hwc:#7cff3d;--hwt:#111;--hwf:'hw-share-tech-mono'"><div class="hwplate"><span class="hwname">Chord Detective</span><span class="hwmodel">ID-3</span></div>
+  const idHTML = () => `<div class="toy" id="idt"><h3>Try it: identify the triad, step by step</h3>
       <div class="staff id-staff" aria-hidden="true"></div><p class="id-names"></p>
       <div class="id-ask" aria-live="polite"></div><div class="sp-btns id-btns" role="group" aria-label="Answer choices"></div>
       <div class="toy-row"><button class="play" type="button" data-idplay>▶ Play</button><button class="play" type="button" data-idnew>New chord</button><span class="small id-score"></span></div></div>`;
@@ -572,4 +587,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("triads");
+figSplit("sevenths");

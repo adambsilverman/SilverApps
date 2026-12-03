@@ -1014,10 +1014,10 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 /* chord spellers and the chord detective (Triads / Seventh Chords lessons) */
 .spell .sp-btns, #idt .sp-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .spell .sp-btns .play, #idt .sp-btns .play { min-width: 2.8em; justify-content: center; }
-.spell .sp-ok, #idt .sp-ok { color: #7cff3d; margin: 4px 0; }
-.spell .sp-no, #idt .sp-no { color: #ff8a7a; margin: 4px 0; }
-.spell .sp-done, #idt .sp-done { color: #ffe066; }
-.spell .sp-tbl tr.sp-now { outline: 2px solid var(--hwc); outline-offset: -2px; }
+.spell .sp-ok, #idt .sp-ok { color: #1f7a33; margin: 4px 0; }
+.spell .sp-no, #idt .sp-no { color: #b3261e; margin: 4px 0; }
+.spell .sp-done, #idt .sp-done { color: #7a4d00; }
+.spell .sp-tbl tr.sp-now { outline: 2px solid var(--fi-accent, #C2381F); outline-offset: -2px; }
 .spell .sp-tbl .sp-q { font-weight: 400; opacity: .75; font-size: .9em; }
 .spell .sp-staff, #idt .id-staff { overflow-x: auto; }
 .spell .sp-tbl tbody th { text-transform: none; letter-spacing: 0; }
