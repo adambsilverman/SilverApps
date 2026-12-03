@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Scoring Lab · SilverApps Interactive Music Training</title>
-<meta name="description" content="Score four vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
+<meta name="description" content="Score five vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
 <link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
 <script src="assets/audio-unlock.js?v=216dcd36"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
 </head>
@@ -39,6 +39,13 @@
 .gsl-games small{font:500 .8rem/1.35 var(--mono);opacity:.9}
 .gsl-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:880px){.gsl-main{grid-template-columns:minmax(0,1fr)}}
+.gsl-stage{display:grid;gap:10px;min-width:0}
+.gsl-stage:fullscreen,.gsl-stage.gsl-fs{background:var(--bg);padding:12px 16px;overflow:auto;align-content:center;justify-items:center;font-family:var(--mono)}
+.gsl-stage.gsl-fs{position:fixed;inset:0;z-index:9999}
+.gsl-stage:fullscreen .gsl-screen,.gsl-stage.gsl-fs .gsl-screen{width:min(100%,calc((100vh - 220px) * 4 / 3));min-width:240px}
+.gsl-stage:fullscreen > *,.gsl-stage.gsl-fs > *{max-width:100%}
+.gsl-stage:fullscreen .gsl-row,.gsl-stage.gsl-fs .gsl-row{justify-content:center}
+.gsl-stage:fullscreen .gsl-stat,.gsl-stage.gsl-fs .gsl-stat{width:min(100%,640px)}
 .gsl-screen{position:relative;background:#000;border:3px solid var(--b);line-height:0}
 .gsl-screen canvas{width:100%;aspect-ratio:4/3;image-rendering:pixelated;display:block}
 .gsl-screen:focus-visible{outline:3px solid var(--m);outline-offset:2px}
@@ -79,7 +86,7 @@
 <main class="gsl" id="main">
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose one of four vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
+    <p>Choose one of five vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -90,12 +97,15 @@
   <div class="gsl-main">
     <section class="gsl-box" aria-labelledby="pH">
       <h2 id="pH">2 · Play</h2>
+      <div class="gsl-stage" id="stage">
       <div class="gsl-screen" id="screen" tabindex="0" role="application" aria-roledescription="game" aria-describedby="keys"><canvas id="cv" width="160" height="120" aria-hidden="true"></canvas></div>
       <p class="gsl-help" id="keys"></p>
       <div class="gsl-row"><button type="button" id="go">▶ Start game</button><button type="button" id="hear">♪ Music only</button>
+        <button type="button" id="fs" aria-pressed="false">⛶ Full screen</button>
         <label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label></div>
       <div class="gsl-pad" id="pad" aria-label="Touch controls"></div>
       <div class="gsl-stat" aria-label="Music now"><div><span>CUE</span><b id="sCue">—</b></div><div><span>BAR</span><b id="sBar">—</b></div><div><span>INTENSITY</span><b id="sInt">—</b></div><div><span>TEMPO</span><b id="sBpm">—</b></div></div>
+      </div>
       <h3 id="logH">What the music did</h3>
       <ol class="gsl-log" id="log" aria-labelledby="logH" tabindex="0"></ol>
       <p class="gsl-sr" id="say" role="status" aria-live="polite"></p>
@@ -263,6 +273,31 @@ const STARTERS = {
     stingers: [sting("Clang", 2, "dorian", "bb", { duty: .125, duck: false }), sting("Defeat", 2, "dorian", "047b", { duty: .25, duck: false }), sting("Ouch", 2, "dorian", "b.9.7.5.", { len: "held" }), sting("Warning", 2, "dorian", "9.9.", { duty: .25 })],
     rules: [rule("start", "int", "1"), rule("defeat", "sting", "Defeat"), rule("defeat", "int", "+1", "beat"), rule("last", "int", "3", "bar"), rule("lose", "sting", "Ouch"), rule("lose", "int", "1", "bar"), rule("clash", "sting", "Clang"), rule("lava", "sting", "Warning", "beat"),
       rule("clear", "cue", "Victory", "bar"), rule("clear", "int", "1", "bar"), rule("over", "cue", "Game over")],
+  }),
+  climber: () => link({
+    start: "Climb", songBars: 16,
+    cues: [
+      cue("Climb", 2, 132, 0, "major", {
+        bass: { n: "0...0...4...4...|3...3...4...4..." },
+        lead: { n: "0.2.4.7.9.7.4.2.|4.5.7.9.b...9...", vol: .4 },
+        harm: { n: "0.4.0.4.0.4.0.4.|3.5.3.5.4.6.4.6.", lvl: 2, duty: .125, vol: .25 },
+        drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("..x...x...x...x.", 2), lvl: 3 } }),
+      cue("Clouds", 2, 120, 5, "major", {
+        bass: { n: "0.......4.......|3.......4.......", len: "held" },
+        lead: { n: "7...9...b...9...|a...9...7.......", len: "held", vol: .35, snd: "sine" },
+        harm: { n: "0247024702470247|3575357546864686", lvl: 2, duty: .125, vol: .22 },
+        drums: { k: rep("x.......x.......", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 3 } }),
+      cue("Starlight", 2, 100, 9, "minor", {
+        bass: { n: "0...............|5...............", len: "held" },
+        lead: { n: "7...4...9...7...|8...7...4.......", len: "held", vol: .35, snd: "sine" },
+        harm: { n: "..4...4...4...4.|..5...5...4...4.", lvl: 2, duty: .25, vol: .2 },
+        drums: { k: rep("x...............", 2), h: rep("....x.......x...", 2), lvl: 3 } }),
+      cue("Game over", 1, 90, 0, "major", { lead: { n: "9.7.4.2.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Spring", 0, "major", "0479", { duty: .25, duck: false }), sting("Crunch", 0, "major", "21", { duty: .125, duck: false }), sting("Whoosh", 0, "major", "0123456789ab", { duty: .25 }),
+      sting("Stomp", 0, "major", "70", { duty: .125, duck: false }), sting("Splat", 0, "major", "b.8.5.2.", { len: "held" }), sting("Look out", 0, "major", "6.6.", { duty: .25 })],
+    rules: [rule("start", "int", "1"), rule("m100", "int", "+1", "bar"), rule("spring", "sting", "Spring"), rule("crumble", "sting", "Crunch"), rule("boost", "sting", "Whoosh"), rule("stomp", "sting", "Stomp"), rule("bump", "sting", "Splat"),
+      rule("falling", "sting", "Look out"), rule("sky", "cue", "Clouds", "bar"), rule("sky", "int", "2", "bar"), rule("space", "cue", "Starlight", "bar"), rule("space", "int", "2", "bar"), rule("over", "cue", "Game over")],
   }),
   lanes: () => { const sc = link({
     start: "Song", songBars: 16,
@@ -612,7 +647,79 @@ const lanes = {
     if (s.ended) { textC(ctx, "SONG OVER", 40, "#ffd800"); textC(ctx, `HIT ${s.hits}  MISS ${s.misses}`, 50, "#fff"); textC(ctx, "BEST STREAK " + s.best, 58, "#fff"); }
   },
 };
-const GAMES = [shooter, runner, jouster, lanes];
+// ================= game 5: Beanstalk Bounce (an endless vertical jumper) =================
+const PEA = [["..L.L..", "...L...", ".GgGGG.", "GgDGDGG", "GGGGGGG", "GGGDGGG", ".GGGGG.", ".k...k."], ["..L.L..", "...L...", ".GgGGG.", "GgDGDGG", "GGGGGGG", "GGDDDGG", ".GGGGG.", "..k.k.."]];   // Pip the pea: bouncing, and springing
+const BUG = [[".D..D.", "rrDDrr", "rDrrDr", "rrrrrr", ".k..k."], [".D..D.", "rrDDrr", "rDrrDr", "rrrrrr", "k....k"]];   // a buzzing beetle
+const PUFF = ["..www..", ".wwwww.", "wwwywww", ".wwwww.", "..www..", "...G...", "...G...", "...G..."];   // a dandelion puff
+const climber = {
+  id: "climber", name: "Beanstalk Bounce", tag: "Endless climber: Pip the pea bounces up a beanstalk from leaf to leaf. Mushrooms spring, dry leaves crumble, dandelion puffs float you up. Don't fall!",
+  keys: "Pip bounces by itself. Arrow keys or A and D steer left and right; going off one side brings Pip back on the other.", pad: [["l", "◀", "Left"], ["r", "▶", "Right"]],
+  icon: ["..L.L...", "...L....", ".GgGGG..", "GgDGDGG.", "GGGGGGG.", "GGGDGGG.", ".GGGGG..", "LLLLLLLL"],
+  events: [["start", "Game starts"], ["bounce", "Lands on a leaf"], ["spring", "Springs off a mushroom"], ["crumble", "A dry leaf crumbles"], ["boost", "Catches a dandelion puff"], ["stomp", "Stomps a beetle"], ["bump", "Knocked off by a beetle"], ["m100", "Every 100 meters climbed"], ["sky", "Reaches the clouds (500 m)"], ["space", "Reaches the stars (1500 m)"], ["falling", "Starts to fall off the bottom"], ["over", "Game over"]],
+  init() { this.s = { x: 76, y: 90, vy: -3.2, vx: 0, cam: 0, top: 90, best: 0, plats: [], bugs: [], puffs: [], fr: 0, boost: 0, knocked: false, over: false, t: 0, m100: 0, sky: false, space: false, fx: [], falling: false };
+    const s = this.s; s.plats.push({ x: 68, y: 100, w: 22, k: "leaf" }); let y = 100; while (y > -40) { y -= 16 + Math.random() * 8; this.add(y); } s.genY = y; },
+  height() { return Math.max(0, Math.round((90 - this.s.top) / 5)); },
+  add(y) { const s = this.s, h = Math.max(0, (90 - y) / 5), r = Math.random(), w = 20;
+    const k = h > 60 && r < Math.min(.28, .08 + h / 4000) ? "dry" : h > 30 && r < Math.min(.55, .28 + h / 3000) ? "cuke" : "leaf";
+    const p = { x: 4 + Math.random() * (152 - w), y, w, k, dx: k === "cuke" ? (Math.random() < .5 ? -1 : 1) * (.35 + Math.min(.6, h / 2500)) : 0 };
+    if (k !== "dry" && Math.random() < .07) p.mush = true;
+    s.plats.push(p);
+    if (k === "dry") { s.plats.push({ x: 4 + Math.random() * 132, y: y - 6 - Math.random() * 6, w, k: "leaf" }); }   // a dry leaf never blocks the way up
+    if (h > 80 && Math.random() < Math.min(.12, .03 + h / 8000)) s.bugs.push({ x: Math.random() * 150, y: y - 14, dx: Math.random() < .5 ? -.4 : .4, alive: true });
+    if (h > 20 && Math.random() < .025) s.puffs.push({ x: Math.min(150, p.x + 6), y: y - 9 }); },
+  step(I, emit) {
+    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0);
+    if (!s.knocked) { const a = .22, max = 1.6; if (I.l) s.vx = Math.max(-max, s.vx - a); else if (I.r) s.vx = Math.min(max, s.vx + a); else s.vx *= .85; }
+    s.x += s.vx; if (s.x < -6) s.x += 166; else if (s.x > 160) s.x -= 166;
+    if (s.boost) { s.boost--; s.vy = -4.2; if (!s.boost) s.vy = -2; } else s.vy = Math.min(4, s.vy + .12);
+    const feet0 = s.y + 8; s.y += s.vy; const feet = s.y + 8;
+    s.plats.forEach(p => { if (p.dx) { p.x += p.dx; if (p.x < 2 || p.x + p.w > 158) p.dx *= -1; } if (p.fall) p.y += 2.5; });
+    if (s.vy > 0 && !s.knocked && !s.boost) for (const p of s.plats) {
+      if (p.fall || feet0 > p.y || feet < p.y || s.x + 6 < p.x || s.x > p.x + p.w) continue;
+      if (p.k === "dry") { p.fall = true; emit("crumble"); continue; }
+      s.y = p.y - 8;
+      if (p.mush && s.x + 3 >= p.x + p.w / 2 - 5 && s.x + 3 <= p.x + p.w / 2 + 5) { s.vy = -6.2; s.fr = 1; emit("spring"); }
+      else { s.vy = -3.2; s.fr = 0; emit("bounce"); }
+      break;
+    }
+    for (const b of s.bugs) { if (!b.alive) continue; b.x += b.dx; if (b.x < 0 || b.x > 154) b.dx *= -1;
+      if (!s.knocked && !s.boost && hit({ x: s.x + 1, y: s.y, w: 5, h: 8 }, { x: b.x, y: b.y, w: 6, h: 5 })) {
+        if (s.vy > 0 && feet0 <= b.y + 2) { b.alive = false; s.vy = -3.6; s.fx.push({ x: b.x + 3, y: b.y + 2, t: 14 }); emit("stomp"); }
+        else { s.knocked = true; s.vy = 1; s.vx = 0; emit("bump"); } } }
+    for (const f of s.puffs) if (!f.got && !s.knocked && hit({ x: s.x, y: s.y, w: 7, h: 8 }, { x: f.x, y: f.y, w: 7, h: 8 })) { f.got = true; s.boost = 75; emit("boost"); }
+    if (s.y - s.cam < 46) s.cam = s.y - 46;
+    if (s.y < s.top) { s.top = s.y; const m = this.height();
+      if (Math.floor(m / 100) > s.m100) { s.m100 = Math.floor(m / 100); emit("m100"); }
+      if (!s.sky && m >= 500) { s.sky = true; emit("sky"); }
+      if (!s.space && m >= 1500) { s.space = true; emit("space"); } }
+    while (s.genY > s.cam - 30) { s.genY -= Math.min(30, 16 + Math.random() * 8 + this.height() / 120); this.add(s.genY); }
+    const low = s.cam + 140; s.plats = s.plats.filter(p => p.y < low); s.bugs = s.bugs.filter(b => b.y < low); s.puffs = s.puffs.filter(f => f.y < low);
+    if (!s.falling && s.vy > 0 && s.y - s.cam > 100 && !s.plats.some(p => !p.fall && p.y > s.y && p.y - s.cam < 122)) { s.falling = true; emit("falling"); }
+    if (s.falling && s.vy < 0) s.falling = false;
+    if (s.y - s.cam > 124) { s.over = true; emit("over"); }
+  },
+  draw(ctx) {
+    const s = this.s, m = this.height(), k = Math.min(1, m / 1500), cam = s.cam;
+    const sky = m >= 1500 ? "#0c1030" : m >= 500 ? "#6fa8e8" : "#9ad8ff"; ctx.fillStyle = sky; ctx.fillRect(0, 0, 160, 120);
+    if (m >= 1200) { for (let i = 0; i < 40; i++) { ctx.fillStyle = i % 3 ? "#8890c0" : "#ffffff"; ctx.fillRect((i * 53) % 160, ((i * 37 - cam * .2) % 120 + 120) % 120, 1, 1); } }
+    else { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 4; i++) { const cy = ((i * 41 - cam * .3) % 150 + 150) % 150 - 15, cx = (i * 67) % 140; ctx.fillRect(cx, cy, 16, 4); ctx.fillRect(cx + 4, cy - 3, 8, 3); } }
+    ctx.fillStyle = k < 1 ? "#3d8b3d" : "#2f6b2f"; const sx = 78; for (let y = 0; y < 120; y++) ctx.fillRect(sx + Math.round(Math.sin((y + cam) / 9) * 3), y, 3, 1);   // the beanstalk
+    if (cam > -30) { ctx.fillStyle = "#4fae3a"; ctx.fillRect(0, 110 - cam, 160, 2); ctx.fillStyle = "#3a2410"; ctx.fillRect(0, 112 - cam, 160, 40); }
+    s.plats.forEach(p => { const y = Math.round(p.y - cam); if (y < -4 || y > 122) return;
+      if (p.k === "leaf") { ctx.fillStyle = "#3a9a3a"; ctx.fillRect(p.x + 1, y, p.w - 2, 3); ctx.fillRect(p.x, y + 1, p.w, 1); ctx.fillStyle = "#7ee07e"; ctx.fillRect(p.x + 2, y + 1, p.w - 4, 1); }
+      else if (p.k === "cuke") { ctx.fillStyle = "#1f6b2a"; ctx.fillRect(p.x, y, p.w, 3); ctx.fillStyle = "#c8f0a0"; ctx.fillRect(p.x + 1, y + 1, p.w - 2, 1); ctx.fillStyle = "#e8ffd0"; for (let x = p.x + 3; x < p.x + p.w - 2; x += 4) ctx.fillRect(x, y + 1, 1, 1); }
+      else { ctx.fillStyle = p.fall ? "#6b4a24" : "#a07040"; ctx.fillRect(p.x + 1, y, p.w - 2, 2); ctx.fillStyle = "#6b4a24"; for (let x = p.x + 2; x < p.x + p.w; x += 5) ctx.fillRect(x, y + 1, 2, 1); }
+      if (p.mush) { const mx = p.x + p.w / 2 - 3; ctx.fillStyle = "#f4e8d0"; ctx.fillRect(mx + 2, y - 2, 2, 2); ctx.fillStyle = "#e63b3b"; ctx.fillRect(mx, y - 5, 6, 3); ctx.fillRect(mx + 1, y - 6, 4, 1); ctx.fillStyle = "#fff"; ctx.fillRect(mx + 1, y - 4, 1, 1); ctx.fillRect(mx + 4, y - 5, 1, 1); } });
+    s.puffs.forEach(f => { if (!f.got) spr(ctx, PUFF, f.x, f.y - cam, PAL); });
+    s.bugs.forEach(b => { if (b.alive) spr(ctx, BUG[(s.t >> 3) & 1], b.x, b.y - cam, PAL, b.dx < 0); });
+    s.fx.forEach(f => { ctx.fillStyle = f.t % 4 < 2 ? "#ffd800" : "#ff4d4d"; for (let q = 0; q < 8; q++) ctx.fillRect(f.x + Math.round(Math.cos(q) * (14 - f.t) / 3), f.y - cam + Math.round(Math.sin(q) * (14 - f.t) / 3), 1, 1); });
+    const py = s.y - cam; spr(ctx, PEA[s.vy < -4 || s.boost ? 1 : 0], s.x, py, PAL, s.vx < 0); if (s.x > 153) spr(ctx, PEA[0], s.x - 166, py, PAL); if (s.x < 0) spr(ctx, PEA[0], s.x + 166, py, PAL);
+    if (s.boost) { ctx.fillStyle = "#fff"; ctx.fillRect(s.x + 1, py - 4, 5, 3); }
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, 0, 160, 9); text(ctx, "HEIGHT " + m + "M", 2, 2, "#fff"); if (m >= 500) text(ctx, m >= 1500 ? "STARS!" : "CLOUDS", 128, 2, "#ffd800");
+  },
+};
+
+const GAMES = [shooter, runner, jouster, climber, lanes];
 
 // ================= the game loop and input =================
 const I = {}; let PRESS = {}, GAME = shooter, RUN = false, raf = 0, last = 0, acc = 0, T0 = 0;
@@ -621,14 +728,14 @@ const LANEMAP = { d: "0", D: "0", f: "1", F: "1", j: "2", J: "2", k: "3", K: "3"
 function keyOf(e) { if (GAME.id === "lanes") return LANEMAP[e.key] || ({ ArrowLeft: "0", ArrowDown: "1", ArrowUp: "2", ArrowRight: "3" })[e.key]; if (GAME.id !== "lanes" && (e.key === "d" || e.key === "D")) return "r"; return KEYMAP[e.key]; }
 function press(k, on) { if (on && !I[k]) PRESS[k] = 1; I[k] = on; }
 document.addEventListener("keydown", e => {
-  if (!RUN) return; const t = e.target; if (t !== document.body && t.id !== "screen" && !t.closest("#pad") && t.id !== "go") return;
+  if (!RUN) return; const t = e.target; if (t !== document.body && t.id !== "screen" && !t.closest("#pad") && t.id !== "go" && t.id !== "fs") return;
   const k = keyOf(e); if (k == null) return; e.preventDefault(); if (!e.repeat) press(k, true);
 });
 document.addEventListener("keyup", e => { const k = keyOf(e); if (k != null) I[k] = false; });
 function emit(ev) {
   const rs = S.rules.filter(r => r.ev === ev), name = (GAME.events.find(x => x[0] === ev) || [, ev])[1];
   rs.forEach(doRule);
-  if (ev !== "march" && ev !== "flap" && ev !== "jump" && ev !== "hit" && ev !== "perfect" || rs.length) logLine(name, rs.map(actText).join("; "), "");
+  if (ev !== "march" && ev !== "flap" && ev !== "jump" && ev !== "bounce" && ev !== "hit" && ev !== "perfect" || rs.length) logLine(name, rs.map(actText).join("; "), "");
 }
 function frame(ts) {
   if (!RUN) return; raf = requestAnimationFrame(frame);
@@ -834,6 +941,17 @@ const padDown = e => { const b = e.target.closest("[data-k]"); if (!b) return; e
 const padUp = e => { const b = e.target.closest("[data-k]"); if (b) I[b.dataset.k] = false; };
 $("#pad").addEventListener("pointerdown", padDown); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => $("#pad").addEventListener(t, padUp));
 $("#pad").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b && RUN && e.detail === 0) { press(b.dataset.k, true); setTimeout(() => { I[b.dataset.k] = false; }, 120); } });
+// Full screen: the game screen, its controls and the music readout fill the screen. Browsers without element full screen (iPhone Safari) get a fixed overlay instead.
+function fsOn() { return document.fullscreenElement === $("#stage") || document.webkitFullscreenElement === $("#stage") || $("#stage").classList.contains("gsl-fs"); }
+function fsSync() { const on = fsOn(); $("#fs").setAttribute("aria-pressed", String(on)); $("#fs").textContent = on ? "✕ Exit full screen" : "⛶ Full screen"; if (on) $("#screen").focus({ preventScroll: true }); }
+function fsToggle() { const st = $("#stage");
+  if (fsOn()) { if (st.classList.contains("gsl-fs")) { st.classList.remove("gsl-fs"); document.documentElement.style.overflow = ""; fsSync(); } else (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  const req = st.requestFullscreen || st.webkitRequestFullscreen;
+  const fallback = () => { st.classList.add("gsl-fs"); document.documentElement.style.overflow = "hidden"; fsSync(); };
+  if (req) { try { const r = req.call(st); if (r && r.catch) r.catch(fallback); } catch (e) { fallback(); } } else fallback(); }
+$("#fs").addEventListener("click", fsToggle);
+document.addEventListener("fullscreenchange", fsSync); document.addEventListener("webkitfullscreenchange", fsSync);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#stage").classList.contains("gsl-fs")) fsToggle(); });
 $("#go").addEventListener("click", () => { if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
 $("#hear").addEventListener("click", () => { if (M.on && !RUN) { stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); } else { if (!soundsReady()) { loadSounds().then(() => $("#hear").click()); return; } if (RUN) endGame(true); startMusic(S.start); $("#hear").setAttribute("aria-pressed", "true"); statLoop(); } showStat(); });
 $("#vol").addEventListener("input", e => { if (A.master) A.master.gain.value = +e.target.value; });
