@@ -246,8 +246,8 @@ const STARTERS = {
         drums: { k: "", h: rep("x.......x.......", 2), lvl: 3 } }),
       cue("Game over", 1, 90, 0, "major", { lead: { n: "7.6.5.4.0......." , len: "held" }, bass: { n: "0..............." , len: "held" } }, "stop"),
     ],
-    stingers: [sting("Treasure", 0, "major", "4.7.9.b.", { len: "held" }), sting("Ouch", 0, "major", "ba987654", { duty: .25 }), sting("Bump", 0, "major", "20", { duty: .125, duck: false }), sting("Vine", 0, "major", "047", { duty: .25, duck: false })],
-    rules: [rule("start", "int", "1"), rule("under", "cue", "Root cellar", "bar"), rule("surface", "cue", "Garden", "bar"), rule("treasure", "sting", "Treasure", "beat"), rule("fall", "sting", "Ouch"), rule("scorpion", "sting", "Ouch"), rule("log", "sting", "Bump"), rule("vine", "sting", "Vine"),
+    stingers: [sting("Treasure", 0, "major", "4.7.9.b.", { len: "held" }), sting("Ouch", 0, "major", "ba987654", { duty: .25 }), sting("Bump", 0, "major", "20", { duty: .125, duck: false }), sting("Vine", 0, "major", "047", { duty: .25, duck: false }), sting("Bonk", 0, "major", "7b", { duty: .125, duck: false })],
+    rules: [rule("start", "int", "1"), rule("under", "cue", "Root cellar", "bar"), rule("surface", "cue", "Garden", "bar"), rule("treasure", "sting", "Treasure", "beat"), rule("fall", "sting", "Ouch"), rule("scorpion", "sting", "Ouch"), rule("log", "sting", "Bump"), rule("vine", "sting", "Vine"), rule("stomp", "sting", "Bonk"),
       rule("timelow", "tempo", "+15", "bar"), rule("timelow", "int", "3", "bar"), rule("over", "cue", "Game over")],
   }),
   jouster: () => link({
@@ -466,10 +466,10 @@ const shooter = {
 const EXP = [["L.L.L.", ".LLL..", "PPPPP.", "PDPDP.", "PPPPP.", ".PPP..", ".PPP..", "..P...", ".k.k..", "k...k."], ["L.L.L.", ".LLL..", "PPPPP.", "PDPDP.", "PPPPP.", ".PPP..", ".PPP..", "..P...", ".k.k..", ".k.k.."]];   // a carrot
 const LOG = [".TTTTT.", "TTtTTTT", "TTTTTtT", "TtTTTTT", ".TTTTT."], GOLD = ["..LL...", ".yyyyy.", "yywyyyy", ".yyyyy.", "...y..."], SCORP = [".MMMM.", "MDMMMS", "MMMMMM", "k.k.k."];   // a rolling potato, a golden turnip, a mole
 const runner = {
-  id: "runner", name: "Root Run", tag: "Garden explorer: you're a carrot. Jump gopher holes and rolling potatoes, swing on bean vines, and find golden turnips.",
+  id: "runner", name: "Root Run", tag: "Garden explorer: you're a carrot. Jump gopher holes, bounce on rolling potatoes and moles, swing on bean vines, and find golden turnips.",
   keys: "Arrow keys or A and D run; Space or Up jumps (and lets go of a bean vine); Down climbs into the root cellar.", pad: [["l", "◀", "Left"], ["d", "▼", "Down"], ["a", "JUMP", "Jump"], ["r", "▶", "Right"]],
   icon: ["..L.L.L.", "...LLL..", "..PPPPP.", "..PDPDP.", "..PPPPP.", "...PPP..", "....P...", "kkkkkkkk"],
-  events: [["start", "Game starts"], ["jump", "Player jumps"], ["vine", "Grabs a bean vine"], ["treasure", "Finds a golden turnip"], ["log", "Hit by a rolling potato"], ["fall", "Falls into a gopher hole"], ["under", "Goes down to the root cellar"], ["scorpion", "Bitten by a mole"], ["surface", "Back up to the garden"], ["screen", "Runs to a new garden bed"], ["timelow", "30 seconds left"], ["over", "Game over"]],
+  events: [["start", "Game starts"], ["jump", "Player jumps"], ["vine", "Grabs a bean vine"], ["treasure", "Finds a golden turnip"], ["log", "Hit by a rolling potato"], ["fall", "Falls into a gopher hole"], ["under", "Goes down to the root cellar"], ["scorpion", "Bitten by a mole"], ["stomp", "Bounces on a potato or mole"], ["surface", "Back up to the garden"], ["screen", "Runs to a new garden bed"], ["timelow", "30 seconds left"], ["over", "Game over"]],
   type(i) { if (i === 0) return "plain"; const h = Math.abs((i * 2654435761) >>> 0) % 5; return ["plain", "pit", "logs", "ladder", "pitT"][h]; },
   init() { this.s = { i: 0, x: 10, y: 70, vy: 0, vx: 0, on: true, under: false, lives: 3, score: 0, time: 120 * 60, got: {}, logs: [], vine: null, cd: 0, dead: 0, over: false, fr: 0, low: false, t: 0, fall: false }; this.enter(); },
   enter() { const s = this.s, ty = this.type(s.i); s.logs = ty === "logs" ? [{ x: 100 }, { x: 140 }] : []; s.sx = 40; },
@@ -485,7 +485,9 @@ const runner = {
     const sp = 1.1; if (s.on && !s.fall) s.vx = I.l ? -sp : I.r ? sp : 0; else if (!s.fall) { if (I.l) s.vx = Math.max(-sp * 1.4, s.vx - .05); if (I.r) s.vx = Math.min(sp * 1.4, s.vx + .05); }
     if (s.on && !s.fall && I.aP) { s.vy = -2.7; s.on = false; emit("jump"); }
     if (s.vx) s.fr = (s.t >> 3) & 1;
-    s.x += s.vx; s.vy += .14; s.y += s.vy;
+    const feet0 = s.y + 10; s.x += s.vx; s.vy += .14; s.y += s.vy;
+    // landing on top of a rolling potato squashes it: a bounce and bonus points (from the side it still hurts)
+    if (!s.under && feet0 <= G - 4 && s.y + 10 >= G - 5) for (const l of s.logs) if (s.x + 5 > l.x && s.x + 1 < l.x + 7) { l.x = 172; s.y = G - 15; s.vy = -2.4; s.on = false; s.score += 200; s.cd = 12; emit("stomp"); break; }
     const cx = s.x + 3, overPit = (ty === "pit" || ty === "pitT") && cx > 56 && cx < 104, overHole = ty === "ladder" && cx > 74 && cx < 86;
     if (s.grabCd) s.grabCd--;
     if ((ty === "pit" || ty === "pitT") && !s.on && !s.grabCd && Math.abs(cx - tip.x) < 5 && Math.abs(s.y + 4 - tip.y) < 7) { s.vine = true; s.vx = 0; s.vy = 0; emit("vine"); return; }
@@ -503,7 +505,9 @@ const runner = {
     // the tunnel: a scorpion, and a ladder up at the far end that comes out three screens ahead
     if (s.under) {
       if (s.y < 92) { s.y = 92; s.vy = Math.max(0, s.vy); }
-      s.sx += Math.sin(s.t / 60) * .7; if (hit({ x: s.x + 1, y: s.y, w: 4, h: 10 }, { x: s.sx, y: 108, w: 6, h: 4 })) { s.lives--; s.dead = 60; emit("scorpion"); return; }
+      if (s.mstun) s.mstun--; else s.sx += Math.sin(s.t / 60) * .7;
+      if (!s.mstun && feet0 <= 108 && s.y + 10 >= 107 && s.x + 5 > s.sx && s.x + 1 < s.sx + 6) { s.mstun = 120; s.y = 96; s.vy = -2.4; s.on = false; s.score += 300; emit("stomp"); }   // landing on the mole bonks it (dizzy, harmless for two seconds)
+      else if (!s.mstun && hit({ x: s.x + 1, y: s.y, w: 4, h: 10 }, { x: s.sx, y: 108, w: 6, h: 4 })) { s.lives--; s.dead = 60; emit("scorpion"); return; }
       if (s.x < 2) s.x = 2;
       if (s.x > 148) { s.under = false; s.i += 3; s.x = 8; s.y = 70; s.vy = 0; this.enter(); emit("surface"); emit("screen"); }
       return;
@@ -520,7 +524,7 @@ const runner = {
     ctx.fillStyle = "#151008"; ctx.fillRect(0, 92, 160, 20); ctx.fillStyle = "#6b4a24"; ctx.fillRect(0, 112, 160, 2);
     if (ty === "pit" || ty === "pitT") { ctx.fillStyle = "#000"; ctx.fillRect(56, 80, 48, 12); const ang = Math.sin(s.t / 38) * .85; ctx.fillStyle = "#3d8b3d"; ctx.fillRect(60, 18, 40, 3); for (let k = 0; k <= 40; k += 1) { ctx.fillStyle = "#4fae3a"; ctx.fillRect(80 + Math.sin(ang) * k, 22 + Math.cos(ang) * k, 1, 1); if (k % 8 === 4) { ctx.fillStyle = "#7ee07e"; ctx.fillRect(81 + Math.sin(ang) * k, 22 + Math.cos(ang) * k, 2, 2); } } }
     if (ty === "ladder") { ctx.fillStyle = "#000"; ctx.fillRect(74, 80, 12, 12); ctx.fillStyle = "#c8a040"; for (let y = 82; y < 112; y += 4) ctx.fillRect(75, y, 10, 1); ctx.fillRect(75, 80, 1, 32); ctx.fillRect(84, 80, 1, 32); }
-    if (ty === "tunnel") { ctx.fillStyle = "#8a6a3e"; for (let x = 10; x < 150; x += 17) ctx.fillRect(x, 92, 1, 3 + (x % 5)); ctx.fillStyle = "#c8a040"; for (let y = 90; y < 112; y += 4) ctx.fillRect(150, y, 8, 1); ctx.fillRect(150, 88, 1, 24); ctx.fillRect(157, 88, 1, 24); spr(ctx, SCORP, s.sx, 108, PAL, Math.cos(s.t / 60) > 0); }
+    if (ty === "tunnel") { ctx.fillStyle = "#8a6a3e"; for (let x = 10; x < 150; x += 17) ctx.fillRect(x, 92, 1, 3 + (x % 5)); ctx.fillStyle = "#c8a040"; for (let y = 90; y < 112; y += 4) ctx.fillRect(150, y, 8, 1); ctx.fillRect(150, 88, 1, 24); ctx.fillRect(157, 88, 1, 24); spr(ctx, SCORP, s.sx, 108, PAL, Math.cos(s.t / 60) > 0); if (s.mstun) { ctx.fillStyle = "#ffd800"; const a = s.t / 6; for (let q = 0; q < 3; q++) ctx.fillRect(s.sx + 3 + Math.round(Math.cos(a + q * 2.1) * 4), 105 + Math.round(Math.sin(a + q * 2.1) * 1.5), 1, 1); } }
     if ((ty === "plain" || ty === "pitT") && !s.got[s.i]) spr(ctx, GOLD, 125, 76, PAL);
     s.logs.forEach(l => spr(ctx, LOG, l.x, 75, PAL));
     if (!s.dead || s.dead % 8 < 4) if (!(s.cd && s.cd % 6 < 3)) spr(ctx, EXP[s.on ? s.fr : 1], s.x, s.y, PAL, s.vx < 0);
