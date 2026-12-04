@@ -1029,8 +1029,10 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .spell .sp-kbbox { padding: 6px 10px; }
 .spell .seg { display: inline-flex; gap: 4px; } .spell .seg .play[aria-pressed="true"] { background: var(--ink, #222); color: var(--bg, #fff); }
 /* raise/lower a chord tone (Triads and Seventh Chords, step 1) */
-.qc .qc-grid { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
-.qc .qc-stack { flex: 1 1 300px; min-width: 0; max-width: 440px; }
+.qc .qc-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 10px 18px; align-items: start; }
+@media (max-width: 600px) { .qc .qc-grid { grid-template-columns: minmax(0, 1fr); } }
+.qc .qc-stack { min-width: 0; max-width: 300px; }
+.qc .qc-side { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .qc .qc-svg { width: 100%; height: auto; display: block; }
 .qc .qc-svg .qc-lab { font: 600 13px var(--fi-ui, system-ui); fill: #231d19; }
 .qc .qc-svg .qc-lab.sm { font-size: 12px; fill: #5f5650; }
@@ -1039,11 +1041,13 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .qc .qc-name { margin: 2px 0 0; font-size: 1.1rem; }
 .qc .qc-why { max-width: 36em; margin: 4px 0 0; }
 .qc .qc-ctl button:disabled { opacity: .32 !important; background: transparent !important; color: inherit !important; cursor: not-allowed; box-shadow: none !important; }
-.qc .qc-ctl { display: grid; gap: 6px; }
+.qc .qc-ctl { display: grid; gap: 4px; }
+.qc .qc-row .play.sm { min-width: 34px; min-height: 30px; padding: 0 8px; font-size: 1.05rem; justify-content: center; }
+.qc .qc-why summary { cursor: pointer; }
 .qc .qc-row { display: flex; align-items: center; gap: 8px; }
 .qc .qc-part { width: 3.2em; font-weight: 700; }
 .qc .qc-note { min-width: 2.4em; text-align: center; font-size: 1.15rem; }
-.qc .qc-kb { margin: 8px 0 4px; }
+.qc .qc-kb { margin: 0; }
 /* Music Distribution and Rights: release checklist, recoupment calculator, scenario choosers */
 .dr-list { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
 .dr-list label { font-weight: 400; display: flex; align-items: flex-start; gap: 8px; flex-wrap: nowrap; }
