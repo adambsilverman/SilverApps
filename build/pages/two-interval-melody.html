@@ -88,7 +88,7 @@
 <p id="mSetMsg" class="now" role="status" aria-live="polite"></p>
 
 <h2>2. Write the melody</h2>
-<details class="how"><summary>How to write it</summary><p>Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the accidental you chose: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. When a note is red, the <b>Spell as</b> buttons offer the other names for the same key (like C♯ ↔ D♭). If a note is the right size but spelled as a different interval (for example an augmented 2nd instead of a minor 3rd), you may keep it with <b>Respell</b> up to <b>two times</b> per melody, for example to avoid a double sharp or double flat. Kept respellings are labeled, such as A2=m3. Stuck? <b>Hint</b> shows the notes that would be correct next; click one to place it. A note longer than the space left in the bar is tied over the bar line for you. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p></details>
+<details class="how"><summary>How to write it</summary><p>Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the accidental you chose: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. When a note is red, the <b>Spell as</b> buttons offer the other names for the same key (like C♯ ↔ D♭). If a note is the right size but spelled as a different interval (for example an augmented 2nd instead of a minor 3rd), you may keep it with <b>Respell</b>, for example to avoid a double sharp or double flat. Every respelling is labeled on the music, such as A2=m3. Stuck? <b>Hint</b> shows the notes that would be correct next; click one to place it. A note longer than the space left in the bar is tied over the bar line for you. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p></details>
 <div class="panel compose">
   <p class="now" id="mNow" aria-live="polite"></p>
   <p class="msg" id="mMsg" role="status" aria-live="assertive"></p>
@@ -119,21 +119,26 @@
 <h2>3. Check it</h2>
 <div class="panel"><ul class="check" id="mCheck"></ul></div>
 
-<h2>4. Describe and export</h2>
+<h2>4. Describe and hand in</h2>
 <div class="panel">
   <label class="f" for="mDesc">Describe your melody</label>
-  <p class="now" id="mDescHelp">Which two intervals did you choose, and why? How do the rhythm and changes of direction shape it? Where does it set up a pattern your listener expects, and where does it surprise them? Your description is printed under the notation in the JPG, so it stays with your submission.</p>
+  <p class="now" id="mDescHelp">Which two intervals did you choose, and why? How do the rhythm and changes of direction shape it? Where does it set up a pattern your listener expects, and where does it surprise them? Your description is printed in the assignment PDF, so it stays with your submission.</p>
   <textarea id="mDesc" rows="4" maxlength="1500" aria-describedby="mDescHelp" placeholder="Write a few sentences about your melody…"></textarea>
   <p class="cnt" id="mDescN" aria-live="off"></p>
+  <div class="row"><label class="f" for="mName">Your name</label><input type="text" id="mName" autocomplete="name" maxlength="80" style="font:16px var(--fi-serif);padding:6px 8px;border:1.5px solid var(--fi-line);border-radius:8px;min-width:14em">
+  <button type="button" class="btn primary" id="mPdf">Export assignment (PDF)</button></div>
+  <p class="now" id="mPdfMsg" role="status" aria-live="polite"></p>
+  <details class="how"><summary>Other downloads</summary>
   <div class="row"><label class="f">Format<select id="mFmt"><option value="wav">WAV</option><option value="mp3">MP3</option></select></label>
-  <button type="button" class="btn primary" id="mExport">Download audio</button>
-  <button type="button" class="btn" id="mJpg">Download notation (JPG)</button></div>
+  <button type="button" class="btn" id="mExport">Download audio</button>
+  <button type="button" class="btn" id="mJpg">Download notation (JPG)</button></div></details>
   <p class="now" id="mExpMsg" role="status" aria-live="polite"></p>
 </div>
 </main>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // ---------- intervals: [name, short label, letter steps, half steps] ----------
   const IV = [["minor 2nd", "m2", 1, 1], ["major 2nd", "M2", 1, 2], ["minor 3rd", "m3", 2, 3], ["major 3rd", "M3", 2, 4], ["perfect 4th", "P4", 3, 5], ["augmented 4th", "A4", 3, 6], ["diminished 5th", "d5", 4, 6],
     ["perfect 5th", "P5", 4, 7], ["minor 6th", "m6", 5, 8], ["major 6th", "M6", 5, 9], ["minor 7th", "m7", 6, 10], ["major 7th", "M7", 6, 11], ["perfect octave", "P8", 7, 12]];
@@ -159,7 +164,13 @@
 
   const S = { meter: "4/4", clef: "treble", i1: 0, i2: 3, inst: "piano", bpm: 84, notes: [], dur: "q", rest: false, iv: 0, acc: 0, pending: null };
   try { const o = JSON.parse(localStorage.getItem("silverapps-tim") || "null"); if (o && Array.isArray(o.notes)) Object.assign(S, o, { pending: null }); } catch (e) {}
-  const save = () => { try { localStorage.setItem("silverapps-tim", JSON.stringify(Object.assign({}, S, { pending: null }))); } catch (e) {} };
+  let VERIFY = false;   // viewing a teacher's check link: nothing is saved
+  const save = () => { if (VERIFY) return; try { localStorage.setItem("silverapps-tim", JSON.stringify(Object.assign({}, S, { pending: null }))); } catch (e) {} };
+  // the process record (for the assignment PDF): [code, time] per action; n note placed, w wrong try, u undo, r respelling kept, h hint shown, a/b left the page / came back
+  if (!Array.isArray(S.log)) S.log = [];
+  const logEv = c => { if (VERIFY) return; S.log.push([c, Date.now()]); if (S.log.length > 1500) S.log.splice(0, S.log.length - 1500); };
+  const resetLog = () => { S.log = []; };
+  document.addEventListener("visibilitychange", () => { if (S.notes.length && used() < total()) { logEv(document.hidden ? "a" : "b"); save(); } });
   // the student's description: kept with the melody (saved in this browser) and printed under the notation in the JPG
   const descN = () => { const n = (S.desc || "").length; $("mDescN").textContent = n ? `${n} / 1500 characters` : ""; };
   $("mDesc").value = S.desc || ""; descN();
@@ -175,17 +186,17 @@
   const syncSetup = () => { $("mMeter").value = S.meter; $("mClef").value = S.clef; $("mI1").value = S.i1; $("mI2").value = S.i2; $("mInst").value = S.inst; $("mBpm").value = S.bpm; $("mBpmV").textContent = `(${S.bpm} ${S.meter === "4/4" ? "quarter notes" : "dotted quarters"} a minute)`; };
   syncSetup();
   const setMsg = (t, cls, html) => { const m = $("mMsg"); if (html) m.innerHTML = t; else m.textContent = t; m.className = "msg" + (cls ? " " + cls : ""); };
-  const respLeft = () => Math.max(0, 2 - S.notes.filter(n => n.resp).length);
+  const respLeft = () => Infinity;   // respellings are unlimited; each one is labeled on the music (A2=m3)
   function setupChange(e) {
     const id = e.target.id, v = e.target.value, had = S.notes.length;
     if (id === "mI1" || id === "mI2") {
       const a = id === "mI1" ? +v : S.i1, b = id === "mI2" ? +v : S.i2;
       if (IV[a][3] === IV[b][3]) { $("mSetMsg").textContent = `Choose two intervals of different sizes: ${IV[a][0]} and ${IV[b][0]} are both ${IV[a][3]} half steps.`; syncSetup(); return; }
       if (had && !confirm("Changing an interval starts the melody over. Continue?")) { syncSetup(); return; }
-      S.i1 = a; S.i2 = b; if (had) { S.notes = []; S.pending = null; S.hinted = false; } S.iv = 0;
+      S.i1 = a; S.i2 = b; if (had) { S.notes = []; S.pending = null; S.hinted = false; resetLog(); } S.iv = 0;
     } else if (id === "mMeter") {
       if (had && !confirm("Changing the meter starts the melody over. Continue?")) { syncSetup(); return; }
-      S.meter = v; S.notes = []; S.pending = null; S.hinted = false; if (S.meter === "12/8" && S.dur === "q") S.dur = "qd";
+      S.meter = v; S.notes = []; S.pending = null; S.hinted = false; resetLog(); if (S.meter === "12/8" && S.dur === "q") S.dur = "qd";
     } else if (id === "mClef") { const out = S.notes.some(n => n.p && (n.p.dn < RANGE[v][0] || n.p.dn > RANGE[v][1]));
       if (out && !confirm("Some notes are too high or low for this clef. Start over?")) { syncSetup(); return; }
       S.clef = v; S.pending = null; if (out) { S.notes = []; S.hinted = false; } }
@@ -236,14 +247,14 @@
     if (got.s === 0 && got.g === 1) why = "That's the same note. Move up or down.";
     else if (got.s === want[3]) { const left = respLeft();
       why = `Right size (${want[3]} half step${want[3] === 1 ? "" : "s"}), but ${pname(prev)} to ${pname(P.p)} is spelled as ${got.art}${got.long}. A ${want[0]} spans ${want[2] + 1} letter names: spell it with a different letter.`
-        + (left ? ` Or press <b>Respell</b> to keep this spelling as an enharmonic ${want[1]} (sounds the same; useful to avoid a double sharp or double flat). You can do that ${left} more time${left === 1 ? "" : "s"} in this melody.` : " (You've used both of your enharmonic respellings.)");
+        + ` Or press <b>Respell</b> to keep this spelling as an enharmonic ${want[1]} (it sounds the same; useful to avoid a double sharp or double flat). It will be labeled on the music, like ${got.short || "A2"}=${want[1]}.`;
       if (left) P.enh = { as: want[1], name: want[0], got: got.long }; }
     else if (got.g === want[2] + 1) why = `Right letters for a ${ORD[want[2] + 1]}, but ${pname(prev)} to ${pname(P.p)} is ${got.s} half step${got.s === 1 ? "" : "s"} (${got.art}${got.long}). A ${want[0]} is ${want[3]}: change the accidental.`;
     else why = `${pname(prev)} to ${pname(P.p)} is ${got.art}${got.long} (${got.s} half step${got.s === 1 ? "" : "s"}). A ${want[0]} spans ${want[2] + 1} letter names and ${want[3]} half steps, up or down.`;
-    setMsg("Not yet. " + why, "no", true); render();
+    logEv("w"); save(); setMsg("Not yet. " + why, "no", true); render();
   }
   function commit(text) {
-    const P = S.pending; S.pending = null; const cr = crosses(DUR.find(d => d[0] === P.d)[2]); S.notes.push(Object.assign({ d: P.d, p: P.p }, P.enhOK && P.enh ? { resp: P.enh.as } : {})); save(); if (cr) text += " It's tied over the bar line.";
+    const P = S.pending; S.pending = null; const cr = crosses(DUR.find(d => d[0] === P.d)[2]); S.notes.push(Object.assign({ d: P.d, p: P.p }, P.enhOK && P.enh ? { resp: P.enh.as } : {})); logEv(P.enhOK && P.enh ? "r" : "n"); save(); if (cr) text += " It's tied over the bar line.";
     // coaching on direction: three moves the same way in a row
     const ps = S.notes.filter(n => n.p).map(n => midi(n.p)), dirs = ps.slice(1).map((m, i) => Math.sign(m - ps[i]));
     const run = dirs.length >= 3 && dirs.slice(-3).every(d => d === dirs[dirs.length - 1]);
@@ -287,18 +298,18 @@
     const ch = chosen(), out = [];
     ch.forEach((v, i) => [1, -1].forEach(dir => { const t = hintTarget(prev, v, dir); if (t) out.push(`<button type="button" class="chip" data-hint="${t.dn},${t.acc}" data-hiv="${i}" aria-label="${v[0]} ${dir > 0 ? "up" : "down"}: ${pspeak(t)}">${v[1]} ${dir > 0 ? "↑" : "↓"} ${pname(t)}</button>`); }));
     box.innerHTML = `From <b>${pname(prev)}</b>, these would be right:` + out.join("") + ` <span class="small">(This melody used a hint, so it can't be exported. Start over to write one for your assignment.)</span>`;
-    if (!S.hinted) { S.hinted = true; save(); checklist(); } }
+    if (!S.hinted) { S.hinted = true; logEv("h"); save(); checklist(); } }
   $("mHint").onclick = () => {
     if (!HINT && !S.hinted && lastPitch() && !confirm("Hints show the right answers, so a melody that uses a hint can be played but not downloaded for an assignment. Show the hint anyway?")) return;
     HINT = !HINT; drawHint(); };
-  function drawEnh() { const b = $("mEnh"), e = S.pending && S.pending.enh; b.hidden = !e; if (e) { const l = respLeft(); b.textContent = `Respell: keep as ${e.as} (${l} of 2 left)`; b.setAttribute("aria-label", `Keep this note: ${e.got}, counted as a ${e.name} (enharmonic respelling, ${l} of 2 left)`); } }
+  function drawEnh() { const b = $("mEnh"), e = S.pending && S.pending.enh; b.hidden = !e; if (e) { const l = respLeft(); b.textContent = `Respell: keep as ${e.as}`; b.setAttribute("aria-label", `Keep this note: ${e.got}, counted as a ${e.name} (enharmonic respelling, labeled on the music)`); } }
   $("mEnh").onclick = () => { const P = S.pending; if (!P || !P.enh || !respLeft()) return; const prev = lastPitch(), e = P.enh; P.enhOK = true;
-    commit(`Kept as an enharmonic respelling: ${pname(prev)} to ${pname(P.p)} is spelled as ${/^[aeiou]/.test(e.got) ? "an" : "a"} ${e.got} but sounds like a ${e.name}. ${respLeft() - 1} respelling${respLeft() - 1 === 1 ? "" : "s"} left.`); };
+    commit(`Kept as an enharmonic respelling: ${pname(prev)} to ${pname(P.p)} is spelled as ${/^[aeiou]/.test(e.got) ? "an" : "a"} ${e.got} but sounds like a ${e.name}. It's labeled on the music.`); };
   $("mHintBox").addEventListener("click", e => { const b = e.target.closest("[data-hint]"); if (!b) return; const [dn, acc] = b.dataset.hint.split(",").map(Number); if (b.dataset.hiv != null) S.iv = +b.dataset.hiv; S.pending = null; place({ dn, acc }); });
   $("mUp").onclick = () => nudge(1); $("mDown").onclick = () => nudge(-1);
   $("mPlace").onclick = () => { const oct = +$("mOct").value, L = LET.indexOf($("mLet").value); place({ dn: oct * 7 + L, acc: S.acc }); };
-  $("mUndo").onclick = () => { if (S.pending) S.pending = null; else S.notes.pop(); save(); setMsg(""); render(); };
-  $("mClear").onclick = () => { if (S.notes.length && !confirm("Erase the whole melody?")) return; S.notes = []; S.pending = null; S.hinted = false; S.hinted = false; HINT = false; save(); setMsg(""); render(); };
+  $("mUndo").onclick = () => { if (S.pending) S.pending = null; else { S.notes.pop(); logEv("u"); } save(); setMsg(""); render(); };
+  $("mClear").onclick = () => { if (S.notes.length && !confirm("Erase the whole melody?")) return; S.notes = []; S.pending = null; S.hinted = false; HINT = false; resetLog(); save(); setMsg(""); render(); };
 
   // ---------- notation ----------
   let LAYOUT = null;
@@ -392,7 +403,7 @@
       [rhythmShape(), "Rhythmic shape: never more than 4 notes in a row of the same value"],
       [acc, "Uses accidentals (chromatic notes)"],
       [!S.hinted, S.hinted ? "Written without hints: no (this melody used Hint, so it can't be exported)" : "Written without hints (needed to export)"],
-      [rs.length <= 2, `Enharmonic respellings: ${rs.length} of 2 allowed${rs.length ? " (" + rs.join(", ") + ")" : ""}`],
+      [true, `Enharmonic respellings, labeled on the music: ${rs.length}${rs.length ? " (" + rs.join(", ") + ")" : ""}`],
       [true, "Clef, time signature, stems and interval labels are written for you, correctly placed"],
     ];
     $("mCheck").innerHTML = items.map(([ok, t]) => `<li class="${ok ? "done" : ""}"><span class="sr">${ok ? "Done: " : "Not yet: "}</span>${t}</li>`).join("");
@@ -467,6 +478,124 @@
     } catch (e) { msg.textContent = "Couldn't save the image: " + (e && e.message || e); }
     tmp.remove();
   };
+  // ---------- Export assignment: a one-page PDF with the notation, interval usage, the description, a process record and a check code ----------
+  const SALT = "silverapps-tim-v1";
+  try { $("mName").value = localStorage.getItem("silverapps-tim-name") || ""; } catch (e) {}
+  $("mName").addEventListener("input", () => { try { localStorage.setItem("silverapps-tim-name", $("mName").value); } catch (e) {} });
+  function usage() {
+    const ps = S.notes.filter(n => n.p), pairs = ps.slice(1).map((n, i) => ({ iv: ivName(ps[i].p, n.p), resp: n.resp, up: midi(n.p) > midi(ps[i].p) }));
+    const per = chosen().map(v => ({ v, n: pairs.filter(x => (x.resp || x.iv.short) === v[1]).length, up: pairs.filter(x => (x.resp || x.iv.short) === v[1] && x.up).length, resp: pairs.filter(x => x.resp === v[1]).map(x => x.iv.short + "=" + x.resp) }));
+    const dirs = pairs.map(x => x.up ? 1 : -1), changes = dirs.slice(1).filter((d, i) => d !== dirs[i]).length, vals = [...new Set(S.notes.map(n => n.d))];
+    return { per, changes, vals, rests: S.notes.filter(n => !n.p).length, notes: ps.length, resp: pairs.filter(x => x.resp).length };
+  }
+  function processStats(log) {
+    const L = (log || []).filter(e => Array.isArray(e) && e.length === 2), t = L.map(e => e[1]), N = L.filter(e => e[0] === "n" || e[0] === "r").map(e => e[1]);
+    let active = 0, sessions = L.length ? 1 : 0; for (let i = 1; i < t.length; i++) { const g = t[i] - t[i - 1]; if (g > 30 * 60000) sessions++; active += Math.min(g, 120000); }
+    const gaps = N.slice(1).map((x, i) => (x - N[i]) / 1000).sort((a, b) => a - b), med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
+    let away = 0, awayMs = 0; L.forEach((e, i) => { if (e[0] === "a") { away++; const b = L.slice(i + 1).find(x => x[0] === "b"); if (b) awayMs += b[1] - e[1]; } });
+    const c = k => L.filter(e => e[0] === k).length, st = { start: t[0] || 0, end: t[t.length - 1] || 0, active: Math.round(active / 1000), sessions, notes: N.length, med: Math.round(med * 10) / 10, wrong: c("w"), undo: c("u"), resp: c("r"), hint: c("h"), away, awayS: Math.round(awayMs / 1000), days: new Set(t.map(x => new Date(x).toDateString())).size };
+    const flags = [];
+    if (st.notes >= 8 && st.med < 3.5 && !st.wrong && !st.undo) flags.push("The notes were entered quickly (a median of " + st.med + " s each) with no wrong tries or undos. That's typical of copying a finished melody (from paper, or from another source such as an AI tool) rather than working it out in the tool.");
+    if (st.notes >= 8 && st.active < 180) flags.push("The whole melody was entered in under 3 minutes of activity.");
+    if (st.away >= 5) flags.push("The student left this page " + st.away + " times while entering notes (about " + Math.round(st.awayS / 60) + " min away in all).");
+    if (!L.length && S.notes.length) flags.push("There is no process record for this melody (it was written before the record existed, or the browser data was cleared).");
+    return { st, flags };
+  }
+  async function checkCode(rec) {
+    const data = new TextEncoder().encode(SALT + JSON.stringify(rec));
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-256", data)), hex = [...h].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    return `TIM-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+  }
+  const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = str => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+  function record() {   // what the code and the teacher's check link cover
+    const t0 = S.log.length ? S.log[0][1] : 0;
+    return { v: 1, name: ($("mName").value || "").trim(), i: [S.i1, S.i2], m: S.meter, c: S.clef, b: S.bpm, n: S.notes, h: !!S.hinted, d: (S.desc || "").trim(), t0, l: S.log.map(e => [e[0], Math.round((e[1] - t0) / 100)]) };
+  }
+  const restoreLog = r => (r.l || []).map(e => [e[0], r.t0 + e[1] * 100]);
+  // a minimal PDF: one letter-size page showing a JPEG, with a link over the check line
+  function pdfOf(jpg, w, h, link) {
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const put = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (i, body) => { offs[i] = len; put(`${i} 0 obj\n`); body(); put("\nendobj\n"); };
+    put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>"));
+    obj(2, () => put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+    obj(3, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R${link ? " /Annots [6 0 R]" : ""} >>`));
+    obj(4, () => { put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream"); });
+    const cs = "q 612 0 0 792 0 0 cm /Im0 Do Q"; obj(5, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    if (link) obj(6, () => put(`<< /Type /Annot /Subtype /Link /Rect [${link.r.map(x => x.toFixed(1)).join(" ")}] /Border [0 0 0] /A << /S /URI /URI (${link.url.replace(/[\\()]/g, m => "\\" + m)}) >> >>`));
+    const n = link ? 7 : 6, xref = len; put(`xref\n0 ${n}\n0000000000 65535 f \n`); for (let i = 1; i < n; i++) put(String(offs[i]).padStart(10, "0") + " 00000 n \n");
+    put(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    const out = new Uint8Array(len); let o = 0; parts.forEach(b => { out.set(b, o); o += b.length; }); return out;
+  }
+  async function notationCanvas(widthPx) {
+    const tmp = document.createElement("div"); tmp.style.cssText = "position:absolute;left:-9999px;top:0;width:1100px"; document.body.appendChild(tmp);
+    try { const svg = drawScore(tmp, 4); if (!svg) throw new Error("the notation isn't ready");
+      const vb = svg.getAttribute("viewBox").split(" ").map(Number), NS = "http://www.w3.org/2000/svg";
+      svg.querySelectorAll("text.iv").forEach(t => { t.setAttribute("font-family", "Helvetica, Arial, sans-serif"); t.setAttribute("font-size", "15"); t.setAttribute("font-weight", "700"); if (!t.getAttribute("style")) t.setAttribute("fill", "#1d4f91"); });
+      const out = document.createElementNS(NS, "svg"); out.setAttribute("xmlns", NS); out.setAttribute("width", widthPx); out.setAttribute("height", Math.round(widthPx * vb[3] / vb[2])); out.setAttribute("viewBox", vb.join(" "));
+      out.innerHTML = `<rect width="100%" height="100%" fill="#fff"/>` + svg.innerHTML;
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)], { type: "image/svg+xml" }));
+      const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("couldn't draw the notation")); im.src = url; });
+      URL.revokeObjectURL(url); return { img, h: Math.round(widthPx * vb[3] / vb[2]) };
+    } finally { tmp.remove(); }
+  }
+  async function buildPage(rec, code, checkUrl) {
+    const W = 1275, Hh = 1650, M = 80, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, Hh); let y = M;
+    const F = (sz, wt, fam) => `${wt || 400} ${sz}px ${fam || "Helvetica, Arial, sans-serif"}`;
+    const text = (t, x, yy, f, col) => { g.font = f; g.fillStyle = col || "#231d19"; g.fillText(t, x, yy); };
+    const wrap = (t, x, f, lh, maxW, col) => { g.font = f; String(t).split(/\n/).forEach(par => { let ln = ""; par.split(/\s+/).filter(Boolean).forEach(w => { const tt = ln ? ln + " " + w : w; if (g.measureText(tt).width > maxW && ln) { text(ln, x, y, f, col); y += lh; ln = w; } else ln = tt; }); if (ln) { text(ln, x, y, f, col); y += lh; } }); };
+    const head = t => { y += 14; g.fillStyle = "#c4242a"; g.fillRect(M, y - 4, W - 2 * M, 3); y += 30; text(t, M, y, F(26, 700)); y += 34; };
+    text("Two-Interval Melody: assignment", M, y + 30, F(40, 700)); y += 64;
+    const U = usage(), P = processStats(restoreLog(rec)), date = new Date().toLocaleString();
+    text(`${rec.name || "(no name entered)"}  ·  ${date}`, M, y, F(24)); y += 34;
+    text(`Intervals: ${chosen().map(v => v[0] + " (" + v[1] + ")").join(" and ")}  ·  ${S.meter}  ·  ${S.clef} clef  ·  ${S.bpm} BPM`, M, y, F(22), "#5a4f46"); y += 20;
+    const nc = await notationCanvas(W - 2 * M); g.drawImage(nc.img, M, y, W - 2 * M, nc.h); g.strokeStyle = "#d9cfc3"; g.lineWidth = 2; g.strokeRect(M, y, W - 2 * M, nc.h); y += nc.h + 6;
+    head("Interval usage");
+    U.per.forEach(x => { text(`${x.v[0]} (${x.v[1]}): ${x.n} time${x.n === 1 ? "" : "s"}  (${x.up} up, ${x.n - x.up} down)${x.resp.length ? "  ·  respelled: " + x.resp.join(", ") : ""}`, M, y, F(22)); y += 32; });
+    text(`Changes of direction: ${U.changes}  ·  Note values used: ${U.vals.map(d => DUR.find(x => x[0] === d)[1]).join(", ")}${U.rests ? "  ·  rests: " + U.rests : ""}  ·  Respellings: ${U.resp}`, M, y, F(20), "#5a4f46"); y += 30;
+    const ok = [[used() >= total(), "Four full bars"], [U.per.every(x => x.n > 0), "Both intervals used"], [U.changes >= 4, "4+ changes of direction"], [U.vals.length >= 3, "3+ note values"], [rhythmShape(), "No more than 4 of one value in a row"], [!S.hinted, "Written without hints"]];
+    let x = M; ok.forEach(([v, t]) => { const s2 = (v ? "✓ " : "✗ ") + t; g.font = F(20, 700); const w = g.measureText(s2).width; if (x + w > W - M) { x = M; y += 30; } text(s2, x, y, F(20, 700), v ? "#1f7a33" : "#b3261e"); x += w + 28; }); y += 14;
+    head("About this melody");
+    wrap(rec.d || "(no description written)", M, F(22, 400, "Georgia, 'Times New Roman', serif"), 31, W - 2 * M, rec.d ? "#231d19" : "#8a7f76");
+    head("Process record");
+    const st = P.st, fmt = s2 => s2 < 60 ? s2 + " s" : Math.round(s2 / 60) + " min";
+    wrap(st.start ? `Written ${new Date(st.start).toLocaleDateString()}${st.days > 1 ? " to " + new Date(st.end).toLocaleDateString() : ""} in ${st.sessions} sitting${st.sessions === 1 ? "" : "s"}; about ${fmt(st.active)} of activity. ${st.notes} notes placed, a median of ${st.med} s per note; ${st.wrong} wrong tr${st.wrong === 1 ? "y" : "ies"}, ${st.undo} undo${st.undo === 1 ? "" : "s"}, ${st.resp} respelling${st.resp === 1 ? "" : "s"} kept; left the page ${st.away} time${st.away === 1 ? "" : "s"}${st.away ? " (" + fmt(st.awayS) + " away)" : ""}.` : "No process record.", M, F(21), 30, W - 2 * M);
+    y += 4; wrap(P.flags.length ? "Worth a look: " + P.flags.join(" ") : "Nothing unusual: the melody was worked out note by note in the tool.", M, F(21, 700), 30, W - 2 * M, P.flags.length ? "#9a5200" : "#1f7a33");
+    y = Math.max(y + 20, Hh - 150); g.fillStyle = "#f3ece2"; g.fillRect(M, y, W - 2 * M, 96);
+    text(`Check code: ${code}${P.flags.length ? "  ·  R" + P.flags.length : "  ·  OK"}`, M + 20, y + 40, F(26, 700, "Menlo, Consolas, monospace"));
+    text("Teacher: click this line to open the record in the Two-Interval Melody tool and confirm the code.", M + 20, y + 76, F(19), "#1d4f91");
+    const linkBox = [M, y, W - M, y + 96];
+    return { cv, link: { url: checkUrl, r: [linkBox[0] * 612 / W, 792 - linkBox[3] * 792 / Hh, linkBox[2] * 612 / W, 792 - linkBox[1] * 792 / Hh] } };
+  }
+  $("mPdf").onclick = async () => {
+    const msg = $("mPdfMsg");
+    if (!$("mName").value.trim()) { msg.textContent = "Type your name first."; $("mName").focus(); return; }
+    if (!S.notes.some(n => n.p)) { msg.textContent = "Write your melody first."; return; }
+    if (used() < total()) { msg.textContent = "Fill all four bars first."; return; }
+    if (S.hinted) { msg.textContent = HINTMSG; return; }
+    if (!rhythmOK()) { msg.textContent = rhythmMsg; return; }
+    msg.textContent = "Making the PDF…";
+    try {
+      const rec = record(), code = await checkCode(rec), url = location.origin + location.pathname + "#verify=" + b64u(JSON.stringify(rec));
+      const { cv, link } = await buildPage(rec, code, url);
+      const jpg = new Uint8Array(await (await new Promise(ok => cv.toBlob(ok, "image/jpeg", .9))).arrayBuffer());
+      const pdf = pdfOf(jpg, cv.width, cv.height, link), name = (rec.name.replace(/[\\/:*?"<>|]+/g, "") || "student") + " - Two-Interval Melody.pdf";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      msg.textContent = `Saved “${name}” to your Downloads folder. Upload it to the Week 5 assignment, with the audio if your teacher asks for it.`;
+    } catch (e) { msg.textContent = "Couldn't make the PDF: " + (e && e.message || e); }
+  };
+  // a teacher's check link (#verify=…): show the melody and its record, read only, and recompute the code
+  (async () => { const m = /#verify=([\w-]+)/.exec(location.hash); if (!m) return;
+    try { const rec = JSON.parse(unb64u(m[1])); VERIFY = true;
+      Object.assign(S, { i1: rec.i[0], i2: rec.i[1], meter: rec.m, clef: rec.c, bpm: rec.b, notes: rec.n, hinted: rec.h, desc: rec.d, log: restoreLog(rec), pending: null });
+      syncSetup(); $("mDesc").value = rec.d || ""; render();
+      const code = await checkCode(rec), P = processStats(S.log), box = document.createElement("div"); box.className = "panel"; box.style.cssText = "border-color:#1d4f91;border-width:3px";
+      box.innerHTML = `<b>Teacher check: ${esc(rec.name || "(no name)")}</b><p class="now">The code for this record is <b style="font-family:Menlo,Consolas,monospace">${code}${P.flags.length ? " · R" + P.flags.length : " · OK"}</b>. If it matches the code printed on the student's PDF, the PDF shows this melody and this record. Nothing here is saved, and the student's own work in this browser isn't changed.</p><p class="now">${P.flags.length ? "<b>Worth a look:</b> " + esc(P.flags.join(" ")) : "Nothing unusual in the process record."}</p>`;
+      document.querySelector("main h1").after(box);
+    } catch (e) { alert("This check link couldn't be read."); } })();
   $("mExport").onclick = async () => {
     const msg = $("mExpMsg"), btn = $("mExport"), fmt = $("mFmt").value; if (!S.notes.some(n => n.p)) { msg.textContent = "Place some notes first."; return; }
     if (S.hinted) { msg.textContent = HINTMSG; return; }
