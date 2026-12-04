@@ -1275,7 +1275,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 /* Building in layers: Billie Jean timeline and stem player */
 .bj-fig audio { width: 100%; align-self: stretch; }
 .bj-now { align-self: stretch; text-align: left; }
-.bj-line { position: relative; align-self: stretch; width: 100%; box-sizing: border-box; height: 54px; margin: 8px 0 4px; background: #ece7df; border-radius: 6px; overflow: hidden; }
+.bj-line { position: relative; align-self: stretch; width: 100%; box-sizing: border-box; height: 22px; margin: 8px 0 4px; background: #ece7df; border-radius: 6px; overflow: hidden; }
 .bj-seg { position: absolute; top: 0; bottom: 0; border: 0; border-left: 2px solid #fff; background: color-mix(in srgb, var(--c) 22%, #fff); color: #222; text-align: left; padding: 4px 6px; font: 600 13px/1.2 var(--body, sans-serif); cursor: pointer; overflow: hidden; border-radius: 0; }
 .bj-seg small { display: block; font-weight: 400; font-size: 13px; color: #333; white-space: nowrap; }
 .bj-seg span { white-space: nowrap; }
@@ -1300,3 +1300,13 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .stp .stp-bar { min-width: 4.5em; font-variant-numeric: tabular-nums; }
 .stp .stp-now { margin: 6px 0 0; }
 @media (max-width: 560px) { .stp .stp-ch { grid-template-columns: repeat(2, 1fr); } .bj-seg small { display: none; } }
+
+.bj-seg { padding: 0; }
+.bj-keys { align-self: stretch; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0 2px; }
+.bj-key { display: flex; align-items: flex-start; gap: 6px; text-align: left; padding: 6px 8px; border: 2px solid transparent; border-radius: 6px; background: #f4f0ea; color: #222; cursor: pointer; font: 14px/1.25 var(--body, sans-serif); min-width: 0; }
+.bj-key i { flex: none; width: 14px; height: 14px; margin-top: 2px; border-radius: 3px; background: var(--c); }
+.bj-key span { min-width: 0; }
+.bj-key b, .bj-key small { display: block; overflow-wrap: anywhere; }
+.bj-key small { font-size: 13px; color: #444; }
+.bj-key.on { border-color: var(--c); background: #fff; box-shadow: 0 0 0 1px var(--c); }
+@media (max-width: 560px) { .bj-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

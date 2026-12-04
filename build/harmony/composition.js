@@ -81,20 +81,21 @@ window.FAM = (() => {
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const bjView = () => `<figure class="lfig bj-fig"><audio controls preload="none" src="${BJ}billie-jean-intro.mp3" aria-label="Michael Jackson, Billie Jean, opening (about 34 seconds)"></audio>
     <div class="bj-line" role="group" aria-label="Where each layer enters: click a section to hear the recording from there">${BJ_MARK.map(([t, nm, id, bar], i) => { const e = i + 1 < BJ_MARK.length ? BJ_MARK[i + 1][0] : BJ_END;
-      return `<button type="button" class="bj-seg" data-t="${t}" style="left:${t / BJ_END * 100}%;width:${(e - t) / BJ_END * 100}%;--c:${BJ_COL[id]}" aria-label="${nm.replace("+ ", "")} enters at ${mmss(t)} (${bar}): play from here"><span>${nm}</span><small>${mmss(t)} · ${bar}</small></button>`; }).join("")}
+      return `<button type="button" class="bj-seg" data-t="${t}" style="left:${t / BJ_END * 100}%;width:${(e - t) / BJ_END * 100}%;--c:${BJ_COL[id]}" aria-label="${nm.replace("+ ", "")} enters at ${mmss(t)} (${bar}): play from here"></button>`; }).join("")}
       <span class="bj-head" aria-hidden="true"></span></div>
+    <div class="bj-keys" role="group" aria-label="Layer entrances">${BJ_MARK.map(([t, nm, id, bar]) => `<button type="button" class="bj-key" data-t="${t}" style="--c:${BJ_COL[id]}" aria-label="${nm.replace("+ ", "")} enters at ${mmss(t)} (${bar}): play from here"><i aria-hidden="true"></i><span><b>${nm}</b><small>${mmss(t)} · ${bar}</small></span></button>`).join("")}</div>
     <p class="bj-now" aria-live="polite">Press play: the bar fills in as the layers arrive.</p>
     <figcaption>Michael Jackson, “Billie Jean” (1982), the opening. Drums alone for two bars, then the bass line (bar 3), the synth chords (bar 11) and the voice (bar 15): every entrance on a bar line, every layer in its own register.</figcaption></figure>`;
   function bjWire(root) {
-    const f = root.querySelector(".bj-fig"); if (!f) return; const a = f.querySelector("audio"), segs = [...f.querySelectorAll(".bj-seg")], head = f.querySelector(".bj-head"), now = f.querySelector(".bj-now");
+    const f = root.querySelector(".bj-fig"); if (!f) return; const a = f.querySelector("audio"), segs = [...f.querySelectorAll(".bj-seg")], keys = [...f.querySelectorAll(".bj-key")], head = f.querySelector(".bj-head"), now = f.querySelector(".bj-now");
     let cur = -2, raf = 0;
     const set = () => { const x = a.currentTime; head.style.left = Math.min(100, x / BJ_END * 100) + "%"; let i = -1; BJ_MARK.forEach((m, k) => { if (m[0] <= x + .05) i = k; }); if (a.paused && x === 0) i = -1;
-      segs.forEach((s, k) => { s.classList.toggle("past", k < i || (k === i)); s.classList.toggle("on", k === i); });
+      [segs, keys].forEach(g => g.forEach((s, k) => { s.classList.toggle("past", k <= i); s.classList.toggle("on", k === i); }));
       if (i !== cur) { cur = i; now.textContent = i < 0 ? "Press play: the bar fills in as the layers arrive." : `${mmss(BJ_MARK[i][0])}: ${BJ_MARK.slice(0, i + 1).map(m => m[1].replace("+ ", "").replace(" alone", "").toLowerCase()).join(" + ")}${i ? " (new layer: " + BJ_MARK[i][1].replace("+ ", "").toLowerCase() + ")" : ""}.`; } };
     const loop = () => { set(); if (!a.paused && root.isConnected) raf = requestAnimationFrame(loop); };
     a.addEventListener("play", () => { cancelAnimationFrame(raf); loop(); }); ["pause", "seeked", "timeupdate", "ended"].forEach(ev => a.addEventListener(ev, set));
     const go = t => { try { a.currentTime = t; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); set(); };
-    segs.forEach(s => s.addEventListener("click", () => { const t = +s.dataset.t; if (a.readyState >= 1) return go(t); a.addEventListener("loadedmetadata", () => go(t), { once: true }); a.preload = "auto"; a.load(); }));
+    segs.concat(keys).forEach(s => s.addEventListener("click", () => { const t = +s.dataset.t; if (a.readyState >= 1) return go(t); a.addEventListener("loadedmetadata", () => go(t), { once: true }); a.preload = "auto"; a.load(); }));
   }
   // the stem player: all four loops run together from Play; each layer fades in or out on the next bar line (or phrase)
   const ST_L = [["drums", "Drums"], ["bass", "Bass"], ["synth", "Synth chords"], ["vocals", "Voice"]];
