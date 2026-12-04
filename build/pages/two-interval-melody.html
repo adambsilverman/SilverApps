@@ -128,6 +128,12 @@
   <div class="row"><label class="f" for="mName">Your name</label><input type="text" id="mName" autocomplete="name" maxlength="80" style="font:16px var(--fi-serif);padding:6px 8px;border:1.5px solid var(--fi-line);border-radius:8px;min-width:14em">
   <button type="button" class="btn primary" id="mPdf">Export assignment (PDF)</button></div>
   <p class="now" id="mPdfMsg" role="status" aria-live="polite"></p>
+  <div id="mSubBox" hidden style="border:2px solid var(--fi-red,#c4242a);border-radius:10px;padding:10px 12px;margin:10px 0">
+    <p class="now" style="margin:0 0 6px"><b>Hand in:</b> when your melody and description are finished, press <b>Submit to D2L</b>. Your grade goes to the gradebook right away. You can submit again; your best score is kept.</p>
+    <div id="mScore" class="now" style="margin:0 0 8px"></div>
+    <button type="button" class="btn primary" id="mSubmit">Submit to D2L</button>
+    <p class="now" id="mSubMsg" role="status" aria-live="polite"></p>
+  </div>
   <details class="how"><summary>Other downloads</summary>
   <div class="row"><label class="f">Format<select id="mFmt"><option value="wav">WAV</option><option value="mp3">MP3</option></select></label>
   <button type="button" class="btn" id="mExport">Download audio</button>
@@ -496,7 +502,6 @@
     const c = k => L.filter(e => e[0] === k).length, st = { start: t[0] || 0, end: t[t.length - 1] || 0, active: Math.round(active / 1000), sessions, notes: N.length, med: Math.round(med * 10) / 10, wrong: c("w"), undo: c("u"), resp: c("r"), hint: c("h"), away, awayS: Math.round(awayMs / 1000), days: new Set(t.map(x => new Date(x).toDateString())).size };
     const flags = [];
     if (st.notes >= 8 && st.med < 3.5 && !st.wrong && !st.undo) flags.push("The notes were entered quickly (a median of " + st.med + " s each) with no wrong tries or undos. That's typical of copying a finished melody (from paper, or from another source such as an AI tool) rather than working it out in the tool.");
-    if (st.notes >= 8 && st.active < 180) flags.push("The whole melody was entered in under 3 minutes of activity.");
     if (st.away >= 5) flags.push("The student left this page " + st.away + " times while entering notes (about " + Math.round(st.awayS / 60) + " min away in all).");
     if (!L.length && S.notes.length) flags.push("There is no process record for this melody (it was written before the record existed, or the browser data was cleared).");
     return { st, flags };
@@ -587,6 +592,46 @@
       msg.textContent = `Saved “${name}” to your Downloads folder. Upload it to your assignment.`;
     } catch (e) { msg.textContent = "Couldn't make the PDF: " + (e && e.message || e); }
   };
+  // ---------- Submit to D2L (inside the course's SCORM assignment package): automatic score ----------
+  // 10 points: complete and correct 1.5, rhythm with shape 1.5, melodic shape 2, submitted from the tool 0.5, description 1.5 (7 here),
+  // plus on time 3 (the package adds it from its due date).
+  let ASSIGN = null;
+  const wordCount = t => (String(t || "").trim().match(/[A-Za-zÀ-ÿ0-9'’-]+/g) || []).length;
+  function autoScore() {
+    const U = usage(), full = used() >= total(), both = U.per.every(x => x.n > 0), half = used() >= total() / 2, vals = U.vals.length, ch = U.changes, w = wordCount(S.desc);
+    const parts = [
+      ["Complete and correct (four full bars, both intervals)", full && both ? 1.5 : half ? .75 : 0, 1.5],
+      ["Rhythm with shape (3+ note values)", vals >= 3 && rhythmShape() ? 1.5 : vals === 2 ? .75 : 0, 1.5],
+      ["Melodic shape (4+ changes of direction)", ch >= 4 ? 2 : [0, .5, 1, 1.5][ch] || 0, 2],
+      ["Submitted from the tool, without hints", .5, .5],
+      ["Description written (10+ words)", w >= 10 ? 1.5 : 0, 1.5]];
+    return { parts, pts: parts.reduce((a, x) => a + x[1], 0), max: 7, words: w };
+  }
+  function drawScoreBox() {
+    if (!ASSIGN) return; const A = autoScore(), late = +ASSIGN.late || 0, due = ASSIGN.due ? new Date(ASSIGN.due) : null, onTime = !due || Date.now() <= +due;
+    $("mScore").innerHTML = "If you submit now: " + A.parts.map(x => `<span style="white-space:nowrap">${x[1] === x[2] ? "✓" : "○"} ${esc(x[0])}: ${x[1]}/${x[2]}</span>`).join(" · ")
+      + (late ? ` · <span style="white-space:nowrap">${onTime ? "✓" : "○"} On time${due ? " (due " + esc(due.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + ")" : ""}: ${onTime ? late : 0}/${late}</span>` : "")
+      + ` <b>= ${A.pts + (onTime ? late : 0)} of ${A.max + late}</b>`;
+  }
+  window.addEventListener("message", e => { const d = e.data; if (!d || d.type !== "silverapps-lms" || e.source !== window.parent || !d.assign) return;
+    ASSIGN = d.assign; $("mSubBox").hidden = false; if (d.name && !$("mName").value.trim()) $("mName").value = String(d.name).slice(0, 80); drawScoreBox(); });
+  ["mDesc"].forEach(id => $(id).addEventListener("input", () => setTimeout(drawScoreBox, 0)));
+  setInterval(() => { if (ASSIGN && !$("mSubBox").hidden) drawScoreBox(); }, 3000);
+  $("mSubmit").onclick = async () => {
+    const msg = $("mSubMsg");
+    if (!ASSIGN || window.parent === window) { msg.textContent = "Open this tool from the assignment in D2L to submit."; return; }
+    if (!S.notes.some(n => n.p)) { msg.textContent = "Write your melody first."; return; }
+    if (S.hinted) { msg.textContent = HINTMSG; return; }
+    const A = autoScore();
+    if (A.pts < A.max && !confirm(`This melody earns ${A.pts} of ${A.max} points for the work itself:\n\n` + A.parts.map(x => `${x[1] === x[2] ? "✓" : "○"} ${x[0]}: ${x[1]}/${x[2]}`).join("\n") + "\n\nSubmit anyway? (You can improve it and submit again; your best score is kept.)")) return;
+    try {
+      const rec = record(), code = await checkCode(rec), P = processStats(S.log), U = usage();
+      const summary = `${A.pts}/${A.max} work pts; ${U.per.map(x => x.v[1] + "×" + x.n).join(", ")}; ${U.changes} direction changes; ${U.vals.length} note values; ${U.resp} respellings; ${A.words} words; ${P.st.notes} notes, median ${P.st.med}s, ${P.st.wrong} wrong, ${P.st.undo} undo, away ${P.st.away}; ${code}`;
+      window.parent.postMessage({ type: "silverapps-assign-result", v: 1, page: "two-interval-melody", pts: A.pts, max: A.max, parts: A.parts, flagged: P.flags.length > 0, flags: P.flags, code, summary }, "*");
+      msg.textContent = "Sending…";
+    } catch (e) { msg.textContent = "Couldn't submit: " + (e && e.message || e); }
+  };
+  window.addEventListener("message", e => { const d = e.data; if (!d || d.type !== "silverapps-assign-saved" || e.source !== window.parent) return; $("mSubMsg").textContent = String(d.text || "Submitted."); });
   // a teacher's check link (#verify=…): show the melody and its record, read only, and recompute the code
   (async () => { const m = /#verify=([\w-]+)/.exec(location.hash); if (!m) return;
     try { const rec = JSON.parse(unb64u(m[1])); VERIFY = true;

@@ -23,7 +23,7 @@
 .gs .warn{background:#fff4d6;border-left:6px solid #c98a00;padding:10px 14px;border-radius:6px}
 .gs small{font:400 13px var(--fi-body);letter-spacing:0;text-transform:none}
 </style>
-<script src="assets/scorm.js?v=1872f18d"></script>
+<script src="assets/scorm.js?v=0a0ca3f0"></script>
 <script src="assets/skilltest.js?v=219200ff"></script>
 <main id="main" class="gs">
 <h1>Gradebook <span>sync</span></h1>
@@ -46,6 +46,14 @@
 </div>
 <p id="gsMsg" role="status" aria-live="polite"></p>
 <p>The packages are SCORM 1.2, which every major LMS accepts. Upload each quiz's package separately; each one becomes its own gradebook item.</p>
+
+<h2 id="assign">Assignments graded by the tool</h2>
+<p>Some tools can grade a finished piece of work on their own. The package opens the tool from your course; students write the work there and press <b>Submit to D2L</b> (or to your LMS). The grade goes straight to the gradebook, and a student can submit again (the best score is kept). <b>Two-Interval Melody</b> scores 7 points for the work (complete and correct 1.5, rhythm with shape 1.5, melodic shape 2, submitted without hints 0.5, a description of 10 or more words 1.5), plus the on-time points below if it's submitted by the due date.</p>
+<p>The tool also keeps a process record (how fast and how evenly the notes were entered, mistakes, undos, times away from the page). When that record looks like a melody copied in from somewhere else, the submission still gets its score, but the item stays <i>incomplete</i> instead of <i>completed</i>, and the reason is saved with the attempt (interaction <code>Flag-N</code>). In D2L, an Intelligent Agent with the release conditions <i>Grade value on</i> the item's grade item and <i>Not completed content topic</i> on the package emails you about those students.</p>
+<label for="gsDue">Due (date and time, your time zone)</label> <input type="datetime-local" id="gsDue">
+<label for="gsLate">Points for being on time</label> <input type="number" id="gsLate" value="3" min="0" max="10" step="0.5" style="width:5em">
+<div class="row"><button type="button" class="pr-btn primary" id="gsTim">Download the Two-Interval Melody assignment package</button></div>
+<p id="gsTimMsg" role="status" aria-live="polite"></p>
 
 <h2 id="skills">Skill Tests: one package for all of them</h2>
 <p>The Skill Tests (on the front page, a <b>Skill Test</b> button on the card of the lesson each one checks) are drills with a finish line: 20 fresh questions, with 80% counting as mastery. The <b>Skill Mastery</b> package puts all eight in one gradebook item. Inside it, students see every test with their best score so far and choose one to take. Each skill counts as the student's <b>best score</b> on its test (a test not taken yet counts 0), and the grade is the average of all of them, so retaking a test can only raise it.</p>
@@ -87,6 +95,9 @@
   const skName = k => `SilverApps Skill Test ${k.n} - ${k.title} (SCORM).zip`.replace(/[\\/:*?"<>|]/g, "");
   const skPkg = k => SAscorm.pkg(skQ(k), $("gsSite").value.trim() || DEFAULT_SITE, "");
   $("gsSkillOne").onclick = () => { const k = SK[+ssel.value]; if (!k) return; save(skPkg(k), skName(k)); $("gsSkillMsg").textContent = `Downloaded the package for Skill Test ${k.n}: ${k.title}. Upload the .zip to your course as it is; don't unzip it.`; };
+  $("gsTim").onclick = () => { const v = $("gsDue").value, due = v ? new Date(v).toISOString() : "", late = +$("gsLate").value || 0;
+    save(SAscorm.assignment({ page: "two-interval-melody", title: "Two-Interval Melody", item: "Two-Interval Melody", due, late, total: 7 + late }, $("gsSite").value.trim() || DEFAULT_SITE), "Two-Interval Melody assignment (SCORM).zip");
+    $("gsTimMsg").textContent = `Downloaded. Out of ${7 + late} points${due ? ", due " + new Date(due).toLocaleString() : ", no due date"}. Upload the .zip to your course as it is and attach a grade item.`; };
   $("gsSuite").onclick = () => { save(SAscorm.suite(SK, $("gsSite").value.trim() || DEFAULT_SITE), "SilverApps Skill Mastery (SCORM).zip"); $("gsSuiteMsg").textContent = "Downloaded the Skill Mastery package. Upload the .zip to your course as it is; don't unzip it."; };
   $("gsSkillAll").onclick = () => { save(zip(SK.map(k => ({ name: skName(k), data: skPkg(k) }))), "SilverApps Skill Tests (SCORM packages).zip"); $("gsSkillMsg").textContent = `Downloaded ${SK.length} packages in one file. Unzip that file once; then upload each Skill Test's .zip to your course separately.`; };
   $("gsAll").onclick = () => {
