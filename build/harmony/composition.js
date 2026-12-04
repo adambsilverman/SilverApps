@@ -76,7 +76,7 @@ window.FAM = (() => {
   // In the recording (117 BPM, one bar = 2.05 s): drums alone from 0:00, bass from bar 3 (0:04), synth chords from bar 11 (0:20),
   // voice from bar 15 (0:29). The stems are loops: drums and bass one bar, synth and vocal two bars.
   const BJ = "assets/audio/billie-jean/", BJ_END = 34;
-  const BJ_MARK = [[0, "Drums alone", "drums", "bar 1"], [4.1, "+ Bass line", "bass", "bar 3"], [20.5, "+ Synth chords", "synth", "bar 11"], [28.6, "+ Voice", "vocals", "bar 15"]];
+  const BJ_MARK = [[0, "Drums", "drums", "bar 1"], [4.1, "+ Bass line", "bass", "bar 3"], [20.5, "+ Synth chords", "synth", "bar 11"], [28.6, "+ Voice", "vocals", "bar 15"]];
   const BJ_COL = { drums: "#d9534f", bass: "#2f6fb5", synth: "#e0a21b", vocals: "#3d9a50" };
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const bjView = () => `<figure class="lfig bj-fig"><audio controls preload="none" src="${BJ}billie-jean-intro.mp3" aria-label="Michael Jackson, Billie Jean, opening (about 34 seconds)"></audio>

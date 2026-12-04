@@ -1276,7 +1276,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .bj-fig audio { width: 100%; align-self: stretch; }
 .bj-now { align-self: stretch; text-align: left; }
 .bj-line { position: relative; align-self: stretch; width: 100%; box-sizing: border-box; height: 54px; margin: 8px 0 4px; background: #ece7df; border-radius: 6px; overflow: hidden; }
-.bj-seg { position: absolute; top: 0; bottom: 0; border: 0; border-left: 2px solid #fff; background: color-mix(in srgb, var(--c) 22%, #fff); color: #222; text-align: left; padding: 4px 6px; font: 600 13px/1.2 var(--body, sans-serif); cursor: pointer; overflow: hidden; }
+.bj-seg { position: absolute; top: 0; bottom: 0; border: 0; border-left: 2px solid #fff; background: color-mix(in srgb, var(--c) 22%, #fff); color: #222; text-align: left; padding: 4px 6px; font: 600 13px/1.2 var(--body, sans-serif); cursor: pointer; overflow: hidden; border-radius: 0; }
 .bj-seg small { display: block; font-weight: 400; font-size: 13px; color: #333; white-space: nowrap; }
 .bj-seg span { white-space: nowrap; }
 .bj-seg.past { background: color-mix(in srgb, var(--c) 55%, #fff); }
