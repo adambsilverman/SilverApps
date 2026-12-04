@@ -923,9 +923,14 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   window.addEventListener("keyup", e => { if (e.key === " " && !typing(e) && e.target.tagName === "BUTTON" && !(e.target.closest && e.target.closest("#kbd, #pads, .dmgrid"))) e.preventDefault(); }, true);
   window.addEventListener("keydown", e => { if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const k = e.key.toLowerCase(), i = KEYMAP.indexOf(k);
     const st = drumTarget(); if (st) { const pi = padKeys(DK[st.kit][1].length).indexOf(k); if (pi >= 0) { e.preventDefault(); padHit(pi); } return; }
-    if (i >= 0) { e.preventDefault(); noteOn(P.oct + i); } else if (k === "z") { P.oct = Math.max(24, P.oct - 12); drawKbd(); } else if (k === "x") { P.oct = Math.min(84, P.oct + 12); drawKbd(); } });
+    if (i >= 0) { e.preventDefault(); noteOn(P.oct + i); } else if (k === "z") setOct(-12); else if (k === "x") setOct(12); });
   window.addEventListener("keyup", e => { if (drumTarget()) return; const i = KEYMAP.indexOf(e.key.toLowerCase()); if (i >= 0) noteOff(P.oct + i); });
-  $("octDn").onclick = () => { P.oct = Math.max(24, P.oct - 12); drawKbd(); }; $("octUp").onclick = () => { P.oct = Math.min(84, P.oct + 12); drawKbd(); };
+  $("octDn").onclick = () => setOct(-12); $("octUp").onclick = () => setOct(12);
+  // changing the keyboard octave also moves the piano roll (timeline editor) to that octave, so the notes you play are in view
+  function setOct(d) { P.oct = Math.max(24, Math.min(84, P.oct + d)); drawKbd(); edFollow(true); }
+  function edFollow(smooth) { const tr = ED.tr; if (!tr || tr.type !== "synth" || $("ed").hidden) return;
+    const lo = P.oct, hi = P.oct + 16; if (lo < ED.lo || hi > ED.hi) { ED.lo = Math.max(21, Math.min(ED.lo, lo - 2)); ED.hi = Math.min(108, Math.max(ED.hi, hi + 2)); edDraw(); }
+    const v = $("edV"), mid = (ED.hi - (lo + hi) / 2) * 12 + 6; v.scrollTo({ top: Math.max(0, mid - v.clientHeight / 2), behavior: smooth ? "smooth" : "auto" }); }
   $("midi").onclick = async () => { if (!navigator.requestMIDIAccess) { status("This browser doesn't support MIDI keyboards (try Chrome or Edge)."); return; }
     try { const acc = await navigator.requestMIDIAccess(); let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = m => { const [s, d1, d2] = m.data, c = s & 0xf0; if ((c === 0x90 && d2 > 0) && (document.hidden || !document.hasFocus())) return;   // every tab that opened the MIDI keyboard hears it: only the tab in use plays
       const dt = drumTarget(); if (dt) { if (c === 0x90 && d2 > 0) padHit(gmPad(d1, dt.kit), Math.max(.15, d2 / 127)); return; } if (c === 0x90 && d2 > 0) noteOn(d1, d2 / 127); else if (c === 0x80 || (c === 0x90 && d2 === 0)) noteOff(d1); }; }); status(n ? `Connected ${n} MIDI input${n > 1 ? "s" : ""}. It plays the selected track, and only while this tab is the one you're using.` : "No MIDI keyboard found. Plug one in and try again."); }
@@ -1225,7 +1230,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       : tr.type === "drum" ? "Recorded hits, one row per sound. Click an empty spot to add a hit, drag to move. Select several: ⌘/Ctrl-click or Shift-click hits, or Shift-drag (⌘/Ctrl-drag) a box around them; ⌘/Ctrl+A selects all, Esc clears. Selected hits: drag or arrow keys move them, + and − change velocity (paler = softer), Delete removes them. Faded blocks are the loop from the drum machine (edit those there)."
       : "Drag the clip to move it. Drag either end to trim it. Arrow keys move the clip by the snap value.";
     edDraw(); const sc = $("edScroll"); sc.scrollLeft = Math.max(0, P.pos * edPps() - 60);
-    if (tr.type === "synth") { const v = $("edV"), y = (ED.hi - (tr.notes.length ? tr.notes[0].m : 72)) * 12 - 120; v.scrollTop = Math.max(0, y); }
+    if (tr.type === "synth") { if (tr.notes.length) { const v = $("edV"), y = (ED.hi - tr.notes[0].m) * 12 - 120; v.scrollTop = Math.max(0, y); } else edFollow(false); }
   }
   function edClose() { $("ed").hidden = true; ED.tr = null; }
   function edDraw(pos = P.pos) {
