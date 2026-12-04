@@ -101,7 +101,7 @@ APPS = [
        how=["<b>Sample rate</b> ÷ 2 = highest recordable frequency; <b>bit depth</b> ≈ 6 dB per bit.",
             "<b>MIDI</b> is performance data, not sound: notes 0–127, middle C = 60.",
             "<b>Synth</b>: oscillator → filter → amplifier, shaped by envelopes (ADSR) and LFOs."]),
-  dict(src="Composition.html", drills="composition.html", lesson="composition-lesson.html", lesson_title="Understanding Composition", lesson_desc="A step-by-step lesson: where musical ideas come from, developing a motive, unity and variety in form, texture and spacing, building a song intro in layers (accumulation), types of endings, choosing a musical language, and the craft of drafting and revising.", data="composition.js", title="Composition",
+  dict(src="Composition.html", drills="composition.html", lesson="composition-lesson.html", lesson_title="Understanding Composition", lesson_desc="A step-by-step lesson: where musical ideas come from, developing a motive, unity and variety in form, building a song intro in layers (accumulation), types of endings, choosing a musical language, and the craft of drafting and revising.", data="composition.js", title="Composition",
        desc="Sources of ideas, motivic development, form, building in layers, texture and the process of drafting and revising.",
        modes=[("ideas", "Ideas", "starting points", "finding ideas"),
               ("develop", "Development", "motives", "developing material"),
