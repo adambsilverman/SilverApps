@@ -1552,5 +1552,26 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .hg-ch button.on { border-color: #9b2a14; background: #fff; }
 @media (max-width: 560px) { .hg-ch { grid-template-columns: 1fr; } }
 
+/* Understanding Composition: cards and graphics */
+.cp-lead { font-size: 1.08rem; }
+.cp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--min, 180px), 1fr)); gap: 10px; margin: 12px 0; }
+.cp-card { background: #fff; border: 1.5px solid #3A322C; border-top: 7px solid var(--c); border-radius: 12px; padding: 10px 12px; }
+.cp-card h4 { margin: 4px 0; font: 700 1rem var(--fi-body, sans-serif); color: #231D19; }
+.cp-card p { margin: 0; font-size: .95rem; line-height: 1.45; }
+.cp-card .cp-tag { font-size: .86rem; font-weight: 600; color: #5A4F46; margin: 0 0 4px; }
+.cp-card .cp-pic svg { width: 100%; max-width: 150px; height: auto; display: block; }
+.cp-svg { width: 100%; height: auto; display: block; }
+.cp-svg .cp-t { font: 700 15px var(--fi-body, sans-serif); fill: #231D19; }
+.cp-svg .cp-t.sm { font-size: 12px; font-weight: 400; fill: #5A4F46; }
+.cp-svg .cp-t.light { fill: #fff; }
+.cp-fig { margin: 14px 0; }
+.cp-fig .cp-svg { max-width: 640px; margin-inline: auto; }
+.cp-tip { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #F3ECE2; border-left: 6px solid #E8573F; }
+.cp-h { margin: 18px 0 6px; }
+.cp-forms { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.cp-forms li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.cp-blocks { display: inline-flex; gap: 3px; }
+.cp-blocks i { font: 700 13px var(--fi-body, sans-serif); font-style: normal; color: #fff; background: var(--c); border-radius: 5px; padding: 4px 0; min-width: calc(34px * var(--w)); text-align: center; }
+
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
