@@ -73,6 +73,82 @@ window.FAM = (() => {
     { t: [[{ k: ["E5"], d: "8", ly: "inversion" }, { k: ["D5"], d: "8" }, { k: ["C5"], d: "q" }, { k: ["G4"], d: "h" }]] },
     { t: [[{ k: ["E4"], d: "q", ly: "augmentation" }, { k: ["F4"], d: "q" }, { k: ["G4"], d: "h" }]] },
     { t: [[{ k: ["E4"], d: "8", ly: "fragment" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "q" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "8" }, { k: ["A4"], d: "q" }]] }] };
+  // ===== “Billie Jean” (Michael Jackson, 1982): the opening as an accumulation, and its four layers as loops =====
+  // In the recording (117 BPM, one bar = 2.05 s): drums alone from 0:00, bass from bar 3 (0:04), synth chords from bar 11 (0:20),
+  // voice from bar 15 (0:29). The stems are loops: drums and bass one bar, synth and vocal two bars.
+  const BJ = "assets/audio/billie-jean/", BJ_END = 34;
+  const BJ_MARK = [[0, "Drums alone", "drums", "bar 1"], [4.1, "+ Bass line", "bass", "bar 3"], [20.5, "+ Synth chords", "synth", "bar 11"], [28.6, "+ Voice", "vocals", "bar 15"]];
+  const BJ_COL = { drums: "#d9534f", bass: "#2f6fb5", synth: "#e0a21b", vocals: "#3d9a50" };
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const bjView = () => `<figure class="lfig bj-fig"><audio controls preload="none" src="${BJ}billie-jean-intro.mp3" aria-label="Michael Jackson, Billie Jean, opening (about 34 seconds)"></audio>
+    <div class="bj-line" role="group" aria-label="Where each layer enters: click a section to hear the recording from there">${BJ_MARK.map(([t, nm, id, bar], i) => { const e = i + 1 < BJ_MARK.length ? BJ_MARK[i + 1][0] : BJ_END;
+      return `<button type="button" class="bj-seg" data-t="${t}" style="left:${t / BJ_END * 100}%;width:${(e - t) / BJ_END * 100}%;--c:${BJ_COL[id]}" aria-label="${nm.replace("+ ", "")} enters at ${mmss(t)} (${bar}): play from here"><span>${nm}</span><small>${mmss(t)} · ${bar}</small></button>`; }).join("")}
+      <span class="bj-head" aria-hidden="true"></span></div>
+    <p class="bj-now" aria-live="polite">Press play: the bar fills in as the layers arrive.</p>
+    <figcaption>Michael Jackson, “Billie Jean” (1982), the opening. Drums alone for two bars, then the bass line (bar 3), the synth chords (bar 11) and the voice (bar 15): every entrance on a bar line, every layer in its own register.</figcaption></figure>`;
+  function bjWire(root) {
+    const f = root.querySelector(".bj-fig"); if (!f) return; const a = f.querySelector("audio"), segs = [...f.querySelectorAll(".bj-seg")], head = f.querySelector(".bj-head"), now = f.querySelector(".bj-now");
+    let cur = -2, raf = 0;
+    const set = () => { const x = a.currentTime; head.style.left = Math.min(100, x / BJ_END * 100) + "%"; let i = -1; BJ_MARK.forEach((m, k) => { if (m[0] <= x + .05) i = k; }); if (a.paused && x === 0) i = -1;
+      segs.forEach((s, k) => { s.classList.toggle("past", k < i || (k === i)); s.classList.toggle("on", k === i); });
+      if (i !== cur) { cur = i; now.textContent = i < 0 ? "Press play: the bar fills in as the layers arrive." : `${mmss(BJ_MARK[i][0])}: ${BJ_MARK.slice(0, i + 1).map(m => m[1].replace("+ ", "").replace(" alone", "").toLowerCase()).join(" + ")}${i ? " (new layer: " + BJ_MARK[i][1].replace("+ ", "").toLowerCase() + ")" : ""}.`; } };
+    const loop = () => { set(); if (!a.paused && root.isConnected) raf = requestAnimationFrame(loop); };
+    a.addEventListener("play", () => { cancelAnimationFrame(raf); loop(); }); ["pause", "seeked", "timeupdate", "ended"].forEach(ev => a.addEventListener(ev, set));
+    const go = t => { try { a.currentTime = t; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); set(); };
+    segs.forEach(s => s.addEventListener("click", () => { const t = +s.dataset.t; if (a.readyState >= 1) return go(t); a.addEventListener("loadedmetadata", () => go(t), { once: true }); a.preload = "auto"; a.load(); }));
+  }
+  // the stem player: all four loops run together from Play; each layer fades in or out on the next bar line (or phrase)
+  const ST_L = [["drums", "Drums"], ["bass", "Bass"], ["synth", "Synth chords"], ["vocals", "Voice"]];
+  const stemView = () => `<div class="toy hw stp" style="--hwc:#1f1f24;--hwt:#f2f2f2;--hwf:'hw-michroma'"><div class="hwplate"><span class="hwname">Stem Player</span><span class="hwmodel">BJ-4</span></div>
+    <div class="toy-row"><button type="button" class="play stp-go">▶ Play</button>
+      <span class="stp-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="stp-bar" aria-live="off">Bar –</span>
+      <label class="stp-q">Changes land on <select class="stp-qs"><option value="1">the next bar</option><option value="2" selected>the next 2-bar phrase</option><option value="4">the next 4 bars</option></select></label></div>
+    <div class="stp-ch" role="group" aria-label="Layers: press to bring a layer in or take it out">${ST_L.map(([id, nm]) => `<button type="button" class="stp-l" data-s="${id}" aria-pressed="false" style="--c:${BJ_COL[id]}"><span class="stp-led" aria-hidden="true"></span><b>${nm}</b><small class="stp-st">out</small></button>`).join("")}</div>
+    <div class="toy-row"><button type="button" class="stp-auto">Build it for me (one layer every 2 bars)</button><button type="button" class="stp-all">All out</button></div>
+    <p class="stp-now" aria-live="polite">Press Play, then bring in the drums.</p></div>`;
+  const STP = { ctx: null, buf: null, src: [], g: {}, t0: 0, on: false, want: {}, live: {}, at: {}, raf: 0, L: 0 };
+  async function stemLoad() {
+    if (STP.buf) return STP.buf; const AC = window.AudioContext || window.webkitAudioContext; STP.ctx = STP.ctx || new AC();
+    const raw = await Promise.all(ST_L.map(([id]) => fetch(BJ + id + ".wav").then(r => { if (!r.ok) throw new Error(id); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => STP.ctx.decodeAudioData(b, ok, no)))));
+    // every loop becomes exactly two bars long (one-bar stems are copied twice), so they all stay in step
+    const sr = raw[0].sampleRate, N = Math.max(...raw.map(b => b.length)), half = Math.round(N / 2), out = {};
+    raw.forEach((b, i) => { const nb = STP.ctx.createBuffer(b.numberOfChannels, N, sr); for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c), o = nb.getChannelData(c);
+      if (b.length < N * .75) { o.set(d.subarray(0, Math.min(d.length, half)), 0); o.set(d.subarray(0, Math.min(d.length, N - half)), half); } else o.set(d.subarray(0, N)); }
+      out[ST_L[i][0]] = nb; });
+    STP.L = N / sr / 2; STP.buf = out; return out;
+  }
+  function stemWire(root) {
+    const box = root.querySelector(".stp"); if (!box) return; const $ = s => box.querySelector(s), go = $(".stp-go"), now = $(".stp-now"), barEl = $(".stp-bar"), beats = [...box.querySelectorAll(".stp-beats i")], chans = [...box.querySelectorAll(".stp-l")];
+    ST_L.forEach(([id]) => { STP.want[id] = false; STP.live[id] = false; STP.at[id] = null; });
+    const Q = () => +$(".stp-qs").value, barNow = () => (STP.ctx.currentTime - STP.t0) / STP.L;
+    const nextLine = q => { const b = barNow(); return Math.max(0, Math.ceil((b + .02) / q) * q); };   // the next bar number (from 0) on a q-bar grid
+    const draw = () => { chans.forEach(c => { const id = c.dataset.s, w = STP.want[id], l = STP.live[id], pend = STP.at[id] != null;
+      c.setAttribute("aria-pressed", String(w)); c.classList.toggle("on", l); c.classList.toggle("wait", pend);
+      c.querySelector(".stp-st").textContent = pend ? (w ? `in at bar ${STP.at[id] + 1}` : `out at bar ${STP.at[id] + 1}`) : l ? "in" : "out"; }); };
+    const fade = (id, on, t) => { const g = STP.g[id].gain; g.cancelScheduledValues(t); g.setValueAtTime(on ? 0 : 1, t); g.linearRampToValueAtTime(on ? 1 : 0, t + .012); };
+    const setLayer = (id, on, bar) => { STP.want[id] = on; if (!STP.on) { STP.live[id] = on; STP.at[id] = null; draw(); return; }
+      const b = bar == null ? nextLine(Q()) : bar; STP.at[id] = b; fade(id, on, STP.t0 + b * STP.L); draw(); };
+    const tick = () => { if (!STP.on || !root.isConnected) return; const b = barNow(), bi = Math.floor(b), beat = Math.floor((b - bi) * 4);
+      barEl.textContent = "Bar " + (bi + 1); beats.forEach((x, k) => x.classList.toggle("on", k === beat));      let changed = false; ST_L.forEach(([id]) => { if (STP.at[id] != null && b >= STP.at[id]) { STP.live[id] = STP.want[id]; STP.at[id] = null; changed = true; } });
+      if (changed) { draw(); const ins = ST_L.filter(([id]) => STP.live[id]).map(l => l[1].toLowerCase()); now.textContent = `Bar ${bi + 1}: ${ins.length ? ins.join(" + ") : "silence (bring a layer in)"}.`; }
+      STP.raf = requestAnimationFrame(tick); };
+    const stop = () => { STP.on = false; cancelAnimationFrame(STP.raf); STP.src.forEach(s => { try { s.stop(); } catch (e) {} }); STP.src = []; go.textContent = "▶ Play"; barEl.textContent = "Bar –"; beats.forEach(x => x.classList.remove("on"));
+      ST_L.forEach(([id]) => { STP.live[id] = STP.want[id]; STP.at[id] = null; }); draw(); };
+    const start = async () => { go.disabled = true; now.textContent = "Loading the stems…";
+      try { const B = await stemLoad(); if (STP.ctx.state === "suspended") await STP.ctx.resume();
+        const t0 = STP.ctx.currentTime + .15; STP.t0 = t0; STP.src = ST_L.map(([id]) => { const g = STP.g[id] = STP.ctx.createGain(); g.gain.value = STP.want[id] ? 1 : 0; g.connect(STP.ctx.destination);
+          const s = STP.ctx.createBufferSource(); s.buffer = B[id]; s.loop = true; s.connect(g); s.start(t0); return s; });
+        ST_L.forEach(([id]) => { STP.live[id] = STP.want[id]; STP.at[id] = null; });
+        STP.on = true; go.textContent = "■ Stop"; now.textContent = ST_L.some(([id]) => STP.want[id]) ? "Playing." : "Playing (silently). Bring in a layer: the drums are a good start."; draw(); tick();
+      } catch (e) { now.textContent = "The stems couldn't load. Check your connection and try again."; } go.disabled = false; };
+    go.addEventListener("click", () => STP.on ? stop() : start());
+    chans.forEach(c => c.addEventListener("click", () => { const id = c.dataset.s; setLayer(id, !STP.want[id]); if (STP.on) now.textContent = `${ST_L.find(l => l[0] === id)[1]} ${STP.want[id] ? "comes in" : "drops out"} at bar ${STP.at[id] + 1}.`; }));
+    $(".stp-all").addEventListener("click", () => { ST_L.forEach(([id]) => { if (STP.want[id]) setLayer(id, false); }); now.textContent = STP.on ? "Everything drops out at the next line: subtraction all at once." : "All layers out."; });
+    $(".stp-auto").addEventListener("click", async () => { ST_L.forEach(([id]) => { STP.want[id] = false; STP.live[id] = false; STP.at[id] = null; });
+      if (STP.on) stop(); ST_L.forEach(([id]) => { STP.want[id] = false; }); await start(); if (!STP.on) return;
+      ST_L.forEach(([id], i) => setLayer(id, true, 2 * i)); now.textContent = "Drums at bar 1, bass at bar 3, synth at bar 5, voice at bar 7. (In the record the synth waits until bar 11 and the voice until bar 15.)"; });
+    draw();
+  }
   // ===== Accumulation: a 16-bar build (beat, then bass hook, then piano chords, then melody), A minor, Am–F–C–G, 96 BPM =====
   let AC_BPM = 96, AC_SPB = 60 / AC_BPM, AC_BAR = 4 * AC_SPB; const AC_BARS = 16;
   const acTempo = b => { AC_BPM = b; AC_SPB = 60 / b; AC_BAR = 4 * AC_SPB; };
@@ -143,14 +219,16 @@ window.FAM = (() => {
       <li><b>A low or hook layer</b>: a bass line, a guitar riff or a synth hook adds pitch and announces the key.</li>
       <li><b>The middle ground</b>: piano, rhythm guitars or a synth pad fill in the harmony.</li>
       <li><b>The melody</b>: usually the vocal, arriving on a foundation that's already in place.</li></ol>
-      <p>It works because each new layer is easy to hear when it enters alone, the energy rises with every entrance, and listeners (and dancers, and DJs mixing from the last track) get the groove and the key before the tune asks for their attention. Michael Jackson's “Billie Jean” opens this way: drums alone, then the bass line, then the synth chords, then the voice. Ravel's <i>Boléro</i> stretches the same idea over a whole piece. Hear a 16-bar build, then each layer alone:</p>
-      ${acView()}
+      <p>It works because each new layer is easy to hear when it enters alone, the energy rises with every entrance, and listeners (and dancers, and DJs mixing from the last track) get the groove and the key before the tune asks for their attention. Michael Jackson's “Billie Jean” opens this way: drums alone, then the bass line, then the synth chords, then the voice. Ravel's <i>Boléro</i> stretches the same idea over a whole piece. Listen, and watch the bar under the player: each color is a new layer.</p>
+      ${bjView()}
+      <p>Now build it yourself. These are the four layers of the same song as separate loops (<b>stems</b>). Press <b>Play</b>, then bring each layer in (or take it out) when you think it should enter. Your change lands on the next bar line, or the next phrase if you choose.</p>
+      ${stemView()}
       <p><b>Making it work:</b></p>
       <ul><li>Give each layer its own <b>register</b> (low bass, middle chords, high melody) and its own <b>rhythm</b>, so every entrance is noticeable and nothing gets crowded.</li>
       <li>Bring layers in at <b>phrase starts</b> (bar 5, 9, 13…). An entrance in the middle of a phrase sounds like a mistake.</li>
       <li>Leave <b>room for the melody</b>: the middle ground should support it, not compete in the same range.</li>
       <li>The reverse, <b>subtraction</b> (taking layers away one at a time), makes a natural breakdown or outro. A sudden drop to just one layer, then a full re-entry, is a powerful way to restart energy before a final chorus.</li></ul>
-      <p>Try it in the Multitrack Studio: record a drum loop, add a bass or synth hook four bars later, then chords, then a melody.</p>` },
+      <p>Try it in the Multitrack Studio: record a drum loop, add a bass or synth hook four bars later, then chords, then a melody.</p>`, after: root => { bjWire(root); stemWire(root); } },
     { title: "Endings", kick: "How pieces close", render: () => `<p>An ending has one job: to tell listeners the piece is over, in a way that fits everything before it. Decide on it early, while you still have room to set it up. These are the most common types:</p>`
       + tbl("Common endings", ["Ending", "What happens", "Effect"], [
         ["<b>Final cadence</b>", "The harmony closes on the tonic (V–I) on a strong beat, often with a slowing down (<i>ritardando</i>) and a held last chord (a fermata).", "The strongest, most traditional sense of arrival."],
