@@ -543,7 +543,7 @@
   }
   async function notationCanvas(widthPx) {
     const tmp = document.createElement("div"); tmp.style.cssText = "position:absolute;left:-9999px;top:0;width:1100px"; document.body.appendChild(tmp);
-    try { const svg = drawScore(tmp, 4); if (!svg) throw new Error("the notation isn't ready");
+    try { const svg = drawScore(tmp, 2); if (!svg) throw new Error("the notation isn't ready");
       const vb = svg.getAttribute("viewBox").split(" ").map(Number), NS = "http://www.w3.org/2000/svg";
       svg.querySelectorAll("text.iv").forEach(t => { t.setAttribute("font-family", "Helvetica, Arial, sans-serif"); t.setAttribute("font-size", "15"); t.setAttribute("font-weight", "700"); if (!t.getAttribute("style")) t.setAttribute("fill", "#1d4f91"); });
       const out = document.createElementNS(NS, "svg"); out.setAttribute("xmlns", NS); out.setAttribute("width", widthPx); out.setAttribute("height", Math.round(widthPx * vb[3] / vb[2])); out.setAttribute("viewBox", vb.join(" "));
@@ -596,7 +596,7 @@
       const jpg = new Uint8Array(await (await new Promise(ok => cv.toBlob(ok, "image/jpeg", .9))).arrayBuffer());
       const pdf = pdfOf(jpg, cv.width, cv.height, link), name = (rec.name.replace(/[\\/:*?"<>|]+/g, "") || "student") + " - Two-Interval Melody.pdf";
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      msg.textContent = `Saved “${name}” to your Downloads folder. Upload it to the Week 5 assignment, with the audio if your teacher asks for it.`;
+      msg.textContent = `Saved “${name}” to your Downloads folder. Upload it to your assignment.`;
     } catch (e) { msg.textContent = "Couldn't make the PDF: " + (e && e.message || e); }
   };
   // a teacher's check link (#verify=…): show the melody and its record, read only, and recompute the code
