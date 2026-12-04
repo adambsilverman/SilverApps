@@ -1568,8 +1568,8 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .cp-fig .cp-svg { max-width: 640px; margin-inline: auto; }
 .cp-tip { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #F3ECE2; border-left: 6px solid #E8573F; }
 .cp-h { margin: 18px 0 6px; }
-.cp-forms { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
-.cp-forms li { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 6px 14px; }
+.cp-forms { max-width: none; list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.cp-forms li { max-width: none; display: grid; grid-template-columns: 240px 1fr; align-items: center; gap: 6px 14px; }
 @media (max-width: 640px) { .cp-forms li { grid-template-columns: 1fr; } }
 .cp-blocks { display: inline-flex; flex-wrap: wrap; gap: 3px; }
 .cp-blocks i { font: 700 13px var(--fi-body, sans-serif); font-style: normal; color: #fff; background: var(--c); border-radius: 5px; padding: 4px 0; min-width: calc(34px * var(--w)); text-align: center; }
