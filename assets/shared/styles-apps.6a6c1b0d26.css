@@ -1275,7 +1275,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .qc .qc-why { max-width: 36em; margin: 4px 0 0; }
 .qc .qc-ctl button:disabled { opacity: .32 !important; background: transparent !important; color: inherit !important; cursor: not-allowed; box-shadow: none !important; }
 .qc .qc-ctl { display: grid; gap: 4px; }
-.qc .qc-row .play.sm { min-width: 34px; min-height: 30px; padding: 0 8px; font-size: 1.05rem; justify-content: center; }
+.qc .qc-row .play.sm { min-width: 38px; min-height: 32px; padding: 0 8px; font: 400 1.35rem/1 var(--fi-music, "Noto Music", serif) !important; text-transform: none !important; justify-content: center; }
 .qc .qc-why summary { cursor: pointer; }
 .qc .qc-row { display: flex; align-items: center; gap: 8px; }
 .qc .qc-part { width: 3.2em; font-weight: 700; }
