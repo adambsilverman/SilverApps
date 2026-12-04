@@ -1310,3 +1310,11 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .bj-key small { font-size: 13px; color: #444; }
 .bj-key.on { border-color: var(--c); background: #fff; box-shadow: 0 0 0 1px var(--c); }
 @media (max-width: 560px) { .bj-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Developing material: Rushmore video sections */
+.hg-ch { align-self: stretch; list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hg-ch button { width: 100%; height: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 6px 8px; border: 2px solid transparent; border-radius: 6px; background: #f4f0ea; color: #222; cursor: pointer; font: 14px/1.3 var(--body, sans-serif); }
+.hg-ch .hg-t { grid-row: span 2; font-variant-numeric: tabular-nums; color: #555; }
+.hg-ch small { font-size: 13px; color: #444; overflow-wrap: anywhere; }
+.hg-ch button.on { border-color: #9b2a14; background: #fff; }
+@media (max-width: 560px) { .hg-ch { grid-template-columns: 1fr; } }

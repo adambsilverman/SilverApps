@@ -72,6 +72,20 @@ window.FAM = (() => {
     { t: [[{ k: ["E5"], d: "8", ly: "inversion" }, { k: ["D5"], d: "8" }, { k: ["C5"], d: "q" }, { k: ["G4"], d: "h" }]] },
     { t: [[{ k: ["E4"], d: "q", ly: "augmentation" }, { k: ["F4"], d: "q" }, { k: ["G4"], d: "h" }]] },
     { t: [[{ k: ["E4"], d: "8", ly: "fragment" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "q" }, { k: ["F4"], d: "8" }, { k: ["G4"], d: "8" }, { k: ["A4"], d: "q" }]] }] };
+  // ===== “The Hardest Geometry Problem in the World” (Mark Mothersbaugh, Rushmore): sections of the annotated-score video =====
+  const HG = [[0, "First idea, at a brisk tempo", "the idea, the idea repeated, then started and extended; the extension is reflected downward"],
+    [5.5, "Repetition, with harmony", "the first four bars again, with harmony added below"],
+    [11, "Sequence", "a bar of two notes (chords) moves down a step each time; a bass line is added"],
+    [16.5, "Sequence, adapted", "the sequence repeats but turns into a rising figure"],
+    [22.5, "Second idea, at a slower tempo", "part 1, then part 2, then part 2 moved downward, and moved down again"],
+    [30, "Second idea restarted, then free change", "it starts the same way, then goes somewhere new"]];
+  function hgWire(root) {
+    const f = root.querySelector(".hg-fig"); if (!f) return; const v = f.querySelector("video"), bs = [...f.querySelectorAll(".hg-ch button")];
+    const set = () => { const x = v.currentTime; let i = -1; HG.forEach((h, k) => { if (h[0] <= x + .05) i = k; }); if (v.paused && x === 0) i = -1; bs.forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); };
+    ["timeupdate", "seeked", "pause", "play", "ended"].forEach(ev => v.addEventListener(ev, set));
+    const go = t => { try { v.currentTime = t; } catch (e) {} const p = v.play(); if (p && p.catch) p.catch(() => {}); set(); };
+    bs.forEach(b => b.addEventListener("click", () => { const t = +b.dataset.t; if (v.readyState >= 1) return go(t); v.addEventListener("loadedmetadata", () => go(t), { once: true }); v.load(); }));
+  }
   // ===== “Billie Jean” (Michael Jackson, 1982): the opening as an accumulation, and its four layers as loops =====
   // In the recording (117 BPM, one bar = 2.05 s): drums alone from 0:00, bass from bar 3 (0:04), synth chords from bar 11 (0:20),
   // voice from bar 15 (0:29). The stems are loops: drums and bass one bar, synth and vocal two bars.
@@ -199,9 +213,12 @@ window.FAM = (() => {
       <ul><li><b>A motive</b>: a few notes with a distinctive rhythm or interval.</li><li><b>Improvising</b> at an instrument or with the voice, recording everything, and keeping the best moments.</li><li><b>A text</b>: its rhythm, sound and meaning suggest melody and form.</li><li><b>A sound or texture</b>: an unusual instrument technique, a drone, a rhythm loop.</li><li><b>A plan or constraint</b>: a form, a set of pitches, a time limit, a dramatic shape, or a performer's strengths.</li><li><b>Models</b>: studying how pieces you admire handle form, texture and orchestration, then making your own choices.</li></ul>
       <p>Write ideas down quickly as <b>sketches</b> (notation, voice memos, DAW clips). Judging comes later.</p>` },
     { title: "Developing material", kick: "Doing more with less", render: (H, k, U) => `<p>A piece rarely needs many ideas; it needs good things done with a few. Classic techniques:</p>
-      ${U.fig(motif, "One motive, five ways: sequence, inversion, augmentation and fragmentation.")}
+      <p>Mark Mothersbaugh's “The Hardest Geometry Problem in the World,” from the film <i>Rushmore</i> (1998), gets a whole cue out of two short ideas. Watch the score as it plays; the labels show what's being done to each idea. Click a section to jump to it.</p>
+      <figure class="lfig hg-fig"><video controls preload="metadata" playsinline src="assets/video/Hardest%20Geometry%20Problem%20in%20the%20World.mp4" style="width:100%;height:auto;border-radius:8px;background:#000" aria-label="Mark Mothersbaugh, The Hardest Geometry Problem in the World, from Rushmore, with its annotated score"></video>
+        <ol class="hg-ch" aria-label="Sections of the video: click one to play from there">${HG.map(([t, nm, what]) => `<li><button type="button" data-t="${t}"><span class="hg-t">${mmss(t)}</span><b>${nm}</b><small>${what}</small></button></li>`).join("")}</ol>
+        <figcaption>Mark Mothersbaugh, “The Hardest Geometry Problem in the World,” from <i>Rushmore</i> (1998).</figcaption></figure>
       ${tbl("Development techniques", ["Technique", "What changes"], [["Repetition", "nothing, but context changes how we hear it"], ["Sequence", "the pitch level"], ["Inversion / retrograde", "the direction / the order"], ["Augmentation / diminution", "the note lengths"], ["Fragmentation", "only part of the idea is used"], ["Reharmonization", "the chords under it"], ["Re-orchestration", "instrument, register or texture"]])}
-      <p>The Motive and Sequence app on this site practices these transformations.</p>` },
+      <p>The Motive and Sequence app on this site practices these transformations.</p>`, after: root => hgWire(root) },
     { title: "Unity, variety and form", kick: "Shaping time", render: () => `<p>Listeners need enough <b>repetition</b> to recognize ideas and enough <b>contrast</b> to stay engaged. Form is how a piece balances the two over time.</p>
       <p>Whatever the form, most pieces have three jobs to do, in order:</p>
       <ul><li><b>Introduction</b>: set the scene before the main idea arrives. It establishes the tempo, the groove, the key and the sound world, often by building up layers (see <i>Building in layers</i>), or by hinting at the main idea without stating it fully.</li>
