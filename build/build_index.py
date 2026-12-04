@@ -21,8 +21,7 @@ def card(t, color):
     if t.get("open"): btns.append(f'<a class="btn" href="{e(t["open"])}">{e(t.get("open_label", "Open"))}<span class="sr">: {e(t["name"])}</span></a>')
     note = t.get("note") or ""   # the old default "Drills include a class game" note was dropped (Nov 2026)
     words = " ".join([t["name"], t["topic"], t["blurb"]]).lower()
-    return f'''<li class="card t-{color}" data-q="{e(words)}"><div class="cname"><span class="course">{e(t["topic"])}</span>
-        <h3 class="tname">{e(t["name"])}</h3></div>{f'<div class="cinfo"><p class="note">{e(note)}</p></div>' if note else ""}
+    return f'''<li class="card t-{color}" data-q="{e(words)}"><div class="cname"><h3 class="tname">{e(t["name"])}</h3></div>{f'<div class="cinfo"><p class="note">{e(note)}</p></div>' if note else ""}
         <div class="btns">{"".join(btns)}</div></li>'''
 
 # ---- data for the site-wide "Jump to…" menu (assets/nav.js, loaded on demand by assets/site.js) ----
