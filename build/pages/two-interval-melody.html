@@ -3,14 +3,14 @@
 .tim{max-width:980px;margin:0 auto;padding:22px 16px 48px}
 .tim h1{font:400 clamp(44px,8vw,78px)/.92 var(--fi-display);margin:0;border-top:2px solid var(--fi-red);padding-top:12px}
 .tim h1 span{color:var(--fi-red-dk)}
-.tim h2{font:400 clamp(26px,4vw,34px)/1 var(--fi-display);margin:26px 0 8px}
+.tim h2{font:400 clamp(22px,3.2vw,28px)/1 var(--fi-display);margin:16px 0 6px}
 .tim p,.tim li{max-width:70ch}
 .tim a{color:var(--fi-red-dk)}
-.tim .brief{border-left:6px solid var(--fi-red);background:var(--fi-card);padding:10px 16px;border-radius:0 var(--fi-r) var(--fi-r) 0;font:16px/1.5 var(--fi-serif)}
-.tim .panel{border:1.5px solid var(--fi-line);border-radius:var(--fi-r);background:var(--fi-card);padding:12px 16px;margin:12px 0}
-.tim .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px}
-.tim label.f{display:grid;gap:4px;font:700 13px var(--fi-ui);letter-spacing:.06em;text-transform:uppercase}
-.tim select,.tim input[type=range]{font:16px var(--fi-serif);padding:7px 8px;border:1.5px solid var(--fi-line);border-radius:var(--fi-r-sm,8px);background:var(--fi-paper,#fff);color:var(--fi-ink)}
+.tim .brief{border-left:6px solid var(--fi-red);background:var(--fi-card);padding:8px 14px;border-radius:0 var(--fi-r) var(--fi-r) 0;font:16px/1.5 var(--fi-serif)}
+.tim .panel{border:1.5px solid var(--fi-line);border-radius:var(--fi-r);background:var(--fi-card);padding:10px 12px;margin:8px 0}
+.tim .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px}
+.tim label.f{display:grid;gap:2px;font:700 12px var(--fi-ui);letter-spacing:.06em;text-transform:uppercase}
+.tim select,.tim input[type=range]{font:15px var(--fi-serif);padding:5px 6px;border:1.5px solid var(--fi-line);border-radius:var(--fi-r-sm,8px);background:var(--fi-paper,#fff);color:var(--fi-ink)}
 .tim .lab{font:900 12px var(--fi-body);letter-spacing:.1em;text-transform:uppercase;margin:12px 0 6px}
 .tim .chips{display:flex;flex-wrap:wrap;gap:6px}
 .tim .chip{font:600 16px var(--fi-serif);min-width:44px;min-height:44px;padding:6px 10px;border:1.5px solid var(--fi-line);border-radius:10px;background:var(--fi-paper,#fff);color:var(--fi-ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -27,8 +27,8 @@
 .tim .msg{min-height:1.5em;font:600 17px/1.4 var(--fi-serif);margin:10px 0 0}
 .tim .msg.ok{color:#1d6b2f} .tim .msg.no{color:#a3141f}
 .tim .now{font:16px/1.4 var(--fi-serif);margin:6px 0 0}
-.tim ul.check{list-style:none;padding:0;margin:6px 0}
-.tim ul.check li{padding:3px 0 3px 28px;position:relative;font:16px/1.4 var(--fi-serif)}
+.tim ul.check{list-style:none;padding:0;margin:2px 0;columns:2 300px;column-gap:20px}
+.tim ul.check li{padding:2px 0 2px 26px;position:relative;font:15px/1.35 var(--fi-serif);break-inside:avoid}
 .tim ul.check li::before{content:"○";position:absolute;left:4px}
 .tim ul.check li.done::before{content:"✓";color:#1d6b2f;font-weight:700}
 .tim .kbd-wrap{overflow-x:auto;margin-top:10px;padding-bottom:4px}
@@ -59,6 +59,11 @@
 .tim .compose .acts{margin-top:6px;gap:6px}
 .tim .compose .btn{min-height:38px;padding:6px 12px;font-size:13px}
 .tim .acts .gap{flex:1}
+.tim .resp{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 12px var(--fi-ui);text-transform:uppercase;letter-spacing:.05em}
+.tim .resp[hidden],.tim .hintbox[hidden]{display:none}
+.tim .resp .btn{text-transform:none}
+.tim .hintbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;padding:6px 8px;border:1.5px dashed var(--fi-line);border-radius:10px;font:15px/1.35 var(--fi-serif)}
+.tim .hintbox .chip{font-size:14px;min-height:34px}
 .tim .acts select{padding:5px 6px;font-size:15px}
 @media (max-width:560px){.tim .compose .chip{min-width:36px;min-height:36px;padding:2px 6px}.tim .tools{gap:4px 10px}.tim .acts .gap{display:none}}
 .tim textarea#mDesc{width:100%;box-sizing:border-box;font:16px/1.45 var(--fi-serif);padding:8px 10px;border:1.5px solid var(--fi-line);border-radius:var(--fi-r-sm,8px);background:var(--fi-paper,#fff);color:var(--fi-ink);resize:vertical;margin-top:6px}
@@ -69,7 +74,7 @@
 </style>
 <main id="main" class="tim">
 <h1>Two-Interval <span>Melody</span></h1>
-<p class="brief">Compose a four-bar melody with no key signature, in 4/4 or 12/8, using only <b>two different-sized intervals</b> (for example a minor 2nd and a major 3rd) from each note to the next. Change direction often and be creative with rhythm. Your melody will probably be highly chromatic! Each interval is labeled above the staff, between its two notes, and the tool writes the clef, time signature and stems for you.</p>
+<p class="brief">Compose a four-bar melody, in 4/4 or 12/8 with no key signature, using only <b>two different-sized intervals</b> from each note to the next. Change direction often and give the rhythm a shape: mix long and short notes (a steady stream of one value isn't allowed). The tool labels each interval and writes the clef, time signature and stems for you.</p>
 
 <h2>1. Set up</h2>
 <div class="panel grid">
@@ -83,10 +88,11 @@
 <p id="mSetMsg" class="now" role="status" aria-live="polite"></p>
 
 <h2>2. Write the melody</h2>
-<details class="how"><summary>How to write it</summary><p>Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the accidental you chose: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. <b>Respell</b> changes the red note to another name for the same key (like C♯ ↔ D♭). A note longer than the space left in the bar is tied over the bar line for you. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p></details>
+<details class="how"><summary>How to write it</summary><p>Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the accidental you chose: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. When a note is red, the <b>Respell</b> buttons offer the other names for the same key (like C♯ ↔ D♭). Stuck? <b>Hint</b> shows the notes that would be correct next; click one to place it. A note longer than the space left in the bar is tied over the bar line for you. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p></details>
 <div class="panel compose">
   <p class="now" id="mNow" aria-live="polite"></p>
   <p class="msg" id="mMsg" role="status" aria-live="assertive"></p>
+  <div class="hintbox" id="mHintBox" hidden></div>
   <div class="tools">
     <div class="tg"><span class="lab" id="mDurLab">Value</span><div class="chips" id="mDurs" role="group" aria-labelledby="mDurLab"></div><button type="button" class="chip" id="mRest" aria-pressed="false">Rest</button></div>
     <div class="tg"><span class="lab" id="mIvLab">Interval</span><div class="chips" id="mIvs" role="group" aria-labelledby="mIvLab"></div></div>
@@ -99,7 +105,8 @@
     <button type="button" class="btn" id="mUndo">Undo</button>
     <button type="button" class="btn" id="mUp" aria-label="Move the red note up a step">▲</button>
     <button type="button" class="btn" id="mDown" aria-label="Move the red note down a step">▼</button>
-    <button type="button" class="btn" id="mResp">Respell</button>
+    <button type="button" class="btn" id="mHint" aria-expanded="false" aria-controls="mHintBox">Hint</button>
+    <span class="resp" id="mResp" role="group" aria-label="Respell the red note" hidden></span>
     <span class="gap"></span>
     <label class="f inl"><span class="sr">Letter</span><select id="mLet" aria-label="Letter"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>A</option><option>B</option></select></label>
     <label class="f inl"><span class="sr">Octave</span><select id="mOct" aria-label="Octave"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
@@ -215,8 +222,11 @@
     const len = DUR.find(d => d[0] === S.dur)[2], f = fits(len); if (f) { setMsg(f, "no"); return; }
     S.pending = { p, d: S.dur }; check();
   }
+  const runOf = d => { let n = 0; for (let i = S.notes.length - 1; i >= 0 && S.notes[i].p && S.notes[i].d === d; i--) n++; return n; };   // a rest breaks the run
+  const valName = d => DUR.find(x => x[0] === d)[1];
   function check() {
     const P = S.pending, prev = lastPitch(); if (!P) return;
+    if (runOf(P.d) >= 4) { setMsg(`Vary the rhythm: that would be five ${valName(P.d)} notes in a row. Choose a different note value for this note (or add a rest first).`, "no"); render(); return; }
     if (!prev) { commit(`First note: ${pname(P.p)}. Now pick an interval and place the next note.`); return; }
     const want = chosen()[S.iv], got = ivName(prev, P.p), dir = midi(P.p) > midi(prev) ? "up" : midi(P.p) < midi(prev) ? "down" : "";
     if (got.g === want[2] + 1 && got.s === want[3]) { commit(`Right: ${pname(prev)} ${dir} to ${pname(P.p)} is a ${want[0]}.`); return; }
@@ -254,9 +264,26 @@
   function centerKbd() { const wrap = $("mKbd").parentElement; if (wrap.scrollWidth <= wrap.clientWidth) return;
     const k = $("mKbd").querySelector(".bad,.last") || $("mKbd").querySelector(`[data-key="${S.clef === "treble" ? 60 : 48}"]`); if (k) wrap.scrollLeft = k.offsetLeft - wrap.clientWidth / 2 + k.offsetWidth / 2; }
   $("mKbd").addEventListener("click", e => { const k = e.target.closest("[data-key]"); if (!k) return; const p = spell(+k.dataset.key, S.acc); if (p) place(p); });
-  $("mResp").onclick = () => { if (!S.pending) { setMsg("There's no red note to respell. Place a note first.", "no"); return; }
-    const m = midi(S.pending.p), opts = [-2, -1, 0, 1, 2].map(a => spell(m, a)).filter((x, i, A) => x && x.acc === [-2, -1, 0, 1, 2][i] && x.dn >= RANGE[S.clef][0] && x.dn <= RANGE[S.clef][1]);
-    if (opts.length < 2) return; const i = opts.findIndex(o => o.dn === S.pending.p.dn && o.acc === S.pending.p.acc); S.pending.p = opts[(i + 1) % opts.length]; check(); };
+  // respell: the red note's other names for the same key, at most two (single accidentals and naturals first), as direct choices
+  function respellOpts() { if (!S.pending) return [];
+    const P = S.pending.p, m = midi(P);
+    return [0, -1, 1, -2, 2].map(a => spell(m, a)).filter((x, i, A) => x && x.acc === [0, -1, 1, -2, 2][i] && x.dn >= RANGE[S.clef][0] && x.dn <= RANGE[S.clef][1] && !(x.dn === P.dn && x.acc === P.acc)).slice(0, 2); }
+  function drawResp() { const o = respellOpts(), box = $("mResp"); box.hidden = !o.length;
+    box.innerHTML = o.length ? "Respell:" + o.map((x, i) => `<button type="button" class="btn" data-resp="${i}" aria-label="Respell as ${pspeak(x)}">${pname(x)}</button>`).join("") : ""; }
+  $("mResp").addEventListener("click", e => { const b = e.target.closest("[data-resp]"); if (!b) return; const o = respellOpts()[+b.dataset.resp]; if (o) { S.pending.p = o; S.acc = o.acc; check(); } });
+  // hint: the notes that would be correct next (both intervals, up and down), to click and place
+  let HINT = false;
+  function hintTarget(prev, v, dir) { const dn = prev.dn + dir * v[2], nat = { dn, acc: 0 }, acc = midi(prev) + dir * v[3] - midi(nat);
+    if (Math.abs(acc) > 2 || dn < RANGE[S.clef][0] || dn > RANGE[S.clef][1]) return null; return { dn, acc }; }
+  function drawHint() { const box = $("mHintBox"); box.hidden = !HINT; $("mHint").setAttribute("aria-expanded", HINT); if (!HINT) return;
+    const prev = lastPitch();
+    if (S.rest) { box.innerHTML = "Rest mode is on: click the staff to add a rest, or turn Rest off to place notes."; return; }
+    if (!prev) { box.innerHTML = `Any note can start the melody. Try one in the middle of the staff: <button type="button" class="chip" data-hint="${S.clef === "treble" ? "34,0" : "22,0"}">${S.clef === "treble" ? "B4" : "D3"}</button>`; return; }
+    const ch = chosen(), out = [];
+    ch.forEach((v, i) => [1, -1].forEach(dir => { const t = hintTarget(prev, v, dir); if (t) out.push(`<button type="button" class="chip" data-hint="${t.dn},${t.acc}" data-hiv="${i}" aria-label="${v[0]} ${dir > 0 ? "up" : "down"}: ${pspeak(t)}">${v[1]} ${dir > 0 ? "↑" : "↓"} ${pname(t)}</button>`); }));
+    box.innerHTML = `From <b>${pname(prev)}</b>, these would be right:` + out.join(""); }
+  $("mHint").onclick = () => { HINT = !HINT; drawHint(); };
+  $("mHintBox").addEventListener("click", e => { const b = e.target.closest("[data-hint]"); if (!b) return; const [dn, acc] = b.dataset.hint.split(",").map(Number); if (b.dataset.hiv != null) S.iv = +b.dataset.hiv; S.pending = null; place({ dn, acc }); });
   $("mUp").onclick = () => nudge(1); $("mDown").onclick = () => nudge(-1);
   $("mPlace").onclick = () => { const oct = +$("mOct").value, L = LET.indexOf($("mLet").value); place({ dn: oct * 7 + L, acc: S.acc }); };
   $("mUndo").onclick = () => { if (S.pending) S.pending = null; else S.notes.pop(); save(); setMsg(""); render(); };
@@ -269,7 +296,7 @@
     const u = used(), B = barLen(), done = u >= total();
     const prev = lastPitch(), want = chosen()[S.iv];
     $("mNow").innerHTML = done ? "<b>All four bars are full.</b> Play it, check it below, and export it." : S.rest ? `Bar ${Math.floor(u / B) + 1}: choose a rest value, then click anywhere on the staff (or press Place note) to add it.` : !prev ? "Start by choosing a note value, then click the staff to place your <b>first note</b> (any pitch)." : `Next: a <b>${want[0]}</b> up or down from <b>${pname(prev)}</b>, as a ${DUR.find(d => d[0] === S.dur)[1]} note.`;
-    drawScore(); checklist(); drawKbd(); centerKbd();
+    drawScore(); checklist(); drawKbd(); centerKbd(); drawResp(); drawHint();
   }
   function drawScore(target, rowsOf) {   // target/rowsOf: draw a copy elsewhere (the image export), four bars on one line
     const box = target || $("mScore"), VF = window.Vex && Vex.Flow; if (!VF) { box.textContent = "Notation is loading…"; return; }
@@ -338,6 +365,9 @@
   $("mScore").addEventListener("click", e => { const p = posFromEvent(e); if (!p) return; place(p); });
 
   // ---------- checklist ----------
+  const rhythmShape = () => { let run = 0, last = null; for (const n of S.notes) { if (n.p && n.d === last) run++; else run = n.p ? 1 : 0; last = n.p ? n.d : null; if (run > 4) return false; } return true; };
+  const rhythmOK = () => new Set(S.notes.map(n => n.d)).size >= 3 && rhythmShape();
+  const rhythmMsg = "Before exporting, give the rhythm some shape: use at least 3 different note values, with no more than 4 notes in a row of the same value.";
   function checklist() {
     const ps = S.notes.filter(n => n.p), u = used(), labels = ps.slice(1).map((n, i) => ivName(ps[i].p, n.p).short), set = new Set(labels);
     const dirs = ps.slice(1).map((n, i) => Math.sign(midi(n.p) - midi(ps[i].p))), changes = dirs.slice(1).filter((d, i) => d !== dirs[i]).length;
@@ -346,7 +376,8 @@
       [u >= total(), `Four full bars (${Math.min(4, Math.floor(u / barLen()))} of 4 done)`],
       [ps.length >= 2 && chosen().every(v => set.has(v[1])), `Both intervals used (${chosen().map(v => `${v[1]}: ${labels.filter(l => l === v[1]).length}`).join(", ")})`],
       [changes >= 4, `Changes direction often: at least 4 times (${changes} so far)`],
-      [vals.size >= 3, `Rhythmic variety (${vals.size} different note value${vals.size === 1 ? "" : "s"}${S.notes.some(n => !n.p) ? ", with rests" : ""})`],
+      [vals.size >= 3, `Rhythmic variety: at least 3 different note values (${vals.size} so far${S.notes.some(n => !n.p) ? ", with rests" : ""})`],
+      [rhythmShape(), "Rhythmic shape: never more than 4 notes in a row of the same value"],
       [acc, "Uses accidentals (chromatic notes)"],
       [true, "Clef, time signature, stems and interval labels are written for you, correctly placed"],
     ];
@@ -396,6 +427,7 @@
   // the notation as a JPG: drawn again with all four bars on one line, labels styled inline, on white
   $("mJpg").onclick = async () => {
     const msg = $("mExpMsg"); if (!S.notes.length) { msg.textContent = "Place some notes first."; return; }
+    if (!rhythmOK()) { msg.textContent = rhythmMsg; return; }
     const tmp = document.createElement("div"); tmp.style.cssText = "position:absolute;left:-9999px;top:0;width:1100px"; document.body.appendChild(tmp);
     try {
       const svg = drawScore(tmp, 4); if (!svg) throw new Error("notation isn't ready");
@@ -422,6 +454,7 @@
   };
   $("mExport").onclick = async () => {
     const msg = $("mExpMsg"), btn = $("mExport"), fmt = $("mFmt").value; if (!S.notes.some(n => n.p)) { msg.textContent = "Place some notes first."; return; }
+    if (!rhythmOK()) { msg.textContent = rhythmMsg; return; }
     if (!ctx()) { msg.textContent = "This browser can't make audio."; return; }
     btn.disabled = true; msg.textContent = "Rendering…";
     try {
