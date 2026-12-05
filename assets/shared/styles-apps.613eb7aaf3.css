@@ -1618,5 +1618,9 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .wy-bar .wy-rn { font-weight: 400; font-size: .92rem; color: #5A4F46; }
 .wy-bar.on .wy-rn { color: #fff; }
 
+.cd-ctl { margin: 6px 0; }
+.cd-ctl .cd-hot { background: #E8573F; border-color: #E8573F; color: #fff; }
+.cd-ctl button[disabled] { opacity: .45; cursor: default; }
+
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 

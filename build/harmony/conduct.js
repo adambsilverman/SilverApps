@@ -140,7 +140,7 @@ window.FAM = (() => {
         if (vy > .15) { CAM.down += vy; CAM.downN++; if (CAM.y > (CAM.low == null ? -1 : CAM.low)) CAM.low = CAM.y; }   // falling toward the beat
         else if (vy < -.35 && CAM.downN >= 3) {   // it was falling for a few frames and now clearly bounces up: the low point was the beat
           const drop = CAM.low - CAM.top, gap = now - CAM.lastBeat;
-          if (drop > Hh * .12 * need && gap > 330) {
+          if (drop > Hh * .12 * need && gap > 330 && !CD.done && now - (CD.cutAt || 0) > 900) {
             const size = Math.max(.1, Math.min(1, drop / (Hh * .6)));
             CAM.lastBeat = now; CAM.n = (CAM.n || 0) + 1; window.__cdCamBeats = CAM.n; CD.size = size; flashRing(.5 + size); cdBeat(size);
           }
@@ -167,7 +167,8 @@ window.FAM = (() => {
   const FERM = [7, 15, 23], DYN = [["mp", .55], ["f", 1], ["p", .35]];   // per phrase: marking, target gesture size (0–1)
   const CD = { i: -1, prep: false, taps: [], sizes: [], held: [], cut: [], size: .6, lastXY: null, travel: 0, done: false, msg: "" };
   const dynOf = i => DYN[Math.min(2, Math.floor(Math.max(0, i) / 8))];
-  function cdReset() { Object.assign(CD, { i: -1, prep: false, taps: [], sizes: [], held: [], cut: [], lastXY: null, travel: 0, done: false, msg: "" }); const H = HC(); if (H) H.play({ ev: [] }); }
+  function cdStop() { const H = HC(); if (H) H.play({ ev: [] }); if (!CD.prep || CD.done) return; CD.done = true; CD.stopped = true; CD.msg = ""; if (CAM.on) camStop(); else cdRender(); }
+  function cdReset() { Object.assign(CD, { i: -1, prep: false, taps: [], sizes: [], held: [], cut: [], lastXY: null, travel: 0, done: false, stopped: false, msg: "" }); Object.assign(CAM, { top: null, low: null, down: 0, downN: 0, lastBeat: performance.now() }); const H = HC(); if (H) H.play({ ev: [] }); }
   function cdBeat(size) {
     const H = HC(); if (!H || CD.done) return; const now = performance.now();
     if (!CD.prep) { CD.prep = true; CD.taps = [now]; CD.msg = "Preparation beat. The ensemble breathes, and comes in on your next beat."; cdRender(); return; }
@@ -176,11 +177,11 @@ window.FAM = (() => {
     if (CD.i >= CHO.length) { CD.i = CHO.length - 1; CD.done = true; cdRender(); return; }
     const vel = .2 + .75 * Math.min(1, size), ch = CHO[CD.i];
     H.play({ ev: ch.map((x, v) => [H.midi(H.parse(x)), 0, 12, vel * (v === 0 ? 1 : .8), undefined, "strings", [-.25, -.08, .08, .25][v]]) });
-    CD.msg = FERM.includes(CD.i) ? "Fermata: hold it as long as you like. Then cut off, or go straight on with the next beat." : ""; cdRender();
+    CD.msg = CD.i === CHO.length - 1 ? "The last chord: hold it as long as you like, then cut off to end." : FERM.includes(CD.i) ? "Fermata: hold it as long as you like. Then cut off, or go straight on with the next beat." : ""; cdRender();
   }
   function cdCut() {
-    const H = HC(); if (!H || CD.i < 0) return; H.play({ ev: [] }); CD.cut.push(CD.i);
-    if (CD.i === CHO.length - 1) { CD.done = true; CD.msg = ""; }
+    const H = HC(); if (!H || CD.i < 0 || CD.done) return; H.play({ ev: [] }); CD.cut.push(CD.i); CD.cutAt = performance.now();
+    if (CD.i >= CHO.length - 1) { CD.done = true; CD.msg = ""; if (CAM.on) camStop(); }
     else CD.msg = FERM.includes(CD.i) ? "Cut off. Give the next beat when you're ready: the ensemble waits for you." : "That cutoff stopped the music in the middle of a phrase. Give the next beat to go on.";
     cdRender();
   }
@@ -195,24 +196,27 @@ window.FAM = (() => {
     ferm.forEach((r, k) => { if (r != null) out.push(`Fermata ${k + 1}: held ${r.toFixed(1)} times a beat${r < 1.5 ? ", barely longer than a beat; let it breathe" : r > 4 ? ", a long hold" : ""}.${CD.cut.includes(FERM[k]) ? " You cut it off before going on." : " You went straight on without a cutoff."}`); });
     const ord = dyn.every(x => x != null) ? (dyn[1] > dyn[0] && dyn[2] < dyn[0] ? "Your gestures followed the dynamics: medium for mp, large for f, small for p." : `Your gesture sizes didn't follow the dynamics (mp, f, p): average sizes ${dyn.map(x => Math.round(x * 100)).join(", ")}.`) : "";
     if (ord) out.push(ord);
-    out.push(CD.cut.includes(CHO.length - 1) ? "You gave a final cutoff." : "The last chord had no cutoff: the ensemble is still holding it!");
+    if (CD.stopped) out.push(`You stopped at bar ${Math.floor(Math.max(0, CD.i) / 4) + 1} of 6.`);
+    else out.push(CD.cut.includes(CHO.length - 1) ? "You gave a final cutoff." : "The last chord had no cutoff: the ensemble is still holding it!");
     return out.filter(Boolean);
   }
   function cdHTML() {
     const pos = CD.i, [mk] = dynOf(pos < 0 ? 0 : pos);
     const beats = CHO.map((_, k) => `<span class="cd-b${k === pos ? " now" : ""}${k < pos ? " past" : ""}${FERM.includes(k) ? " ferm" : ""}${k % 4 === 0 ? " bar" : ""}" aria-hidden="true"></span>`).join("");
     const phr = DYN.map(([m], p) => `<span class="cd-ph" style="grid-column:${p * 8 + 1} / span 8"><b>${m}</b></span>`).join("");
+    const camOK = navigator.mediaDevices && navigator.mediaDevices.getUserMedia, last = pos === CHO.length - 1;
     return `<div class="cd-co" id="cdCO">
       <div class="cd-tl" aria-hidden="true">${phr}${beats}</div>
-      <p class="cd-st" role="status" aria-live="polite">${CD.done ? "Finished." : !CD.prep ? "Ready: give a preparation beat to start." : pos < 0 ? "Now the first beat…" : `Beat ${pos % 4 + 1} of bar ${Math.floor(pos / 4) + 1} · phrase ${Math.floor(pos / 8) + 1} (${mk})`} ${esc(CD.msg)}</p>
-      <div class="cd-pad" id="cdPad" tabindex="0" role="button" aria-label="Conducting pad. Press Space or tap for each beat, C or Enter to cut off; arrow keys change the size of your gesture." aria-describedby="cdHow">${patSVG("4", { size: 1.15 })}<span class="cd-ring" id="cdRing" aria-hidden="true"></span></div>
-      <p id="cdHow" class="lnote">Tap (or click) the pad on each beat, following the 4 pattern. Tap the points far apart for a big gesture (loud), close together for a small one (soft). With a keyboard: Space for each beat, ↑ and ↓ for gesture size (now <b id="cdSz">${Math.round(CD.size * 100)}%</b>), C for a cutoff.</p>
-      <div class="toy-row"><button type="button" class="pr-btn" data-cd="cut">Cut off</button><button type="button" class="pr-btn" data-cd="again">Start over</button>
-        ${navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? `<button type="button" class="pr-btn" data-cd="cam" aria-pressed="${CAM.on}">${CAM.on ? "Stop the camera" : "📷 Conduct with your camera"}</button>` : ""}</div>
-      ${CAM.on ? `<div class="cd-camw"><div><canvas id="cdCam" width="240" height="180" aria-label="Your camera, mirrored. The red dot follows your moving hand." role="img"></canvas>
-        <label class="lnote" style="display:block">Sensitivity <select id="cdCamS"><option value="1"${CAM.sens === 1 ? " selected" : ""}>low (big beats only)</option><option value="2"${CAM.sens === 2 ? " selected" : ""}>medium</option><option value="3"${CAM.sens === 3 ? " selected" : ""}>high</option></select></label></div><p class="lnote">Stand back so your conducting hand is in the picture, against a plain background if you can, and keep the rest of you still. Conduct the 4 pattern with clear, bouncing beats: a beat counts when your hand drops and then bounces back up, so drifting, swaying or small movements are ignored. Bigger gestures play louder. Use the <b>Cut off</b> button (or C) for cutoffs. The video stays on this device; nothing is recorded.</p></div>` : ""}
+      <p class="cd-st" role="status" aria-live="polite">${CD.done ? (CD.stopped ? "Stopped." : "Finished.") : !CD.prep ? "Ready: give a preparation beat to start." : pos < 0 ? "Now the first beat…" : `Beat ${pos % 4 + 1} of bar ${Math.floor(pos / 4) + 1} · phrase ${Math.floor(pos / 8) + 1} (${mk})`} ${esc(CD.msg)}</p>
+      <div class="toy-row cd-ctl"><button type="button" class="pr-btn${last && !CD.done ? " cd-hot" : ""}" data-cd="cut"${CD.done ? " disabled" : ""}>Cut off</button>
+        <button type="button" class="pr-btn" data-cd="stop"${CD.done || !CD.prep ? " disabled" : ""}>■ Stop</button>
+        <button type="button" class="pr-btn" data-cd="again">Start over</button>
+        ${camOK ? `<button type="button" class="pr-btn" data-cd="cam" aria-pressed="${CAM.on}">${CAM.on ? "Turn off the camera" : "📷 Conduct with your camera"}</button>` : ""}</div>
+      ${CD.done ? `<div class="cd-rep"><h4>How it went</h4><ul>${cdReport().map(x => `<li>${esc(x)}</li>`).join("")}</ul><button type="button" class="pr-btn" data-cd="again">Conduct it again</button></div>` : ""}
       ${CAM.err ? `<p class="lnote" role="alert">${esc(CAM.err)}</p>` : ""}
-      ${CD.done ? `<div class="cd-rep"><h4>How it went</h4><ul>${cdReport().map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>`;
+      ${CAM.on ? `<div class="cd-camw"><div><canvas id="cdCam" width="240" height="180" aria-label="Your camera, mirrored. The red dot follows your moving hand." role="img"></canvas>
+        <label class="lnote" style="display:block">Sensitivity <select id="cdCamS"><option value="1"${CAM.sens === 1 ? " selected" : ""}>low (big beats only)</option><option value="2"${CAM.sens === 2 ? " selected" : ""}>medium</option><option value="3"${CAM.sens === 3 ? " selected" : ""}>high</option></select></label></div><p class="lnote">Stand back so your conducting hand is in the picture, against a plain background if you can, and keep the rest of you still. Conduct the 4 pattern with clear, bouncing beats: a beat counts when your hand drops and then bounces back up, so drifting, swaying or small movements are ignored. Bigger gestures play louder. For a cutoff, press <b>Cut off</b> or C. The video stays on this device; nothing is recorded.</p></div>` : `<div class="cd-pad" id="cdPad" tabindex="0" role="button" aria-label="Conducting pad. Press Space or tap for each beat, C or Enter to cut off, Escape to stop; arrow keys change the size of your gesture." aria-describedby="cdHow">${patSVG("4", { size: 1.15 })}<span class="cd-ring" id="cdRing" aria-hidden="true"></span></div>
+      <p id="cdHow" class="lnote">Tap (or click) the pad on each beat, following the 4 pattern. Tap the points far apart for a big gesture (loud), close together for a small one (soft). With a keyboard: Space for each beat, ↑ and ↓ for gesture size (now <b id="cdSz">${Math.round(CD.size * 100)}%</b>), C for a cutoff, Escape to stop.</p>`}</div>`;
   }
   function cdRender() { const el = document.getElementById("cdCO"); if (!el) return; const pad = document.activeElement && document.activeElement.id === "cdPad", dc = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cd; el.outerHTML = cdHTML(); const f = pad ? document.getElementById("cdPad") : dc ? document.querySelector(`[data-cd="${dc}"]`) : null; if (f) f.focus({ preventScroll: true }); }
   function wire() {
@@ -224,6 +228,7 @@ window.FAM = (() => {
       else if (a === "bd") { if (BD.on) bdStop(); else bdStart(); }
       else if (a === "cam") { if (CAM.on) camStop(); else camStart(); }
       else if (a === "cut") cdCut();
+      else if (a === "stop") cdStop();
       else if (a === "again") { cdReset(); cdRender(); }
     });
     document.addEventListener("change", e => { const t = e.target;
@@ -241,9 +246,10 @@ window.FAM = (() => {
       const ring = document.getElementById("cdRing"); if (ring) { ring.style.left = (e.clientX - r.left) + "px"; ring.style.top = (e.clientY - r.top) + "px"; ring.style.setProperty("--s", .5 + CD.size); ring.classList.remove("go"); void ring.offsetWidth; ring.classList.add("go"); }
       cdBeat(CD.size); });
     document.addEventListener("keydown", e => {
-      if (!e.target.closest || !e.target.closest("#cdPad")) return;
-      if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); if (!e.repeat) cdBeat(CD.size); }
+      if (!e.target.closest || !(e.target.closest("#cdPad") || (CAM.on && (e.key === "c" || e.key === "C" || e.key === "Escape")))) return;
+      if ((e.key === " " || e.key === "Spacebar") && e.target.closest("#cdPad")) { e.preventDefault(); if (!e.repeat) cdBeat(CD.size); }
       else if (e.key === "Enter" || e.key === "c" || e.key === "C") { e.preventDefault(); cdCut(); }
+      else if (e.key === "Escape") { e.preventDefault(); cdStop(); }
       else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); CD.size = Math.max(.1, Math.min(1, CD.size + (e.key === "ArrowUp" ? .15 : -.15))); const s = document.getElementById("cdSz"); if (s) s.textContent = Math.round(CD.size * 100) + "%"; }
     });
   }
