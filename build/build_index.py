@@ -77,6 +77,12 @@ main{{max-width:1120px;margin:0 auto;padding:26px 16px 10px}}
 .jump a:focus-visible,.find input:focus-visible,.btn:focus-visible,.inst summary:focus-visible{{outline:3px solid var(--fi-red-dk);outline-offset:2px}}
 .dot{{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid var(--fi-ink)}}
 .find{{display:flex;flex-direction:column;gap:4px;flex:0 1 300px}}
+.sitesearch{{display:flex;flex-direction:column;gap:4px;max-width:620px;margin:14px 0 4px}}
+.sitesearch label{{font:700 14px var(--fi-ui);text-transform:uppercase;letter-spacing:.04em}}
+.sitesearch .ss-row{{display:flex;gap:8px}}
+.sitesearch input{{flex:1;min-width:0;font:18px var(--fi-serif);padding:10px 16px;border:2px solid var(--fi-ink);border-radius:var(--fi-pill);background:var(--fi-card);color:var(--fi-ink);min-height:48px;box-sizing:border-box}}
+.sitesearch .ss-go{{font:700 15px var(--fi-ui);text-transform:uppercase;letter-spacing:.04em;padding:0 22px;border:2px solid var(--fi-ink);border-radius:var(--fi-pill);background:var(--fi-ink);color:#fff;cursor:pointer;min-height:48px}}
+.sitesearch input:focus-visible,.sitesearch .ss-go:focus-visible{{outline:3px solid var(--fi-red-dk);outline-offset:2px}}
 @media (max-width:640px){{.find{{order:-1;flex:1 1 100%}}}}
 .find label{{font:700 14px var(--fi-ui);text-transform:uppercase;letter-spacing:.04em}}
 .find input{{font:17px var(--fi-serif);padding:9px 14px;border:1.5px solid var(--fi-ink);border-radius:var(--fi-pill);background:var(--fi-card);color:var(--fi-ink);min-height:44px;box-sizing:border-box;width:100%}}
@@ -113,6 +119,7 @@ main{{max-width:1120px;margin:0 auto;padding:26px 16px 10px}}
 <main id="main">
   <section class="hero"><h1>SilverApps <span>Interactive Music Training</span></h1>
     <p>Apps for review, practice and skill building in music theory, ear training and performance. Each topic has an interactive lesson, drills with instant feedback, or both. Every drill can also run live as a class game on student devices.</p>
+    <form class="sitesearch" role="search" action="search.html" method="get"><label for="siteQ">Search the whole site</label><span class="ss-row"><input id="siteQ" name="q" type="search" placeholder="any word or phrase: hemiola, Neapolitan, fermata…" autocomplete="off" required><button type="submit" class="ss-go">Search</button></span></form>
   </section>
   <nav class="tools" aria-label="Topics">
     <ul class="jump">{jump}</ul>
