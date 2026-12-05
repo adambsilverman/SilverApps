@@ -1646,5 +1646,9 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .rh-sync .rh-c:focus-visible { outline: 3px solid #2E3A59; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .rh-sync button.rh-c { transition: none; } .rh-sync .rh-c.on { transform: none; } }
 
+.rh-sync .rh-c.rest { background: transparent; border: 2px dashed #e4dccf; }
+.rh-sync .rh-c.bar { box-shadow: inset 3px 0 0 #9c9188; }
+.rh-sync [data-rh="an"] .rh-c, .rh-sync[data-rh="an"] .rh-c { font-size: 12px; min-height: 40px; }
+
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 

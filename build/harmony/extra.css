@@ -1412,3 +1412,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .rh-sync .rh-c.on { border-color: #231D19; box-shadow: 0 0 0 3px #ffd800; transform: scale(1.04); }
 .rh-sync .rh-c:focus-visible { outline: 3px solid #2E3A59; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .rh-sync button.rh-c { transition: none; } .rh-sync .rh-c.on { transform: none; } }
+
+.rh-sync .rh-c.rest { background: transparent; border: 2px dashed #e4dccf; }
+.rh-sync .rh-c.bar { box-shadow: inset 3px 0 0 #9c9188; }
+.rh-sync [data-rh="an"] .rh-c, .rh-sync[data-rh="an"] .rh-c { font-size: 12px; min-height: 40px; }

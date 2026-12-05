@@ -131,19 +131,23 @@ window.FAM = (() => {
       ${rows.map(([lab, cells]) => `<span class="rh-lab">${lab}</span>${cells.map(([t, txt, k, span]) => `<button type="button" class="rh-c${k ? " " + k : ""}" data-t="${t}"${span ? ` style="grid-column:span ${span}"` : ""}>${txt}</button>`).join("")}${cells.reduce((n, c) => n + (c[3] || 1), 0) < cols ? `<span style="grid-column:span ${cols - cells.reduce((n, c) => n + (c[3] || 1), 0)}"></span>` : ""}`).join("")}
       </div><figcaption>${cap}</figcaption>${/[?&]tap=1/.test(location.search) ? `<p class="rh-tap"><button type="button" class="pr-btn" data-rhtap>Tap (T): mark a bar</button> <button type="button" class="pr-btn" data-rhclr>Clear</button><textarea readonly rows="2" style="width:100%"></textarea></p>` : ""}</figure>`;
   const rhEnd = () => rhSync("bid", "i-bid-you-goodnight", "And I Bid You Goodnight, excerpt", 5, [
-      ["line 1", [[+(BG[0] - .47).toFixed(2), "Lay", "pk"], [BG[0], "DOWN my dear"], [BG[1], "BRO-ther, lay"], [BG[2], "DOWN and take your"], [BG[3], "REST", "r"]]],
-      ["line 2", [[+(BG[4] - .47).toFixed(2), "won't you", "pk"], [BG[4], "LAY your"], [BG[5], "HEAD up-"], [BG[6], "ON your Sav-ior's"], [BG[7], "BREAST", "r"]]],
-      ["line 3", [[+(BG[8] - .47).toFixed(2), "", "pk"], [BG[8], "I love"], [BG[9], "YOU, but"], [BG[10], "JE-sus loves you the"], [BG[11], "BEST", "r"]]],
-      ["line 4", [[+(BG[12] - .9).toFixed(2), "and I bid you good-", "pk"], [BG[12], "NIGHT, good-"], [BG[13], "NIGHT, good-"], [BG[14], "NIGHT"]]]],
+      ["line 1", [[0, "Lay", "pk"], [BG[0], "DOWN my dear"], [BG[1], "MO-ther, lay"], [BG[2], "DOWN and take your"], [BG[3], "REST", "r"]]],
+      ["line 2", [[+(BG[4] - .47).toFixed(2), "will you", "pk"], [BG[4], "LAY your"], [BG[5], "HEAD now up-"], [BG[6], "ON your sav-ior's"], [BG[7], "BREAST", "r"]]],
+      ["line 3", [[+(BG[8] - .47).toFixed(2), "", "pk"], [BG[8], "I LOVE"], [BG[9], "YOU, oh but"], [BG[10], "JE-sus loves you the"], [BG[11], "BEST", "r"]]],
+      ["line 4", [[+(BG[12] - .9).toFixed(2), "and I bid you good-", "pk"], [BG[12], "NIGHT, Lord, good-"], [BG[13], "NIGHT,"], [BG[14], "GOOD-NIGHT"]]]],
     "Traditional (public domain), “And I Bid You Goodnight.” Each box is a bar, starting on its strong beat (in capitals); the first column is the pickup. The rhymes, REST, BREAST and BEST, end every line.");
-  // Mr. Brightside, chorus: each two-bar unit starts on its rhyming word; bar 2 holds it while the next line's pickup comes in
-  const MB0 = 3.02, MBU = 3.25, MB = ["jealou-SY", "SEA", "lulla-BIES", "ali-BIS", "PAY", "ME", "EYES", "BRIGHT-side"], MBK = ["a", "a", "b", "b", "c", "a", "b", "b"];
-  const rhStart = () => rhSync("mb", "mr-brightside", "Mr. Brightside, chorus excerpt", 4, [0, 1, 2, 3].map(r => [`units ${2 * r + 1}–${2 * r + 2}`, [0, 1].flatMap(h => { const u = 2 * r + h, t = +(MB0 + u * MBU).toFixed(2); return [[t, MB[u], "r rk-" + MBK[u]], [+(t + MBU / 2).toFixed(2), "…next line", "pk"]]; })]),
-    "“Mr. Brightside” (the Killers, 2003), chorus. Each two-bar unit starts with its rhyming word on beat 1 (rhyming syllable in capitals; same color = same rhyme); the rest of the line is the pickup into the next unit.");
-  // Animaniacs: the same rhyme sound lands at the same point in every line
-  const AN = [[0.19, "It's time for", "Animani-ACS"], [2.55, "and we're zany to the", "MAX"], [4.71, "so just sit back and", "re-LAX"], [6.9, "you'll laugh 'til you", "col-LAPSE"], [9.06, "we're", "Animani-ACS"]];
-  const rhPat = () => rhSync("an", "animaniacs", "Animaniacs theme, excerpt", 2, AN.map(([t, w, r], i) => [`line ${i + 1}`, [[t, "…", "w"], [+(t + 1.45).toFixed(2), r, "r"]]]),
-    "The <i>Animaniacs</i> theme (music by Richard Stone, words by Tom Ruegger, 1993): every line lands on the same rhyme sound at the same point, so the rhymes line up in a column like a drum part. (Only the rhyming words are shown.)");
+  // Mr. Brightside, chorus: each two-bar unit starts on its rhyming words (times from the recording); bar 2 of each unit is halfway to the next
+  const MBT = [0, 3, 6.5, 9.5, 13, 16, 19.5, 24, 27.4], MB = ["JEALOUSY", "TO THE SEA", "LULLABIES", "ALIBIS", "PRICE I PAY", "CALLING ME", "EAGER EYES", "BRIGHTSIDE"], MBK = ["a", "a", "b", "b", "c", "a", "b", "b"];
+  const rhStart = () => rhSync("mb", "mr-brightside", "Mr. Brightside, chorus excerpt", 4, [0, 1, 2, 3].map(r => [`units ${2 * r + 1}–${2 * r + 2}`, [0, 1].flatMap(h => { const u = 2 * r + h; return [[MBT[u], MB[u], "r rk-" + MBK[u]], [+((MBT[u] + MBT[u + 1]) / 2).toFixed(2), "…next line", "pk"]]; })]),
+    "“Mr. Brightside” (the Killers, 2003), chorus. Each two-bar unit starts with its rhyming words on beat 1 (same color = same rhyme sound); the rest of the line is the pickup into the next unit.");
+  // Animaniacs: one box per beat, two bars to a row (from the melody's notation). The rhymes come every two bars at first, on beat 1; then every bar, on beat 3.
+  const AQ = .3715, AB = k => .19 + (k - 1) * 4 * AQ;   // a quarter note, and where bar k starts
+  const AM = [   // per bar: four beats; "w" sung, "" rest, or a rhyme word
+    ["", "w", "w", "w"], ["w", "w", "w", "w"], ["Animani-ACS", "", "", "w"], ["w", "w", "w", "w"], ["MAX", "", "", "w"],
+    ["w", "w", "re-LAX", "w"], ["w", "w", "col-LAPSE", "w"], ["w", "w", "w", "w"], ["Animani-ACS", "", "", ""]];
+  const rhPat = () => rhSync("an", "animaniacs", "Animaniacs theme, excerpt", 8, [0, 2, 4, 6, 8].map(b0 => [b0 === 8 ? "bar 9" : `bars ${b0 + 1}–${b0 + 2}`,
+      AM.slice(b0, b0 + 2).flatMap((bar, h) => bar.map((c, k) => [+(AB(b0 + h + 1) + k * AQ).toFixed(2), c === "w" ? "♪" : c, (c === "w" ? "w" : c ? "r" : "rest") + (k === 0 ? " bar" : "")]))]),
+    "The <i>Animaniacs</i> theme (music by Richard Stone, words by Tom Ruegger, 1993), one box per beat, two bars to a row (♪ = a sung syllable). The rhymes come on beat 1 every two bars, then speed up to beat 3 of every bar, and the last one lands back on beat 1: a rhythm made of rhymes.");
   function rhWire(root) {
     root.querySelectorAll(".rh-sync").forEach(f => {
       const a = f.querySelector("audio"), bs = [...f.querySelectorAll(".rh-c[data-t]")], T = bs.map(b => +b.dataset.t); let cur = -1, raf = 0;
@@ -175,7 +179,7 @@ window.FAM = (() => {
       <p>Some songs flip this around. In the chorus of the Killers' “Mr. Brightside,” the words of each line rush in as a <b>pickup</b>, and the rhyming word lands on <b>beat 1</b>, the start of each two-bar unit. The rest of the unit is held or filled by the band, and the next line rushes in again. The rhyme becomes the downbeat: it drives the song forward instead of closing it down.</p>
       ${rhStart()}
       <h3>Rhymes in a rhythmic pattern</h3>
-      <p>When rhymes come back at the <b>same spot in every bar</b>, they become a rhythm of their own, like a drum hit you can predict. The theme from <i>Animaniacs</i> stacks one rhyme sound (“-ax”) at the end of bar after bar, so the rhymes form a steady, patterned pulse, and the fun is hearing how many words the writers can find to land on it.</p>
+      <p>When rhymes come back at the <b>same spot in every bar</b>, they become a rhythm of their own, like a drum hit you can predict. The theme from <i>Animaniacs</i> uses one rhyme sound (“-ax”) over and over, placed in a pattern: first on the downbeat every two bars, then twice as often, on beat 3 of each bar, and finally back on a downbeat for the last word. The rhymes speed up like a drum fill, and the fun is hearing how many words the writers can find to land on them.</p>
       ${rhPat()}
       <p><b>Try it:</b> write four short lines and decide where the rhyme goes: at the end (closing), at the start of the bar (driving), or on the same beat every bar (patterned). Sing each version over a beat and listen to how differently they move.</p>`, after: root => rhWire(root) },
     { title: "Prosody", kick: "Words and music agree", render: (H, k, U) => `<p><b>Prosody</b> is the fit between a lyric's natural rhythm, stress and meaning and the music it's set to. Stressed syllables usually go on <b>strong beats, longer notes or higher notes</b>.</p>
