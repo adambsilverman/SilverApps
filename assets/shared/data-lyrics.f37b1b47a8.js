@@ -123,26 +123,42 @@ window.FAM = (() => {
     [[48, [52, 55, 60]], [45, [55, 60, 64]], [50, [53, 57, 60]], [43, [53, 59, 62]]].forEach(([bass, ch], i) => { const bar = t0 + (3 + i * 3) * b; piano(bass, bar, b * .9, 1.1); [1, 2].forEach(k => ch.forEach(m => piano(m, bar + k * b, b * .5, .55))); });
   }
   if (!window.__prWired) { window.__prWired = true; document.addEventListener("click", e => { if (e.target.closest("[data-pros]")) playPros(); }); }
-  // ===== rhyme as rhythm: audio clips and grid pictures (beats as cells; the colored cells are the rhymes) =====
-  const LYA = (f, label) => `<figure class="lfig rh-aud"><audio controls preload="none" src="assets/audio/lyrics/${f}.mp3" aria-label="${label}" style="width:100%">Your browser can't play this audio clip.</audio></figure>`;
-  // one row per line: cells [kind, text]; kind: "" empty beat, "w" words, "r" the rhyme, "h" held note
-  const rhGrid = (rows, beatsPer, label, cap, opt = {}) => `<figure class="lfig rh-fig"><div class="rh-grid" role="img" aria-label="${label}" style="--n:${rows[0].length};--b:${beatsPer}">
-      <span class="rh-hd"></span>${rows[0].map((_, k) => `<span class="rh-hd${k % beatsPer === 0 ? " bar" : ""}">${k % beatsPer === 0 ? (opt.bars ? "bar " + (k / beatsPer + 1) : "1") : k % beatsPer + 1}</span>`).join("")}
-      ${rows.map((r, i) => `<span class="rh-lab">${opt.labels ? opt.labels[i] : "line " + (i + 1)}</span>${r.map(([k, t], j) => `<span class="rh-c${k ? " " + k : ""}${j % beatsPer === 0 ? " bar" : ""}">${t || ""}</span>`).join("")}`).join("")}
-    </div><figcaption>${cap}</figcaption></figure>`;
-  const W = (t = "") => ["w", t], R = t => ["r", t], O = () => ["", ""], Hd = () => ["h", ""];
-  const rhEnd = () => rhGrid([
-      [W("Lay"), W("down"), W("my dear"), W("brother"), W("lay down"), W("and take"), W("your"), R("rest")],
-      [W("Won't you"), W("lay your"), W("head up-"), W("on your"), W("Sav-"), W("ior's"), O(), R("breast")],
-      [W("I"), W("love you"), W("but"), W("Jesus"), W("loves"), W("you"), W("the"), R("best")]],
-    4, "Three lines of And I Bid You Goodnight, two bars each; the rhyming words rest, breast and best land at the end of every line.",
-    "Traditional (public domain), “And I Bid You Goodnight”: every line ends on its rhyme. (The words are spread out roughly, one box per beat.)", { bars: false });
-  const rhStart = () => rhGrid([0, 1, 2, 3].map(i => [R("rhyme"), Hd(), Hd(), O(), O(), W(), W(), W()]),
-    4, "Four two-bar units of Mr. Brightside: in each, the rhyming word lands on beat 1 of the first bar; the rest of the line is sung as a pickup at the end of the unit before.",
-    "“Mr. Brightside” (the Killers, 2003), as a pattern: each line's words run in as a pickup (gray) at the end of one unit, and its rhyming word lands on beat 1 of the next. Lyrics aren't shown; listen for the rhymes on each downbeat.", { labels: ["unit 1", "unit 2", "unit 3", "unit 4"] });
-  const rhPat = () => rhGrid([0, 1, 2, 3].map(() => [W(), W(), W(), R("-ax")]),
-    4, "Four bars of the Animaniacs theme: in every bar the rhyme -ax lands on the same beat, so the rhymes line up in a column like a drum part.",
-    "The <i>Animaniacs</i> theme (music by Richard Stone, words by Tom Ruegger, 1993), as a pattern: the same rhyme sound lands at the same point in bar after bar, so the rhymes line up like a drum part. Lyrics aren't shown.", { labels: ["bar 1", "bar 2", "bar 3", "bar 4"] });
+  // ===== rhyme as rhythm: play-along charts. Each box is a bar (or a two-bar unit), with the time it starts in the recording;
+  // the box being heard lights up. Add ?tap=1 to the page address to record new bar times while listening (T or the Tap button). =====
+  const BG = [1.88, 3.69, 5.71, 7.83, 9.78, 11.68, 13.61, 15.49, 17.37, 19.23, 21.06, 22.83, 24.59, 26.4, 28.24];   // And I Bid You Goodnight: the 15 strong beats
+  const rhSync = (id, file, label, cols, rows, cap) => `<figure class="lfig rh-fig rh-sync" data-rh="${id}">
+      <audio controls preload="none" src="assets/audio/lyrics/${file}.mp3" aria-label="${label}" style="width:100%">Your browser can't play this audio clip.</audio>
+      <div class="rh-grid" role="group" aria-label="${label}: one box per bar; the box you're hearing lights up. Click a box to play from there." style="--n:${cols}">
+      ${rows.map(([lab, cells]) => `<span class="rh-lab">${lab}</span>${cells.map(([t, txt, k, span]) => `<button type="button" class="rh-c${k ? " " + k : ""}" data-t="${t}"${span ? ` style="grid-column:span ${span}"` : ""}>${txt}</button>`).join("")}${cells.reduce((n, c) => n + (c[3] || 1), 0) < cols ? `<span style="grid-column:span ${cols - cells.reduce((n, c) => n + (c[3] || 1), 0)}"></span>` : ""}`).join("")}
+      </div><figcaption>${cap}</figcaption>${/[?&]tap=1/.test(location.search) ? `<p class="rh-tap"><button type="button" class="pr-btn" data-rhtap>Tap (T): mark a bar</button> <button type="button" class="pr-btn" data-rhclr>Clear</button><textarea readonly rows="2" style="width:100%"></textarea></p>` : ""}</figure>`;
+  const rhEnd = () => rhSync("bid", "i-bid-you-goodnight", "And I Bid You Goodnight, excerpt", 5, [
+      ["line 1", [[+(BG[0] - .47).toFixed(2), "Lay", "pk"], [BG[0], "DOWN my dear"], [BG[1], "BRO-ther, lay"], [BG[2], "DOWN and take your"], [BG[3], "REST", "r"]]],
+      ["line 2", [[+(BG[4] - .47).toFixed(2), "won't you", "pk"], [BG[4], "LAY your"], [BG[5], "HEAD up-"], [BG[6], "ON your Sav-ior's"], [BG[7], "BREAST", "r"]]],
+      ["line 3", [[+(BG[8] - .47).toFixed(2), "", "pk"], [BG[8], "I love"], [BG[9], "YOU, but"], [BG[10], "JE-sus loves you the"], [BG[11], "BEST", "r"]]],
+      ["line 4", [[+(BG[12] - .9).toFixed(2), "and I bid you good-", "pk"], [BG[12], "NIGHT, good-"], [BG[13], "NIGHT, good-"], [BG[14], "NIGHT"]]]],
+    "Traditional (public domain), “And I Bid You Goodnight.” Each box is a bar, starting on its strong beat (in capitals); the first column is the pickup. The rhymes, REST, BREAST and BEST, end every line.");
+  // Mr. Brightside, chorus: each two-bar unit starts on its rhyming word; bar 2 holds it while the next line's pickup comes in
+  const MB0 = 3.02, MBU = 3.25, MB = ["jealou-SY", "SEA", "lulla-BIES", "ali-BIS", "PAY", "ME", "EYES", "BRIGHT-side"], MBK = ["a", "a", "b", "b", "c", "a", "b", "b"];
+  const rhStart = () => rhSync("mb", "mr-brightside", "Mr. Brightside, chorus excerpt", 4, [0, 1, 2, 3].map(r => [`units ${2 * r + 1}–${2 * r + 2}`, [0, 1].flatMap(h => { const u = 2 * r + h, t = +(MB0 + u * MBU).toFixed(2); return [[t, MB[u], "r rk-" + MBK[u]], [+(t + MBU / 2).toFixed(2), "…next line", "pk"]]; })]),
+    "“Mr. Brightside” (the Killers, 2003), chorus. Each two-bar unit starts with its rhyming word on beat 1 (rhyming syllable in capitals; same color = same rhyme); the rest of the line is the pickup into the next unit.");
+  // Animaniacs: the same rhyme sound lands at the same point in every line
+  const AN = [[0.19, "It's time for", "Animani-ACS"], [2.55, "and we're zany to the", "MAX"], [4.71, "so just sit back and", "re-LAX"], [6.9, "you'll laugh 'til you", "col-LAPSE"], [9.06, "we're", "Animani-ACS"]];
+  const rhPat = () => rhSync("an", "animaniacs", "Animaniacs theme, excerpt", 2, AN.map(([t, w, r], i) => [`line ${i + 1}`, [[t, "…", "w"], [+(t + 1.45).toFixed(2), r, "r"]]]),
+    "The <i>Animaniacs</i> theme (music by Richard Stone, words by Tom Ruegger, 1993): every line lands on the same rhyme sound at the same point, so the rhymes line up in a column like a drum part. (Only the rhyming words are shown.)");
+  function rhWire(root) {
+    root.querySelectorAll(".rh-sync").forEach(f => {
+      const a = f.querySelector("audio"), bs = [...f.querySelectorAll(".rh-c[data-t]")], T = bs.map(b => +b.dataset.t); let cur = -1, raf = 0;
+      const set = () => { const x = a.currentTime; let i = -1; T.forEach((t, k) => { if (t <= x + .03 && (i < 0 || t >= T[i])) i = k; }); if (a.paused && x === 0) i = -1;
+        if (i !== cur) { bs.forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); cur = i; } };
+      const loop = () => { set(); if (!a.paused && f.isConnected) raf = requestAnimationFrame(loop); };
+      a.addEventListener("play", () => { cancelAnimationFrame(raf); loop(); }); ["pause", "seeked", "timeupdate", "ended"].forEach(ev => a.addEventListener(ev, set));
+      const go = t => { try { a.currentTime = t; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); };
+      bs.forEach((b, k) => b.addEventListener("click", () => { if (a.readyState >= 1) return go(T[k]); a.addEventListener("loadedmetadata", () => go(T[k]), { once: true }); a.preload = "auto"; a.load(); }));
+      const tap = f.querySelector("[data-rhtap]"); if (tap) { const ta = f.querySelector("textarea"), L = [], add = () => { L.push(a.currentTime.toFixed(2)); ta.value = L.join(", "); };
+        tap.addEventListener("click", add); f.querySelector("[data-rhclr]").addEventListener("click", () => { L.length = 0; ta.value = ""; });
+        document.addEventListener("keydown", e => { if ((e.key === "t" || e.key === "T") && !a.paused) add(); }); }
+    });
+  }
   const lesson = { steps: [
     { title: "Lyrics are sound", kick: "Syllables, stress and vowels", render: () => `<p>A lyric isn't only a poem: it's sung, so its <b>sounds</b> matter as much as its meaning. A songwriter or analyst listens for:</p>
       <ul><li><b>Syllables</b>: how many fit in a phrase, and whether the line feels crowded or spacious.</li>
@@ -152,20 +168,17 @@ window.FAM = (() => {
     { title: "Rhyme", kick: "Patterns of sound", render: () => `${tbl("Kinds of rhyme", ["Kind", "Example", "Effect"], [["Perfect", "night / light", "strong closure"], ["Two-syllable (feminine)", "falling / calling", "softer, flowing"], ["Slant (near)", "home / alone, time / mine", "natural, conversational"], ["Internal", "rhymes inside a line", "momentum, density (common in rap)"], ["Eye rhyme", "love / move", "a rhyme for the eye only"]])}
       <h3>Rhyme generator</h3>${rgToy()}
       <p><b>Rhyme schemes</b> label line endings with letters: AABB (couplets), ABAB (alternating), ABCB (only lines 2 and 4 rhyme). More rhyme sounds more tightly closed; less rhyme sounds looser and more conversational. Many songs rhyme strictly in the chorus and more loosely in the verses.</p>` },
-    { title: "Rhyme as rhythm", kick: "Where in the bar rhymes land", render: () => `<p>A rhyme is a sound that comes back, so it happens <b>in time</b>. Where the rhyming words land in the bar matters as much as which words rhyme: it shapes how a line moves and where it seems to arrive.</p>
+    { title: "Rhyme as rhythm", kick: "Where in the bar rhymes land", render: () => `<p>A rhyme is a sound that comes back, so it happens <b>in time</b>. Where the rhyming words land in the bar matters as much as which words rhyme: it shapes how a line moves and where it seems to arrive. Play each example: the bar you're hearing lights up, and you can click any box to jump there.</p>
       <h3>Rhymes at the end of the line</h3>
       <p>Most lyrics put the rhyme at the <b>end</b> of each line. The line builds toward it, and the rhyme closes the phrase, often on a long note, like a little cadence. The traditional Bahamian spiritual “And I Bid You Goodnight” (also sung as “And We Bid You Goodnight”) works this way: each line ends on its rhyme (rest, breast, best), and the rhyme gets the longest note.</p>
-      ${LYA("i-bid-you-goodnight", "And I Bid You Goodnight, excerpt")}
       ${rhEnd()}
       <h3>Rhymes at the start of the unit</h3>
-      <p>Some songs flip this around. In the Killers' “Mr. Brightside,” the words of each line rush in as a <b>pickup</b>, and the rhyming word lands on <b>beat 1</b>, the start of each two-bar unit. The rest of the unit is held or filled by the band, and the next line rushes in again. The rhyme becomes the downbeat: it drives the song forward instead of closing it down.</p>
-      ${LYA("mr-brightside", "Mr. Brightside, excerpt")}
+      <p>Some songs flip this around. In the chorus of the Killers' “Mr. Brightside,” the words of each line rush in as a <b>pickup</b>, and the rhyming word lands on <b>beat 1</b>, the start of each two-bar unit. The rest of the unit is held or filled by the band, and the next line rushes in again. The rhyme becomes the downbeat: it drives the song forward instead of closing it down.</p>
       ${rhStart()}
       <h3>Rhymes in a rhythmic pattern</h3>
       <p>When rhymes come back at the <b>same spot in every bar</b>, they become a rhythm of their own, like a drum hit you can predict. The theme from <i>Animaniacs</i> stacks one rhyme sound (“-ax”) at the end of bar after bar, so the rhymes form a steady, patterned pulse, and the fun is hearing how many words the writers can find to land on it.</p>
-      ${LYA("animaniacs", "Animaniacs theme, excerpt")}
       ${rhPat()}
-      <p><b>Try it:</b> write four short lines and decide where the rhyme goes: at the end (closing), at the start of the bar (driving), or on the same beat every bar (patterned). Sing each version over a beat and listen to how differently they move.</p>` },
+      <p><b>Try it:</b> write four short lines and decide where the rhyme goes: at the end (closing), at the start of the bar (driving), or on the same beat every bar (patterned). Sing each version over a beat and listen to how differently they move.</p>`, after: root => rhWire(root) },
     { title: "Prosody", kick: "Words and music agree", render: (H, k, U) => `<p><b>Prosody</b> is the fit between a lyric's natural rhythm, stress and meaning and the music it's set to. Stressed syllables usually go on <b>strong beats, longer notes or higher notes</b>.</p>
       ${U.fig(pros, "Good prosody (bars 1–2): the stressed syllable falls on a strong beat and a long note. Poor prosody (bars 3–4): the stress lands on the wrong syllable. The piano plays a boom-chuck-chuck accompaniment: bass note on beat 1, chord on beats 2 and 3.", { play: false })}
       <div class="lbtns"><button class="play" data-pros="1"><span aria-hidden="true">▶ </span>Play: sung, with click and piano</button></div>

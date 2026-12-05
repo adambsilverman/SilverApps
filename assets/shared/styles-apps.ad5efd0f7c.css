@@ -1635,7 +1635,16 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .rh-c.r { background: #E8573F; color: #fff; font-weight: 700; }
 .rh-aud { margin: 6px 0 4px; }
 .rh-fig .rh-grid { width: 100%; align-self: stretch; box-sizing: border-box; }
-.rh-fig figcaption::before { content: "Red = the rhyme · gray = other words · striped = a held note"; display: block; font: 600 12px var(--fi-ui, system-ui); color: #5A4F46; margin-bottom: 2px; }
+.rh-fig figcaption::before { content: "Red = a rhyme · gray = a pickup into the next line"; display: block; font: 600 12px var(--fi-ui, system-ui); color: #5A4F46; margin-bottom: 2px; }
+
+.rh-sync .rh-grid { grid-template-columns: 74px repeat(var(--n), minmax(0, 1fr)); margin-top: 8px; }
+.rh-sync button.rh-c { border: 2px solid transparent; cursor: pointer; min-height: 44px; font: 14px/1.2 var(--fi-body, sans-serif); transition: transform .12s; }
+.rh-sync .rh-c.pk { background: #ece6dd; color: #6b6158; font-style: italic; }
+.rh-sync .rh-c.rk-b { background: #2E6FB5; }
+.rh-sync .rh-c.rk-c { background: #E0A21B; color: #231D19; }
+.rh-sync .rh-c.on { border-color: #231D19; box-shadow: 0 0 0 3px #ffd800; transform: scale(1.04); }
+.rh-sync .rh-c:focus-visible { outline: 3px solid #2E3A59; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rh-sync button.rh-c { transition: none; } .rh-sync .rh-c.on { transform: none; } }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
