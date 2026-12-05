@@ -569,9 +569,9 @@ const jouster = {
   keys: "Space or Up flaps the bee's wings; arrow keys or A and D steer (on a phone or tablet, tilt it to steer and tap FLAP).", pad: [["l", "◀", "Left"], ["a", "FLAP", "Flap"], ["r", "▶", "Right"]],
   icon: ["..LL....", ".RRRR...", ".RDR.nnn", "..ww.n..", "ydydyd..", ".ydydydk", "..D..D..", "PPoPPoPP"],
   events: [["start", "Game starts"], ["flap", "Player flaps"], ["defeat", "Rival unseated"], ["clash", "Lances clash (same height)"], ["lose", "Player unseated"], ["lava", "Player buzzes low over the soup"], ["last", "One rival left"], ["clear", "Wave cleared"], ["over", "Game over"]],
-  init() { this.s = { p: this.rider(74, 92, "y"), lives: 3, score: 0, wave: 1, en: [], fx: [], dead: 0, inv: 120, over: false, cd: 0, pause: 0, lava: false, t: 0 }; this.wave(); },
+  init() { this.s = { p: this.rider(74, 92, "y"), lives: 5, score: 0, wave: 1, en: [], fx: [], dead: 0, inv: 180, over: false, cd: 0, pause: 0, lava: false, t: 0 }; this.wave(); },
   rider(x, y, c) { return { x, y, vx: 0, vy: 0, c, on: false, fl: 0, face: 1, alive: true }; },
-  wave() { const s = this.s, n = Math.min(6, 2 + s.wave); s.en = []; for (let i = 0; i < n; i++) { const p = PLAT[i % 3]; const e = this.rider(p.x + 6 + (i > 2 ? 12 : 0), p.y - 8, i % 2 ? "r" : "G"); e.ai = rnd(.08, .14) + s.wave * .01; s.en.push(e); } s.lastDone = false; },
+  wave() { const s = this.s, n = Math.min(5, s.wave); s.en = []; for (let i = 0; i < n; i++) { const p = PLAT[i % 3]; const e = this.rider(p.x + 6 + (i > 2 ? 12 : 0), p.y - 8, i % 2 ? "r" : "G"); e.ai = rnd(.04, .07) + s.wave * .007; s.en.push(e); } s.lastDone = false; },
   phys(r, flap, dir) {
     if (flap) { r.vy = Math.max(-2, r.vy - 1.05); r.fl = 8; r.on = false; }
     if (dir) { r.vx += dir * (r.on ? .12 : .07); r.face = Math.sign(dir); } else if (r.on) r.vx *= .85;
@@ -586,19 +586,19 @@ const jouster = {
   step(I, emit) {
     const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0); if (s.cd) s.cd--; if (s.inv) s.inv--;
     if (s.pause) { if (!--s.pause) { s.wave++; this.wave(); } }
-    if (s.dead) { if (!--s.dead) { if (s.lives <= 0) { s.over = true; emit("over"); return; } s.p = this.rider(74, 92, "y"); s.inv = 120; } }
+    if (s.dead) { if (!--s.dead) { if (s.lives <= 0) { s.over = true; emit("over"); return; } s.p = this.rider(74, 92, "y"); s.inv = 180; } }
     const p = s.p;
     if (!s.dead) { const fl = I.aP; this.phys(p, fl, I.l ? -1 : I.r ? 1 : TILT.g != null && Math.abs(TILT.g) > 4 ? Math.max(-1, Math.min(1, TILT.g / 14)) : 0); if (fl) emit("flap");
       if (p.y + 8 >= 113) { s.lives--; s.dead = 70; s.fx.push({ x: p.x + 4, y: 112, t: 30 }); emit("lose"); }
       const near = p.y > 96 && !p.on; if (near && !s.lava) { s.lava = true; emit("lava"); } if (p.y < 80) s.lava = false; }
     for (const e of s.en) { if (!e.alive) continue;
-      const ty = (s.dead ? 40 : p.y) - 6 + Math.sin(s.t / 50 + e.ai * 99) * 14, dir = Math.sign(((s.dead ? 80 : p.x) - e.x + 240) % 160 - 80) || 1;
-      this.phys(e, e.y > ty && Math.random() < e.ai * 1.6 || e.y > 90 && Math.random() < .3, Math.random() < .8 ? dir : 0);
+      const ty = (s.dead ? 40 : p.y) + Math.max(0, 8 - s.wave * 2) + Math.sin(s.t / 50 + e.ai * 99) * 14, dir = Math.sign(((s.dead ? 80 : p.x) - e.x + 240) % 160 - 80) || 1;
+      this.phys(e, e.y > ty && Math.random() < e.ai * 1.6 || e.y > 90 && Math.random() < .3, Math.random() < .5 ? dir : 0);
       if (e.y + 8 >= 113) { e.alive = false; s.fx.push({ x: e.x + 4, y: 112, t: 20 }); }
       if (!s.dead && !s.inv && hit({ x: p.x + 1, y: p.y, w: 6, h: 7 }, { x: e.x + 1, y: e.y, w: 6, h: 7 })) {
         const d = p.y - e.y;
-        if (Math.abs(d) <= 2) { const k = Math.sign(p.x - e.x) || 1; p.vx = 1.8 * k; e.vx = -1.8 * k; p.x += 3 * k; e.x -= 3 * k; if (!s.cd) { s.cd = 20; emit("clash"); } }
-        else if (d < 0) { e.alive = false; s.score += 250; s.fx.push({ x: e.x + 4, y: e.y + 4, t: 20 }); emit("defeat"); const left = s.en.filter(x => x.alive).length;
+        if (d >= 1 && d <= 4) { const k = Math.sign(p.x - e.x) || 1; p.vx = 1.8 * k; e.vx = -1.8 * k; p.x += 3 * k; e.x -= 3 * k; if (!s.cd) { s.cd = 20; emit("clash"); } }
+        else if (d < 1) { e.alive = false; s.score += 250; s.fx.push({ x: e.x + 4, y: e.y + 4, t: 20 }); emit("defeat"); const left = s.en.filter(x => x.alive).length;
           if (left === 1 && !s.lastDone) { s.lastDone = true; emit("last"); } if (!left) { emit("clear"); s.pause = 110; } }
         else { s.lives--; s.dead = 70; s.fx.push({ x: p.x + 4, y: p.y + 4, t: 30 }); emit("lose"); }
       } }

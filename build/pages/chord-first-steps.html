@@ -85,8 +85,8 @@ svg.kb{width:100%;max-width:520px;height:auto;display:block;margin:4px auto}
     <p class="summary" id="task" hidden></p>
     <div class="staffbox" id="staves"></div>
     <div class="row" style="justify-content:center"><button class="tbtn" id="playC" type="button">▶ Play the chord</button><button class="tbtn" id="playA" type="button">▶ Play bottom to top</button></div>
-    <ol class="done" id="done" aria-label="Steps you've finished"></ol>
     <div class="step" id="step" aria-live="polite"></div>
+    <ol class="done" id="done" reversed aria-label="Steps you've finished, newest first"></ol>
   </section>
 </main>
 
@@ -313,7 +313,7 @@ svg.kb{width:100%;max-width:520px;height:auto;display:block;margin:4px auto}
   }
   function correct(st) {
     C.busy = false;
-    $("done").insertAdjacentHTML("beforeend", `<li><b>${st.title}${/[?.]$/.test(st.title) ? "" : "."}</b> ${st.why}</li>`);
+    $("done").insertAdjacentHTML("afterbegin", `<li><b>${st.title}${/[?.]$/.test(st.title) ? "" : "."}</b> ${st.why}</li>`);
     if (st.after) st.after();
     C.k++; picked = { l: null, a: 0 }; tries = 0; C.fill = null; C.showHint = false; render();
     const f = $("step").querySelector(".ans"); if (f) f.focus();

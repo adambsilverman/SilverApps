@@ -40,7 +40,8 @@ window.FAM = (() => {
   function bvHTML() {
     return `<div class="cd-bv" id="cdBV"><div class="cd-stage">${patSVG(BV.pat, { size: BV.size, dot: true, id: "cdBVs" })}<p class="cd-count" id="cdCount" aria-hidden="true"></p></div>
       <div class="toy-row"><button type="button" class="play" data-cd="bv" aria-pressed="${BV.on}"><span aria-hidden="true">${BV.on ? "■" : "▶"} </span>${BV.on ? "Stop" : "Start the baton"}</button>
-        <label>Pattern <select id="cdPat">${Object.entries(PAT).map(([id, p]) => `<option value="${id}"${id === BV.pat ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label></div>
+      </div>
+      <div class="toy-row cd-pats" role="group" aria-label="Pattern">${Object.entries(PAT).map(([id, p]) => `<button type="button" class="cd-patb" data-cdpat="${id}" aria-pressed="${id === BV.pat}" title="${esc(p.name)}"><b>${id.replace(/[ab]$/, "")}</b><small>${esc(p.name.replace(/^[^(]*\(?/, "").replace(/\)$/, "").replace(/^as /, ""))}</small></button>`).join("")}</div>
       <div class="toy-row"><label>Tempo <input type="range" id="cdBpm" min="40" max="160" step="4" value="${BV.bpm}"> <span id="cdBpmV">${BV.bpm}</span></label>
         <label>Style <select id="cdSty"><option value="legato"${BV.style === "legato" ? " selected" : ""}>legato (smooth)</option><option value="marcato"${BV.style === "marcato" ? " selected" : ""}>marcato (heavy)</option><option value="staccato"${BV.style === "staccato" ? " selected" : ""}>staccato (light, stopping)</option></select></label>
         <label>Size <select id="cdSize"><option value=".55"${BV.size === .55 ? " selected" : ""}>small (piano)</option><option value="1"${BV.size === 1 ? " selected" : ""}>medium (mezzo)</option><option value="1.3"${BV.size === 1.3 ? " selected" : ""}>large (forte)</option></select></label>
@@ -78,6 +79,78 @@ window.FAM = (() => {
   function bvStop() { BV.on = false; cancelAnimationFrame(BV.raf); const H = HC(); if (H) H.play({ ev: [] }); bvRedraw(); }
   let bvT = 0; const bvRestart = () => { if (!BV.on) return; clearTimeout(bvT); bvT = setTimeout(bvSchedule, 120); };   // a new pattern, tempo or subdivision restarts the clicks on beat 1
 
+  // ---------- the beat, annotated: the 2 pattern with a moving baton tip and labels that light up ----------
+  const BD = { on: false, bpm: 60, raf: 0, t0: 0, ph: "" };
+  function bdHTML() {
+    const P = PAT["2"], d = P.pts.map((_, i) => { const g = seg(P, i, 1); return `${i ? "" : `M${g.a.join(" ")}`} C${g.c1.join(" ")} ${g.c2.join(" ")} ${g.b.join(" ")}`; }).join(" ");
+    return `<figure class="cd-fig cd-bd" id="cdBD"><svg viewBox="0 24 100 52" class="cd-svg" role="img" aria-label="The 2 pattern, annotated: the preparation falls into beat 1, the ictus is the low point on the beat plane, and the rebound bounces up toward beat 2, a smaller bounce; then the baton rises to prepare beat 1 again.">
+      <line x1="4" x2="96" y1="66" y2="66" class="cd-plane"/><text x="96" y="71" class="cd-ann sm" text-anchor="end">beat plane</text>
+      <path d="${d}" class="cd-path"/>
+      <g class="cd-lab" data-ph="prep"><line x1="27" y1="37" x2="49.5" y2="41"/><text x="4" y="36" class="cd-ann">preparation</text></g>
+      <g class="cd-lab" data-ph="ictus"><line x1="30" y1="71" x2="48" y2="65"/><text x="4" y="73" class="cd-ann">ictus</text></g>
+      <g class="cd-lab" data-ph="rebound"><line x1="71" y1="45" x2="56.5" y2="53"/><text x="72" y="45" class="cd-ann">rebound</text></g>
+      ${P.pts.map((pt, i) => `<circle cx="${pt[0]}" cy="${pt[1]}" r="2.2" class="cd-ict"/><text x="${pt[0] + (i ? 3.5 : -1.5)}" y="${pt[1] + (i ? 0 : 9)}" class="cd-num">${i + 1}</text>`).join("")}
+      <circle r="3.4" class="cd-dot" cx="50" cy="64"/></svg>
+      <figcaption><span class="cd-bdnow" aria-live="off">The 2 pattern: watch the tip fall into each beat and bounce out of it.</span></figcaption>
+      <div class="toy-row" style="justify-content:center"><button type="button" class="play" data-cd="bd" aria-pressed="${BD.on}">${BD.on ? "■ Stop" : "▶ Start"}</button>
+        <label>Tempo <input type="range" id="cdBdBpm" min="40" max="140" step="2" value="${BD.bpm}"> <span id="cdBdV">${BD.bpm}</span> beats per minute</label></div></figure>`;
+  }
+  const BD_TXT = { ictus: "Ictus: the beat itself, the low point on the beat plane.", rebound: "Rebound: the bounce up out of the beat.", prep: "Preparation: the motion into the next beat, telling the players when it will land." };
+  function bdTick(now) {
+    const el = document.getElementById("cdBD"); if (!el || !BD.on) { BD.on = false; return; }
+    const beat = 60 / BD.bpm, t = (now - BD.t0) / 1000, n = Math.floor(t / beat), f = t / beat - n, i = n % 2, P = PAT["2"];
+    const q = bez(seg(P, i, 1), Math.min(1, ease(f, "legato"))), dot = el.querySelector(".cd-dot"); dot.setAttribute("cx", q[0].toFixed(2)); dot.setAttribute("cy", q[1].toFixed(2));
+    const ph = f < .12 ? "ictus" : (i === 0 || f < .35) ? "rebound" : "prep";
+    if (ph !== BD.ph) { BD.ph = ph; el.querySelectorAll(".cd-lab").forEach(g => g.classList.toggle("on", g.dataset.ph === ph)); el.querySelectorAll(".cd-ict").forEach((c, k) => c.classList.toggle("on", ph === "ictus" && k === i));
+      const nw = el.querySelector(".cd-bdnow"); if (nw) nw.textContent = (ph === "ictus" ? `Beat ${i + 1}. ` : "") + BD_TXT[ph]; }
+    BD.raf = requestAnimationFrame(bdTick);
+  }
+  function bdStart() { BD.on = true; BD.ph = ""; BD.t0 = performance.now(); bdRedraw(); cancelAnimationFrame(BD.raf); BD.raf = requestAnimationFrame(bdTick); }
+  function bdStop() { BD.on = false; cancelAnimationFrame(BD.raf); bdRedraw(); }
+  function bdRedraw() { const el = document.getElementById("cdBD"); if (!el) return; const f = document.activeElement && (document.activeElement.id || (document.activeElement.dataset && document.activeElement.dataset.cd)); el.outerHTML = bdHTML(); const b = f ? (document.getElementById(f) || document.querySelector(`[data-cd="${f}"]`)) : null; if (b) b.focus({ preventScroll: true }); }
+  const bdAuto = () => setTimeout(() => { if (!BD.on && document.getElementById("cdBD") && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) bdStart(); }, 60);
+
+  // ---------- conducting with a camera: the hand's motion is tracked from the video, and its low points are the beats ----------
+  // Everything happens in the browser: the video is never recorded or sent anywhere.
+  const CAM = { on: false, stream: null, video: null, cv: null, prev: null, y: null, vy: 0, top: null, bottom: null, lastBeat: 0, raf: 0, x: null, err: "" };
+  async function camStart() {
+    try {
+      CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: "user" }, audio: false });
+      CAM.video = document.createElement("video"); CAM.video.muted = true; CAM.video.playsInline = true; CAM.video.srcObject = CAM.stream; await CAM.video.play();
+      CAM.cv = document.createElement("canvas"); CAM.cv.width = 64; CAM.cv.height = 48; CAM.prev = null; CAM.y = null; CAM.top = CAM.bottom = null; CAM.on = true; CAM.err = "";
+      cdRender(); cancelAnimationFrame(CAM.raf); CAM.raf = requestAnimationFrame(camTick);
+    } catch (e) { CAM.on = false; CAM.err = "The camera couldn't start. Allow camera access for this page, or keep tapping the pad."; cdRender(); }
+  }
+  function camStop() { CAM.on = false; cancelAnimationFrame(CAM.raf); if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; cdRender(); }
+  function camTick(now) {
+    if (!CAM.on) return; if (!document.getElementById("cdCO")) { camStop(); return; }
+    const W = 64, Hh = 48, g = CAM.cv.getContext("2d", { willReadFrequently: true });
+    g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(CAM.video, 0, 0, W, Hh); g.restore();   // mirrored, like a mirror
+    const px = g.getImageData(0, 0, W, Hh).data, gray = new Uint8Array(W * Hh);
+    for (let k = 0; k < W * Hh; k++) gray[k] = (px[4 * k] * 3 + px[4 * k + 1] * 6 + px[4 * k + 2]) / 10;
+    if (CAM.prev) {
+      let n = 0, sx = 0, sy = 0;
+      for (let k = 0; k < W * Hh; k++) if (Math.abs(gray[k] - CAM.prev[k]) > 28) { n++; sx += k % W; sy += (k / W) | 0; }
+      if (n > 14) {   // enough of the picture moved: follow the center of the motion
+        const x = sx / n, y = sy / n, py = CAM.y == null ? y : CAM.y; CAM.x = CAM.x == null ? x : CAM.x * .5 + x * .5; CAM.y = py * .5 + y * .5;
+        const vy = CAM.y - py;
+        if (CAM.top == null || CAM.y < CAM.top) CAM.top = CAM.y;
+        if (CAM.vy > .25 && vy <= 0 && CAM.top != null && CAM.y - CAM.top > 3.5 && now - CAM.lastBeat > 230) {   // was moving down, now stopped or rising: the low point, a beat
+          const size = Math.max(.1, Math.min(1, (CAM.y - CAM.top) / (Hh * .55)));
+          CAM.lastBeat = now; CAM.top = CAM.y; CD.size = size; flashRing(.5 + size); cdBeat(size);
+        }
+        if (vy < 0) CAM.top = Math.min(CAM.top, CAM.y);
+        CAM.vy = vy;
+      }
+    }
+    CAM.prev = gray;
+    const pv = document.getElementById("cdCam");
+    if (pv) { const c = pv.getContext("2d"); c.save(); c.translate(pv.width, 0); c.scale(-1, 1); c.drawImage(CAM.video, 0, 0, pv.width, pv.height); c.restore();
+      if (CAM.x != null) { c.fillStyle = "#e8573f"; c.beginPath(); c.arc(CAM.x / W * pv.width, CAM.y / Hh * pv.height, 7, 0, 7); c.fill(); }
+      if (now - CAM.lastBeat < 160) { c.strokeStyle = "#ffd800"; c.lineWidth = 6; c.strokeRect(3, 3, pv.width - 6, pv.height - 6); } }
+    CAM.raf = requestAnimationFrame(camTick);
+  }
+  function flashRing(sc) { const pad = document.getElementById("cdPad"), ring = document.getElementById("cdRing"); if (!pad || !ring) return; ring.style.left = "50%"; ring.style.top = "60%"; ring.style.setProperty("--s", sc); ring.classList.remove("go"); void ring.offsetWidth; ring.classList.add("go"); }
   // ---------- toy 2: conduct the ensemble — an original chorale in three phrases, each ending with a fermata ----------
   // [soprano, alto, tenor, bass] for every beat; fermata on beats 8, 16 and 24
   const CHO = [
@@ -127,21 +200,28 @@ window.FAM = (() => {
       <p class="cd-st" role="status" aria-live="polite">${CD.done ? "Finished." : !CD.prep ? "Ready: give a preparation beat to start." : pos < 0 ? "Now the first beat…" : `Beat ${pos % 4 + 1} of bar ${Math.floor(pos / 4) + 1} · phrase ${Math.floor(pos / 8) + 1} (${mk})`} ${esc(CD.msg)}</p>
       <div class="cd-pad" id="cdPad" tabindex="0" role="button" aria-label="Conducting pad. Press Space or tap for each beat, C or Enter to cut off; arrow keys change the size of your gesture." aria-describedby="cdHow">${patSVG("4", { size: 1.15 })}<span class="cd-ring" id="cdRing" aria-hidden="true"></span></div>
       <p id="cdHow" class="lnote">Tap (or click) the pad on each beat, following the 4 pattern. Tap the points far apart for a big gesture (loud), close together for a small one (soft). With a keyboard: Space for each beat, ↑ and ↓ for gesture size (now <b id="cdSz">${Math.round(CD.size * 100)}%</b>), C for a cutoff.</p>
-      <div class="toy-row"><button type="button" class="pr-btn" data-cd="cut">Cut off</button><button type="button" class="pr-btn" data-cd="again">Start over</button></div>
+      <div class="toy-row"><button type="button" class="pr-btn" data-cd="cut">Cut off</button><button type="button" class="pr-btn" data-cd="again">Start over</button>
+        ${navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? `<button type="button" class="pr-btn" data-cd="cam" aria-pressed="${CAM.on}">${CAM.on ? "Stop the camera" : "📷 Conduct with your camera"}</button>` : ""}</div>
+      ${CAM.on ? `<div class="cd-camw"><canvas id="cdCam" width="240" height="180" aria-label="Your camera, mirrored. The red dot follows your moving hand." role="img"></canvas><p class="lnote">Stand back so your conducting hand is in the picture, against a plain background if you can, and keep the rest of you still. Conduct the 4 pattern: every low point of your hand is a beat, and bigger gestures play louder. Use the <b>Cut off</b> button (or C) for cutoffs. The video stays on this device; nothing is recorded.</p></div>` : ""}
+      ${CAM.err ? `<p class="lnote" role="alert">${esc(CAM.err)}</p>` : ""}
       ${CD.done ? `<div class="cd-rep"><h4>How it went</h4><ul>${cdReport().map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>`;
   }
   function cdRender() { const el = document.getElementById("cdCO"); if (!el) return; const pad = document.activeElement && document.activeElement.id === "cdPad", dc = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cd; el.outerHTML = cdHTML(); const f = pad ? document.getElementById("cdPad") : dc ? document.querySelector(`[data-cd="${dc}"]`) : null; if (f) f.focus({ preventScroll: true }); }
   function wire() {
     if (window.__cdWired) return; window.__cdWired = true;
     document.addEventListener("click", e => {
+      const pb = e.target.closest("[data-cdpat]"); if (pb) { BV.pat = pb.dataset.cdpat; bvRedraw(); bvRestart(); const nb = document.querySelector(`[data-cdpat="${BV.pat}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
       const b = e.target.closest("[data-cd]"); if (!b) return; const a = b.dataset.cd;
       if (a === "bv") { if (BV.on) bvStop(); else bvStart(); }
+      else if (a === "bd") { if (BD.on) bdStop(); else bdStart(); }
+      else if (a === "cam") { if (CAM.on) camStop(); else camStart(); }
       else if (a === "cut") cdCut();
       else if (a === "again") { cdReset(); cdRender(); }
     });
     document.addEventListener("change", e => { const t = e.target;
       if (t.id === "cdPat") { BV.pat = t.value; bvRedraw(); bvRestart(); } else if (t.id === "cdSty") { BV.style = t.value; bvRedraw(); } else if (t.id === "cdSize") { BV.size = +t.value; bvRedraw(); } else if (t.id === "cdSub") { BV.sub = t.checked; bvRestart(); } });
-    document.addEventListener("input", e => { if (e.target.id === "cdBpm") { BV.bpm = +e.target.value; const v = document.getElementById("cdBpmV"); if (v) v.textContent = BV.bpm; bvRestart(); } });
+    document.addEventListener("input", e => { if (e.target.id === "cdBdBpm") { const el = document.getElementById("cdBD"); const beat0 = 60 / BD.bpm, t = (performance.now() - BD.t0) / 1000, pos = t / beat0; BD.bpm = +e.target.value; BD.t0 = performance.now() - pos * (60 / BD.bpm) * 1000; const v = document.getElementById("cdBdV"); if (v) v.textContent = BD.bpm; return; }
+      if (e.target.id === "cdBpm") { BV.bpm = +e.target.value; const v = document.getElementById("cdBpmV"); if (v) v.textContent = BV.bpm; bvRestart(); } });
     // the pad: each pointer press is a beat; the gesture size is how far apart the taps are (or how far the mouse traveled)
     document.addEventListener("pointermove", e => { const pad = e.target.closest && e.target.closest("#cdPad"); if (!pad || e.pointerType !== "mouse") return; if (CD.lastXY) CD.travel += Math.hypot(e.clientX - CD.lastXY[0], e.clientY - CD.lastXY[1]); CD.lastXY = [e.clientX, e.clientY]; });
     document.addEventListener("pointerdown", e => { const pad = e.target.closest && e.target.closest("#cdPad"); if (!pad) return; e.preventDefault(); pad.focus({ preventScroll: true });
@@ -172,7 +252,7 @@ window.FAM = (() => {
       <li>The <b>ictus</b>: the exact moment of the beat, the lowest point of the motion, where the baton seems to bounce. It sits on an imaginary horizontal line, the <b>beat plane</b>.</li>
       <li>The <b>rebound</b>: the bounce after the ictus, which carries the baton toward the next beat.</li></ul>
       <p>Players watch the preparation more than the ictus: they need to see the beat coming. That's why a good conductor's motion is smooth and predictable, with speed changing in a way the eye can read.</p>`
-      + fig(patSVG("2"), "The 2 pattern: beat 1 falls to the beat plane and rebounds; beat 2 is a smaller bounce, then the baton rises to prepare beat 1.")
+      + (wire(), bdAuto(), bdHTML())
       + H.check("The exact point of the beat in a conductor's motion is the…", "ictus", ["rebound", "preparation", "cutoff"], "It sits on the beat plane.") },
     { title: "Beat patterns", kick: "Patterns", render: (H) => { wire(); return `<p>Each meter has a standard pattern. They all share two rules: <b>beat 1 always comes straight down</b> (the downbeat), and <b>the last beat always goes up</b> (the upbeat), preparing the next bar. In 4, beat 2 goes <b>in</b> (toward the body: left for the right hand) and beat 3 <b>out</b>; in 3, beat 2 goes out.</p>`
       + tbl("Standard beat patterns (right hand)", ["Pattern", "Used for", "Directions"], Object.values(PAT).map(p => [p.name.split(" (")[0], esc(p.name.replace(/^[^(]*\(?/, "").replace(/\)$/, "")), p.dir.map((d, i) => `${i + 1} ${d}`).join(", ")]))
@@ -230,7 +310,8 @@ window.FAM = (() => {
       <ol><li>Give one <b>preparation beat</b>; the ensemble comes in on the next.</li>
       <li>Keep a steady tempo through each phrase, and match the size of your gesture to the dynamics.</li>
       <li>At each fermata, hold as long as you like; then <b>cut off</b> and start again, or go straight on.</li>
-      <li>End with a final cutoff. You'll get a report on your tempo, fermatas, dynamics and cutoffs.</li></ol>${cdHTML()}`; } },
+      <li>End with a final cutoff. You'll get a report on your tempo, fermatas, dynamics and cutoffs.</li></ol>
+      <p>Tap the pad for each beat, or press <b>Conduct with your camera</b> and conduct in the air: the low point of each gesture is the beat.</p>${cdHTML()}`; } },
   ] };
 
   // ---------- drills ----------

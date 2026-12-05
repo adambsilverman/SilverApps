@@ -114,6 +114,26 @@ window.FAM = (() => {
 
   const sf = (H, U, k, toks, cap, o) => H.satbFig(U, k, toks, cap, o);
   // Adam's MTC 501 examples: his typeset excerpts (lyrics left out) with short recordings
+  // ===== “Will You Love Me Tomorrow”: a play-along chord chart (bar starts found by beat tracking the recording) =====
+  const WY_T = [3.13, 6.2, 9.29, 12.33, 15.37, 18.44, 21.5, 24.54, 27.56, 30.6, 33.65, 36.66, 39.71, 42.75, 45.79, 48.85, 51.87, 54.92, 57.93, 60.91, 63.88, 66.87, 69.85, 72.82, 75.77, 78.79, 81.76, 84.73, 87.72, 90.79, 93.81, 96.83];
+  const WY_L = [["1", "C – F G", "T – PD – D"], ["2", "C – G7 –", "T – D"],
+    ["3–4", "E7 – Am – F G C –", "a circle progression: E7 ({rn:V7/vi}) is a chromatic variant of iii, F (IV) substitutes for ii, and F–G–C is PD–D–T"],
+    ["5–6 (bridge)", "F – Em – F G C –", "IV prolonged (F–Em–F), then PD–D–T"],
+    ["7–8", "F – Em – Am D7 Dm7 G7", "the same IV-to-iii chord stream starts again but turns into a circle: iii – vi – V⁷/V – ii⁷ – V⁷, with D7–Dm7 prolonging the pre-dominant"]];
+  const wyChart = () => { let n = 0; return `<div class="wy-chart" role="group" aria-label="Chord chart, one box per bar. Click a box to play from that bar.">
+    <div class="wy-row"><span class="wy-line">Intro</span><div class="wy-bars"><button type="button" class="wy-bar wy-intro" data-t="0" aria-label="Intro: play from the start">intro</button></div><span class="wy-what"></span></div>
+    ${WY_L.map(([ln, ch, what]) => `<div class="wy-row"><span class="wy-line">Line ${ln}</span><div class="wy-bars">${ch.split(" ").map(c => { const t = WY_T[n++]; return `<button type="button" class="wy-bar${c === "–" ? " cont" : ""}" data-t="${t}" aria-label="Bar ${n}: ${c === "–" ? "chord continues" : c}">${c === "–" ? "–" : `{sym:${c}}`}</button>`; }).join("")}</div><span class="wy-what">${what}</span></div>`).join("")}</div>`; };
+  function wyWire(root) {
+    const a = root.querySelector(".hs-fig audio"), bs = [...root.querySelectorAll(".wy-bar")]; if (!a || !bs.length) return;
+    const T = bs.map(b => +b.dataset.t); let cur = -1, raf = 0;
+    const set = () => { const x = a.currentTime; let i = -1; T.forEach((t, k) => { if (t <= x + .03) i = k; }); if (a.paused && x === 0) i = -1;
+      if (i !== cur) { if (cur >= 0) { bs[cur].classList.remove("on"); bs[cur].removeAttribute("aria-current"); } if (i >= 0) { bs[i].classList.add("on"); bs[i].setAttribute("aria-current", "true"); } cur = i; }
+      bs.forEach((b, k) => b.classList.toggle("past", i >= 0 && k < i)); };
+    const loop = () => { set(); if (!a.paused && root.isConnected) raf = requestAnimationFrame(loop); };
+    a.addEventListener("play", () => { cancelAnimationFrame(raf); loop(); }); ["pause", "seeked", "timeupdate", "ended"].forEach(ev => a.addEventListener(ev, set));
+    const go = t => { try { a.currentTime = t; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); set(); };
+    bs.forEach((b, k) => b.addEventListener("click", () => { if (a.readyState >= 1) return go(T[k]); a.addEventListener("loadedmetadata", () => go(T[k]), { once: true }); a.preload = "auto"; a.load(); }));
+  }
   const FU = `<p class="note lcite fair-use" data-fair-use></p>`;
   const AUD = (f, label) => `<audio controls preload="none" src="assets/audio/harmsucc/${f}.mp3" aria-label="${label}" style="width:100%">Your browser can't play this audio clip.</audio>`;
   const IMG = (f, w, h, alt) => `<img src="assets/img/harmsucc/${f}.png" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px">`;
@@ -227,14 +247,10 @@ window.FAM = (() => {
       + EX("jordu", 2200, 668, "Jordu, bridge, two lines of melody in C minor with chord symbols G7, C7, F7, Bb7, Eb7, Ab7, Db7, then F7, Bb7, Eb7, Ab7, Db7, Gb7, N.C.", "Duke Jordan, “Jordu,” bridge (bar 11 on).", "Jordu, excerpt")
       + `<p>The <b>doo-wop progression</b> moves along the circle too: {rn:I}–{rn:vi}–{rn:ii}–{rn:V}, as in ${YT("2sAHiR0rkJg", "“Why Do Fools Fall in Love”")} (Frankie Lymon and the Teenagers), or {rn:I}–{rn:vi}–{rn:IV}–{rn:V}, as in ${YT("425GpjTSlS4", "“Please Mr. Postman”")} (the Marvelettes). In both, I–vi is a tonic prolongation.</p>`;
     } },
-    { title: "An analysis", kick: "Common practice in a pop song", render: (H) => `<p>Gerry Goffin and Carole King's “Will You Love Me Tomorrow” runs on common-practice principles from start to finish. Listen to Carole King's recording and follow the chords (lyrics left out).</p>
+    { title: "An analysis", kick: "Common practice in a pop song", render: (H) => `<p>Gerry Goffin and Carole King's “Will You Love Me Tomorrow” runs on common-practice principles from start to finish. Press play: each box lights up as its bar goes by, one box per bar (– means the chord continues). Click a box to hear the recording from there.</p>
       <figure class="lfig hs-fig">${AUD("will-you-love-me-tomorrow", "Carole King, Will You Love Me Tomorrow, excerpt")}<figcaption><p>Gerry Goffin and Carole King, “Will You Love Me Tomorrow,” recorded by Carole King on <i>Tapestry</i> (1971).</p>${FU}</figcaption></figure>
-      <div class="ltable-wrap"><table class="ltable"><caption>Verse and bridge, one bar per chord slot</caption><thead><tr><th scope="col">Line</th><th scope="col">Chords</th><th scope="col">What happens</th></tr></thead><tbody>
-      <tr><td>1</td><td>{sym:C} | – | {sym:F} | {sym:G}</td><td>T – PD – D</td></tr><tr><td>2</td><td>{sym:C} | – | {sym:G7} | –</td><td>T – D</td></tr>
-      <tr><td>3–4</td><td>{sym:E7} | – | {sym:Am} | – | {sym:F} | {sym:G} | {sym:C} | –</td><td>a circle progression: E7 ({rn:V7/vi}) is a chromatic variant of iii, F (IV) substitutes for ii, and F–G–C is PD–D–T</td></tr>
-      <tr><td>5–6 (bridge)</td><td>{sym:F} | – | {sym:Em} | – | {sym:F} | {sym:G} | {sym:C} | –</td><td>IV prolonged (F–Em–F), then PD–D–T</td></tr>
-      <tr><td>7–8</td><td>{sym:F} | – | {sym:Em} | – | {sym:Am} | {sym:D7} | {sym:Dm7} | {sym:G7}</td><td>the same IV-to-iii chord stream starts again but turns into a circle: iii – vi – V⁷/V – ii⁷ – V⁷, with D7–Dm7 prolonging the pre-dominant</td></tr></tbody></table></div>
-      <p>Line 1 is the whole phrase model in four bars. Line 2 skips the pre-dominant. Lines 3 and 4 stretch the model out with a circle that starts far from home, on E7, and walks back by 5ths.</p>` },
+      ${wyChart()}
+      <p>Line 1 is the whole phrase model in four bars. Line 2 skips the pre-dominant. Lines 3 and 4 stretch the model out with a circle that starts far from home, on E7, and walks back by 5ths.</p>`, after: root => wyWire(root) },
     { title: "Retrogression", kick: "Backwards around the circle", render: (H) => `<p>A <b>retrogression</b> reverses common-practice motion, moving right to left on the chart: {rn:V}–{rn:IV}, {rn:iii}–{rn:ii}, {rn:ii}–{rn:vi}. (I–V isn't one, since I can go anywhere; neither is vi–V.)</p>
       <p>In rock, retrogressions often follow the reverse path around the circle of fifths, especially {rn:♭VII}–{rn:IV}–{rn:I}. Jimi Hendrix's “Hey Joe” pushes that path out five stops, C – G – D – A – E, and implies two keys on the way.</p>`
       + EX("hey-joe", 2168, 520, "Hey Joe, four bars of melody with chord symbols C, G, D, A, E. Analysis below in E: flat VI, flat III, flat VII, IV, I; or in G: IV, I, then in E: IV of IV, IV, I.", "Jimi Hendrix, “Hey Joe.” Heard in E, it's ♭VI–♭III–♭VII–IV–I; heard as starting in G, it's IV–I, then IV/IV–IV–I in E.", "Hey Joe, Jimi Hendrix, excerpt")

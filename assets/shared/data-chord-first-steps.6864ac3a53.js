@@ -221,7 +221,7 @@
   }
   function correct(st) {
     C.busy = false;
-    $("done").insertAdjacentHTML("beforeend", `<li><b>${st.title}${/[?.]$/.test(st.title) ? "" : "."}</b> ${st.why}</li>`);
+    $("done").insertAdjacentHTML("afterbegin", `<li><b>${st.title}${/[?.]$/.test(st.title) ? "" : "."}</b> ${st.why}</li>`);
     if (st.after) st.after();
     C.k++; picked = { l: null, a: 0 }; tries = 0; C.fill = null; C.showHint = false; render();
     const f = $("step").querySelector(".ans"); if (f) f.focus();
