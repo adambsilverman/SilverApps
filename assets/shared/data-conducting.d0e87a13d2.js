@@ -113,12 +113,12 @@ window.FAM = (() => {
 
   // ---------- conducting with a camera: the hand's motion is tracked from the video, and its low points are the beats ----------
   // Everything happens in the browser: the video is never recorded or sent anywhere.
-  const CAM = { on: false, stream: null, video: null, cv: null, prev: null, y: null, vy: 0, top: null, bottom: null, lastBeat: 0, raf: 0, x: null, err: "" };
+  const CAM = { on: false, stream: null, video: null, cv: null, prev: null, y: null, vy: 0, top: null, low: null, down: 0, downN: 0, lastMove: 0, lastBeat: 0, raf: 0, x: null, err: "", sens: 2 };
   async function camStart() {
     try {
       CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: "user" }, audio: false });
       CAM.video = document.createElement("video"); CAM.video.muted = true; CAM.video.playsInline = true; CAM.video.srcObject = CAM.stream; await CAM.video.play();
-      CAM.cv = document.createElement("canvas"); CAM.cv.width = 64; CAM.cv.height = 48; CAM.prev = null; CAM.y = null; CAM.top = CAM.bottom = null; CAM.on = true; CAM.err = "";
+      CAM.cv = document.createElement("canvas"); CAM.cv.width = 64; CAM.cv.height = 48; CAM.prev = null; CAM.y = null; CAM.top = CAM.low = null; CAM.down = CAM.downN = 0; CAM.on = true; CAM.err = "";
       cdRender(); cancelAnimationFrame(CAM.raf); CAM.raf = requestAnimationFrame(camTick);
     } catch (e) { CAM.on = false; CAM.err = "The camera couldn't start. Allow camera access for this page, or keep tapping the pad."; cdRender(); }
   }
@@ -130,19 +130,26 @@ window.FAM = (() => {
     const px = g.getImageData(0, 0, W, Hh).data, gray = new Uint8Array(W * Hh);
     for (let k = 0; k < W * Hh; k++) gray[k] = (px[4 * k] * 3 + px[4 * k + 1] * 6 + px[4 * k + 2]) / 10;
     if (CAM.prev) {
+      // the center of the pixels that changed a lot; small flickers and lighting changes are ignored
       let n = 0, sx = 0, sy = 0;
-      for (let k = 0; k < W * Hh; k++) if (Math.abs(gray[k] - CAM.prev[k]) > 28) { n++; sx += k % W; sy += (k / W) | 0; }
-      if (n > 14) {   // enough of the picture moved: follow the center of the motion
-        const x = sx / n, y = sy / n, py = CAM.y == null ? y : CAM.y; CAM.x = CAM.x == null ? x : CAM.x * .5 + x * .5; CAM.y = py * .5 + y * .5;
+      for (let k = 0; k < W * Hh; k++) if (Math.abs(gray[k] - CAM.prev[k]) > 38) { n++; sx += k % W; sy += (k / W) | 0; }
+      const need = [0, 2.2, 1.6, 1.15][CAM.sens] || 1.6;   // sensitivity: how big a down-and-up a beat has to be
+      if (n > 45) {
+        const x = sx / n, y = sy / n, py = CAM.y == null ? y : CAM.y; CAM.x = CAM.x == null ? x : CAM.x * .6 + x * .4; CAM.y = py * .6 + y * .4;
         const vy = CAM.y - py;
-        if (CAM.top == null || CAM.y < CAM.top) CAM.top = CAM.y;
-        if (CAM.vy > .25 && vy <= 0 && CAM.top != null && CAM.y - CAM.top > 3.5 && now - CAM.lastBeat > 230) {   // was moving down, now stopped or rising: the low point, a beat
-          const size = Math.max(.1, Math.min(1, (CAM.y - CAM.top) / (Hh * .55)));
-          CAM.lastBeat = now; CAM.top = CAM.y; CD.size = size; flashRing(.5 + size); cdBeat(size);
+        if (CAM.top == null) CAM.top = CAM.y;
+        if (vy > .15) { CAM.down += vy; CAM.downN++; if (CAM.y > (CAM.low == null ? -1 : CAM.low)) CAM.low = CAM.y; }   // falling toward the beat
+        else if (vy < -.35 && CAM.downN >= 3) {   // it was falling for a few frames and now clearly bounces up: the low point was the beat
+          const drop = CAM.low - CAM.top, gap = now - CAM.lastBeat;
+          if (drop > Hh * .12 * need && gap > 330) {
+            const size = Math.max(.1, Math.min(1, drop / (Hh * .6)));
+            CAM.lastBeat = now; CD.size = size; flashRing(.5 + size); cdBeat(size);
+          }
+          CAM.down = 0; CAM.downN = 0; CAM.top = CAM.y; CAM.low = null;
         }
-        if (vy < 0) CAM.top = Math.min(CAM.top, CAM.y);
-        CAM.vy = vy;
-      }
+        if (vy < -.15) { CAM.top = Math.min(CAM.top, CAM.y); CAM.down = 0; CAM.downN = 0; CAM.low = null; }
+      } else if (now - CAM.lastMove > 600) { CAM.top = CAM.y; CAM.down = 0; CAM.downN = 0; CAM.low = null; }   // still: start fresh
+      if (n > 45) CAM.lastMove = now;
     }
     CAM.prev = gray;
     const pv = document.getElementById("cdCam");
@@ -203,7 +210,8 @@ window.FAM = (() => {
       <p id="cdHow" class="lnote">Tap (or click) the pad on each beat, following the 4 pattern. Tap the points far apart for a big gesture (loud), close together for a small one (soft). With a keyboard: Space for each beat, ↑ and ↓ for gesture size (now <b id="cdSz">${Math.round(CD.size * 100)}%</b>), C for a cutoff.</p>
       <div class="toy-row"><button type="button" class="pr-btn" data-cd="cut">Cut off</button><button type="button" class="pr-btn" data-cd="again">Start over</button>
         ${navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? `<button type="button" class="pr-btn" data-cd="cam" aria-pressed="${CAM.on}">${CAM.on ? "Stop the camera" : "📷 Conduct with your camera"}</button>` : ""}</div>
-      ${CAM.on ? `<div class="cd-camw"><canvas id="cdCam" width="240" height="180" aria-label="Your camera, mirrored. The red dot follows your moving hand." role="img"></canvas><p class="lnote">Stand back so your conducting hand is in the picture, against a plain background if you can, and keep the rest of you still. Conduct the 4 pattern: every low point of your hand is a beat, and bigger gestures play louder. Use the <b>Cut off</b> button (or C) for cutoffs. The video stays on this device; nothing is recorded.</p></div>` : ""}
+      ${CAM.on ? `<div class="cd-camw"><div><canvas id="cdCam" width="240" height="180" aria-label="Your camera, mirrored. The red dot follows your moving hand." role="img"></canvas>
+        <label class="lnote" style="display:block">Sensitivity <select id="cdCamS"><option value="1"${CAM.sens === 1 ? " selected" : ""}>low (big beats only)</option><option value="2"${CAM.sens === 2 ? " selected" : ""}>medium</option><option value="3"${CAM.sens === 3 ? " selected" : ""}>high</option></select></label></div><p class="lnote">Stand back so your conducting hand is in the picture, against a plain background if you can, and keep the rest of you still. Conduct the 4 pattern with clear, bouncing beats: a beat counts when your hand drops and then bounces back up, so drifting, swaying or small movements are ignored. Bigger gestures play louder. Use the <b>Cut off</b> button (or C) for cutoffs. The video stays on this device; nothing is recorded.</p></div>` : ""}
       ${CAM.err ? `<p class="lnote" role="alert">${esc(CAM.err)}</p>` : ""}
       ${CD.done ? `<div class="cd-rep"><h4>How it went</h4><ul>${cdReport().map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>`;
   }
@@ -220,7 +228,7 @@ window.FAM = (() => {
       else if (a === "again") { cdReset(); cdRender(); }
     });
     document.addEventListener("change", e => { const t = e.target;
-      if (t.id === "cdPat") { BV.pat = t.value; bvRedraw(); bvRestart(); } else if (t.id === "cdSty") { BV.style = t.value; bvRedraw(); } else if (t.id === "cdSize") { BV.size = +t.value; bvRedraw(); } else if (t.id === "cdSub") { BV.sub = t.checked; bvRestart(); } });
+      if (t.id === "cdCamS") { CAM.sens = +t.value; return; } if (t.id === "cdPat") { BV.pat = t.value; bvRedraw(); bvRestart(); } else if (t.id === "cdSty") { BV.style = t.value; bvRedraw(); } else if (t.id === "cdSize") { BV.size = +t.value; bvRedraw(); } else if (t.id === "cdSub") { BV.sub = t.checked; bvRestart(); } });
     document.addEventListener("input", e => { if (e.target.id === "cdBdBpm") { const el = document.getElementById("cdBD"); const beat0 = 60 / BD.bpm, t = (performance.now() - BD.t0) / 1000, pos = t / beat0; BD.bpm = +e.target.value; BD.t0 = performance.now() - pos * (60 / BD.bpm) * 1000; const v = document.getElementById("cdBdV"); if (v) v.textContent = BD.bpm; return; }
       if (e.target.id === "cdBpm") { BV.bpm = +e.target.value; const v = document.getElementById("cdBpmV"); if (v) v.textContent = BV.bpm; bvRestart(); } });
     // the pad: each pointer press is a beat; the gesture size is how far apart the taps are (or how far the mouse traveled)

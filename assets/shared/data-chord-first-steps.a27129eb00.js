@@ -169,16 +169,28 @@
     const third = up(T[1]), fifth = up(T[2]), h3 = midi(third) - midi(R), h5 = midi(fifth) - midi(R);
     // half steps and the interval's name in one answer ("4 half steps – major 3rd")
     const HS = ([h, n]) => `${h} half steps – ${n}`;
+    const EXP = $("express") && $("express").checked;
+    const AB3 = { 3: "m3", 4: "M3" }, AB4 = { 4: "d4", 5: "P4", 6: "A4" }, AB5 = { 6: "d5", 7: "P5", 8: "A5" }, AB7 = { 9: "d7", 10: "m7", 11: "M7" };
+    const LONG = { m3: "minor 3rd", M3: "major 3rd", d4: "diminished 4th", P4: "perfect 4th", A4: "augmented 4th", d5: "diminished 5th", P5: "perfect 5th", A5: "augmented 5th", d7: "diminished 7th", m7: "minor 7th", M7: "major 7th" };
+    if (EXP) {
+      const h7x = C.sev ? midi(up(T[3])) - midi(R) : null;
+      const mine = [isSus() ? AB4[h3] : AB3[h3], AB5[h5]].concat(C.sev ? [AB7[h7x]] : []).join(" + ");
+      const kinds = C.sev ? Object.values(SEV).map(v => [AB3[v[1][0]], AB5[v[1][1]], AB7[v[1][2]]].join(" + ")) : Object.entries(TRI).map(([k, v]) => [k === "sus" ? AB4[v[1][0]] : AB3[v[1][0]], AB5[v[1][1]]].join(" + "));
+      const opts = [...new Set(kinds.concat([mine]))];
+      S.push({ title: "Intervals above the root", q: `Name every interval from the root (${nm(T[0])}) up to each chord member: ${T.slice(1).map(nm).join(", ")}. (M = major, m = minor, P = perfect, d = diminished, A = augmented.)`, kind: "opts", opts, ans: mine, stackHl: T.map((_, i) => i),
+        why: `From ${nm(T[0])}: ${mine.split(" + ").map((ab, i) => `up to ${nm(T[i + 1])} is a ${LONG[ab]}`).join("; ")}. Major 3rd 4 half steps, minor 3rd 3; perfect 5th 7, diminished 6, augmented 8${C.sev ? "; major 7th 11, minor 7th 10, diminished 7th 9" : ""}.` });
+    } else {
     if (isSus()) S.push({ title: "Root to 4th", q: `Count the <b>half steps</b> from the root (${nm(T[0])}) up to the 4th (${nm(T[1])}), and name the interval.`, kind: "opts", opts: [[4, "diminished 4th"], [5, "perfect 4th"], [6, "augmented 4th"]].map(HS), ans: HS([h3, h3 === 5 ? "perfect 4th" : h3 === 6 ? "augmented 4th" : "diminished 4th"]), stackHl: [0, 1], kb: [R, third],
       why: `${h3} half steps: a perfect 4th. In a sus4 chord the perfect 4th takes the place of the 3rd.` });
     else S.push({ title: "Root to 3rd", q: `Count the <b>half steps</b> from the root (${nm(T[0])}) up to the 3rd (${nm(T[1])}), and name the interval.`, kind: "opts", opts: [[3, "minor 3rd"], [4, "major 3rd"]].map(HS), ans: HS([h3, h3 === 4 ? "major 3rd" : "minor 3rd"]), stackHl: [0, 1], kb: [R, third],
       why: `${h3} half steps: a ${h3 === 4 ? "major" : "minor"} 3rd. A major 3rd is 4 half steps; a minor 3rd is 3.` });
     S.push({ title: "Root to 5th", q: `Count the half steps from the root (${nm(T[0])}) up to the 5th (${nm(T[2])}), and name the interval.`, kind: "opts", opts: [[6, "diminished 5th"], [7, "perfect 5th"], [8, "augmented 5th"]].map(HS), ans: HS([h5, h5 === 7 ? "perfect 5th" : h5 === 6 ? "diminished 5th" : "augmented 5th"]), stackHl: [0, 2], kb: [R, fifth],
       why: `${h5} half steps: ${h5 === 7 ? "a perfect" : h5 === 6 ? "a diminished" : "an augmented"} 5th. Perfect 5th: 7 half steps; diminished: 6; augmented: 8.` });
+    }
     let qn;
     if (C.sev) {
       const sev = up(T[3]), h7 = midi(sev) - midi(R);
-      S.push({ title: "Root to 7th", q: `Count the half steps from the root (${nm(T[0])}) up to the 7th (${nm(T[3])}), and name the interval. (Tip: an octave is 12, so you can count down from the root's octave instead.)`, kind: "opts", opts: [[9, "diminished 7th"], [10, "minor 7th"], [11, "major 7th"]].map(HS), ans: HS([h7, h7 === 11 ? "major 7th" : h7 === 10 ? "minor 7th" : "diminished 7th"]), stackHl: [0, 3], kb: [R, sev],
+      if (!EXP) S.push({ title: "Root to 7th", q: `Count the half steps from the root (${nm(T[0])}) up to the 7th (${nm(T[3])}), and name the interval. (Tip: an octave is 12, so you can count down from the root's octave instead.)`, kind: "opts", opts: [[9, "diminished 7th"], [10, "minor 7th"], [11, "major 7th"]].map(HS), ans: HS([h7, h7 === 11 ? "major 7th" : h7 === 10 ? "minor 7th" : "diminished 7th"]), stackHl: [0, 3], kb: [R, sev],
         why: `${h7} half steps (${12 - h7} below the octave): a ${h7 === 11 ? "major" : h7 === 10 ? "minor" : "diminished"} 7th. Major 7th: 11; minor 7th: 10; diminished 7th: 9.` });
       qn = SEV[C.q][0];
       S.push({ title: "The chord's quality", q: `The triad on the bottom is <b>${TRI[SEV[C.q][2]][0]}</b> (${h3 === 4 ? "major" : "minor"} 3rd, ${h5 === 7 ? "perfect" : h5 === 6 ? "diminished" : "augmented"} 5th), and the 7th is <b>${h7 === 11 ? "major" : h7 === 10 ? "minor" : "diminished"}</b>. What kind of seventh chord is it?`, kind: "opts", opts: Object.values(SEV).map(v => v[0]), ans: qn, stackHl: [0, 1, 2, 3], table: true,
@@ -368,6 +380,8 @@
   document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { MODE = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     $("modeNote").textContent = MODE === "spell" ? "Spell: you're given a root, a quality and a position, and you build the chord note by note." : "Identify: you see a chord on the staff and work out what it is."; $("playC").parentNode.style.display = MODE === "spell" ? "none" : ""; $("task").hidden = MODE !== "spell"; start(); });
   $("new").onclick = start; ["kind", "acc", "inv", "clef"].forEach(id => $(id).onchange = start);
+  try { $("express").checked = localStorage.getItem("silverapps-firststeps-express") === "1"; } catch (e) {}
+  $("express").onchange = () => { try { localStorage.setItem("silverapps-firststeps-express", $("express").checked ? "1" : "0"); } catch (e) {} if (MODE !== "spell") { C.steps = build(); C.k = 0; C.fill = null; C.showHint = false; picked = { l: null, a: 0 }; tries = 0; $("done").innerHTML = ""; render(); } };
   start();
   window.__fs = { get C() { return C; } };   // used by automated tests
 })();

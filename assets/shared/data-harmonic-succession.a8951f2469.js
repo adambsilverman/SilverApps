@@ -116,13 +116,14 @@ window.FAM = (() => {
   // Adam's MTC 501 examples: his typeset excerpts (lyrics left out) with short recordings
   // ===== “Will You Love Me Tomorrow”: a play-along chord chart (bar starts found by beat tracking the recording) =====
   const WY_T = [3.13, 6.2, 9.29, 12.33, 15.37, 18.44, 21.5, 24.54, 27.56, 30.6, 33.65, 36.66, 39.71, 42.75, 45.79, 48.85, 51.87, 54.92, 57.93, 60.91, 63.88, 66.87, 69.85, 72.82, 75.77, 78.79, 81.76, 84.73, 87.72, 90.79, 93.81, 96.83];
+  const WY_RN = { C: "I", F: "IV", G: "V", G7: "V7", E7: "V7/vi", Am: "vi", Em: "iii", D7: "V7/V", Dm7: "ii7" };   // in C major
   const WY_L = [["1", "C – F G", "T – PD – D"], ["2", "C – G7 –", "T – D"],
     ["3–4", "E7 – Am – F G C –", "a circle progression: E7 ({rn:V7/vi}) is a chromatic variant of iii, F (IV) substitutes for ii, and F–G–C is PD–D–T"],
     ["5–6 (bridge)", "F – Em – F G C –", "IV prolonged (F–Em–F), then PD–D–T"],
     ["7–8", "F – Em – Am D7 Dm7 G7", "the same IV-to-iii chord stream starts again but turns into a circle: iii – vi – V⁷/V – ii⁷ – V⁷, with D7–Dm7 prolonging the pre-dominant"]];
   const wyChart = () => { let n = 0; return `<div class="wy-chart" role="group" aria-label="Chord chart, one box per bar. Click a box to play from that bar.">
     <div class="wy-row"><span class="wy-line">Intro</span><div class="wy-bars"><button type="button" class="wy-bar wy-intro" data-t="0" aria-label="Intro: play from the start">intro</button></div><span class="wy-what"></span></div>
-    ${WY_L.map(([ln, ch, what]) => `<div class="wy-row"><span class="wy-line">Line ${ln}</span><div class="wy-bars">${ch.split(" ").map(c => { const t = WY_T[n++]; return `<button type="button" class="wy-bar${c === "–" ? " cont" : ""}" data-t="${t}" aria-label="Bar ${n}: ${c === "–" ? "chord continues" : c}">${c === "–" ? "–" : `{sym:${c}}`}</button>`; }).join("")}</div><span class="wy-what">${what}</span></div>`).join("")}</div>`; };
+    ${WY_L.map(([ln, ch, what]) => `<div class="wy-row"><span class="wy-line">Line ${ln}</span><div class="wy-bars">${ch.split(" ").map(c => { const t = WY_T[n++]; return `<button type="button" class="wy-bar${c === "–" ? " cont" : ""}" data-t="${t}" aria-label="Bar ${n}: ${c === "–" ? "chord continues" : c + ", " + WY_RN[c].replace(/\//g, " of ")}">${c === "–" ? "–" : `<span class="wy-sym">{sym:${c}}</span><span class="wy-rn">{rn:${WY_RN[c]}}</span>`}</button>`; }).join("")}</div><span class="wy-what">${what}</span></div>`).join("")}</div>`; };
   function wyWire(root) {
     const a = root.querySelector(".hs-fig audio"), bs = [...root.querySelectorAll(".wy-bar")]; if (!a || !bs.length) return;
     const T = bs.map(b => +b.dataset.t); let cur = -1, raf = 0;
@@ -247,7 +248,7 @@ window.FAM = (() => {
       + EX("jordu", 2200, 668, "Jordu, bridge, two lines of melody in C minor with chord symbols G7, C7, F7, Bb7, Eb7, Ab7, Db7, then F7, Bb7, Eb7, Ab7, Db7, Gb7, N.C.", "Duke Jordan, “Jordu,” bridge (bar 11 on).", "Jordu, excerpt")
       + `<p>The <b>doo-wop progression</b> moves along the circle too: {rn:I}–{rn:vi}–{rn:ii}–{rn:V}, as in ${YT("2sAHiR0rkJg", "“Why Do Fools Fall in Love”")} (Frankie Lymon and the Teenagers), or {rn:I}–{rn:vi}–{rn:IV}–{rn:V}, as in ${YT("425GpjTSlS4", "“Please Mr. Postman”")} (the Marvelettes). In both, I–vi is a tonic prolongation.</p>`;
     } },
-    { title: "An analysis", kick: "Common practice in a pop song", render: (H) => `<p>Gerry Goffin and Carole King's “Will You Love Me Tomorrow” runs on common-practice principles from start to finish. Press play: each box lights up as its bar goes by, one box per bar (– means the chord continues). Click a box to hear the recording from there.</p>
+    { title: "An analysis", kick: "Common practice in a pop song", render: (H) => `<p>Gerry Goffin and Carole King's “Will You Love Me Tomorrow” runs on common-practice principles from start to finish. Press play: each box lights up as its bar goes by, one box per bar (– means the chord continues). Each box shows the chord symbol and its Roman numeral in C major. Click a box to hear the recording from there.</p>
       <figure class="lfig hs-fig">${AUD("will-you-love-me-tomorrow", "Carole King, Will You Love Me Tomorrow, excerpt")}<figcaption><p>Gerry Goffin and Carole King, “Will You Love Me Tomorrow,” recorded by Carole King on <i>Tapestry</i> (1971).</p>${FU}</figcaption></figure>
       ${wyChart()}
       <p>Line 1 is the whole phrase model in four bars. Line 2 skips the pre-dominant. Lines 3 and 4 stretch the model out with a circle that starts far from home, on E7, and walks back by 5ths.</p>`, after: root => wyWire(root) },
