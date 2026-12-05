@@ -143,12 +143,13 @@ window.FAM = (() => {
     "“Mr. Brightside” (the Killers, 2003), chorus. Each two-bar unit starts with its rhyming words on beat 1 (same color = same rhyme sound); the rest of the line is the pickup into the next unit.");
   // Animaniacs: one box per beat, two bars to a row (from the melody's notation). The rhymes come every two bars at first, on beat 1; then every bar, on beat 3.
   const AQ = .3715, AB = k => .19 + (k - 1) * 4 * AQ;   // a quarter note, and where bar k starts
-  const AM = [   // per bar: four beats; "w" sung, "" rest, or a rhyme word
-    ["", "w", "w", "w"], ["w", "w", "w", "w"], ["Animani-ACS", "", "", "w"], ["w", "w", "w", "w"], ["MAX", "", "", "w"],
-    ["w", "w", "re-LAX", "w"], ["w", "w", "col-LAPSE", "w"], ["w", "w", "w", "w"], ["Animani-ACS", "", "", ""]];
-  const rhPat = () => rhSync("an", "animaniacs", "Animaniacs theme, excerpt", 8, [0, 2, 4, 6, 8].map(b0 => [b0 === 8 ? "bar 9" : `bars ${b0 + 1}–${b0 + 2}`,
-      AM.slice(b0, b0 + 2).flatMap((bar, h) => bar.map((c, k) => [+(AB(b0 + h + 1) + k * AQ).toFixed(2), c === "w" ? "♪" : c, (c === "w" ? "w" : c ? "r" : "rest") + (k === 0 ? " bar" : "")]))]),
-    "The <i>Animaniacs</i> theme (music by Richard Stone, words by Tom Ruegger, 1993), one box per beat, two bars to a row (♪ = a sung syllable). The rhymes come on beat 1 every two bars, then speed up to beat 3 of every bar, and the last one lands back on beat 1: a rhythm made of rhymes.");
+  const AM = [   // per bar: four beats; "w" sung, "" rest, "s:x" a syllable of the title word, otherwise a rhyme word
+    ["", "w", "w", "w"], ["s:AN-", "s:i-", "s:MAN-", "s:i-"], ["ACS", "", "", "w"], ["w", "w", "w", "w"], ["MAX", "", "", "w"],
+    ["w", "w", "re-LAX", "w"], ["w", "w", "col-LAPSE", "w"], ["s:AN-", "s:i-", "s:MAN-", "s:i-"], ["ACS", "", "", ""]];
+  const anCell = (c, t, k) => [t, c === "w" ? "♪" : c.startsWith("s:") ? c.slice(2) : c, (c === "w" || c.startsWith("s:") ? "w" : c ? "r" : "rest") + (k === 0 ? " bar" : "")];
+  const rhPat = () => rhSync("an", "animaniacs", "Animaniacs theme, excerpt", 8, [[0, 1, "pickup"], [1, 3, "bars 2–3"], [3, 5, "bars 4–5"], [5, 7, "bars 6–7"], [7, 9, "bars 8–9"]].map(([b0, b1, lab]) => [lab,
+      AM.slice(b0, b1).flatMap((bar, h) => bar.map((c, k) => anCell(c, +(AB(b0 + h + 1) + k * AQ).toFixed(2), k)))]),
+    "The <i>Animaniacs</i> theme (music by Richard Stone, words by Tom Ruegger, 1993), one box per beat; the left column is always beat 1 (♪ = a sung syllable). The title word lands with AN- on a downbeat and -ACS on the next one; then the rhymes come on beat 1 every two bars, speed up to beat 3 of every bar, and the last one lands back on beat 1: a rhythm made of rhymes.");
   function rhWire(root) {
     root.querySelectorAll(".rh-sync").forEach(f => {
       const a = f.querySelector("audio"), bs = [...f.querySelectorAll(".rh-c[data-t]")], T = bs.map(b => +b.dataset.t); let cur = -1, raf = 0;
