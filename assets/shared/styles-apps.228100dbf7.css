@@ -1634,6 +1634,8 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .rh-c.h { background: repeating-linear-gradient(90deg, #f6b3a5 0 6px, #f9d2c9 6px 12px); }
 .rh-c.r { background: #E8573F; color: #fff; font-weight: 700; }
 .rh-aud { margin: 6px 0 4px; }
+.rh-fig .rh-grid { width: 100%; align-self: stretch; box-sizing: border-box; }
+.rh-fig figcaption::before { content: "Red = the rhyme · gray = other words · striped = a held note"; display: block; font: 600 12px var(--fi-ui, system-ui); color: #5A4F46; margin-bottom: 2px; }
 
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
