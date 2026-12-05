@@ -1388,3 +1388,16 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .cd-ctl { margin: 6px 0; }
 .cd-ctl .cd-hot { background: #E8573F; border-color: #E8573F; color: #fff; }
 .cd-ctl button[disabled] { opacity: .45; cursor: default; }
+
+/* Lyrics: rhyme as rhythm grids */
+.rh-fig { margin: 8px 0 18px; }
+.rh-grid { display: grid; grid-template-columns: 64px repeat(var(--n), minmax(0, 1fr)); gap: 3px; align-items: stretch; overflow-x: auto; }
+.rh-hd { font: 700 11px var(--fi-ui, system-ui); color: #9c9188; text-align: center; }
+.rh-hd.bar { color: #231D19; }
+.rh-lab { font: 700 12px var(--fi-ui, system-ui); color: #5A4F46; align-self: center; }
+.rh-c { min-height: 34px; border-radius: 5px; background: #f4f0ea; font: 13px/1.15 var(--fi-body, sans-serif); display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; color: #231D19; }
+.rh-c.bar { box-shadow: inset 3px 0 0 #9c9188; }
+.rh-c.w { background: #d9cfc3; }
+.rh-c.h { background: repeating-linear-gradient(90deg, #f6b3a5 0 6px, #f9d2c9 6px 12px); }
+.rh-c.r { background: #E8573F; color: #fff; font-weight: 700; }
+.rh-aud { margin: 6px 0 4px; }
