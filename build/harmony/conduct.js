@@ -131,10 +131,10 @@ window.FAM = (() => {
     if (CAM.prev) {
       // the center of the pixels that changed a lot; small flickers and lighting changes are ignored
       let n = 0, sx = 0, sy = 0;
-      for (let k = 0; k < W * Hh; k++) if (Math.abs(gray[k] - CAM.prev[k]) > 38) { n++; sx += k % W; sy += (k / W) | 0; }
+      for (let k = 0; k < W * Hh; k++) if (Math.abs(gray[k] - CAM.prev[k]) > 30) { n++; sx += k % W; sy += (k / W) | 0; }
       const need = [0, 2.2, 1.6, 1.15][CAM.sens] || 1.6;   // sensitivity: how big a down-and-up a beat has to be
-      if (n > 45) {
-        const x = sx / n, y = sy / n, py = CAM.y == null ? y : CAM.y; CAM.x = CAM.x == null ? x : CAM.x * .6 + x * .4; CAM.y = py * .6 + y * .4;
+      if (n > 18) {
+        const x = sx / n, y = sy / n, py = CAM.y == null ? y : CAM.y; CAM.x = CAM.x == null ? x : CAM.x * .5 + x * .5; CAM.y = py * .5 + y * .5;
         const vy = CAM.y - py;
         if (CAM.top == null) CAM.top = CAM.y;
         if (vy > .15) { CAM.down += vy; CAM.downN++; if (CAM.y > (CAM.low == null ? -1 : CAM.low)) CAM.low = CAM.y; }   // falling toward the beat
@@ -142,13 +142,13 @@ window.FAM = (() => {
           const drop = CAM.low - CAM.top, gap = now - CAM.lastBeat;
           if (drop > Hh * .12 * need && gap > 330) {
             const size = Math.max(.1, Math.min(1, drop / (Hh * .6)));
-            CAM.lastBeat = now; CD.size = size; flashRing(.5 + size); cdBeat(size);
+            CAM.lastBeat = now; CAM.n = (CAM.n || 0) + 1; window.__cdCamBeats = CAM.n; CD.size = size; flashRing(.5 + size); cdBeat(size);
           }
           CAM.down = 0; CAM.downN = 0; CAM.top = CAM.y; CAM.low = null;
         }
         if (vy < -.15) { CAM.top = Math.min(CAM.top, CAM.y); CAM.down = 0; CAM.downN = 0; CAM.low = null; }
       } else if (now - CAM.lastMove > 600) { CAM.top = CAM.y; CAM.down = 0; CAM.downN = 0; CAM.low = null; }   // still: start fresh
-      if (n > 45) CAM.lastMove = now;
+      if (n > 18) CAM.lastMove = now;
     }
     CAM.prev = gray;
     const pv = document.getElementById("cdCam");
