@@ -1,0 +1,74 @@
+<!-- title: Search SilverApps | desc: Search all the text on SilverApps: every lesson step, quiz question, drill and tool. -->
+<style>
+.srch{max-width:820px;margin:0 auto;padding:22px 16px 48px}
+.srch h1{font:400 clamp(44px,8vw,78px)/.92 var(--fi-display);margin:0 0 12px;border-top:2px solid var(--fi-red);padding-top:12px}
+.srch h1 span{color:var(--fi-red-dk)}
+.srch .box{display:flex;gap:8px;align-items:center;margin:8px 0 6px}
+.srch input[type=search]{flex:1;min-width:0;font:18px/1.4 var(--fi-body);border:2px solid var(--fi-ink);border-radius:10px;padding:10px 14px;background:#fff;color:var(--fi-ink)}
+.srch .count{font-size:15px;color:var(--fi-ink-2,#4d443c);margin:6px 0 14px;min-height:1.4em}
+.srch ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.srch li a.res{display:block;text-decoration:none;color:inherit;border:1.5px solid var(--fi-line);border-left:6px solid var(--fi-red);border-radius:10px;background:var(--fi-card,#fff);padding:10px 14px}
+.srch li a.res:hover,.srch li a.res:focus-visible{border-color:var(--fi-ink);outline:none;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.srch .t{font:700 17px/1.3 var(--fi-body);color:var(--fi-ink)}
+.srch .w{font:600 14px var(--fi-body);color:var(--fi-red-dk)}
+.srch .s{font-size:15px;line-height:1.5;color:var(--fi-ink-2,#4d443c);margin-top:4px}
+.srch mark{background:#ffe27a;color:inherit;padding:0 1px;border-radius:2px}
+.srch .tips{font-size:15px;color:var(--fi-ink-2,#4d443c)}
+.srch .more{margin-top:12px}
+</style>
+<main id="main" class="srch">
+<h1>Search <span>SilverApps</span></h1>
+<form class="box" role="search" id="sForm"><label for="sQ" class="sr-only">Search the whole site</label><input type="search" id="sQ" placeholder="e.g. hemiola, Neapolitan, conducting a fermata" autocomplete="off" autofocus><button class="pr-btn primary" type="submit">Search</button></form>
+<p class="count" id="sCount" role="status" aria-live="polite"></p>
+<ol id="sRes"></ol>
+<p class="more" id="sMore" hidden><button type="button" class="pr-btn" id="sMoreB">Show more results</button></p>
+<p class="tips">Searches every lesson step, Test Yourself question, drill and tool. Every word you type has to appear; put a phrase in "quotes" to find those words together.</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), q0 = new URLSearchParams(location.search).get("q") || "";
+  let IDX = null, shown = 0, hits = [];
+  const fold = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function load(cb) { if (IDX) return cb(); const s = document.createElement("script"); s.src = "assets/search-index.js?d=" + Math.floor(Date.now() / 36e5);
+    s.onload = () => { IDX = (window.SA_SEARCH || []).map(e => ({ u: e[0], t: e[1], w: e[2], x: e[3], ft: fold(e[1] + " " + e[2]), fx: fold(e[3]) })); cb(); };
+    s.onerror = () => { $("sCount").textContent = "The search index couldn't load. Check your connection and try again."; }; document.head.appendChild(s); }
+  function terms(q) { const out = []; q.replace(/"([^"]+)"|(\S+)/g, (m, ph, w) => { const t = fold((ph || w).replace(/^[^\w♭♯]+|[^\w♭♯]+$/g, "")); if (t.length >= 1) out.push(t); }); return out; }
+  const count = (s, t) => { let n = 0, i = 0; while ((i = s.indexOf(t, i)) >= 0 && n < 50) { n++; i += t.length; } return n; };
+  function search(q) {
+    const T = terms(q); if (!T.length) return [];
+    const res = [];
+    for (const e of IDX) {
+      let score = 0, ok = true;
+      for (const t of T) { const a = count(e.ft, t), b = count(e.fx, t); if (!a && !b) { ok = false; break; } score += a * 12 + Math.min(b, 12); }
+      if (!ok) continue;
+      if (T.length > 1 && e.fx.indexOf(T.join(" ")) >= 0) score += 15;
+      if (!e.w) score -= 2;   // a step is a closer hit than a whole page
+      res.push([score, e]);
+    }
+    res.sort((a, b) => b[0] - a[0]); return res.map(r => r[1]);
+  }
+  function snippet(e, T) {
+    const f = e.fx; let at = -1; for (const t of T) { const i = f.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; }
+    if (at < 0) return esc(e.x.slice(0, 200)) + (e.x.length > 200 ? "…" : "");
+    const a = Math.max(0, at - 90), b = Math.min(e.x.length, at + 190); let s = esc(e.x.slice(a, b));
+    T.slice().sort((p, q) => q.length - p.length).forEach(t => { const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"); s = s.replace(re, "\u0001$1\u0002"); });
+    s = s.replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
+    return (a ? "…" : "") + s + (b < e.x.length ? "…" : "");
+  }
+  function draw(more) {
+    const q = $("sQ").value.trim(), T = terms(q), ol = $("sRes");
+    if (!more) { hits = q ? search(q) : []; shown = 0; ol.innerHTML = ""; }
+    const next = hits.slice(shown, shown + 25); shown += next.length;
+    ol.insertAdjacentHTML("beforeend", next.map(e => `<li><a class="res" href="${esc(e.u)}"><span class="t">${esc(e.t)}</span>${e.w ? ` <span class="w">› ${esc(e.w)}</span>` : ""}<div class="s">${snippet(e, T)}</div></a></li>`).join(""));
+    $("sCount").textContent = !q ? "" : hits.length ? `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”.` : `Nothing found for “${q}”. Try fewer or different words.`;
+    $("sMore").hidden = shown >= hits.length;
+    const u = new URL(location.href); if (q) u.searchParams.set("q", q); else u.searchParams.delete("q"); history.replaceState(null, "", u);
+  }
+  let tm = 0;
+  $("sQ").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => load(() => draw()), 220); });
+  $("sForm").addEventListener("submit", e => { e.preventDefault(); load(() => draw()); });
+  $("sMoreB").addEventListener("click", () => draw(true));
+  if (q0) { $("sQ").value = q0; load(() => draw()); }
+})();
+</script>

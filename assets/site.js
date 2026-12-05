@@ -26,7 +26,7 @@
     var dlg = null;
     function build() {
       dlg = document.createElement("dialog"); dlg.id = "saJumpDlg"; dlg.setAttribute("aria-labelledby", "saJumpH");
-      var html = '<div class="saj-head"><h2 id="saJumpH">Jump to an app</h2><button type="button" class="saj-x" aria-label="Close">✕</button></div><label class="saj-find">Find <input type="search" id="saJumpQ" placeholder="e.g. cadences, rhythm, tuner" autocomplete="off"></label><div class="saj-body">';
+      var html = '<div class="saj-head"><h2 id="saJumpH">Jump to an app</h2><button type="button" class="saj-x" aria-label="Close">✕</button></div><label class="saj-find">Find <input type="search" id="saJumpQ" placeholder="e.g. cadences, rhythm, tuner" autocomplete="off"></label><p class="saj-all"><a id="saJumpAll" href="search.html">Search all the text on the site</a></p><div class="saj-body">';
       (window.SA_NAV || []).forEach(function (sec) {
         html += '<section class="saj-sec"><h3>' + sec[0] + '</h3><ul>';
         sec[1].forEach(function (t) { html += '<li data-q="' + (sec[0] + " " + t[0]).toLowerCase().replace(/"/g, "") + '"><span class="saj-name">' + t[0] + '</span>' + t[1].map(function (l) { return '<a href="' + l[1] + '" aria-label="' + l[0] + ': ' + t[0].replace(/"/g, "") + '">' + l[0] + '</a>'; }).join("") + '</li>'; });
@@ -37,7 +37,8 @@
       dlg.querySelector(".saj-x").onclick = function () { dlg.close(); };
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
       dlg.addEventListener("close", function () { btn.focus(); });
-      dlg.querySelector("#saJumpQ").addEventListener("input", function (e) { var q = e.target.value.trim().toLowerCase(); dlg.querySelectorAll("li[data-q]").forEach(function (li) { li.hidden = q && li.getAttribute("data-q").indexOf(q) < 0; }); dlg.querySelectorAll(".saj-sec").forEach(function (s) { s.hidden = !s.querySelector("li:not([hidden])"); }); });
+      dlg.querySelector("#saJumpQ").addEventListener("keydown", function (e) { if (e.key === "Enter") { var v = e.target.value.trim(); if (v && !dlg.querySelector("li[data-q]:not([hidden])")) location.href = "search.html?q=" + encodeURIComponent(v); } });
+      dlg.querySelector("#saJumpQ").addEventListener("input", function (e) { var raw = e.target.value.trim(), all = dlg.querySelector("#saJumpAll"); all.href = raw ? "search.html?q=" + encodeURIComponent(raw) : "search.html"; all.textContent = raw ? "Search all the text on the site for “" + raw + "”" : "Search all the text on the site"; var q = raw.toLowerCase(); dlg.querySelectorAll("li[data-q]").forEach(function (li) { li.hidden = q && li.getAttribute("data-q").indexOf(q) < 0; }); dlg.querySelectorAll(".saj-sec").forEach(function (s) { s.hidden = !s.querySelector("li:not([hidden])"); }); });
       var here = location.pathname.split("/").pop(); dlg.querySelectorAll('a[href="' + here + '"]').forEach(function (a) { a.setAttribute("aria-current", "page"); });
     }
     function open() {

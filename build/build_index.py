@@ -46,7 +46,7 @@ SEARCH_JS = """<script>
     var q = box.value.trim().toLowerCase(), n = 0;
     document.querySelectorAll(".card").forEach(function (c) { var hit = !q || c.getAttribute("data-q").indexOf(q) >= 0; c.hidden = !hit; if (hit) n++; });
     document.querySelectorAll(".group").forEach(function (g) { g.hidden = !g.querySelector(".card:not([hidden])"); });
-    out.textContent = q ? (n ? n + (n === 1 ? " topic matches." : " topics match.") : "No topics match. Try another word.") : "";
+    out.innerHTML = q ? (n ? n + (n === 1 ? " topic matches." : " topics match.") : "No topics match.") + ' <a href="search.html?q=' + encodeURIComponent(box.value.trim()) + '">Search all the text on the site for “' + box.value.trim().replace(/[<>&"]/g, "") + '” →</a>' : "";
   });
 })();
 </script>"""
