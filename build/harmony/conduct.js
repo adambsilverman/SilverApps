@@ -97,7 +97,7 @@ window.FAM = (() => {
   }
   const BD_TXT = { ictus: "Ictus: the beat itself, the low point on the beat plane.", rebound: "Rebound: the bounce up out of the beat.", prep: "Preparation: the motion into the next beat, telling the players when it will land." };
   function bdTick(now) {
-    const el = document.getElementById("cdBD"); if (!el || !BD.on) { BD.on = false; return; }
+    if (!BD.on) return; const el = document.getElementById("cdBD"); if (!el) { if (!BD.miss) BD.miss = now; if (now - BD.miss > 1500) { BD.on = false; return; } BD.raf = requestAnimationFrame(bdTick); return; } BD.miss = 0;
     const beat = 60 / BD.bpm, t = (now - BD.t0) / 1000, n = Math.floor(t / beat), f = t / beat - n, i = n % 2, P = PAT["2"];
     const q = bez(seg(P, i, 1), Math.min(1, ease(f, "legato"))), dot = el.querySelector(".cd-dot"); dot.setAttribute("cx", q[0].toFixed(2)); dot.setAttribute("cy", q[1].toFixed(2));
     const ph = f < .12 ? "ictus" : (i === 0 || f < .35) ? "rebound" : "prep";
