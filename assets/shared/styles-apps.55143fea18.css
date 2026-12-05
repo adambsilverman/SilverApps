@@ -1587,7 +1587,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .cd-pats { gap: 6px; }
 .cd-patb { display: grid; justify-items: center; min-width: 64px; padding: 4px 8px; border: 1.5px solid #231d19; border-radius: 10px; background: #fff; cursor: pointer; font: 600 12px var(--fi-ui, system-ui); }
 .cd-patb b { font-size: 20px; line-height: 1.1; }
-.cd-patb small { font-size: 11px; color: #5A4F46; white-space: nowrap; }
+.cd-patb small { font-size: 12px; color: #5A4F46; white-space: nowrap; }
 .cd-patb[aria-pressed="true"] { background: #231d19; color: #fff; }
 .cd-patb[aria-pressed="true"] small { color: #e9dfd2; }
 .cd-camw { display: grid; grid-template-columns: 240px 1fr; gap: 12px; align-items: start; margin: 8px 0; }
