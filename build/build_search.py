@@ -4,7 +4,7 @@ Lesson text is rendered from the lesson's data file by build/search_extract.js (
 import html, json, pathlib, re, subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKIP = {"404.html", "search.html", "verify.html"}
+SKIP = {"404.html", "search.html", "verify.html", "index.html"}
 TAG = re.compile(r"<[^>]+>")
 DROP = re.compile(r"<(script|style|svg|noscript|template)\b.*?</\1>", re.S | re.I)
 MARK = re.compile(r"\{(?:rn|sym):([^}]*)\}")
