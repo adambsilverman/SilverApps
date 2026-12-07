@@ -787,7 +787,7 @@ const maze = {
   fill() { const s = this.s; s.seeds = {}; s.n = 0; MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c === "." || c === "o") { s.seeds[x + "," + y] = c; s.n++; } })); delete s.seeds["9,11"]; s.n--; s.few = false; },
   place() { const s = this.s; s.p = { fx: 9, fy: 11, d: null, want: null, fr: 0 };
     TILT.b0 = TILT.b;   // the way the phone is held now counts as level
-    s.crows = [[8, 5, 0], [11, 5, 60], [9, 9, 150]].map(([fx, fy, wait], i) => ({ fx, fy, d: null, wait, i, home: [fx, fy], gone: 0 })); s.scare = 0; s.close = false; },
+    s.crows = [[8, 3, 120], [11, 3, 240], [9, 1, 360]].map(([fx, fy, wait], i) => ({ fx, fy, d: null, wait, i, home: [fx, fy], gone: 0 })); s.scare = 0; s.close = false; },
   move(e, sp, choose) {   // move along the maze grid; choose(cx, cy) picks a direction at each tile center
     let rem = sp;
     for (let g = 0; g < 4 && rem > 1e-9; g++) {
@@ -818,13 +818,13 @@ const maze = {
       if (!s.n) { s.score += 500; s.pause = 150; emit("clear"); return; }
     }
     if (s.scare) { s.scare--; if (s.scare === 90) emit("warn"); if (!s.scare) emit("calm"); }
-    const sp = Math.min(.125, .088 + (s.lvl - 1) * .009);
+    const sp = Math.min(.125, .07 + (s.lvl - 1) * .011);   // slow in the first maze, faster in each new one
     let near = 99;
     for (const c of s.crows) {
       if (c.wait) { c.wait--; continue; }
       if (c.gone) { if (!--c.gone) { c.fx = c.home[0]; c.fy = c.home[1]; c.d = null; } continue; }
       const scared = s.scare > 0, ahead = c.i === 1 && p.d ? [p.fx + MD[p.d][0] * 4, p.fy + MD[p.d][1] * 4] : [p.fx, p.fy];
-      this.move(c, scared ? .06 : sp, (cx, cy) => {
+      this.move(c, scared ? .05 : sp, (cx, cy) => {
         let opts = Object.keys(MD).filter(d => this.open(cx + MD[d][0], cy + MD[d][1]) && d !== OPP[c.d]); if (!opts.length) opts = Object.keys(MD).filter(d => this.open(cx + MD[d][0], cy + MD[d][1]));
         if (c.i === 2 && !scared && Math.random() < .4) return opts[Math.random() * opts.length | 0];
         const score = d => { const nx = cx + MD[d][0], ny = cy + MD[d][1]; return (nx - ahead[0]) ** 2 + (ny - ahead[1]) ** 2; };
