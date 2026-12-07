@@ -1,0 +1,22 @@
+{
+ "name": "SilverApps Game Scoring Lab",
+ "short_name": "Game Lab",
+ "start_url": "../game-scoring-lab.html",
+ "scope": "../",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#0c0c24",
+ "theme_color": "#0c0c24",
+ "icons": [
+  {
+   "src": "game-lab-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "game-lab-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

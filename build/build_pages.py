@@ -7,6 +7,10 @@ from common import *
 import shutil
 shutil.copyfile(ROOT / "build" / "shared" / "samplers.js", SITE_DIR / "assets" / "samplers.js")
 shutil.copyfile(ROOT / "build" / "shared" / "scorm.js", SITE_DIR / "assets" / "scorm.js")
+def APPHEAD(app, title):   # installable page: manifest, Home Screen icon, and full-screen launch on iPhone/iPad
+    return (f'\n<link rel="manifest" href="assets/{app}.webmanifest"><link rel="apple-touch-icon" href="assets/{app}-180.png">'
+            f'<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+            f'<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Game Lab"><meta name="theme-color" content="#0c0c24">')
 for f in sorted((ROOT / "build" / "pages").glob("*.html")):
     s = f.read_text(encoding="utf-8")
     m = re.match(r"<!--(.*?)-->\s*", s, re.S); meta = dict(kv.split(":", 1) for kv in m.group(1).split("|")); meta = {k.strip(): v.strip() for k, v in meta.items()}
@@ -18,8 +22,8 @@ for f in sorted((ROOT / "build" / "pages").glob("*.html")):
     if meta.get("samp") == "1": body = '<script src="assets/samplers.js"></script>\n' + body
     page = f'''<!doctype html>
 <html lang="en" data-theme="light">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(meta["title"])} · {SITE}</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1{", viewport-fit=cover" if meta.get("app") else ""}">
+<title>{html.escape(meta["title"])} · {SITE}</title>{APPHEAD(meta.get("app"), meta["title"]) if meta.get("app") else ""}
 <meta name="description" content="{html.escape(meta.get("desc", ""))}">
 {HEAD_ASSETS}
 </head>

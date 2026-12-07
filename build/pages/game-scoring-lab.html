@@ -1,4 +1,4 @@
-<!-- title: Game Scoring Lab | sound: 1 | desc: Score six vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself. | samp: 1 -->
+<!-- title: Game Scoring Lab | app: game-lab | sound: 1 | desc: Score six vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself. | samp: 1 -->
 <style>
 .gsl{--bg:#10102a;--panel:#191940;--ink:#f4f4f4;--dim:#c8c8ff;--y:#ffd800;--c:#3fe0e0;--m:#ff5fd2;--b:#2b6bff;--r:#ff6b6b;--g:#7ee07e;--mono:ui-monospace,"Cascadia Mono","Courier New",monospace;
   max-width:1120px;margin:0 auto;padding:20px 16px 44px;display:grid;gap:14px}
@@ -31,6 +31,12 @@
 .gsl-stage{display:grid;gap:10px;min-width:0}
 .gsl-stage:fullscreen,.gsl-stage.gsl-fs{background:var(--bg);padding:12px 16px;overflow:auto;align-content:center;justify-items:center;font-family:var(--mono)}
 .gsl-stage.gsl-fs{position:fixed;inset:0;z-index:9999}
+/* full screen on phones: no page scrolling or bouncing, and the controls stay clear of the screen edges, where swipes switch tabs or apps and a double tap at the bottom wakes Siri */
+.gsl-stage:fullscreen,.gsl-stage.gsl-fs{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  padding-bottom:max(30px,calc(env(safe-area-inset-bottom) + 22px));padding-left:max(22px,calc(env(safe-area-inset-left) + 14px));padding-right:max(22px,calc(env(safe-area-inset-right) + 14px));padding-top:max(10px,env(safe-area-inset-top))}
+.gsl-tip{font-size:.78rem;color:var(--dim);margin:0}
+@media (hover:hover) and (pointer:fine){.gsl-tip{display:none}}
+.gsl-stage:fullscreen .gsl-tip,.gsl-stage.gsl-fs .gsl-tip{display:none}
 .gsl-stage:fullscreen .gsl-screen,.gsl-stage.gsl-fs .gsl-screen{width:min(100%,calc((100vh - 220px) * 4 / 3));min-width:240px}
 .gsl-stage:fullscreen > *,.gsl-stage.gsl-fs > *{max-width:100%}
 .gsl-stage:fullscreen .gsl-row,.gsl-stage.gsl-fs .gsl-row{justify-content:center}
@@ -46,9 +52,9 @@
 /* a phone turned sideways: the whole game screen fits the height of the window */
 @media (orientation:landscape) and (max-height:560px){
   .gsl-screen{width:min(100%,calc((100vh - 110px) * 4 / 3));width:min(100%,calc((100dvh - 110px) * 4 / 3));margin:0 auto}   /* leaves room for the site header */
-  .gsl-stage:fullscreen,.gsl-stage.gsl-fs{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));overflow:hidden;
+  .gsl-stage:fullscreen,.gsl-stage.gsl-fs{padding:max(6px,env(safe-area-inset-top)) max(26px,calc(env(safe-area-inset-right) + 16px)) max(22px,calc(env(safe-area-inset-bottom) + 14px)) max(26px,calc(env(safe-area-inset-left) + 16px));overflow:hidden;
     grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"ctl scr pad" "stat scr pad" ". scr pad";align-items:center;justify-items:center;gap:6px 12px}
-  .gsl-stage:fullscreen .gsl-screen,.gsl-stage.gsl-fs .gsl-screen{grid-area:scr;width:calc((100vh - 18px) * 4 / 3);width:calc((100dvh - 18px) * 4 / 3);max-width:64vw;min-width:0}
+  .gsl-stage:fullscreen .gsl-screen,.gsl-stage.gsl-fs .gsl-screen{grid-area:scr;width:calc((100vh - 36px) * 4 / 3);width:calc((100dvh - 36px) * 4 / 3);max-width:60vw;min-width:0}
   .gsl-stage:fullscreen #keys,.gsl-stage.gsl-fs #keys{display:none}
   .gsl-stage:fullscreen .gsl-row,.gsl-stage.gsl-fs .gsl-row{grid-area:ctl;flex-direction:column;align-items:stretch;gap:6px;width:100%}
   .gsl-stage:fullscreen .gsl-row button,.gsl-stage.gsl-fs .gsl-row button{font-size:.78rem!important;padding:4px 6px!important;min-height:34px}
@@ -113,6 +119,7 @@
         <button type="button" id="fs" aria-pressed="false">⛶ Full screen</button>
         <label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label></div>
       <div class="gsl-pad" id="pad" aria-label="Touch controls"></div>
+      <p class="gsl-tip" id="tip">On a phone: press Full screen and turn it sideways. To play without the browser's bars (so a stray swipe can't switch tabs), add this page to your Home Screen (Share, then Add to Home Screen) and open it from there. Keep your thumbs off the very edges of the screen.</p>
       <div class="gsl-stat" aria-label="Music now"><div><span>CUE</span><b id="sCue">—</b></div><div><span>BAR</span><b id="sBar">—</b></div><div><span>INTENSITY</span><b id="sInt">—</b></div><div><span>TEMPO</span><b id="sBpm">—</b></div></div>
       </div>
       <h3 id="logH">What the music did</h3>
@@ -1103,6 +1110,9 @@ const padDown = e => { const b = e.target.closest("[data-k]"); if (!b) return; e
 const padUp = e => { const b = e.target.closest("[data-k]"); if (b) I[b.dataset.k] = false; };
 $("#pad").addEventListener("pointerdown", padDown); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => $("#pad").addEventListener(t, padUp));
 $("#pad").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b && RUN && e.detail === 0) { press(b.dataset.k, true); setTimeout(() => { I[b.dataset.k] = false; }, 120); } });
+// while full screen, a drag inside the game area never scrolls or bounces the page (taps on the buttons still work)
+$("#stage").addEventListener("touchmove", e => { if (fsOn()) e.preventDefault(); }, { passive: false });
+if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches)) { const t = $("#tip"); if (t) t.textContent = "Playing from the Home Screen: press Full screen and turn the phone sideways. Keep your thumbs off the very edges of the screen."; }
 // Full screen: the game screen, its controls and the music readout fill the screen. Browsers without element full screen (iPhone Safari) get a fixed overlay instead.
 function fsOn() { return document.fullscreenElement === $("#stage") || document.webkitFullscreenElement === $("#stage") || $("#stage").classList.contains("gsl-fs"); }
 function fsSync() { const on = fsOn(); $("#fs").setAttribute("aria-pressed", String(on)); $("#fs").textContent = on ? "✕ Exit full screen" : "⛶ Full screen"; if (on) $("#screen").focus({ preventScroll: true }); }
