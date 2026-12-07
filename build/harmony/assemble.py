@@ -204,7 +204,7 @@ APPS = [
        how=["<b>Phasing</b>: identical patterns shift out of alignment and back.",
             "<b>Additive</b>: 1; 1 2; 1 2 3… Loops of lengths a and b realign after their least common multiple.",
             "<b>Tintinnabuli</b>: stepwise melody + a voice on one triad."]),
-  dict(src="Pop Production.html", drills="pop-production.html", lesson="pop-production-lesson.html", lesson_title="How Popular Music Is Produced", lesson_desc="A step-by-step lesson: the stages from song to record, who does what (artist, producer, topliner, engineers), ways of working alone and in teams, arrangement and sound, and mixing and mastering tools.", data="popprod.js", title="Pop Production",
+  dict(src="Pop Production.html", drills="pop-production.html", lesson="pop-production-lesson.html", lesson_title="How Popular Music Is Produced", lesson_desc="A step-by-step lesson: meet the team behind a record, role by role: songwriter, lyricist and topliner, artist, producer, hip-hop beatmaker (and samples), session musicians, and recording, mix and mastering engineers.", data="popprod.js", title="Pop Production",
        desc="Production roles, stages, mixing tools (with compressor and delay-time calculations) and workflows from bedroom producers to songwriting camps.",
        modes=[("roles", "Roles", "producer · engineer", "production roles"),
               ("stages", "Stages", "track · mix · master", "stages of production"),

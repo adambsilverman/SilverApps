@@ -2,6 +2,14 @@
 
 *Maintained in the `SilverApps` git repository at `~/Documents/GitHub Sync/SilverApps` on Adam's Mac (moved out of OneDrive on 2026-11-18; see `../CLAUDE.md`). When you finish editing, run `../sync.sh` once to commit and push (see `../CLAUDE.md`). Update the "Change log" at the bottom whenever anything changes.*
 
+
+## Design rule: make pages visual (Adam, Dec 7 2026, standing instruction)
+Adam: "Always make pages like this less boring in their design. Use timelines and icons." Applies to every lesson step, page and tool from now on, not only when asked:
+- Prefer a picture of the structure over prose or a plain table: timelines for history and sequences, a stage pipeline/flow for processes, icon cards for sets of roles/tools/options, callouts for techniques and tips, diagrams for anything with parts.
+- Give each major item an icon (simple inline line icons in the site palette; popprod.js has an IC set + icon(), PIPE, ROLE header, TL timeline, CARDS and .pp-callout to reuse; CSS in extra.css under "How popular music is produced: visual parts").
+- Plain bulleted walls of text and generic tables are the exception, kept for real look-up data.
+- Keep it accessible (text in real HTML, aria-hidden decorative icons, AA contrast with #B8362F on white, reduced-motion respected for any animation).
+
 ## For future Claude sessions
 
 - **Use the token saver skill** at the start of any session working on these files (long batch work).
