@@ -142,7 +142,7 @@ const noteName = m => NN[m % 12] + (Math.floor(m / 12) - 1);
 // ================= audio =================
 const A = { ac: null };
 function audio() {
-  if (A.ac) { if (A.ac.state === "suspended") A.ac.resume(); return A.ac; }
+  if (A.ac) { if (A.ac.state !== "running" && A.ac.state !== "closed") A.ac.resume().catch(() => {}); return A.ac; }
   const AC = A.ac = new (window.AudioContext || window.webkitAudioContext)();
   A.master = AC.createGain(); A.master.gain.value = +$("#vol").value; A.master.connect(AC.destination);
   A.music = AC.createGain(); A.music.connect(A.master); A.sting = AC.createGain(); A.sting.connect(A.master);
@@ -351,7 +351,8 @@ function boundary(kind, at) {   // apply changes waiting for a beat or a bar lin
   M.pend = M.pend.filter(p => !due.includes(p)); due.forEach(p => p.fn(at));
 }
 function sched() {
-  const AC = A.ac;
+  const AC = A.ac; if (!AC) return;
+  if (M.on && M.next < AC.currentTime - .25) { const c = cueById(M.cue); if (c) { const sd = stepDur(c), skip = Math.ceil((AC.currentTime + .05 - M.next) / sd); M.next += skip * sd; M.abs += skip; M.step = (M.step + skip) % (c.bars * 16); } }   // fell behind (the page was paused): skip ahead in time
   while (M.on && M.next < AC.currentTime + .12) {
     let c = cueById(M.cue); if (!c) { stopMusic(); return; }
     if (M.step % 4 === 0) { boundary(M.step % 16 === 0 ? "bar" : "beat", M.next); c = cueById(M.cue); if (!M.on || !c) return; }
@@ -371,8 +372,11 @@ function startMusic(cueId) {
   Object.assign(M, { on: true, cue: cueId || S.start || S.cues[0].id, step: 0, abs: 0, mul: 1, int: 1, pend: [], hist: [], next: A.ac.currentTime + .08 });
   sched(); M.timer = setInterval(sched, 25);
 }
+// iPhone/iPad Safari can pause audio (a call, a notification, the lock screen, switching apps): restart it as soon as the player touches or types again
+["pointerdown", "touchend", "keydown"].forEach(t => document.addEventListener(t, () => { if (A.ac && A.ac.state !== "running" && A.ac.state !== "closed" && (M.on || RUN)) A.ac.resume().catch(() => {}); }, { passive: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && A.ac && (M.on || RUN)) { audio(); sched(); } });
 function stopMusic() {
-  M.on = false; M.pend = []; clearInterval(M.timer);
+  M.on = false; M.pend = []; M.duckEnd = 0; clearInterval(M.timer);
   if (A.ac) { for (const k of ["music", "sting"]) { try { A[k].disconnect(); } catch (e) {} A[k] = A.ac.createGain(); A[k].connect(A.master); } }
 }
 function playSting(st, at) {
@@ -380,7 +384,9 @@ function playSting(st, at) {
   for (let s = 0; s < st.steps; s++) { const r = st.notes[s]; if (r == null) continue; let len = 1; if (st.len === "held") while (s + len < st.steps && st.notes[s + len] == null) len++;
     voice(A.sting, at + s * sd, midiOf(st, CH.lead.base, r), sd * len * (st.len === "held" ? .97 : .75), st.snd, st.duty, .2); }
   const end = at + st.steps * sd;
-  if (st.duck && M.on) { const g = A.music.gain; g.cancelScheduledValues(at); g.setValueAtTime(g.value, at); g.linearRampToValueAtTime(.3, at + .03); g.setValueAtTime(.3, end); g.linearRampToValueAtTime(1, end + .12); }
+  if (st.duck && M.on) { const g = A.music.gain, now = AC.currentTime, to = Math.max(end, M.duckEnd || 0), start = (M.duckEnd || 0) > at ? now : at;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); if (start > now) g.setValueAtTime(g.value, start);
+    g.linearRampToValueAtTime(.3, start + .03); g.setValueAtTime(.3, to); g.linearRampToValueAtTime(1, to + .12); M.duckEnd = to; }
   return end;
 }
 
@@ -868,6 +874,7 @@ function frame(ts) {
   while (acc >= 1000 / 60) { acc -= 1000 / 60;
     const inp = Object.assign({}, I, { aP: PRESS.a, p0: PRESS["0"], p1: PRESS["1"], p2: PRESS["2"], p3: PRESS["3"] }); PRESS = {};
     GAME.step(inp, emit); if (GAME.s.over) { GAME.draw(ctx()); endGame(); return; } }
+  if (M.on) { if (A.ac && A.ac.state !== "running") audio(); sched(); }   // watchdog: keep the music going even if the timer was throttled
   const c = ctx(); GAME.draw(c); if (GAME.s.over) {} showStat();
 }
 const ctx = () => { const c = $("#cv").getContext("2d"); c.setTransform(4, 0, 0, 4, 0, 0); c.imageSmoothingEnabled = false; return c; };   // 4x canvas: games draw in 160 x 120 units, sharper than 1 unit = 1 pixel
