@@ -463,6 +463,8 @@ window.FAM = (() => {
   const DR = { on: false, pc: 2, oct: 3, voi: "r5", vol: .6, nodes: null, ir: null };
   const JI = [1, 16 / 15, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 45 / 32, 3 / 2, 8 / 5, 5 / 3, 9 / 5, 15 / 8];   // pure (just) ratios above the drone
   const DRMOOD = ["one voice: smooth and still", "crunchy, rubbing hard", "tense, wants to move", "dark and sweet", "bright and sweet", "open, a little unsettled", "restless, floating", "open and strong", "bittersweet", "warm", "bluesy, unfinished", "leaning hard upward"];
+  const DRCAT = [0, 3, 3, 2, 2, 1, 3, 1, 2, 2, 3, 3];   // semitones above the drone -> 0 home, 1 strong, 2 sweet, 3 tense
+  const DRC = [["home", "#3ddc84", "melts into the drone"], ["strong", "#4ea8ff", "open and solid"], ["sweet", "#c58cff", "warm and singing"], ["tense", "#ff5a5a", "rubs, wants to move"]];
   const drF = () => 440 * Math.pow(2, (DR.pc + 12 * (DR.oct + 1) - 69) / 12);
   function drIR(C) {   // a soft, dark hall: decaying noise, smoothed so the tail is warm rather than hissy
     const sr = C.sampleRate, L = Math.floor(sr * 3.6), b = C.createBuffer(2, L, sr);
@@ -503,8 +505,51 @@ window.FAM = (() => {
       const nm = k === 0 ? (o === 0 ? "a perfect unison" : `the drone note, ${oct(o)} ${o > 0 ? "up" : "down"}`) : art(IVN[k]) + (o > 0 ? ` (plus ${oct(o)})` : o < 0 ? ` above the drone, ${oct(o)} down` : "");
       const a = Math.abs(off); lock = a < 6 && [0, 3, 4, 5, 7, 8, 9].includes(k);
       const tune = a < 6 ? `<span class="ok">in tune ✓${lock ? " locked in" : ""}</span>` : `${Math.round(a)}¢ ${off > 0 ? "sharp" : "flat"} of pure: ${off > 0 ? "ease away from" : "lean toward"} the antenna`;
-      el.innerHTML = `Against the drone: <b>${nm}</b>, <i>${DRMOOD[k]}</i>. ${tune}`; }
+      const C = DRC[DRCAT[k]]; el.innerHTML = `Against the drone: <span class="drchip" style="--c:${C[1]}"></span><b>${C[0]}</b>, ${C[2]} <span class="small">(${nm}: ${DRMOOD[k]})</span>. ${tune}`; }
     if (pad) pad.classList.toggle("lock", lock);
+  }
+  // ---------- play along: Frère Jacques (traditional, public domain); do = the drone's Note and Octave ----------
+  const FJM = (() => { const a = [[0, 1, "Frè-"], [2, 1, "re"], [4, 1, "Jac-"], [0, 1, "ques,"]], b = [[4, 1, "dor-"], [5, 1, "mez-"], [7, 2, "vous?"]],
+      c = [[7, .5, "Son-"], [9, .5, "nez"], [7, .5, "les"], [5, .5, "ma-"], [4, 1, "ti-"], [0, 1, "nes,"]], d = [[0, 1, "Ding,"], [-5, 1, "dang,"], [0, 2, "dong."]];
+    let t = 0; return [a, a, b, b, c, c, d, d].flat().map(([n, du, w]) => { const o = { n, b: t, d: du, w }; t += du; return o; }); })();
+  const FJLEN = 32, FJ = { on: false, mode: "follow", bpm: 80, t0: 0, spb: .75, bus: null, raf: 0, fr: [], ok: [], cur: -1 };
+  const fjDo = () => drF();
+  function fjNote(f, t, dur, amp) { const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain(), lp = AC.createBiquadFilter();
+    o.type = "triangle"; o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = .25; lp.type = "lowpass"; lp.frequency.value = Math.min(6000, f * 6);
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(FJ.bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + .03); g.gain.setTargetAtTime(amp * .7, t + .05, .15); g.gain.setTargetAtTime(0, t + dur * .9, .05);
+    o.start(t); o2.start(t); o.stop(t + dur + .4); o2.stop(t + dur + .4); }
+  function fjClick(t, hi) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = hi ? 1760 : 1320; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(g); g.connect(FJ.bus); o.start(t); o.stop(t + .08); }
+  function fjStop(done) { if (!FJ.on) return; FJ.on = false; cancelAnimationFrame(FJ.raf); if (FJ.bus) { const b = FJ.bus; b.gain.setTargetAtTime(0, AC.currentTime, .05); setTimeout(() => b.disconnect(), 600); FJ.bus = null; }
+    FJ.cur = -1; const btn = document.getElementById("fjPlay"); if (btn) { btn.setAttribute("aria-pressed", "false"); btn.innerHTML = '<span aria-hidden="true">▶ </span>Play along: Frère Jacques'; }
+    const r = document.getElementById("fjR"); if (r && done) { const hit = FJM.filter((x, i) => FJ.fr[i] && FJ.ok[i] / FJ.fr[i] >= .35).length, F = FJ.fr.reduce((a, b) => a + (b || 0), 0), O = FJ.ok.reduce((a, b) => a + (b || 0), 0), pc = F ? Math.round(100 * O / F) : 0;
+      r.innerHTML = `<b>${hit} of ${FJM.length} notes</b> matched, in tune ${pc}% of the time you were sounding. ` + (hit >= 28 ? "Wonderful: that is real theremin playing! Try a faster tempo, or the round." : hit >= 18 ? "Nice work. Play it again and aim for the notes you missed (the empty boxes)." : hit >= 6 ? "A good start. Try a slower tempo, keep the guide playing with you, and turn on the drone as a home base." : "The theremin is hard! Slow the tempo down, turn on the drone, and first just find the starting note before you press Play along."); }
+    else if (r && !done) r.textContent = ""; tmPadDraw(); }
+  function fjStart() { if (!ac()) return; fjStop(); FJ.on = true; FJ.spb = 60 / FJ.bpm; FJ.fr = []; FJ.ok = []; FJ.bus = AC.createGain(); FJ.bus.gain.value = 1; FJ.bus.connect(AC.destination);
+    const t0 = FJ.t0 = AC.currentTime + .15 + 4 * FJ.spb, f0 = fjDo(), amp = { follow: .16, soft: .07, none: 0, round: .15 }[FJ.mode], off = FJ.mode === "round" ? 8 : 0;
+    for (let i = 0; i < 4; i++) fjClick(t0 - (4 - i) * FJ.spb, i === 0);
+    if (amp) FJM.forEach(x => fjNote(f0 * Math.pow(2, x.n / 12), t0 + (x.b + off) * FJ.spb, x.d * FJ.spb, amp));
+    document.querySelectorAll("#fjNotes span").forEach(e => e.className = "");
+    const btn = document.getElementById("fjPlay"); btn.setAttribute("aria-pressed", "true"); btn.innerHTML = '<span aria-hidden="true">■ </span>Stop';
+    const end = FJLEN + off + .3, loop = () => { if (!FJ.on) return; const bt = (AC.currentTime - t0) / FJ.spb; if (bt > end || !document.getElementById("fjNotes")) { fjStop(true); return; }
+      const i = bt < 0 ? -1 : FJM.findIndex(x => bt >= x.b && bt < x.b + x.d), r = document.getElementById("fjR");
+      if (i !== FJ.cur) { const sp = document.querySelectorAll("#fjNotes span"); if (FJ.cur >= 0 && sp[FJ.cur]) sp[FJ.cur].className = FJ.fr[FJ.cur] && FJ.ok[FJ.cur] / FJ.fr[FJ.cur] >= .35 ? "hit" : "miss"; if (i >= 0 && sp[i]) sp[i].className = "now"; FJ.cur = i; }
+      if (bt < 0) r.innerHTML = `Get ready: ${Math.ceil(-bt)}… find the first note (the green drone line) now.`;
+      else if (i >= 0) { const x = FJM[i]; let msg = `<b>${x.w}</b> `; if (TM.o && TM.v > 1) { const c = 1200 * Math.log2(tmDiff(TM.d) / (fjDo() * Math.pow(2, x.n / 12))), cm = ((c % 1200) + 1800) % 1200 - 600, good = Math.abs(cm) < 50;
+          FJ.fr[i] = (FJ.fr[i] || 0) + 1; FJ.ok[i] = (FJ.ok[i] || 0) + (good ? 1 : 0); msg += good ? '<span class="ok">in tune ✓</span>' : `${Math.round(Math.abs(cm))}¢ ${cm > 0 ? "high: ease away from" : "low: lean toward"} the antenna`; }
+        else msg += "(play: lift your left hand so you can be heard)"; r.innerHTML = msg; }
+      else if (FJ.mode === "round") r.innerHTML = "Hold on: the computer is finishing the round behind you.";
+      tmPadDraw(); FJ.raf = requestAnimationFrame(loop); };
+    loop(); }
+  const fjHtml = () => `<div class="tmfj"><div class="toy-row" style="gap:8px 14px;flex-wrap:wrap"><button class="play" id="fjPlay" aria-pressed="false"><span aria-hidden="true">▶ </span>Play along: Frère Jacques</button>
+      <label>Guide <select id="fjMode">${[["follow", "Plays the tune with you"], ["soft", "Soft guide"], ["none", "No guide (just the target)"], ["round", "Round: it follows 2 bars behind you"]].map(([v, l]) => `<option value="${v}"${v === FJ.mode ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label style="display:inline-flex;gap:6px;align-items:center">Tempo <input type="range" id="fjT" min="50" max="120" step="5" value="${FJ.bpm}" style="width:110px"><output id="fjTo">${FJ.bpm}</output></label></div>
+      <div id="fjNotes" class="fjnotes" aria-hidden="true">${FJM.map(x => `<span style="flex-grow:${x.d}">${x.w}</span>`).join("")}</div>
+      <p id="fjR" class="tmdrr" aria-live="off"></p></div>`;
+  if (!window.__fjWired) { window.__fjWired = true;
+    document.addEventListener("click", e => { if (e.target.closest("#fjPlay")) FJ.on ? fjStop() : fjStart(); });
+    document.addEventListener("change", e => { if (e.target.id === "fjMode") FJ.mode = e.target.value; });
+    document.addEventListener("input", e => { if (e.target.id === "fjT") { FJ.bpm = +e.target.value; const o = document.getElementById("fjTo"); if (o) o.textContent = FJ.bpm; } });
   }
   const drHtml = () => `<div class="tmdr"><div class="toy-row" style="gap:8px 14px;flex-wrap:wrap"><button class="play" id="tmDrPlay" aria-pressed="false"><span aria-hidden="true">▶ </span>Drone</button>
       <label>Note <select id="tmDrN">${NN.map((n, i) => `<option value="${i}"${i === DR.pc ? " selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -512,6 +557,7 @@ window.FAM = (() => {
       <label>Sound <select id="tmDrV">${[["r", "Root alone"], ["r5", "Open 5th"], ["r58", "Root, 5th and octave"]].map(([v, l]) => `<option value="${v}"${v === DR.voi ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       <label style="display:inline-flex;gap:6px;align-items:center">Volume <input type="range" id="tmDrVol" min=".1" max="1" step=".05" value="${DR.vol}" style="width:110px"></label>
       <label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="tmVib"${TM.vib === false ? "" : " checked"}> Theremin vibrato</label></div>
+      <div class="drleg">${DRC.map(([n, c, d]) => `<span><i class="drchip" style="--c:${c}"></i><b>${n}</b> ${d}</span>`).join("")}</div>
       <p id="tmDrR" class="tmdrr"></p></div>`;
   if (!window.__drWired) { window.__drWired = true;
     document.addEventListener("click", e => { if (e.target.closest("#tmDrPlay")) { DR.on = !DR.on; DR.on ? drStart() : drStop(); drBtn(); tmPadDraw(); } });
@@ -615,6 +661,7 @@ window.FAM = (() => {
       <label class="toy-row" for="tmV" style="gap:10px">Left hand: height above the volume loop<input type="range" id="tmV" min="0" max="30" step=".5" value="${TM.v}" style="flex:1;min-width:160px"><output id="tmVo">${TM.v} cm</output></label>
       <div class="toy-row"><button class="play" id="tmPlay" aria-pressed="false"><span aria-hidden="true">▶ </span>Play</button><span class="small">The two radio oscillators are far above hearing. Only their difference is audible.</span></div>
       ${drHtml()}
+      ${fjHtml()}
       <div id="tmInfo" aria-live="polite">${tmInfo()}</div>
       ${tfxHtml()}</div>`;
   // the pad: x = right hand from 60 cm away (left edge) to 2 cm (right edge), y = left hand height (top = 30 cm, louder); a keyboard strip warped by the field
@@ -625,8 +672,14 @@ window.FAM = (() => {
     const g = cv.getContext("2d"), W = r.width, Hh = r.height, PH = Hh - TMKB; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh); g.font = "10px sans-serif";
     const xm = m => tmX(tmDofF(440 * Math.pow(2, (m - 69) / 12))) * W, blk = pc => [1, 3, 6, 8, 10].includes(pc), lo = 28, hi = 95;
     for (let m = lo; m <= hi; m++) if (m % 12 === 0) { const x = xm(m); if (x > 0 && x < W) { g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(Math.round(x), 0, 1, PH); } }
-    if (DR.on) for (let m = lo; m <= hi; m++) { const iv = ((m - DR.pc) % 12 + 12) % 12; if (iv !== 0 && iv !== 7) continue; const x = xm(m); if (x <= 0 || x >= W) continue;
-      g.fillStyle = iv ? "rgba(70,220,140,.28)" : "rgba(70,220,140,.75)"; g.fillRect(Math.round(x) - (iv ? 0 : 1), 18, iv ? 1 : 2, PH - 18); if (!iv) { g.fillStyle = "#6ee7a8"; g.textAlign = "center"; g.fillText(NN[DR.pc] + (Math.floor(m / 12) - 1), x, 28); g.textAlign = "start"; } }
+    if (DR.on) { let lastX = -99; for (let m = lo; m <= hi; m++) { const iv = ((m - DR.pc) % 12 + 12) % 12, cat = DRCAT[iv], x = xm(m); if (x <= 0 || x >= W) continue;
+        if (cat && x - lastX < 5) continue; lastX = x; const col = DRC[cat][1];
+        g.globalAlpha = [.9, .75, .7, .55][cat]; g.strokeStyle = col; g.lineWidth = [3, 2, 2, 1.2][cat]; g.setLineDash(cat === 3 ? [3, 4] : []);
+        g.beginPath(); g.moveTo(Math.round(x) + .5, 18); g.lineTo(Math.round(x) + .5, PH); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+        if (!cat) { g.fillStyle = col; g.textAlign = "center"; g.fillText(NN[DR.pc] + (Math.floor(m / 12) - 1), x, 28); g.textAlign = "start"; } } g.lineWidth = 1; }
+    if (FJ.on) { const m0 = DR.pc + 12 * (DR.oct + 1), bt = AC ? (AC.currentTime - FJ.t0) / FJ.spb : -1, i = bt < 0 ? 0 : FJ.cur, x = FJM[i], nx = FJM[i + 1];
+      if (x) { const a = xm(m0 + x.n - .5), b = xm(m0 + x.n + .5); g.fillStyle = "rgba(255,210,80,.28)"; g.fillRect(a, 0, b - a, PH); g.fillStyle = "#ffd250"; g.fillRect(Math.round(xm(m0 + x.n)) - 1, 0, 2, PH); g.font = "bold 13px sans-serif"; g.textAlign = "center"; g.fillText(x.w, xm(m0 + x.n), PH - 8); g.textAlign = "start"; g.font = "10px sans-serif"; }
+      if (nx && bt >= 0) { g.strokeStyle = "rgba(255,210,80,.6)"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(xm(m0 + nx.n), 0); g.lineTo(xm(m0 + nx.n), PH); g.stroke(); g.setLineDash([]); } }
     g.fillStyle = "rgba(255,255,255,.45)"; g.fillText("louder ↑", 6, 13); g.textAlign = "right"; g.fillText("closer to the antenna →", W - 6, 13); g.textAlign = "start";
     const cur = TM.o ? Math.round(69 + 12 * Math.log2(tmDiff(TM.d) / 440)) : null;
     g.fillStyle = "#f4f4f2"; g.fillRect(0, PH, W, TMKB);
@@ -871,15 +924,24 @@ window.FAM = (() => {
       ${tmToy()}
       <p>Move the right hand slowly from far to near and watch the last line of the readout. Far from the rod, a centimeter barely changes the note. Close in, the same centimeter jumps several semitones. The field is not evenly spaced like frets or keys, so a thereminist learns the positions by ear and memory, and plays in tune only by listening. The loop on the left works the same way, but its circuit turns the change into loudness: the hand approaches the loop to make the note quieter.</p>
       <h3>Play along with a drone</h3>
-      <p>A <b>drone</b> is a note that just keeps sounding, like the tanpura behind an Indian raga, the bagpipe's low pipes, or a sustained organ pedal. Turn it on with the <b>Drone</b> button, choose a note, and play the theremin over it. The green lines on the pad mark the drone's note in every octave (the faint ones are its 5th), and the readout names the interval you are making and tells you how close it is to <b>pure</b>, the tuning where the two sounds fuse. Some things to try:</p>
-      <ul class="drtry">
-        <li><b>Find a perfect unison.</b> Slide toward the drone note and listen: as you get close, you hear a slow wobble (the beats from step 3). Make the wobble slower and slower until it disappears and the two sounds melt into one. Turn off <b>Theremin vibrato</b> to hear the beats clearly, then turn it back on.</li>
-        <li><b>Land on the octave and the 5th.</b> These lock in almost as strongly as the unison: the sound gets smooth and glowing and the pad glows green.</li>
-        <li><b>Taste the thirds and sixths.</b> Over the open 5th, a major 3rd makes a bright major chord and a minor 3rd a darker minor one. Hold each and notice how differently it feels.</li>
-        <li><b>Visit the tense notes, then resolve them.</b> Hang on a 2nd, a tritone or a 7th, feel the pull, then glide down (or up) into the unison or the 5th. That pull and release is the engine of a lot of music.</li>
-        <li><b>Make a beautiful melodic shape.</b> Start on the drone note, rise slowly by small steps to one high point, and come back down to rest where you started. Try a long, singing line with a little vibrato, then a playful one with leaps.</li>
-        <li><b>Change the drone and do it again.</b> The same hand positions make different intervals over a new note, so your ears have to lead.</li>
+      <p>A <b>drone</b> is a note that just keeps sounding, like the tanpura behind an Indian raga, the low pipes of a bagpipe, or a held organ note. Turn it on with the <b>Drone</b> button, choose a note, and play the theremin over it. While the drone is on, colored lines on the pad show how each note will sound against it:</p>
+      <ul class="drtry drkey">
+        <li><i class="drchip" style="--c:#3ddc84"></i><b>Green, home:</b> the same note as the drone, in any octave. Right on the line, the two sounds melt into one.</li>
+        <li><i class="drchip" style="--c:#4ea8ff"></i><b>Blue, strong:</b> open and solid. These lock in almost as firmly as green.</li>
+        <li><i class="drchip" style="--c:#c58cff"></i><b>Purple, sweet:</b> warm and singing. These are the notes that make chords sound rich.</li>
+        <li><i class="drchip" style="--c:#ff5a5a"></i><b>Red (dashed), tense:</b> they rub against the drone and seem to want to move to a neighbor.</li>
       </ul>
+      <p>The readout under the controls names the color you are on, tells you how close you are to the exact spot where the sound settles, and glows green when you lock in. Some things to try:</p>
+      <ul class="drtry">
+        <li><b>Melt into the green line.</b> As you get close you hear a slow wobble (the beats from step 3). Make it slower and slower until it disappears. Turn off <b>Theremin vibrato</b> to hear the wobble clearly, then turn it back on.</li>
+        <li><b>Visit the blue lines.</b> Notice how steady and open they sound, and how the pad glows when you land.</li>
+        <li><b>Taste the purple lines.</b> Two purple lines sit close together just above the drone: one sounds brighter, the other darker. Hold each and decide which mood you like.</li>
+        <li><b>Lean on a red line, then escape.</b> Hang on it, feel the pull, then glide to the nearest green or blue line. That tension and release drives a lot of music.</li>
+        <li><b>Make a beautiful melodic shape.</b> Start on green, travel mostly through blue and purple (a red on the way adds spice), rise slowly to one high point, and glide back down to rest on green.</li>
+        <li><b>Change the drone and do it again.</b> The colors move with the new note, so your hand has to follow your ears.</li>
+      </ul>
+      <h3>Play along: <i>Frère Jacques</i></h3>
+      <p>Press <b>Play along</b> and play the tune on the theremin after a four-click count-in. Its first note (do) is the drone's Note and Octave, so set those first and find that note before you start. The yellow band on the pad shows where the current note is and the dashed line shows the next one, but use your ears: the bands are only a map. Each box above the readout turns green when you match its note (any octave counts) and red when you miss it. Start slowly with the guide playing along, then try the soft guide, no guide, and finally the <b>round</b>: you start, and the computer comes in two bars later with the same tune, so you have to hold your own line against it, just as singers do.</p>
       <ul class="small"><li><b>Clara Rockmore</b> made the theremin a concert instrument in the 1930s and 40s, playing the violin repertoire with a tiny, precise finger technique.</li><li>Film composers adopted it for the uncanny: Miklós Rózsa's <i>Spellbound</i> (1945) and Bernard Herrmann's <i>The Day the Earth Stood Still</i> (1951).</li><li>Robert Moog built and sold theremins before his synthesizers. The <a href="multitrack-studio.html">Multitrack Studio</a> has a theremin track you can record.</li></ul>`
       + H.check("A theremin's audible pitch is…", "the difference between two radio-frequency oscillators", ["the frequency of the antenna itself", "the speed of the player's hand", "a recording played back faster or slower"], "Heterodyning: the instrument hears only the gap between a fixed and a variable oscillator.") },
     { title: "Quick check", kick: "Before the drills", render: (H) => [0, 4, 8, 12, 17, 28].map(i => H.check(FACTS[i][0], FACTS[i][1], FACTS[i][2], FACTS[i][3])).join("") },
