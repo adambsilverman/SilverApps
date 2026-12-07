@@ -253,7 +253,7 @@ body.testing #menu{display:none}body.testing #test{display:flex}
   }
   /* ---- Weekly Check-ins: ONE package (one grade item) holding every week's short feedback survey ----
      spec: { title, course, term, end (YYYY-MM-DD), reqPoints, bonusPoints, outOf, report (optional URL),
-             weeks: [{ n, start, due (YYYY-MM-DD, the Sunday), title, required, likert: [{id,q,opts}], text: [{id,q,optional}] }] }
+             weeks: [{ n, start, due (YYYY-MM-DD, the Sunday), title, required, likert: [{id,q,opts}], text: [{id,q,optional, opts?: [labels] = check all that apply, other?: true = an 'something else' box}] }] }
      (course-specific specs are kept privately by the instructor, not on this site).
      If spec.report is set, each submission is also POSTed there as one JSON row (text/plain, no-cors, so any endpoint such as a
      Power Automate flow can receive it): Term, Course, Week, Required, Submitted, Status, Time, Difficulty,
@@ -367,7 +367,8 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
     $("fwarn").hidden = !ro; $("fwarn").textContent = state(cur) === "done" ? "You submitted this check-in on " + nice(new Date(D[cur.n])) + ". Here are its questions." : state(cur) === "soon" ? "This check-in opens " + nice(day(cur.start)) + ". Here are its questions; you can't submit it yet." : state(cur) === "closed" ? "This check-in is closed." : "";
     var h = "", qn = 0;
     cur.likert.forEach(function (q) { qn++; h += '<fieldset><legend>' + qn + '. ' + esc(q.q) + '</legend><div class="opts">' + q.opts.map(function (o, i) { return '<label><input type="radio" name="' + q.id + '" value="' + (i + 1) + '"' + (ro ? " disabled" : "") + '> <span>' + (i + 1) + ' = ' + esc(o) + '</span></label>'; }).join("") + '</div></fieldset>'; });
-    cur.text.forEach(function (q) { qn++; h += '<fieldset><label class="q" for="t-' + q.id + '">' + qn + '. ' + esc(q.q) + (q.optional ? ' <span class="small">(optional)</span>' : "") + '</label><textarea id="t-' + q.id + '" name="' + q.id + '" maxlength="1500"' + (ro ? " disabled" : "") + '></textarea></fieldset>'; });
+    cur.text.forEach(function (q) { qn++; if (q.opts) { h += '<fieldset><legend>' + qn + '. ' + esc(q.q) + ' <span class="small">(' + (q.optional ? "optional; " : "") + 'check all that apply)</span></legend><div class="opts">' + q.opts.map(function (o, i) { return '<label><input type="checkbox" name="' + q.id + '" value="' + i + '"' + (ro ? " disabled" : "") + '> <span>' + esc(o) + '</span></label>'; }).join("") + '</div>' + (q.other ? '<label class="q" for="o-' + q.id + '" style="font-weight:400;margin-top:6px">Something else? (optional)</label><input type="text" id="o-' + q.id + '" name="o-' + q.id + '" maxlength="300"' + (ro ? " disabled" : "") + ' style="width:100%;font:inherit;padding:6px 8px;box-sizing:border-box">' : "") + '</fieldset>'; return; }
+      h += '<fieldset><label class="q" for="t-' + q.id + '">' + qn + '. ' + esc(q.q) + (q.optional ? ' <span class="small">(optional)</span>' : "") + '</label><textarea id="t-' + q.id + '" name="' + q.id + '" maxlength="1500"' + (ro ? " disabled" : "") + '></textarea></fieldset>'; });
     h += '<p id="ferr" class="err" role="alert"></p><div class="row">' + (ro ? "" : '<button type="submit" class="primary">Submit check-in</button>') + '<button type="button" id="cancel">' + (ro ? "Back" : "Cancel") + '</button></div>';
     $("f").innerHTML = h; $("menu").hidden = true; $("form").hidden = false; window.scrollTo(0, 0); $("fh").setAttribute("tabindex", "-1"); $("fh").focus();
     $("cancel").onclick = back;
@@ -379,7 +380,8 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
     e.preventDefault(); if (!cur || state(cur) !== "open") return;
     var f = $("f"), miss = [], ans = [], qn = 0;
     cur.likert.forEach(function (q) { qn++; var c = f.querySelector('input[name="' + q.id + '"]:checked'); if (!c) miss.push(qn); else ans.push({ id: q.id, type: "likert", v: c.value }); });
-    cur.text.forEach(function (q) { qn++; var v = f.querySelector('textarea[name="' + q.id + '"]').value.trim(); if (!v && !q.optional) miss.push(qn); else if (v) ans.push({ id: q.id, type: "fill-in", v: v }); });
+    cur.text.forEach(function (q) { qn++; if (q.opts) { var cv = [].map.call(f.querySelectorAll('input[name="' + q.id + '"]:checked'), function (c) { return q.opts[+c.value]; }), ov = f.querySelector('input[name="o-' + q.id + '"]'); if (ov && ov.value.trim()) cv.push("Other: " + ov.value.trim()); if (!cv.length && !q.optional) miss.push(qn); else if (cv.length) ans.push({ id: q.id, type: "fill-in", v: cv.join("; ") }); return; }
+      var v = f.querySelector('textarea[name="' + q.id + '"]').value.trim(); if (!v && !q.optional) miss.push(qn); else if (v) ans.push({ id: q.id, type: "fill-in", v: v }); });
     if (miss.length) { $("ferr").textContent = "Please answer question" + (miss.length > 1 ? "s " : " ") + miss.join(", ") + "."; return; }
     D[cur.n] = new Date().toISOString();
     if (live && C.report) {   // copy to the instructor's report (one row per submission)
