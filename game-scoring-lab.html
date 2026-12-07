@@ -52,6 +52,25 @@
 .gsl-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .gsl-pad button{min-width:58px;min-height:48px!important;font-size:1rem!important;touch-action:none}
 .gsl-stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gsl-pad[data-dpad]{display:grid;grid-template-columns:repeat(3,58px);grid-template-areas:". u ." "l . r" ". d .";gap:6px;justify-content:center}
+.gsl-pad[data-dpad] [data-k=l]{grid-area:l}.gsl-pad[data-dpad] [data-k=r]{grid-area:r}.gsl-pad[data-dpad] [data-k=a]{grid-area:u}.gsl-pad[data-dpad] [data-k=d]{grid-area:d}
+/* a phone turned sideways: the whole game screen fits the height of the window */
+@media (orientation:landscape) and (max-height:560px){
+  .gsl-screen{width:min(100%,calc((100vh - 110px) * 4 / 3));width:min(100%,calc((100dvh - 110px) * 4 / 3));margin:0 auto}   /* leaves room for the site header */
+  .gsl-stage:fullscreen,.gsl-stage.gsl-fs{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));overflow:hidden;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"ctl scr pad" "stat scr pad" ". scr pad";align-items:center;justify-items:center;gap:6px 12px}
+  .gsl-stage:fullscreen .gsl-screen,.gsl-stage.gsl-fs .gsl-screen{grid-area:scr;width:calc((100vh - 18px) * 4 / 3);width:calc((100dvh - 18px) * 4 / 3);max-width:64vw;min-width:0}
+  .gsl-stage:fullscreen #keys,.gsl-stage.gsl-fs #keys{display:none}
+  .gsl-stage:fullscreen .gsl-row,.gsl-stage.gsl-fs .gsl-row{grid-area:ctl;flex-direction:column;align-items:stretch;gap:6px;width:100%}
+  .gsl-stage:fullscreen .gsl-row button,.gsl-stage.gsl-fs .gsl-row button{font-size:.78rem!important;padding:4px 6px!important;min-height:34px}
+  .gsl-stage:fullscreen .gsl-row label,.gsl-stage.gsl-fs .gsl-row label{font-size:.7rem}
+  .gsl-stage:fullscreen .gsl-row input[type=range],.gsl-stage.gsl-fs .gsl-row input[type=range]{width:100%}
+  .gsl-stage:fullscreen .gsl-pad,.gsl-stage.gsl-fs .gsl-pad{grid-area:pad;display:grid;grid-template-columns:repeat(2,minmax(54px,1fr));gap:8px;width:100%}
+  .gsl-stage:fullscreen .gsl-pad[data-dpad],.gsl-stage.gsl-fs .gsl-pad[data-dpad]{grid-template-columns:repeat(3,minmax(44px,52px));gap:5px}
+  .gsl-stage:fullscreen .gsl-pad button,.gsl-stage.gsl-fs .gsl-pad button{min-width:0;min-height:56px!important}
+  .gsl-stage:fullscreen .gsl-stat,.gsl-stage.gsl-fs .gsl-stat{grid-area:stat;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .gsl-stage:fullscreen .gsl-stat b,.gsl-stage.gsl-fs .gsl-stat b{font-size:.75rem}
+}
 .gsl-stat div{background:#0a0a2a;border:2px solid #33336a;padding:4px 6px;min-width:0}
 .gsl-stat span{display:block;font-size:.68rem;letter-spacing:.1em;color:var(--dim)}
 .gsl-stat b{display:block;color:var(--y);font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -772,19 +791,25 @@ const climber = {
 };
 
 // ================= game 6: Hedge Harvest (a maze chase) =================
-const MAZE = ["####################", "#o................o#", "#.##.####..####.##.#", "#..................#", "#.##.#.######.#.##.#", "#....#........#....#", "####.#........#.####", ".....#.######.#.....", "####.#........#.####", "#..................#", "#.##.###.##.###.##.#", "#o..#..........#..o#", "####################"];
+const MAZES = [
+  ["Hedge maze", ["#1f5a2a", "#2f7d3a", "#4caf50", "#b98a58"], ["####################", "#o................o#", "#.##.####..####.##.#", "#..................#", "#.##.#.######.#.##.#", "#....#........#....#", "####.#........#.####", ".....#.######.#.....", "####.#........#.####", "#..................#", "#.##.###.##.###.##.#", "#o................o#", "####################"]],
+  ["Garden rows", ["#4a3a1a", "#6b8e23", "#9acd32", "#c9a26b"], ["####################", "#o................o#", "#.#.##.##..##.##.#.#", "#..................#", "###.#.##.##.##.#.###", "#...#..........#...#", "#.#.####.##.####.#.#", "..#......##......#..", "#.#.####.##.####.#.#", "#..................#", "#.##.#.######.#.##.#", "#o...#........#...o#", "####################"]],
+  ["Spiral beds", ["#24543c", "#3c8a5c", "#7fd1a0", "#a8865a"], ["####################", "#o................o#", "#.#####.#..#.#####.#", "#..................#", "#.###.###..###.###.#", "#.#..............#.#", "#.#.#####..#####.#.#", "....#..........#....", "#.#.#.########.#.#.#", "#.#..............#.#", "#.###.#.####.#.###.#", "#o....#......#....o#", "####################"]],
+  ["Crossroads", ["#3a2a4a", "#5d8a3a", "#a4d36a", "#bf9466"], ["####################", "#o................o#", "#.##.##.#..#.##.##.#", "#....#........#....#", "##.#.#.##..##.#.#.##", "#..#............#..#", "#.##.####..####.##.#", "....................", "#.##.####..####.##.#", "#..................#", "#.#.#..#.##.#..#.#.#", "#o..#..........#..o#", "####################"]],
+];   // name, colors (hedge dark, hedge, leaf, path), layout: each new maze uses the next layout
+let MAZE = MAZES[0][2], MCOL = MAZES[0][1];
 const RAD = [["..L.L..", "...L...", ".SSSSS.", "SSwSSSS", "SSDSDSS", ".SSSSS.", "...S..."], ["..L.L..", "..LLL..", ".SSSSS.", "SSwSSSS", "SSDSDSS", ".SSSSS.", "..S.S.."]];   // Rosie the radish
 const CROW = [["..DDD..", ".DDwDyy", "DDDDDD.", "D.DDD.D", "..y.y.."], ["..DDD..", ".DDwDyy", "DDDDDD.", ".DDDDD.", "..y.y.."]];   // a crow, two flaps
 const WET = { D: "#5a8ad8", w: "#ffffff", y: "#ffd800" }, WET2 = { D: "#e8f0ff", w: "#5a8ad8", y: "#ffd800" };
 const MD = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }, OPP = { l: "r", r: "l", u: "d", d: "u" };
 const maze = {
-  id: "maze", name: "Hedge Harvest", tag: "Maze chase: Rosie the radish gathers seeds in a hedge maze while three hungry crows hunt her. Step on a sprinkler and the soaked crows flee; catch one to shoo it home.",
+  id: "maze", name: "Hedge Harvest", tag: "Maze chase: Rosie the radish gathers seeds in four different garden mazes while three hungry crows hunt her. Step on a sprinkler and the soaked crows flee; catch one to shoo it home.",
   keys: "Arrow keys (or W A S D) steer Rosie through the maze; on a phone or tablet, tilt it the way she should go (forward, back, left or right), or use the arrows. She keeps going until she hits a hedge. The side gaps wrap around.", pad: [["l", "◀", "Left"], ["a", "▲", "Up"], ["d", "▼", "Down"], ["r", "▶", "Right"]],
   icon: ["..L..L..", "...LL...", "..SSSS..", ".SSSSSS.", ".SwSSwS.", ".SDSSDS.", "..SSSS..", "...SS..."],
   events: [["start", "Game starts"], ["seed", "Picks up a seed"], ["scare", "Steps on a sprinkler (crows flee)"], ["warn", "Sprinkler about to run out"], ["calm", "Sprinkler stops"], ["shoo", "Catches a soaked crow"], ["close", "A crow gets close"], ["caught", "Caught by a crow"], ["few", "20 seeds left"], ["clear", "Maze cleared"], ["over", "Game over"]],
   open(x, y) { const r = MAZE[y]; if (!r) return false; return r[((x % 20) + 20) % 20] !== "#"; },
   init() { this.s = { score: 0, lives: 3, lvl: 1, t: 0, over: false, fx: [], dead: 0, pause: 0, scare: 0, chain: 0, close: false, few: false }; this.fill(); this.place(); },
-  fill() { const s = this.s; s.seeds = {}; s.n = 0; MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c === "." || c === "o") { s.seeds[x + "," + y] = c; s.n++; } })); delete s.seeds["9,11"]; s.n--; s.few = false; },
+  fill() { const s = this.s, L = MAZES[(s.lvl - 1) % MAZES.length]; MAZE = L[2]; MCOL = L[1]; s.mname = L[0]; s.intro = 120; s.seeds = {}; s.n = 0; MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c === "." || c === "o") { s.seeds[x + "," + y] = c; s.n++; } })); delete s.seeds["9,11"]; s.n--; s.few = false; },
   place() { const s = this.s; s.p = { fx: 9, fy: 11, d: null, want: null, fr: 0 };
     TILT.b0 = TILT.b;   // the way the phone is held now counts as level
     s.crows = [[8, 3, 120], [11, 3, 240], [9, 1, 360]].map(([fx, fy, wait], i) => ({ fx, fy, d: null, wait, i, home: [fx, fy], gone: 0 })); s.scare = 0; s.close = false; },
@@ -800,7 +825,7 @@ const maze = {
     }
   },
   step(I, emit) {
-    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0);
+    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0); if (s.intro) s.intro--;
     if (s.pause) { if (!--s.pause) { s.lvl++; this.fill(); this.place(); } return; }
     if (s.dead) { if (!--s.dead) { if (s.lives <= 0) { s.over = true; emit("over"); return; } this.place(); } return; }
     const p = s.p; let want = I.l ? "l" : I.r ? "r" : I.a ? "u" : I.d ? "d" : null;
@@ -839,9 +864,9 @@ const maze = {
     if (!s.close && near <= 3) { s.close = true; emit("close"); } else if (s.close && near > 5) s.close = false;
   },
   draw(ctx) {
-    const s = this.s; ctx.fillStyle = "#b98a58"; ctx.fillRect(0, 0, 160, 120);
+    const s = this.s; ctx.fillStyle = MCOL[3]; ctx.fillRect(0, 0, 160, 120);
     MAZE.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== "#") return; const X = x * 8, Y = 12 + y * 8;
-      ctx.fillStyle = "#1f5a2a"; ctx.fillRect(X, Y, 8, 8); ctx.fillStyle = "#2f7d3a"; ctx.fillRect(X + 1, Y + 1, 6, 5); ctx.fillStyle = "#4caf50"; ctx.fillRect(X + 2, Y + 1, 2, 1); ctx.fillRect(X + 5, Y + 3, 1, 1); }));
+      ctx.fillStyle = MCOL[0]; ctx.fillRect(X, Y, 8, 8); ctx.fillStyle = MCOL[1]; ctx.fillRect(X + 1, Y + 1, 6, 5); ctx.fillStyle = MCOL[2]; ctx.fillRect(X + 2, Y + 1, 2, 1); ctx.fillRect(X + 5, Y + 3, 1, 1); }));
     for (const k in s.seeds) { const [x, y] = k.split(",").map(Number), X = x * 8, Y = 12 + y * 8;
       if (s.seeds[k] === "o") { if ((s.t >> 4) & 1 || s.pause) { ctx.fillStyle = "#3fa9ff"; ctx.fillRect(X + 3, Y + 1, 2, 2); ctx.fillRect(X + 2, Y + 3, 4, 3); ctx.fillStyle = "#cfe9ff"; ctx.fillRect(X + 3, Y + 3, 1, 1); } }
       else { ctx.fillStyle = "#fff1b0"; ctx.fillRect(X + 3, Y + 3, 2, 2); } }
@@ -853,6 +878,7 @@ const maze = {
     ctx.fillStyle = "#14321c"; ctx.fillRect(0, 0, 160, 11);
     text(ctx, "SCORE " + s.score, 2, 3, "#fff"); text(ctx, "MAZE " + s.lvl, 74, 3, "#9be07e"); text(ctx, "x" + s.lives, 148, 3, "#ff9db0");
     if (s.pause) textC(ctx, "MAZE CLEAR!", 56, "#ffd800");
+    else if (s.t > 0 && (s.intro && s.lvl > 1 || s.intro > 60)) { ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, 52, 160, 13); textC(ctx, s.mname, 56, "#ffd800"); }
   },
 };
 
@@ -1075,7 +1101,7 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-ta
 const pxIcon = rows => { let r = ""; rows.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[c] || "#fff"}"/>`; })); return `<svg class="px" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${r}</svg>`; };
 function drawGames() { $("#games").innerHTML = GAMES.map(g => `<button type="button" data-game="${g.id}" aria-pressed="${g === GAME}" title="${esc(g.tag)}">${pxIcon(g.icon)}<b>${g.name}</b></button>`).join(""); $("#gTag").innerHTML = `<b>${esc(GAME.name)}:</b> ${esc(GAME.tag)}`; }
 function drawPad() {
-  $("#pad").innerHTML = GAME.pad.map(([k, l, n]) => `<button type="button" data-k="${k}" aria-label="${n}">${l}</button>`).join("");
+  $("#pad").toggleAttribute("data-dpad", GAME.id === "maze"); $("#pad").innerHTML = GAME.pad.map(([k, l, n]) => `<button type="button" data-k="${k}" aria-label="${n}">${l}</button>`).join("");
   $("#keys").textContent = GAME.keys; $("#screen").setAttribute("aria-label", `${GAME.name} game screen`);
 }
 function chooseGame(id) {
