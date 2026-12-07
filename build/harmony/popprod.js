@@ -101,7 +101,8 @@ window.FAM = (() => {
       <p>Much of a producer's job is <b>arrangement</b>: deciding which parts play when.</p>
       <ul><li><b>Builds</b>: added layers, rising sounds and drum fills toward a chorus or drop.</li>
       <li><b>Breakdowns</b>: stripping back to a few elements to reset the energy.</li>
-      <li><b>Signature sounds</b>: tuned 808 bass drums, distinctive synths and vocal effects can define a genre or era.</li></ul>`
+      <li><b>Signature sounds</b>: tuned 808 bass drums, distinctive synths and vocal effects can define a genre or era.</li></ul>
+      <figure class="lfig"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/oB6ISvsNhKM?rel=0" title="What Does A Music Producer Actually Do? (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption><i>What Does A Music Producer Actually Do? (Explained By A Pro)</i>, from Full Circle Music.</figcaption></figure>`
       + H.check("Pre-production is when…", "the song, arrangement, tempo and key are settled, before recording", ["the record is mastered", "the album is released", "the tour is booked"], "Decisions made here save expensive studio time.") },
     { title: "The beatmaker: hip-hop and samples", kick: "Building tracks from records", render: (H) => `${ROLE("turntable", ["Songwriting", "Pre-production", "Tracking"], "hip-hop producer, beatmaker, DJ")}
       <p>Hip-hop production grew out of DJing. In the Bronx in the 1970s, DJ Kool Herc played the <b>break</b> of a funk record (the part where the band drops out and the drums play) on two turntables, switching between two copies to stretch it out for dancers. MCs rhymed over those breaks. When <b>samplers</b> such as the E-mu SP-1200 and the Akai MPC arrived in the 1980s, producers could record short pieces of records and play them back from pads, and the <b>beatmaker</b> was born.</p>
