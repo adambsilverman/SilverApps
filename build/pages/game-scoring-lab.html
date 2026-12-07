@@ -768,13 +768,14 @@ const WET = { D: "#5a8ad8", w: "#ffffff", y: "#ffd800" }, WET2 = { D: "#e8f0ff",
 const MD = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }, OPP = { l: "r", r: "l", u: "d", d: "u" };
 const maze = {
   id: "maze", name: "Hedge Harvest", tag: "Maze chase: Rosie the radish gathers seeds in a hedge maze while three hungry crows hunt her. Step on a sprinkler and the soaked crows flee; catch one to shoo it home.",
-  keys: "Arrow keys (or W A S D) steer Rosie through the maze; she keeps going until she hits a hedge. The side gaps wrap around.", pad: [["l", "◀", "Left"], ["a", "▲", "Up"], ["d", "▼", "Down"], ["r", "▶", "Right"]],
+  keys: "Arrow keys (or W A S D) steer Rosie through the maze; on a phone or tablet, tilt it the way she should go (forward, back, left or right), or use the arrows. She keeps going until she hits a hedge. The side gaps wrap around.", pad: [["l", "◀", "Left"], ["a", "▲", "Up"], ["d", "▼", "Down"], ["r", "▶", "Right"]],
   icon: ["..L..L..", "...LL...", "..SSSS..", ".SSSSSS.", ".SwSSwS.", ".SDSSDS.", "..SSSS..", "...SS..."],
   events: [["start", "Game starts"], ["seed", "Picks up a seed"], ["scare", "Steps on a sprinkler (crows flee)"], ["warn", "Sprinkler about to run out"], ["calm", "Sprinkler stops"], ["shoo", "Catches a soaked crow"], ["close", "A crow gets close"], ["caught", "Caught by a crow"], ["few", "20 seeds left"], ["clear", "Maze cleared"], ["over", "Game over"]],
   open(x, y) { const r = MAZE[y]; if (!r) return false; return r[((x % 20) + 20) % 20] !== "#"; },
   init() { this.s = { score: 0, lives: 3, lvl: 1, t: 0, over: false, fx: [], dead: 0, pause: 0, scare: 0, chain: 0, close: false, few: false }; this.fill(); this.place(); },
   fill() { const s = this.s; s.seeds = {}; s.n = 0; MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c === "." || c === "o") { s.seeds[x + "," + y] = c; s.n++; } })); delete s.seeds["9,11"]; s.n--; s.few = false; },
   place() { const s = this.s; s.p = { fx: 9, fy: 11, d: null, want: null, fr: 0 };
+    TILT.b0 = TILT.b;   // the way the phone is held now counts as level
     s.crows = [[8, 5, 0], [11, 5, 60], [9, 9, 150]].map(([fx, fy, wait], i) => ({ fx, fy, d: null, wait, i, home: [fx, fy], gone: 0 })); s.scare = 0; s.close = false; },
   move(e, sp, choose) {   // move along the maze grid; choose(cx, cy) picks a direction at each tile center
     let rem = sp;
@@ -791,7 +792,9 @@ const maze = {
     const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0);
     if (s.pause) { if (!--s.pause) { s.lvl++; this.fill(); this.place(); } return; }
     if (s.dead) { if (!--s.dead) { if (s.lives <= 0) { s.over = true; emit("over"); return; } this.place(); } return; }
-    const p = s.p, want = I.l ? "l" : I.r ? "r" : I.a ? "u" : I.d ? "d" : null; if (want) p.want = want;
+    const p = s.p; let want = I.l ? "l" : I.r ? "r" : I.a ? "u" : I.d ? "d" : null;
+    if (!want && TILT.g != null) { const dx = TILT.g, dy = TILT.b0 == null ? 0 : TILT.b - TILT.b0; if (Math.max(Math.abs(dx), Math.abs(dy)) > 9) want = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "l" : "r") : (dy < 0 ? "u" : "d"); }   // tilt: lean the phone the way Rosie should go
+    if (want) p.want = want;
     if (p.want && p.d && p.want === OPP[p.d]) p.d = p.want;   // turning around works any time
     this.move(p, .11, (cx, cy) => p.want && this.open(cx + MD[p.want][0], cy + MD[p.want][1]) ? p.want : p.d && this.open(cx + MD[p.d][0], cy + MD[p.d][1]) ? p.d : null);
     if (p.d) p.fr = (s.t >> 3) & 1;
@@ -842,11 +845,11 @@ const maze = {
   },
 };
 
-// tilt steering (phones and tablets): Beanstalk Bounce and Bumble Lancers steer by tilting the device as well as with the arrows
-const TILT = { g: null, asked: false };
+// tilt steering (phones and tablets): Beanstalk Bounce, Bumble Lancers and Hedge Harvest steer by tilting the device as well as with the arrows
+const TILT = { g: null, b: null, b0: null, asked: false };   // g: left-right tilt; b: front-back tilt, measured from b0 (how the player held the phone when the game started)
 function tiltListen() {
   if (TILT.asked || !matchMedia("(pointer: coarse)").matches) return; TILT.asked = true;
-  const on = () => window.addEventListener("deviceorientation", e => { if (e.gamma == null) return; const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0; TILT.g = ang === 90 ? e.beta : ang === -90 || ang === 270 ? -e.beta : e.gamma; });
+  const on = () => window.addEventListener("deviceorientation", e => { if (e.gamma == null) return; const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0; TILT.g = ang === 90 ? e.beta : ang === -90 || ang === 270 ? -e.beta : e.gamma; TILT.b = ang === 90 ? -e.gamma : ang === -90 || ang === 270 ? e.gamma : e.beta; if (TILT.b0 == null) TILT.b0 = TILT.b; });
   const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === "function") D.requestPermission().then(r => { if (r === "granted") on(); }).catch(() => {}); else if (D) on();
 }
 const GAMES = [shooter, runner, jouster, climber, lanes, maze];
@@ -1085,7 +1088,7 @@ function fsToggle() { const st = $("#stage");
 $("#fs").addEventListener("click", fsToggle);
 document.addEventListener("fullscreenchange", fsSync); document.addEventListener("webkitfullscreenchange", fsSync);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#stage").classList.contains("gsl-fs")) fsToggle(); });
-$("#go").addEventListener("click", () => { if (GAME.id === "climber" || GAME.id === "jouster") tiltListen(); if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
+$("#go").addEventListener("click", () => { if (GAME.id === "climber" || GAME.id === "jouster" || GAME.id === "maze") tiltListen(); if (RUN) endGame(true); else { if (E.rec) { E.rec = false; panel(); } startGame(); statLoop(); } });
 $("#hear").addEventListener("click", () => { if (M.on && !RUN) { stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); } else { if (!soundsReady()) { loadSounds().then(() => $("#hear").click()); return; } if (RUN) endGame(true); startMusic(S.start); $("#hear").setAttribute("aria-pressed", "true"); statLoop(); } showStat(); });
 $("#vol").addEventListener("input", e => { if (A.master) A.master.gain.value = +e.target.value; });
 window.addEventListener("blur", () => { for (const k in I) I[k] = false; });
