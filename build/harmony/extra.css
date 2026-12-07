@@ -1436,3 +1436,30 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .drchip { display: inline-block; width: .9em; height: .9em; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -.1em; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
 .drleg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: .88rem; }
 .drkey { list-style: none; padding-left: 0; }
+
+/* lesson intro: the roadmap of steps as clickable cards */
+.rm-wrap { margin-top: 18px; }
+.rm-lead { font: 700 13px var(--mono, ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--fi-red-dk, #b33); margin: 0 0 10px; }
+.rm-lead span { color: var(--muted, #777); letter-spacing: .02em; text-transform: none; font-weight: 600; margin-left: 6px; }
+.rm-part { font: 700 14px var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; margin: 16px 0 8px; color: var(--ink, #222); }
+.rm-part span { color: var(--muted, #777); letter-spacing: 0; text-transform: none; font-weight: 600; margin-left: 4px; }
+.rm-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; counter-reset: none; }
+.rm-grid li { margin: 0; }
+.rm-card { width: 100%; height: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border: 1.5px solid var(--line, #ddd); border-radius: 12px; background: var(--surface, #fff); color: var(--ink, #222); cursor: pointer; font: inherit; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.rm-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.08); border-color: var(--fi-red, #E8573F); }
+.rm-card:focus-visible { outline: 3px solid var(--fi-red-dk, #b33); outline-offset: 2px; }
+.rm-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 15px var(--mono, ui-monospace, monospace); background: var(--fi-red, #E8573F); color: #fff; }
+.rm-grid li:nth-child(3n+2) .rm-n { background: #2F7D6D; }
+.rm-grid li:nth-child(3n) .rm-n { background: #3D3938; }
+.rm-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rm-title { font-weight: 700; line-height: 1.25; }
+.rm-kick { font-size: .85em; color: var(--muted, #777); line-height: 1.3; }
+.rm-go { flex: none; color: var(--muted, #999); font-weight: 700; transition: transform .12s, color .12s; }
+.rm-card:hover .rm-go { color: var(--fi-red, #E8573F); transform: translateX(3px); }
+.rm-card .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .rm-card, .rm-go { transition: none; } .rm-card:hover { transform: none; } }
+
+ol.rm-grid, .lbody ol.rm-grid { padding: 0 !important; margin: 0 !important; }
+.wrap .rm-grid .rm-card, .rm-card { border-radius: 12px !important; }
+.rm-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; }
+h3.nv-part { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line, #ddd); }

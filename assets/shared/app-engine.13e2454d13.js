@@ -1204,11 +1204,12 @@
   if (L && L.steps && L.intro && !(L.steps[0] && L.steps[0]._intro)) { const I = L.intro; for (let i = 1; i < QMAP.length; i++) if (QMAP[i]) QMAP[i]++;
     L.steps.unshift({ _intro: true, title: I.title || "Introduction", kick: I.kick || "Start here", render: () => {
       const rest = L.steps.slice(1).map((s, i) => ({ s, n: i + 2 })).filter(x => x.s.title !== "Practice");
+      const card = x => `<li><button type="button" class="rm-card" data-lstep="${x.n - 1}"><span class="rm-n" aria-hidden="true">${x.n}</span><span class="rm-t"><span class="rm-title">${x.s.title}</span>${x.s.kick ? `<span class="rm-kick">${x.s.kick}</span>` : ""}</span><span class="rm-go" aria-hidden="true">→</span><span class="sr-only"> (step ${x.n})</span></button></li>`;
       let list;
       if (rest.some(x => x.s.part)) { const g = []; rest.forEach(x => { const last = g[g.length - 1]; if (last && last.part === x.s.part) last.items.push(x); else g.push({ part: x.s.part, items: [x] }); });
-        list = `<ul class="sa-roadmap">${g.map(G => `<li><b>${G.part || "Review"}</b> (steps ${G.items[0].n}&ndash;${G.items[G.items.length - 1].n}): ${G.items.map(x => x.s.title).join("; ")}</li>`).join("")}</ul>`; }
-      else list = `<ol class="sa-roadmap" start="2">${rest.map(x => `<li>${x.s.title}</li>`).join("")}</ol>`;
-      return `${I.html}<p><b>In this lesson:</b></p>${list}`; } }); }
+        list = g.map(G => `<h4 class="rm-part">${G.part || "Review"} <span>steps ${G.items[0].n}&ndash;${G.items[G.items.length - 1].n}</span></h4><ol class="sa-roadmap rm-grid">${G.items.map(card).join("")}</ol>`).join(""); }
+      else list = `<ol class="sa-roadmap rm-grid">${rest.map(card).join("")}</ol>`;
+      return `${I.html}<div class="rm-wrap"><p class="rm-lead">In this lesson <span>${rest.length} steps · click any step to jump to it</span></p>${list}</div>`; } }); }
   const QUIZ_PAGE = window.SA_PAGE && SA_PAGE.quiz && FAM.quiz && FAM.quiz.length ? SA_PAGE.quiz : null;
   // every lesson ends on a page that leads to its drills
   if (window.SA_PAGE && SA_PAGE.view === "lesson" && !QUIZ_PAGE && SA_PAGE.other && L && L.steps && !/^Practice/.test(L.steps[L.steps.length - 1].title)) {
