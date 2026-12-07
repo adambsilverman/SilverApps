@@ -34,9 +34,9 @@ window.SAskill = (() => {
     { id: "seventh-spelling", n: 8, title: "Seventh Chord Spelling", page: "chord-figures-and-symbols", lesson: "seventh-chords-lesson",
       desc: "Spell all eight kinds of seventh chord from chord symbols: major, dominant, minor, half-diminished, fully diminished, minor-major, augmented and augmented major sevenths.",
       parts: [{ mode: "sevenths", n: 20 }] },
-    { id: "roman-numerals", n: 9, title: "Roman Numerals", page: "roman-numerals", lesson: "roman-numeral-analysis-lesson",
-      desc: "Give the diatonic Roman numeral for a chord symbol in a major or minor key.",
-      parts: [{ mode: "name", n: 20, opts: { toks: { major: ["1", "2", "3", "4", "5", "6", "7", "57", "27"], minor: ["1", "2", "3", "4", "5", "6", "7", "57"] } } }] },
+    { id: "roman-numerals", n: 9, title: "Roman Numerals", page: "roman-numerals", lesson: "roman-numeral-analysis-lesson", alternate: true,
+      desc: "Alternate between giving the Roman numeral for a chord in a major or minor key and finding which chord a Roman numeral stands for in a key. Every question offers all of the key's diatonic chords, in order.",
+      parts: [{ mode: "name", n: 10, opts: { all: true, toks: { major: ["1", "2", "3", "4", "5", "6", "7", "57", "27"], minor: ["1", "2", "3", "4", "5", "6", "7", "57"] } } }, { mode: "build", n: 10, opts: { all: true, toks: { major: ["1", "2", "3", "4", "5", "6", "7", "57", "27"], minor: ["1", "2", "3", "4", "5", "6", "7", "57"] } } }] },
   ];
   SKILLS.forEach(s => { s.pass = s.pass || PASS; s.count = s.parts.reduce((t, p) => t + p.n, 0); s.url = s.page + ".html?skill=" + s.id; });
 
@@ -47,6 +47,7 @@ window.SAskill = (() => {
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   // one part per question, mixed so the same part rarely comes up three times in a row
   function plan(s) {
+    if (s.alternate) { const P = shuffle(s.parts.slice()), out = []; for (let i = 0; out.length < s.count; i++) P.forEach(p => { if (i < p.n) out.push(p); }); return out; }
     for (let g = 0; g < 50; g++) {
       const out = shuffle(s.parts.flatMap(p => Array(p.n).fill(p)));
       if (s.parts.length < 2 || !out.some((p, i) => i > 1 && p === out[i - 1] && p === out[i - 2])) return out;
