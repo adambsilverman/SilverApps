@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Scoring Lab · SilverApps Interactive Music Training</title>
-<meta name="description" content="Score five vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
+<meta name="description" content="Score six vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
 <link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
 <script src="assets/audio-unlock.js?v=216dcd36"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
 </head>
@@ -86,7 +86,7 @@
 <main class="gsl" id="main">
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose one of five vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
+    <p>Choose one of six vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -301,6 +301,24 @@ const STARTERS = {
       sting("Stomp", 0, "major", "70", { duty: .125, duck: false }), sting("Splat", 0, "major", "b.8.5.2.", { len: "held" }), sting("Look out", 0, "major", "6.6.", { duty: .25 })],
     rules: [rule("start", "int", "1"), rule("m100", "int", "+1", "bar"), rule("spring", "sting", "Spring"), rule("crumble", "sting", "Crunch"), rule("boost", "sting", "Whoosh"), rule("stomp", "sting", "Stomp"), rule("bump", "sting", "Splat"),
       rule("falling", "sting", "Look out"), rule("sky", "cue", "Clouds", "bar"), rule("sky", "int", "2", "bar"), rule("space", "cue", "Starlight", "bar"), rule("space", "int", "2", "bar"), rule("over", "cue", "Game over")],
+  }),
+  maze: () => link({
+    start: "Harvest", songBars: 16,
+    cues: [
+      cue("Harvest", 2, 120, 0, "major", {
+        bass: { n: "0...4...0...4...|3...4...0...4..." },
+        lead: { n: "4.5.7...4.5.7...|9.7.5.4.2.......", vol: .4 },
+        harm: { n: "0.2.4.2.0.2.4.2.|3.5.7.5.4.6.8.6.", lvl: 2, duty: .125, vol: .25 },
+        drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("..x...x...x...x.", 2), lvl: 2 } }),
+      cue("Sprinkler", 2, 150, 0, "dorian", {
+        bass: { n: rep("0.0.0.0.3.3.3.3.", 2) },
+        lead: { n: "7.9.7.9.a.9.7.5.|7.9.7.9.b.a.9.7.", duty: .25, vol: .35 },
+        drums: { k: rep("x...x...x...x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 1 } }),
+      cue("Game over", 1, 90, 0, "major", { lead: { n: "7.5.4.2.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Splash", 0, "major", "b9753", { duty: .25 }), sting("Shoo", 0, "major", "07b", { duty: .25, duck: false }), sting("Caw", 0, "major", "b.a.9.8.", { len: "held" }), sting("Maze clear", 0, "major", "0.4.7.b.......", { len: "held" })],
+    rules: [rule("start", "int", "1"), rule("scare", "sting", "Splash"), rule("scare", "cue", "Sprinkler", "beat"), rule("warn", "tempo", "+10", "beat"), rule("calm", "cue", "Harvest", "bar"), rule("calm", "tempo", "reset", "bar"), rule("shoo", "sting", "Shoo"),
+      rule("close", "int", "+1", "beat"), rule("caught", "sting", "Caw"), rule("caught", "int", "1", "bar"), rule("few", "int", "3", "bar"), rule("clear", "sting", "Maze clear", "beat"), rule("clear", "int", "1", "bar"), rule("over", "cue", "Game over")],
   }),
   lanes: () => { const sc = link({
     start: "Song", songBars: 16,
@@ -682,7 +700,7 @@ const climber = {
   events: [["start", "Game starts"], ["bounce", "Lands on a leaf"], ["spring", "Springs off a mushroom"], ["crumble", "A dry leaf crumbles"], ["boost", "Catches a dandelion puff"], ["stomp", "Stomps a beetle"], ["bump", "Knocked off by a beetle"], ["m100", "Every 100 meters climbed"], ["sky", "Reaches the clouds (500 m)"], ["space", "Reaches the stars (1500 m)"], ["falling", "Starts to fall off the bottom"], ["over", "Game over"]],
   init() { this.s = { x: 76, y: 90, vy: -3.2, vx: 0, cam: 0, top: 90, best: 0, plats: [], bugs: [], puffs: [], fr: 0, boost: 0, knocked: false, over: false, t: 0, m100: 0, sky: false, space: false, fx: [], falling: false };
     const s = this.s; s.plats.push({ x: 68, y: 100, w: 22, k: "leaf" }); let y = 100; while (y > -40) { y -= this.gap(y); this.add(y); } s.genY = y; },
-  // easier at the start: close, wide leaves, nothing tricky until 60 m, and the ground still catches Pip below 40 m; it gets harder as Pip climbs
+  // easier at the start: close, wide leaves, nothing tricky until 60 m; it gets harder as Pip climbs. Falling to the ground (or off the bottom of the view) ends the game
   gap(y) { const h = Math.max(0, (90 - y) / 5); return Math.min(30, 12 + Math.random() * 6 + Math.min(6, h / 25) + h / 150); },
   height() { return Math.max(0, Math.round((90 - this.s.top) / 5)); },
   add(y) { const s = this.s, h = Math.max(0, (90 - y) / 5), r = Math.random(), w = Math.round(Math.max(20, 30 - h / 15));
@@ -700,7 +718,7 @@ const climber = {
     if (s.boost) { s.boost--; s.vy = -4.2; if (!s.boost) s.vy = -2; } else s.vy = Math.min(4, s.vy + .12);
     const feet0 = s.y + 8; s.y += s.vy; const feet = s.y + 8;
     s.plats.forEach(p => { if (p.dx) { p.x += p.dx; if (p.x < 2 || p.x + p.w > 158) p.dx *= -1; } if (p.fall) p.y += 2.5; });
-    if (s.vy > 0 && !s.knocked && this.height() < 40 && feet0 <= 110 && feet >= 110) { s.y = 102; s.vy = -3.2; emit("bounce"); }
+    if (s.vy > 0 && feet0 <= 110 && feet >= 110) { s.y = 102; s.fx.push({ x: s.x + 3, y: 108, t: 30 }); s.over = true; emit("over"); return; }   // falling all the way to the ground ends the game
     if (s.vy > 0 && !s.knocked && !s.boost) for (const p of s.plats) {
       if (p.fall || feet0 > p.y || feet < p.y || s.x + 6 < p.x || s.x > p.x + p.w) continue;
       if (p.k === "dry") { p.fall = true; emit("crumble"); continue; }
@@ -723,7 +741,7 @@ const climber = {
     const low = s.cam + 140; s.plats = s.plats.filter(p => p.y < low); s.bugs = s.bugs.filter(b => b.y < low); s.puffs = s.puffs.filter(f => f.y < low);
     if (!s.falling && this.height() >= 40 && s.vy > 0 && s.y - s.cam > 100 && !s.plats.some(p => !p.fall && p.y > s.y && p.y - s.cam < 122)) { s.falling = true; emit("falling"); }
     if (s.falling && s.vy < 0) s.falling = false;
-    if (this.height() < 40 && s.y - s.cam > 96) s.cam = Math.min(0, s.y - 96);   // below 40 m the view follows Pip down to the ground, which bounces Pip back up
+    if (this.height() < 40 && s.y - s.cam > 96) s.cam = Math.min(0, s.y - 96);   // below 40 m the view follows Pip down, so you see the fall to the ground
     if (this.height() >= 40 && s.y - s.cam > 124) { s.over = true; emit("over"); }
   },
   draw(ctx) {
@@ -747,6 +765,88 @@ const climber = {
   },
 };
 
+// ================= game 6: Hedge Harvest (a maze chase) =================
+const MAZE = ["####################", "#o................o#", "#.##.####..####.##.#", "#..................#", "#.##.#.######.#.##.#", "#....#........#....#", "####.#........#.####", ".....#.######.#.....", "####.#........#.####", "#..................#", "#.##.###.##.###.##.#", "#o..#..........#..o#", "####################"];
+const RAD = [["..L.L..", "...L...", ".SSSSS.", "SSwSSSS", "SSDSDSS", ".SSSSS.", "...S..."], ["..L.L..", "..LLL..", ".SSSSS.", "SSwSSSS", "SSDSDSS", ".SSSSS.", "..S.S.."]];   // Rosie the radish
+const CROW = [["..DDD..", ".DDwDyy", "DDDDDD.", "D.DDD.D", "..y.y.."], ["..DDD..", ".DDwDyy", "DDDDDD.", ".DDDDD.", "..y.y.."]];   // a crow, two flaps
+const WET = { D: "#5a8ad8", w: "#ffffff", y: "#ffd800" }, WET2 = { D: "#e8f0ff", w: "#5a8ad8", y: "#ffd800" };
+const MD = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }, OPP = { l: "r", r: "l", u: "d", d: "u" };
+const maze = {
+  id: "maze", name: "Hedge Harvest", tag: "Maze chase: Rosie the radish gathers seeds in a hedge maze while three hungry crows hunt her. Step on a sprinkler and the soaked crows flee; catch one to shoo it home.",
+  keys: "Arrow keys (or W A S D) steer Rosie through the maze; she keeps going until she hits a hedge. The side gaps wrap around.", pad: [["l", "◀", "Left"], ["a", "▲", "Up"], ["d", "▼", "Down"], ["r", "▶", "Right"]],
+  icon: ["..L..L..", "...LL...", "..SSSS..", ".SSSSSS.", ".SwSSwS.", ".SDSSDS.", "..SSSS..", "...SS..."],
+  events: [["start", "Game starts"], ["seed", "Picks up a seed"], ["scare", "Steps on a sprinkler (crows flee)"], ["warn", "Sprinkler about to run out"], ["calm", "Sprinkler stops"], ["shoo", "Catches a soaked crow"], ["close", "A crow gets close"], ["caught", "Caught by a crow"], ["few", "20 seeds left"], ["clear", "Maze cleared"], ["over", "Game over"]],
+  open(x, y) { const r = MAZE[y]; if (!r) return false; return r[((x % 20) + 20) % 20] !== "#"; },
+  init() { this.s = { score: 0, lives: 3, lvl: 1, t: 0, over: false, fx: [], dead: 0, pause: 0, scare: 0, chain: 0, close: false, few: false }; this.fill(); this.place(); },
+  fill() { const s = this.s; s.seeds = {}; s.n = 0; MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c === "." || c === "o") { s.seeds[x + "," + y] = c; s.n++; } })); delete s.seeds["9,11"]; s.n--; s.few = false; },
+  place() { const s = this.s; s.p = { fx: 9, fy: 11, d: null, want: null, fr: 0 };
+    s.crows = [[8, 5, 0], [11, 5, 60], [9, 9, 150]].map(([fx, fy, wait], i) => ({ fx, fy, d: null, wait, i, home: [fx, fy], gone: 0 })); s.scare = 0; s.close = false; },
+  move(e, sp, choose) {   // move along the maze grid; choose(cx, cy) picks a direction at each tile center
+    let rem = sp;
+    for (let g = 0; g < 4 && rem > 1e-9; g++) {
+      const cx = Math.round(e.fx), cy = Math.round(e.fy), at = Math.abs(e.fx - cx) < 1e-6 && Math.abs(e.fy - cy) < 1e-6;
+      if (at) { e.fx = cx; e.fy = cy; const d = choose(cx, cy); if (!d || !this.open(cx + MD[d][0], cy + MD[d][1])) { e.d = null; return; } e.d = d; }
+      if (!e.d) return;
+      const [dx, dy] = MD[e.d], tx = dx > 0 ? Math.floor(e.fx + 1e-9) + 1 : dx < 0 ? Math.ceil(e.fx - 1e-9) - 1 : e.fx, ty = dy > 0 ? Math.floor(e.fy + 1e-9) + 1 : dy < 0 ? Math.ceil(e.fy - 1e-9) - 1 : e.fy;
+      const dist = Math.abs(tx - e.fx) + Math.abs(ty - e.fy), st = Math.min(rem, dist); e.fx += dx * st; e.fy += dy * st; rem -= st;
+      if (e.fx < -.5) e.fx += 20; else if (e.fx > 19.5) e.fx -= 20;
+    }
+  },
+  step(I, emit) {
+    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0);
+    if (s.pause) { if (!--s.pause) { s.lvl++; this.fill(); this.place(); } return; }
+    if (s.dead) { if (!--s.dead) { if (s.lives <= 0) { s.over = true; emit("over"); return; } this.place(); } return; }
+    const p = s.p, want = I.l ? "l" : I.r ? "r" : I.a ? "u" : I.d ? "d" : null; if (want) p.want = want;
+    if (p.want && p.d && p.want === OPP[p.d]) p.d = p.want;   // turning around works any time
+    this.move(p, .11, (cx, cy) => p.want && this.open(cx + MD[p.want][0], cy + MD[p.want][1]) ? p.want : p.d && this.open(cx + MD[p.d][0], cy + MD[p.d][1]) ? p.d : null);
+    if (p.d) p.fr = (s.t >> 3) & 1;
+    const key = Math.round(p.fx) + "," + Math.round(p.fy), sd = s.seeds[key];
+    if (sd && Math.abs(p.fx - Math.round(p.fx)) < .3 && Math.abs(p.fy - Math.round(p.fy)) < .3) {
+      delete s.seeds[key]; s.n--;
+      if (sd === "o") { s.score += 50; s.scare = Math.max(150, 380 - (s.lvl - 1) * 50); s.chain = 0; s.crows.forEach(c => { if (!c.gone && c.d) c.d = OPP[c.d]; }); emit("scare"); }
+      else { s.score += 10; emit("seed"); }
+      if (!s.few && s.n <= 20) { s.few = true; emit("few"); }
+      if (!s.n) { s.score += 500; s.pause = 150; emit("clear"); return; }
+    }
+    if (s.scare) { s.scare--; if (s.scare === 90) emit("warn"); if (!s.scare) emit("calm"); }
+    const sp = Math.min(.125, .088 + (s.lvl - 1) * .009);
+    let near = 99;
+    for (const c of s.crows) {
+      if (c.wait) { c.wait--; continue; }
+      if (c.gone) { if (!--c.gone) { c.fx = c.home[0]; c.fy = c.home[1]; c.d = null; } continue; }
+      const scared = s.scare > 0, ahead = c.i === 1 && p.d ? [p.fx + MD[p.d][0] * 4, p.fy + MD[p.d][1] * 4] : [p.fx, p.fy];
+      this.move(c, scared ? .06 : sp, (cx, cy) => {
+        let opts = Object.keys(MD).filter(d => this.open(cx + MD[d][0], cy + MD[d][1]) && d !== OPP[c.d]); if (!opts.length) opts = Object.keys(MD).filter(d => this.open(cx + MD[d][0], cy + MD[d][1]));
+        if (c.i === 2 && !scared && Math.random() < .4) return opts[Math.random() * opts.length | 0];
+        const score = d => { const nx = cx + MD[d][0], ny = cy + MD[d][1]; return (nx - ahead[0]) ** 2 + (ny - ahead[1]) ** 2; };
+        opts.sort((a, b) => scared ? score(b) - score(a) : score(a) - score(b)); return opts[0];
+      });
+      const dd = Math.abs(c.fx - p.fx) + Math.abs(c.fy - p.fy);
+      if (dd < .7) {
+        if (s.scare) { s.chain++; s.score += 200 * s.chain; s.fx.push({ x: c.fx * 8 + 4, y: 12 + c.fy * 8 + 4, t: 16 }); c.gone = 90; emit("shoo"); }
+        else { s.lives--; s.dead = 100; s.fx.push({ x: p.fx * 8 + 4, y: 12 + p.fy * 8 + 4, t: 40 }); emit("caught"); return; }
+      } else if (!s.scare) near = Math.min(near, dd);
+    }
+    if (!s.close && near <= 3) { s.close = true; emit("close"); } else if (s.close && near > 5) s.close = false;
+  },
+  draw(ctx) {
+    const s = this.s; ctx.fillStyle = "#b98a58"; ctx.fillRect(0, 0, 160, 120);
+    MAZE.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== "#") return; const X = x * 8, Y = 12 + y * 8;
+      ctx.fillStyle = "#1f5a2a"; ctx.fillRect(X, Y, 8, 8); ctx.fillStyle = "#2f7d3a"; ctx.fillRect(X + 1, Y + 1, 6, 5); ctx.fillStyle = "#4caf50"; ctx.fillRect(X + 2, Y + 1, 2, 1); ctx.fillRect(X + 5, Y + 3, 1, 1); }));
+    for (const k in s.seeds) { const [x, y] = k.split(",").map(Number), X = x * 8, Y = 12 + y * 8;
+      if (s.seeds[k] === "o") { if ((s.t >> 4) & 1 || s.pause) { ctx.fillStyle = "#3fa9ff"; ctx.fillRect(X + 3, Y + 1, 2, 2); ctx.fillRect(X + 2, Y + 3, 4, 3); ctx.fillStyle = "#cfe9ff"; ctx.fillRect(X + 3, Y + 3, 1, 1); } }
+      else { ctx.fillStyle = "#fff1b0"; ctx.fillRect(X + 3, Y + 3, 2, 2); } }
+    if (s.scare) for (let i = 0; i < 6; i++) { ctx.fillStyle = "rgba(120,190,255,.55)"; ctx.fillRect((i * 37 + s.t * 2) % 160, 12 + (i * 29 + s.t * 3) % 104, 1, 2); }
+    for (const c of s.crows) { if (c.gone) continue; const pal = s.scare ? (s.scare < 90 && (s.t >> 3) & 1 ? Object.assign({}, PAL, WET2) : Object.assign({}, PAL, WET)) : PAL;
+      spr(ctx, CROW[(s.t >> 3) & 1], c.fx * 8 + .5, 12 + c.fy * 8 + 1.5, pal, c.d === "l"); }
+    const p = s.p; if (!s.dead || (s.dead >> 2) & 1) spr(ctx, RAD[p.fr], p.fx * 8 + .5, 12 + p.fy * 8 + .5, PAL, p.d === "l");
+    s.fx.forEach(f => { ctx.fillStyle = f.t % 4 < 2 ? "#ffd800" : "#ffffff"; for (let q = 0; q < 8; q++) ctx.fillRect(f.x + Math.round(Math.cos(q) * (16 - f.t) / 3), f.y + Math.round(Math.sin(q) * (16 - f.t) / 3), 1, 1); });
+    ctx.fillStyle = "#14321c"; ctx.fillRect(0, 0, 160, 11);
+    text(ctx, "SCORE " + s.score, 2, 3, "#fff"); text(ctx, "MAZE " + s.lvl, 74, 3, "#9be07e"); text(ctx, "x" + s.lives, 148, 3, "#ff9db0");
+    if (s.pause) textC(ctx, "MAZE CLEAR!", 56, "#ffd800");
+  },
+};
+
 // tilt steering (phones and tablets): Beanstalk Bounce and Bumble Lancers steer by tilting the device as well as with the arrows
 const TILT = { g: null, asked: false };
 function tiltListen() {
@@ -754,7 +854,7 @@ function tiltListen() {
   const on = () => window.addEventListener("deviceorientation", e => { if (e.gamma == null) return; const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0; TILT.g = ang === 90 ? e.beta : ang === -90 || ang === 270 ? -e.beta : e.gamma; });
   const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === "function") D.requestPermission().then(r => { if (r === "granted") on(); }).catch(() => {}); else if (D) on();
 }
-const GAMES = [shooter, runner, jouster, climber, lanes];
+const GAMES = [shooter, runner, jouster, climber, lanes, maze];
 
 // ================= the game loop and input =================
 const I = {}; let PRESS = {}, GAME = shooter, RUN = false, raf = 0, last = 0, acc = 0, T0 = 0;
@@ -771,7 +871,7 @@ function emit(ev) {
   { const A = act(); A.ev[ev] = (A.ev[ev] || 0) + 1; }
   const rs = S.rules.filter(r => r.ev === ev), name = (GAME.events.find(x => x[0] === ev) || [, ev])[1];
   rs.forEach(doRule);
-  if (ev !== "march" && ev !== "flap" && ev !== "jump" && ev !== "bounce" && ev !== "hit" && ev !== "perfect" || rs.length) logLine(name, rs.map(actText).join("; "), "");
+  if (ev !== "march" && ev !== "flap" && ev !== "jump" && ev !== "bounce" && ev !== "hit" && ev !== "perfect" && ev !== "seed" || rs.length) logLine(name, rs.map(actText).join("; "), "");
 }
 function frame(ts) {
   if (!RUN) return; raf = requestAnimationFrame(frame);
