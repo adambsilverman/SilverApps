@@ -124,8 +124,12 @@ window.FAM = (() => {
       const src = ac.createBufferSource(); src.buffer = clapBuf; src.playbackRate.value = rate * (hi ? 1.12 : .94);
       const f = ac.createBiquadFilter(); f.type = hi ? "highshelf" : "lowshelf"; f.frequency.value = hi ? 3000 : 400; f.gain.value = 4;
       const g = ac.createGain(); g.gain.value = gain * .9; const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
-      src.connect(f).connect(g); if (pan) { pan.pan.value = hi ? .45 : -.45; g.connect(pan).connect(ac.destination); } else g.connect(ac.destination);
+      src.connect(f).connect(g); const out = pan ? (pan.pan.value = hi ? .45 : -.45, g.connect(pan)) : g; out.connect(ac.destination); out.connect(room());
       src.start(Math.max(ac.currentTime, t + dt)); };
+    // a little room reverb: a short, decaying noise impulse, mixed in quietly
+    let rv = null; const room = () => { if (rv) return rv; const n = Math.floor(ac.sampleRate * 1.1), ir = ac.createBuffer(2, n, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+      const cv = ac.createConvolver(); cv.buffer = ir; const wet = ac.createGain(); wet.gain.value = .22; cv.connect(wet).connect(ac.destination); rv = cv; return rv; };
     const sched = () => { const dur = 60 / 300; while (next < ac.currentTime + .12) {
         const p2 = rot(CLAP, shift); if (CLAP[beat] === "x") clap(next, false); if (p2[beat] === "x") clap(next, true);
         marks.push([next, beat]); beat++; next += dur;
