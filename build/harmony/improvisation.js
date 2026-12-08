@@ -49,7 +49,7 @@ window.FAM = (() => {
     },
   };
   const blues = { type: "score", clefs: ["treble"], time: "4/4", vf: "C", sig: {}, bpm: 90, minBar: 260, bars: [
-    { t: [[{ k: ["A4"], d: "8", ly: "A" }, { k: ["C5"], d: "8", ly: "C" }, { k: ["D5"], d: "8", ly: "D" }, { k: ["E♭5"], d: "8", ly: "E♭" }, { k: ["E5"], d: "8", ly: "E" }, { k: ["G5"], d: "8", ly: "G" }, { k: ["A5"], d: "q", ly: "A" }]] }] };
+    { t: [[{ k: ["G♯4"], d: "8", ly: "G♯" }, { k: ["B4"], d: "8", ly: "B" }, { k: ["C♯5"], d: "8", ly: "C♯" }, { k: ["D5"], d: "8", ly: "D" }, { k: ["D♯5"], d: "8", ly: "D♯" }, { k: ["F♯5"], d: "8", ly: "F♯" }, { k: ["G♯5"], d: "q", ly: "G♯" }]] }] };
   // links for the "Approaches" pages: a reference article and a search for recordings (so links don't go stale)
   const W = (t, slug) => `<a href="https://en.wikipedia.org/wiki/${slug}" target="_blank" rel="noopener">${t}</a>`;
   const Y = (t, q) => `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${t}</a>`;
@@ -68,8 +68,8 @@ window.FAM = (() => {
       ${CARDS([["one", "Limit the notes", "Improvise with three notes, or one, and find variety in rhythm, articulation, dynamics and register."], ["quote", "Phrase like speech", "Short phrases with rests between them."], ["chat", "Call and response", "Play a short phrase, then answer it with a related one."], ["repeat", "Repeat and vary", "Develop one idea instead of always playing a new one."], ["pulse", "Feel the beat", "A simple phrase placed firmly in time sounds better than a busy one that drifts."]])}
       ${VS("Three notes, clear rhythm, a rest, then an answer that varies the first phrase", "Running up and down the scale without stopping", "Sounds musical", "Sounds like practicing")}` },
     { title: "Scales for improvising", kick: "Pentatonic and blues", render: (H, k, U) => `${BIG("stairs", "Pentatonic and blues scales have <b>no half steps</b> (or one colorful one), so it's hard to land on a clashing note.")}
-      ${CARDS([["stairs", "Minor pentatonic", "A C D E G: a common first scale in blues, rock and many folk styles."], ["stairs", "Major pentatonic", "C D E G A: the same notes from a different tonic."], ["fire", "Blues scale", "The minor pentatonic plus the ♭5: A C D E♭ E G A."]])}
-      ${U.fig(blues, "The A blues scale: A C D E♭ E G A.")}
+      ${CARDS([["stairs", "Minor pentatonic", "G♯ B C♯ D♯ F♯: a common first scale in blues, rock and many folk styles."], ["stairs", "Major pentatonic", "B C♯ D♯ F♯ G♯: the same notes from a different tonic."], ["fire", "Blues scale", "The minor pentatonic plus the ♭5: G♯ B C♯ D D♯ F♯ G♯."]])}
+      ${U.fig(blues, "The G♯ blues scale, in the key of “Hit the Road Jack”: G♯ B C♯ D D♯ F♯ G♯.")}
       <p>Hear these scales in real melodies: Ray Charles's “Hit the Road Jack” uses only minor pentatonic, and Robert Johnson's “Sweet Home Chicago” is built on the blues scale with a few notes outside it.</p>
       <figure class="lfig"><audio controls preload="none" src="assets/audio/pentatonic/charles-hit-the-road-jack.mp3" style="width:100%"></audio><figcaption>Ray Charles, “Hit the Road Jack” (1961): G♯ minor pentatonic.<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>
       <figure class="lfig"><audio controls preload="none" src="assets/audio/pentatonic/johnson-sweet-home-chicago.mp3" style="width:100%"></audio><figcaption>Robert Johnson, “Sweet Home Chicago” (1936): the F blues scale. Scores for both are on the “Pentatonic &amp; blues” step of <a href="modes-the-simple-truth.html">Modes</a>.<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>
