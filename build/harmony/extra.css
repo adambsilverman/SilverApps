@@ -1583,3 +1583,10 @@ ul.ly-routes { list-style: none; margin: 12px 0; padding: 0 !important; display:
 .mn-gens > div { padding: 12px 14px; border: 1.5px solid #E4DCCF; border-radius: 12px; background: #fff; }
 .mn-gens p { margin: 0; } .mn-gh { display: flex; gap: 8px; align-items: center; font-weight: 700; color: #9A2C26; margin-bottom: 6px !important; }
 @media (max-width: 640px) { .mn-lab { width: 84px; font-size: 12px; } .mn-cells i { width: 13px; height: 13px; } .mn-axis { margin-left: 94px; } .mn-segs i { font-size: 0; } }
+.mn-cells i { transition: transform .08s; }
+.mn-cells i.now { outline: 3px solid #2E2E2C; outline-offset: 1px; transform: scale(1.12); }
+.mn-ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0 4px; }
+.mn-shift { display: inline-flex; align-items: center; gap: 8px; }
+.mn-auto, .mn-tempo { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.mn-clap .mn-row.p2 .mn-cells i.on { background: #B8362F; border-color: #B8362F; }
+.mn-ctl > label { flex-basis: 100%; }
