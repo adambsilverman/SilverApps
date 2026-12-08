@@ -122,6 +122,11 @@ window.FAM = (() => {
     [[64, 2, 1, "u", "t"], [67, 3, 2, "o", "m"], [65, 5, 1, "o", "r"], [67, 6, 2, "u", "t"], [64, 8, 1, "o", "m"], [65, 9, 2, "o", "r"]].forEach(([m, bt, len, v, c]) => sing(m, t0 + bt * b, len * b * .97, v, c));
     [[48, [52, 55, 60]], [45, [55, 60, 64]], [50, [53, 57, 60]], [43, [53, 59, 62]]].forEach(([bass, ch], i) => { const bar = t0 + (3 + i * 3) * b; piano(bass, bar, b * .9, 1.1); [1, 2].forEach(k => ch.forEach(m => piano(m, bar + k * b, b * .5, .55))); });
   }
+  if (!window.__tmWired) { window.__tmWired = true; let tmA = null, tmB = null;   // "tomorrow" sung three ways (Prosody step)
+    document.addEventListener("click", e => { const b = e.target.closest("[data-tm]"); if (!b) return;
+      if (tmA) { tmA.pause(); if (tmB) tmB.classList.remove("on"); if (tmB === b) { tmA = tmB = null; return; } }
+      tmA = new Audio(`assets/audio/lyrics/tomorrow-${b.dataset.tm}.mp3`); tmB = b; b.classList.add("on");
+      tmA.addEventListener("ended", () => { b.classList.remove("on"); tmA = tmB = null; }); tmA.play().catch(() => b.classList.remove("on")); }); }
   if (!window.__prWired) { window.__prWired = true; document.addEventListener("click", e => { if (e.target.closest("[data-pros]")) playPros(); }); }
   // ===== rhyme as rhythm: play-along charts. Each box is a bar (or a two-bar unit), with the time it starts in the recording;
   // the box being heard lights up. Add ?tap=1 to the page address to record new bar times while listening (T or the Tap button). =====
@@ -231,7 +236,8 @@ window.FAM = (() => {
       ${rhPat()}
       ${TIP("pencil", "<b>Try it:</b> write four short lines and decide where the rhyme goes: at the end (closing), at the start of the bar (driving), or on the same beat every bar (patterned). Sing each version over a beat and listen to how differently they move.")}`, after: root => rhWire(root) },
     { title: "Prosody", kick: "Words and music agree", render: (H, k, U) => `${BIG("fit", "<b>Prosody</b> is the fit between a lyric's natural rhythm, stress and meaning and the music it's set to. Stressed syllables belong on <b>strong beats, longer notes or higher notes</b>.")}
-      <div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> Fits</p><p>to-<b>MOR</b>-row, with “MOR” on the downbeat and a long note</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> Sounds wrong</p><p><b>TO</b>-mor-row, with the stress pushed onto the wrong syllable</p></div></div>
+      <p>Listen to “tomorrow” sung three ways. Only one puts the stress where the word naturally has it.</p>
+      <div class="ly-vs">${[["good", "✓ Fits", "to-<b>MOR</b>-row", "The stress is on the natural syllable.", 2], ["bad", "✗ Sounds wrong", "<b>TO</b>-mor-row", "The stress is pushed onto the first syllable.", 1], ["bad", "✗ Sounds wrong", "to-mor-<b>ROW</b>", "The stress is pushed onto the last syllable.", 3]].map(([c, h, w, d, n]) => `<div class="ly-${c}"><p class="ly-vh"><span aria-hidden="true">${h.slice(0, 1)}</span>${h.slice(1)}</p><p class="ly-word">${w}</p><p>${d}</p><button class="play ly-hear" data-tm="${n}" aria-label="Hear ${w.replace(/<\/?b>/g, "")}, ${c === "good" ? "natural stress" : "wrong stress"}"><span aria-hidden="true">▶ </span>Hear it</button></div>`).join("")}</div>
       ${U.fig(pros, "Good prosody (bars 1–2): the stressed syllable falls on a strong beat and a long note. Poor prosody (bars 3–4): the stress lands on the wrong syllable. The piano plays a boom-chuck-chuck accompaniment: bass note on beat 1, chord on beats 2 and 3.", { play: false })}
       <div class="lbtns"><button class="play" data-pros="1"><span aria-hidden="true">▶ </span>Play: sung, with click and piano</button></div>
       ${CARDS([["note", "Syllabic or melisma", "<b>Syllabic</b> setting gives one note per syllable; a <b>melisma</b> stretches one syllable over several notes."], ["brush", "Word painting", "The music imitates the words: rising on “up,” a long note on “forever,” a sudden silence on “stop.”", "Renaissance madrigal composers made it famous."], ["peak", "Emotional prosody", "The melody's peak, a surprising chord or a change in the arrangement can land on the most important words."]])}` },

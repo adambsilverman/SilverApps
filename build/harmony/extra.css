@@ -1541,7 +1541,7 @@ ol.ly-vow { list-style: none; margin: 0; padding: 0 !important; display: grid; g
 .ly-A { background: #B8362F; } .ly-B { background: #1F5E8C; } .ly-C { background: #5B6B2E; border-radius: 6px; }
 .ly-scheme p { margin: 0; font-size: .9em; }
 .ly-tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #F4F1EA; border: 1px solid #DDD6CC; font: 700 12px var(--mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: #5C5650; vertical-align: 2px; }
-.ly-vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.ly-vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; }
 .ly-vs > div { padding: 10px 14px; border-radius: 12px; border: 1.5px solid; }
 .ly-vs p { margin: 0; } .ly-vh { font-weight: 700; margin-bottom: 4px !important; }
 .ly-good { background: #EEF5E6; border-color: #9DBB7A !important; } .ly-good .ly-vh { color: #3B5E14; }
@@ -1562,3 +1562,6 @@ ul.ly-routes { list-style: none; margin: 12px 0; padding: 0 !important; display:
 .ly-routes p { margin: 4px 0 0; font-size: .95em; }
 .ly-plus { color: #3B5E14; } .ly-minus { color: #9A2C26; } .ly-plus b, .ly-minus b { color: inherit; }
 @media (max-width: 640px) { .ly-big { flex-direction: column; align-items: flex-start; } .ly-form li { min-width: 56px; } }
+.ly-word { font-size: 1.35em; margin: 2px 0 4px !important; }
+.ly-vs .ly-hear { margin-top: 10px; }
+.ly-vs .ly-hear.on { outline: 3px solid #B8362F; outline-offset: 2px; }
