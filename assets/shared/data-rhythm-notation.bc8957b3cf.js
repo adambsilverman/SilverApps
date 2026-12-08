@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Rhythm Notation (with notation of lyrics): lesson only (the drills are the Rhythm Notation app). Engine: build/harmony/engine.js =====
   const P = "B4";
@@ -29,22 +118,23 @@ window.FAM = (() => {
       <p class="small lcite">Oboe part from <i>Fantasie Quartet</i> by Adam Silverman (2023). Used by permission.</p></figcaption></figure>`;
   }
   const ev = (list, spb = .5, m = 72) => ({ ev: list.map(([t, d, mm, v]) => [mm || m, t * spb, d * spb * .9, v || .8]) });
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
-    { title: "Before you start", kick: "Prerequisites", render: (H) => `<p>This lesson assumes you know proportional rhythmic values, meter types (simple vs. compound, duple vs. triple), time signatures, dots, ties and tuplets. If any of these checks trip you up, review them first in the <a href="note-values-lesson.html">Understanding Units of Rhythm</a> lesson.</p>`
+    { title: "Before you start", kick: "Prerequisites", render: (H) => `${BIG("book", "This lesson is about writing rhythm so it's <b>easy to read</b>.")}<p>This lesson assumes you know proportional rhythmic values, meter types (simple vs. compound, duple vs. triple), time signatures, dots, ties and tuplets. If any of these checks trip you up, review them first in the <a href="note-values-lesson.html">Understanding Units of Rhythm</a> lesson.</p>`
       + H.check("How many beats are in a bar of 3/4?", "3 (quarter-note beats)", ["4", "6", "2"], "Three quarter-note beats.")
       + H.check("How many beats are in a bar of 6/8?", "2 (dotted-quarter beats)", ["6", "3", "8"], "In compound meter, the eighth is the division, not the beat.")
       + H.check("In 4/4, a double-dotted half note starts a bar. What completes it?", "an eighth note", ["a quarter note", "a sixteenth note", "a half note"], "Half (2 beats) + dot (1) + second dot (½) = 3½ beats.")
       + H.check("In 3/4, how many beats does a quarter-note triplet occupy?", "2", ["3", "1", "1½"], "Three triplet quarters take the time of two quarters.") },
-    { title: "Show the beat", kick: "Durations and meter", render: (H, k, U) => `<p>Note values should reveal the meter's basic stresses (after Elaine Gould, <i>Behind Bars</i>, pp. 166–170). In the examples, the numbers above the staff mark every beat, and <b>Play</b> adds a metronome click, so you can see and hear where each beat falls.</p>
+    { title: "Show the beat", kick: "Durations and meter", render: (H, k, U) => `${BIG("pulse", "Good rhythm notation <b>shows where the beats are</b>, so a player can read it at a glance.")}<p>Note values should reveal the meter's basic stresses (after Elaine Gould, <i>Behind Bars</i>, pp. 166–170). In the examples, the numbers above the staff mark every beat, and <b>Play</b> adds a metronome click, so you can see and hear where each beat falls.</p>
       <ul><li>Values sustained across a beat or half-bar must expose the beat structure.</li><li>Three-beat meters must show two out of three beats.</li><li>Only very straightforward rhythms may be written across the beat or half-bar.</li><li>The more complex the division, the more of the beat you must reveal.</li><li>A long note that starts on the beat may be a single value.</li><li>In compound time, no value should cross the beat, except combined whole beats.</li></ul>
       <div class="lfigs">${fig(U, rh("4/4", ["q h q"]), "Avoid: a half note on beat 2 hides beat 3")}${fig(U, rh("4/4", ["q q~ q q"]), "Better: beat 3 is visible")}${fig(U, rh("4/4", ["8 q q q 8"]), "Avoid: a long syncopation that hides beats 2, 3 and 4")}${fig(U, rh("4/4", ["8 q 8~ 8 8 q"]), "Better: beat 3 shows")}${fig(U, rh("6/8", ["q q q"]), "Avoid in 6/8: hides the second beat")}${fig(U, rh("6/8", ["q 8~ 8 q"]), "Better: the dotted-quarter beat shows")}</div>` },
-    { title: "Common errors", kick: "Don't obscure the big beats", render: (H, k, U) => `<p>From Kurt Knecht's notes for composers (MusicSpoke): professional players form an opinion on the first reading, so anything that slows it down hurts the piece.</p>
+    { title: "Common errors", kick: "Don't obscure the big beats", render: (H, k, U) => `${BIG("x", "Whatever you do, <b>don't obscure the big beats</b>.")}<p>From Kurt Knecht's notes for composers (MusicSpoke): professional players form an opinion on the first reading, so anything that slows it down hurts the piece.</p>
       <ul><li>Don't break beams for each syllable in vocal music (an old 19th-century practice): it hides the beat.</li><li><b>Whatever you do, don't obscure the big beats.</b> An extended syncopation is fine as long as the strong beats stay visible.</li><li>Dotted notes belong on the front side of strong beats. A dotted note on a weak beat hides the next strong beat.</li><li>Follow these rules in keyboard music too, even when the other hand shows the beat.</li></ul>
       <div class="lfigs">${fig(U, rh("4/4", ["q qd 8 q"]), "Avoid: a dotted note on beat 2 hides beat 3")}${fig(U, rh("4/4", ["q q~ 8 8 q"]), "Better")}${fig(U, rh("4/4", ["qd 8 qd 8"]), "Fine: dots on the strong beats")}</div>` },
-    { title: "Beaming shows the meter", kick: "3/4 or 6/8?", render: (H, k, U) => `<p>Six eighth notes fill a bar of 3/4 or of 6/8, but they're beamed differently: in 3/4 by quarter-note beat (2 + 2 + 2), in 6/8 by dotted-quarter beat (3 + 3).</p>
+    { title: "Beaming shows the meter", kick: "3/4 or 6/8?", render: (H, k, U) => `${BIG("beam", "Beams group notes into <b>beats</b>, so the same notes can look like 3/4 or 6/8.")}<p>Six eighth notes fill a bar of 3/4 or of 6/8, but they're beamed differently: in 3/4 by quarter-note beat (2 + 2 + 2), in 6/8 by dotted-quarter beat (3 + 3).</p>
       <div class="lfigs">${fig(U, rh("3/4", ["8 8 8 8 8 8"]), "3/4: three beats")}${fig(U, rh("6/8", ["8 8 8 8 8 8"]), "6/8: two beats")}</div>
       <p>A tie into beat 3, or quarter notes that would otherwise have to be split to show beat 2 of a compound bar, also tell you the meter.</p>` },
-    { title: "Ties and slurs", kick: "Curves that look alike", render: (H, k, U) => `<p>Both are curved lines, but they mean different things:</p>
+    { title: "Ties and slurs", kick: "Curves that look alike", render: (H, k, U) => `${BIG("tie", "A <b>tie</b> joins notes of the same pitch; a <b>slur</b> connects different pitches. They look alike but mean different things.")}<p>Both are curved lines, but they mean different things:</p>
       <ul><li>A <b>tie</b> joins two notes of the <i>same pitch</i> into one sustained note. Ties connect noteheads, not stems: stems down, tie above; stems up, tie below. In chords, ties may split above and below to show which notes are tied.</li>
       <li>A <b>slur</b> joins two or more <i>different</i> pitches to be played unbroken. Like a tie, it curves on the notehead side: all stems up, below; all stems down, above; if the stems point both ways, above. When parts share a staff, slurs go above and below. A slur continues to the end of any tie chain on its last note. In piano music slurs often mark phrases; for strings and winds they mark bowing or articulation, so they usually don't cross rests.</li></ul>
       <div class="callout"><b>The most common error</b>Ties and slurs curve on the notehead side, opposite the stem: the curve hugs the notehead. Notation software sometimes puts it on the stem side, especially in condensed scores or when voices aren't assigned, so check by eye. In two-voice writing on one staff, the upper voice's slurs go above and the lower voice's below.</div>`
@@ -60,28 +150,20 @@ window.FAM = (() => {
       + tfig(U, tsp("4/4", [tn("C5", "q", { sls: true }), tn("D5", "q"), tn("E5", "q", { tie: true }), tn("E5", "q", { sle: true })]), "✓ Correct: the slur continues to the end of the tie chain")
       + tfig(U, tsp("4/4", [tn("C5", "q", { sls: true }), tn("D5", "q"), tn("E5", "q", { tie: true, sle: true }), tn("E5", "q")]), "✗ Incorrect: the slur stops at the first note of the tie")
       + `</div>` },
-    { title: "Time signatures and bar lines", kick: "Layout", render: () => `${fantasieFig()}<ul><li>Every system begins with a clef and key signature, but the <b>time signature appears only at the start</b>, unless the meter changes.</li><li>When a meter change falls at the start of a new system, put a <b>cautionary time signature</b> at the end of the previous system.</li><li><b>Bar lines</b> should end every system (except rare cases where a bar can't fit). In ensemble or keyboard music, they also connect the staves of a system.</li></ul>` },
+    { title: "Time signatures and bar lines", kick: "Layout", render: () => `${BIG("ruler", "Layout matters: the <b>time signature</b> appears only where the meter starts or changes.")}${fantasieFig()}<ul><li>Every system begins with a clef and key signature, but the <b>time signature appears only at the start</b>, unless the meter changes.</li><li>When a meter change falls at the start of a new system, put a <b>cautionary time signature</b> at the end of the previous system.</li><li><b>Bar lines</b> should end every system (except rare cases where a bar can't fit). In ensemble or keyboard music, they also connect the staves of a system.</li></ul>` },
     { title: "Against the meter", kick: "Rhythm terms", render: (H, k, U) => {
       // each example plays with a metronome click on the beat (3/4 for the hemiola; 4/4 for straight and swung eighths)
       const hem = ev([[0, 1, 72], [1, 1, 72], [2, 1, 72], [3, 2, 79], [5, 2, 79], [7, 2, 79], [0, 3, 48, .5], [3, 3, 48, .5], [6, 3, 48, .5]], .4); hem.ev.push(...clicks(9, .4, 3));
       const swing = { ev: [0, 1, 2, 3, 4, 5, 6, 7].map(i => [74 + (i % 4 === 3 ? 3 : i % 2 ? 2 : 0), Math.floor(i / 2) * .6 + (i % 2 ? .4 : 0), i % 2 ? .18 : .36, .8]).concat(clicks(4, .6, 4)) };
       const straight = { ev: [0, 1, 2, 3, 4, 5, 6, 7].map(i => [74 + (i % 4 === 3 ? 3 : i % 2 ? 2 : 0), i * .3, .27, .8]).concat(clicks(4, .6, 4)) };
-      return `<ul><li><b>Anacrusis</b> (pickup): one or more notes before the first downbeat of a phrase.</li>
-        <li><b>Syncopation</b>: a note begins on an unaccented part of the bar and is sustained into an accented part.</li>
-        <li><b>Hemiola</b>: a rhythm that conflicts with the meter, typically three notes in the place of two, or vice versa. ${U.sound(hem, "Hear a hemiola")}</li>
-        <li><b>Asymmetrical meter</b>: uneven groups of beats in a bar, such as 5/8 as 2 + 3 or 3 + 2 (or uneven beamings within an even meter, such as 3 + 3 + 2 eighths in 4/4).</li>
-        <li><b>Mixed meter</b>: time signatures changing as a consistent feature (not one change for a whole section), sometimes growing or shrinking a repeating pattern one note at a time.</li>
-        <li><b>Swing, shuffle and notes inégales</b>: steady eighths performed as unequal, long–short pairs. Notes inégales go back to the 16th century (Baroque performance); swing (jazz) varies more than shuffle (boogie-woogie, some pop). ${U.sound(straight, "Straight")} ${U.sound(swing, "Swung")}</li>
-        <li><b>Unmeasured rhythm</b>: music performed without measured rhythm, sometimes notated without stems.</li></ul>`;
+      return `${BIG("spark", "Many rhythms play <b>against</b> the meter: pickups, syncopation, hemiola.")}<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("pulse")}</span><div><b>Anacrusis</b><p>(pickup): one or more notes before the first downbeat of a phrase.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Syncopation</b><p>A note begins on an unaccented part of the bar and is sustained into an accented part.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Hemiola</b><p>A rhythm that conflicts with the meter, typically three notes in the place of two, or vice versa. ${U.sound(hem, "Hear a hemiola")}</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Asymmetrical meter</b><p>Uneven groups of beats in a bar, such as 5/8 as 2 + 3 or 3 + 2 (or uneven beamings within an even meter, such as 3 + 3 + 2 eighths in 4/4).</p></div></li><li><span class="pp-cic">${icon("repeat")}</span><div><b>Mixed meter</b><p>Time signatures changing as a consistent feature (not one change for a whole section), sometimes growing or shrinking a repeating pattern one note at a time.</p></div></li><li><span class="pp-cic">${icon("ruler")}</span><div><b>Swing, shuffle and notes inégales</b><p>Steady eighths performed as unequal, long–short pairs. Notes inégales go back to the 16th century (Baroque performance); swing (jazz) varies more than shuffle (boogie-woogie, some pop). ${U.sound(straight, "Straight")} ${U.sound(swing, "Swung")}</p></div></li><li><span class="pp-cic">${icon("clock")}</span><div><b>Unmeasured rhythm</b><p>Music performed without measured rhythm, sometimes notated without stems.</p></div></li></ul>`;
     } },
     { title: "Layers of time", kick: "Polyrhythm, polymeter, metric modulation", render: (H, k, U) => {
       const p32 = { ev: [0, 1, 2, 3].flatMap(c => [[76, c * 1.2, .15, .8], [76, c * 1.2 + .4, .15, .8], [76, c * 1.2 + .8, .15, .8], [60, c * 1.2, .2, .8], [60, c * 1.2 + .6, .2, .8]]) };
-      return `<ul><li><b>Polyrhythm</b>: two or more simultaneous patterns that don't share the same beat subdivision, aligning at the start of each cycle (3:2 means three even notes against two). ${U.sound(p32, "Hear 3 against 2")}</li>
-        <li><b>Polymeter</b>: two or more meters at once, each part keeping its own; with the same pulse, 4/4 against 3/4 lines up only every 12 beats.</li>
-        <li><b>Metric modulation</b>: a change of tempo or pulse by reinterpreting a rhythmic value as a different one, notated like “♩ = ♩.”. For example, if the half note stays constant, half a bar of 4/4 can become a whole bar of 3/4. Metric modulation is often combined with polyrhythm.</li></ul>`;
+      return `${BIG("layers", "Two or more layers of time at once: <b>polyrhythm</b>, <b>polymeter</b> and <b>metric modulation</b>.")}<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("flag")}</span><div><b>Polyrhythm</b><p>Two or more simultaneous patterns that don't share the same beat subdivision, aligning at the start of each cycle (3:2 means three even notes against two). ${U.sound(p32, "Hear 3 against 2")}</p></div></li><li><span class="pp-cic">${icon("check")}</span><div><b>Polymeter</b><p>Two or more meters at once, each part keeping its own; with the same pulse, 4/4 against 3/4 lines up only every 12 beats.</p></div></li><li><span class="pp-cic">${icon("ruler")}</span><div><b>Metric modulation</b><p>A change of tempo or pulse by reinterpreting a rhythmic value as a different one, notated like “♩ = ♩.”. For example, if the half note stays constant, half a bar of 4/4 can become a whole bar of 3/4. Metric modulation is often combined with polyrhythm.</p></div></li></ul>`;
     } },
     { title: "Notating lyrics", kick: "Writing for voice", render: (H, k, U) => {
-      return `<ul><li>Beam vocal music by the same principles as instrumental music; the old practice of breaking beams at each syllable has largely been abandoned.</li>
+      return `${BIG("quote", "Write for voice the way you write for instruments, with the <b>syllables</b> lined up under their notes.")}<ul><li>Beam vocal music by the same principles as instrumental music; the old practice of breaking beams at each syllable has largely been abandoned.</li>
         <li>Lyrics go <b>below</b> the staff (except in unusual circumstances); in vocal music, dynamics go <b>above</b> to avoid the lyrics (pop melodies often omit dynamics).</li>
         <li>Each syllable lines up under the note (or group of notes) it's sung on. <b>Hyphens</b> separate syllables within a word; <b>spaces</b> separate words.</li>
         <li>A <b>melisma</b> (several notes on one syllable) is slurred, and an underscore <b>extender</b> line continues to its last note.</li>

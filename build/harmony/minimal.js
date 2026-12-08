@@ -104,37 +104,40 @@ window.FAM = (() => {
 
   // Clapping Music (Steve Reich, 1972): player 1 keeps the 12-beat pattern; player 2 shifts it one beat at a time
   const CLAP_TOY = () => `<figure class="ly-fig mn-clap"><figcaption>Clapping Music: shifting one beat at a time</figcaption>
-    <p class="ly-cap" style="margin:0 0 10px">Player 1 claps the same 12-beat pattern the whole time. Player 2 claps it too, but shifted one more beat to the left in each section, until after 12 shifts the two line up again. Press Play, then change the shift or let it move automatically.</p>
+    <p class="ly-cap" style="margin:0 0 10px">Player 1 claps the same 12-beat pattern the whole time. Player 2 claps it too, but shifted one more beat to the left in each section, until after 12 shifts the two line up again. Press Play (it runs at 300 eighth notes a minute), then change the shift or let it move automatically.</p>
     <div class="mn-row p1"><span class="mn-lab">Player 1 (low clap)</span><span class="mn-cells" data-cl="1">${[...CLAP].map(c => `<i class="${c === "x" ? "on" : ""}"></i>`).join("")}</span></div>
     <div class="mn-row p2"><span class="mn-lab">Player 2 (high clap)</span><span class="mn-cells" data-cl="2"></span></div>
     <div class="mn-ctl"><button class="play" data-clap="play"><span aria-hidden="true">▶ </span>Play</button>
       <span class="mn-shift"><button class="lk" data-clap="-" aria-label="Shift back one beat">−</button><span><b data-clap="n">Shift 0</b> of 12</span><button class="lk" data-clap="+" aria-label="Shift ahead one beat">+</button></span>
-      <label class="mn-auto"><input type="checkbox" data-clap="auto" checked> Shift automatically every 4 times through</label>
-      <label class="mn-tempo">Speed <input type="range" min="120" max="300" step="10" value="200" data-clap="bpm" aria-label="Speed in eighth notes per minute"> <span data-clap="bpmv">200</span></label></div>
+      <label class="mn-auto"><input type="checkbox" data-clap="auto" checked> Shift automatically every 4 times through</label></div>
     <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap" aria-live="polite" data-clap="live"></p>
     <p class="ly-cap">Try it yourself in the Clapping Music modes of <a href="rhythm-performance.html">Ear Training – Rhythm</a> (Perform tab).</p></figure>`;
   function clapWire(root) {
     const f = root.querySelector(".mn-clap"); if (!f) return;
     const q = k => f.querySelector(`[data-clap="${k}"]`), c1 = f.querySelector('[data-cl="1"]'), c2 = f.querySelector('[data-cl="2"]');
-    let shift = 0, ac = null, timer = null, next = 0, beat = 0, rep = 0, noise = null, raf = 0; const marks = [];
+    let shift = 0, ac = null, timer = null, next = 0, beat = 0, rep = 0, raf = 0; const marks = [];
     const draw = () => { c2.innerHTML = [...rot(CLAP, shift)].map(c => `<i class="${c === "x" ? "on" : ""}"></i>`).join(""); q("n").textContent = `Shift ${shift}`; };
     const setShift = (n, say) => { shift = (n + 12) % 12; draw(); if (say) q("live").textContent = `Shift ${shift} of 12`; };
-    const clap = (t, hi) => { const src = ac.createBufferSource(); src.buffer = noise; const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = hi ? 2600 : 1100; bp.Q.value = 1.2;
-      const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hi ? .9 : 1, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + .09);
-      const pan = ac.createStereoPanner ? ac.createStereoPanner() : null; src.connect(bp).connect(g); if (pan) { pan.pan.value = hi ? .45 : -.45; g.connect(pan).connect(ac.destination); } else g.connect(ac.destination); src.start(t); src.stop(t + .12); };
-    const sched = () => { const dur = 60 / +q("bpm").value; while (next < ac.currentTime + .12) {
+    // a real clap sample, played with a round robin of small variations (pitch, level, brightness, timing) so no two claps are identical
+    let clapBuf = null, rr = 0; const RR = [[1, 1, 0], [.96, .86, .004], [1.04, .93, -.003], [.99, .8, .006], [1.02, .97, .002], [.97, .9, -.004]];
+    const clap = (t, hi) => { if (!clapBuf) return; const [rate, gain, dt] = RR[rr++ % RR.length];
+      const src = ac.createBufferSource(); src.buffer = clapBuf; src.playbackRate.value = rate * (hi ? 1.12 : .94);
+      const f = ac.createBiquadFilter(); f.type = hi ? "highshelf" : "lowshelf"; f.frequency.value = hi ? 3000 : 400; f.gain.value = 4;
+      const g = ac.createGain(); g.gain.value = gain * .9; const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      src.connect(f).connect(g); if (pan) { pan.pan.value = hi ? .45 : -.45; g.connect(pan).connect(ac.destination); } else g.connect(ac.destination);
+      src.start(Math.max(ac.currentTime, t + dt)); };
+    const sched = () => { const dur = 60 / 300; while (next < ac.currentTime + .12) {
         const p2 = rot(CLAP, shift); if (CLAP[beat] === "x") clap(next, false); if (p2[beat] === "x") clap(next, true);
         marks.push([next, beat]); beat++; next += dur;
         if (beat === 12) { beat = 0; rep++; if (q("auto").checked && rep % 4 === 0) setShift(shift + 1, true); } } };
     const paint = () => { const now = ac.currentTime; let cur = -1; while (marks.length && marks[0][0] <= now) cur = marks.shift()[1];
       if (cur >= 0) [c1, c2].forEach(c => [...c.children].forEach((el, i) => el.classList.toggle("now", i === cur))); raf = requestAnimationFrame(paint); };
     const stop = () => { clearInterval(timer); timer = null; cancelAnimationFrame(raf); marks.length = 0; [c1, c2].forEach(c => [...c.children].forEach(el => el.classList.remove("now"))); q("play").innerHTML = '<span aria-hidden="true">▶ </span>Play'; };
-    q("play").addEventListener("click", () => { if (timer) return stop();
+    q("play").addEventListener("click", async () => { if (timer) return stop();
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume();
-      if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .15, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); }
-      beat = 0; rep = 0; next = ac.currentTime + .08; timer = setInterval(sched, 25); sched(); raf = requestAnimationFrame(paint); q("play").innerHTML = '<span aria-hidden="true">■ </span>Stop'; });
+      if (!clapBuf) { try { clapBuf = await ac.decodeAudioData(await (await fetch("assets/audio/drums/clap.mp3")).arrayBuffer()); } catch (e) {} if (timer) return; }
+      beat = 0; rep = 0; next = ac.currentTime + .25; timer = setInterval(sched, 25); sched(); raf = requestAnimationFrame(paint); q("play").innerHTML = '<span aria-hidden="true">■ </span>Stop'; });
     q("-").addEventListener("click", () => setShift(shift - 1, true)); q("+").addEventListener("click", () => setShift(shift + 1, true));
-    q("bpm").addEventListener("input", () => { q("bpmv").textContent = q("bpm").value; });
     new MutationObserver(() => { if (!document.body.contains(f)) stop(); }).observe(document.body, { childList: true, subtree: true });
     draw();
   }

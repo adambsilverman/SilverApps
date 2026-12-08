@@ -1623,3 +1623,21 @@ ol.lv-bars { list-style: none; margin: 0; padding: 0 !important; display: grid; 
 .lv-gtc { font: 700 15px var(--mono, ui-monospace, monospace); color: #5C5650; }
 .lv-gt b { display: inline-block; padding: 6px 0; border-radius: 8px; background: #FBEFE9; border: 1.5px solid #E0A397; font-size: 18px; }
 .lv-gt span { color: #9A2C26; font-weight: 700; }
+.lv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+.lv-col { padding: 12px 14px; border-radius: 12px; border: 1.5px solid; }
+.lv-col.on { background: #EEF5E6; border-color: #A8C487; } .lv-col.off { background: #F4F1EA; border-color: #CFC6B8; }
+.lv-colh { display: flex; gap: 8px; align-items: center; margin: 0 0 6px !important; font-weight: 700; }
+.lv-col.on .lv-colh { color: #3B5E14; } .lv-col.off .lv-colh { color: #4A4540; }
+.lv-col ul { margin: 0; padding-left: 18px !important; } .lv-col li { margin: 0 0 5px; }
+.tx-svg { width: 120px; height: auto; display: block; }
+.tx-svg.big { width: 150px; flex: none; }
+.tx-svg path { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.tx-m { stroke: #B8362F; } .tx-v { stroke: #1F5E8C; stroke-dasharray: 2 5; stroke-width: 3 !important; } .tx-p2 { stroke: #1F5E8C; } .tx-p3 { stroke: #5B6B2E; }
+.tx-c { fill: #EEF2F7; stroke: #1F5E8C; stroke-width: 2; }
+.tx-head { display: flex; gap: 16px; align-items: center; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #FBEFE9; border: 1.5px solid #F0D3C9; }
+.tx-head p { margin: 0; }
+.tx-head .tx-svg { background: #fff; border-radius: 10px; padding: 6px; }
+ul.tx-four { list-style: none; margin: 12px 0; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.tx-four li { margin: 0; padding: 10px; border: 1.5px solid #E4DCCF; border-radius: 12px; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.tx-four small { font-size: 13px; color: #5C5650; }
+@media (max-width: 640px) { .tx-head { flex-direction: column; align-items: flex-start; } }
