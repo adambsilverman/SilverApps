@@ -164,47 +164,88 @@ window.FAM = (() => {
         document.addEventListener("keydown", e => { if ((e.key === "t" || e.key === "T") && !a.paused) add(); }); }
     });
   }
+  // visual helpers (icons, a big-idea banner, cards, diagrams); every diagram has visible text labels, not color alone
+  const IC = {
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    count: '<path d="M4 7h4M6 5v4M4 17h4M10 12h4M16 7h4M18 5v4M16 17h4"/>',
+    accent: '<path d="M6 20l6-16 6 16M8.5 14h7"/><path d="M14 2l-2 2"/>',
+    mouth: '<ellipse cx="12" cy="12" rx="8" ry="5"/><path d="M4 12h16"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    fit: '<path d="M4 12l5 5L20 6"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    melisma: '<path d="M3 16c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>',
+    brush: '<path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12l-3 7 7-3"/>',
+    peak: '<path d="M3 19l6-9 4 5 3-4 5 8z"/><path d="M16 4v4M14 6h4"/>',
+    hook: '<path d="M12 3v11a4 4 0 1 1-4-4"/><circle cx="12" cy="3" r="1.4"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+    wand: '<path d="M4 20L15 9M14 4v3M19 9h-3M18 5l-2 2"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    abc: '<path d="M3 17l3-9 3 9M4 14h4M12 8h3a2 2 0 0 1 0 4h-3zM12 12h3.5a2.5 2.5 0 0 1 0 5H12zM22 9.5a3.5 3.5 0 1 0 0 6"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b><p>${d}</p>${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const R = s => `<span class="ly-rh">${s}</span>`;
+  const STRESS = `<figure class="ly-fig"><figcaption>Natural stress in “tomorrow”</figcaption><div class="ly-sylls" role="img" aria-label="to, MOR, row: the middle syllable is stressed">${[["to", 0], ["MOR", 1], ["row", 0]].map(([s, on]) => `<span class="ly-syl${on ? " on" : ""}"><b>${s}</b><small>${on ? "strong" : "weak"}</small></span>`).join("")}</div></figure>`;
+  const VOWELS = `<figure class="ly-fig"><figcaption>Vowels for long, high notes</figcaption><ol class="ly-vow" aria-label="From easiest to hardest to sustain on a high note: ah, oh, eh, oo, ee">${[["ah", "easiest", 5], ["oh", "", 4], ["eh", "", 3], ["oo", "", 2], ["ee", "hardest", 1]].map(([v, l, h]) => `<li><span class="ly-bar" style="height:${h * 12 + 8}px"></span><b>${v}</b><small>${l || "&nbsp;"}</small></li>`).join("")}</ol><p class="ly-cap">Open vowels (left) ring out on high, long notes; closed vowels (right) are harder, so singers often open them up.</p></figure>`;
+  const SCHEME = (name, letters, note) => `<div class="ly-scheme"><b class="ly-sname">${name}</b><ol aria-label="${name}: lines end ${letters.split("").join(", ")}">${letters.split("").map((c, i) => `<li><span class="ly-line">Line ${i + 1}</span><span class="ly-let ly-${c}">${c}</span></li>`).join("")}</ol><p>${note}</p></div>`;
+  const FORM = (cap, secs) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="ly-form" aria-label="${cap}: ${secs.map(s => s[1]).join(", ")}">${secs.map(([c, n, hook]) => `<li class="ly-s-${c}" style="flex:${c === "c" || c === "a" ? 1.25 : 1}"><b>${n}</b>${hook ? `<span class="ly-hook">${icon("hook", "ly-ic14")}hook</span>` : ""}</li>`).join("")}</ol></figure>`;
+  const ROUTES = items => `<ul class="ly-routes">${items.map(([k, t, how, plus, minus, who]) => `<li><div class="ly-rhead">${icon(k)}<b>${t}</b></div><p>${how}</p><p class="ly-plus"><span aria-hidden="true">＋</span> <b>Strength:</b> ${plus}</p><p class="ly-minus"><span aria-hidden="true">－</span> <b>Risk:</b> ${minus}</p><p class="pp-foot">${who}</p></li>`).join("")}</ul>`;
   const lesson = { steps: [
-    { title: "Lyrics are sound", kick: "Syllables, stress and vowels", render: () => `<p>A lyric isn't only a poem: it's sung, so its <b>sounds</b> matter as much as its meaning. A songwriter or analyst listens for:</p>
-      <ul><li><b>Syllables</b>: how many fit in a phrase, and whether the line feels crowded or spacious.</li>
-      <li><b>Stress</b>: which syllables are naturally strong (to-<b>MOR</b>-row).</li>
-      <li><b>Vowels</b>: open vowels (ah, oh) carry long and high notes well; closed vowels (ee, oo) are harder up high.</li>
-      <li><b>Consonants</b>: crisp consonants add rhythm and attack; clusters ("strengths") are hard to sing quickly.</li></ul>` },
-    { title: "Rhyme", kick: "Patterns of sound", render: () => `${tbl("Kinds of rhyme", ["Kind", "Example", "Effect"], [["Perfect", "night / light", "strong closure"], ["Two-syllable (feminine)", "falling / calling", "softer, flowing"], ["Slant (near)", "home / alone, time / mine", "natural, conversational"], ["Internal", "rhymes inside a line", "momentum, density (common in rap)"], ["Eye rhyme", "love / move", "a rhyme for the eye only"]])}
+    { title: "Lyrics are sound", kick: "Syllables, stress and vowels", render: () => `${BIG("wave", "A lyric isn't only a poem. It's <b>sung</b>, so how the words <b>sound</b> matters as much as what they mean.")}
+      ${CARDS([["count", "Syllables", "How many fit in a phrase: does the line feel crowded or spacious?"], ["accent", "Stress", "Which syllables are naturally strong when you say the word out loud."], ["mouth", "Vowels", "Open vowels (ah, oh) carry long, high notes; closed vowels (ee, oo) are harder up high."], ["spark", "Consonants", "Crisp consonants add rhythm and attack; clusters like “strengths” are hard to sing fast."]])}
+      <div class="ly-two">${STRESS}${VOWELS}</div>` },
+    { title: "Rhyme", kick: "Patterns of sound", render: () => `${BIG("link", "A rhyme is a sound that comes back. How closely it matches changes how <b>closed</b> or <b>conversational</b> a line feels.")}
+      <h3>Kinds of rhyme</h3>
+      ${CARDS([["link", "Perfect", `n${R("ight")} / l${R("ight")}`, "Strong, final-sounding closure."], ["melisma", "Two-syllable (feminine)", `f${R("alling")} / c${R("alling")}`, "Softer and flowing."], ["chat", "Slant (near)", `h${R("o")}me / al${R("o")}ne, t${R("i")}me / m${R("i")}ne`, "Natural and conversational: very common in songs."], ["drum", "Internal", "rhymes inside a line, not just at the end", "Momentum and density (common in rap)."], ["eye", "Eye rhyme", `l${R("ove")} / m${R("ove")}`, "Looks like a rhyme on the page, but doesn't sound like one."]])}
       <h3>Rhyme generator</h3>${rgToy()}
-      <p><b>Rhyme schemes</b> label line endings with letters: AABB (couplets), ABAB (alternating), ABCB (only lines 2 and 4 rhyme). More rhyme sounds more tightly closed; less rhyme sounds looser and more conversational. Many songs rhyme strictly in the chorus and more loosely in the verses.</p>` },
-    { title: "Rhyme as rhythm", kick: "Where in the bar rhymes land", render: () => `<p>A rhyme is a sound that comes back, so it happens <b>in time</b>. Where the rhyming words land in the bar matters as much as which words rhyme: it shapes how a line moves and where it seems to arrive. Play each example: the bar you're hearing lights up, and you can click any box to jump there.</p>
-      <h3>Rhymes at the end of the line</h3>
+      <h3>Rhyme schemes</h3>
+      <p>Label the end of each line with a letter; lines with the same letter rhyme.</p>
+      <div class="ly-schemes">${SCHEME("AABB", "AABB", "Couplets: tight and bouncy.")}${SCHEME("ABAB", "ABAB", "Alternating: balanced.")}${SCHEME("ABCB", "ABCB", "Only lines 2 and 4 rhyme: looser, like speech.")}</div>
+      ${TIP("bulb", "More rhyme sounds more tightly closed; less rhyme sounds looser and more conversational. Many songs rhyme strictly in the chorus and more loosely in the verses.")}` },
+    { title: "Rhyme as rhythm", kick: "Where in the bar rhymes land", render: () => `${BIG("drum", "A rhyme happens <b>in time</b>. Where it lands in the bar shapes how a line moves and where it seems to arrive.")}
+      <p>Play each example: the bar you're hearing lights up, and you can click any box to jump there.</p>
+      <h3>${icon("fit", "ly-ic20")} Rhymes at the end of the line <span class="ly-tag">closing</span></h3>
       <p>Most lyrics put the rhyme at the <b>end</b> of each line. The line builds toward it, and the rhyme closes the phrase, often on a long note, like a little cadence. The traditional Bahamian spiritual “And I Bid You Goodnight” (also sung as “And We Bid You Goodnight”) works this way: each line ends on its rhyme (rest, breast, best), and the rhyme gets the longest note.</p>
       ${rhEnd()}
-      <h3>Rhymes at the start of the unit</h3>
+      <h3>${icon("spark", "ly-ic20")} Rhymes at the start of the unit <span class="ly-tag">driving</span></h3>
       <p>Some songs flip this around. In the chorus of the Killers' “Mr. Brightside,” the words of each line rush in as a <b>pickup</b>, and the rhyming word lands on <b>beat 1</b>, the start of each two-bar unit. The rest of the unit is held or filled by the band, and the next line rushes in again. The rhyme becomes the downbeat: it drives the song forward instead of closing it down.</p>
       ${rhStart()}
-      <h3>Rhymes in a rhythmic pattern</h3>
+      <h3>${icon("drum", "ly-ic20")} Rhymes in a rhythmic pattern <span class="ly-tag">patterned</span></h3>
       <p>When rhymes come back at the <b>same spot in every bar</b>, they become a rhythm of their own, like a drum hit you can predict. The theme from <i>Animaniacs</i> uses one rhyme sound (“-ax”) over and over, placed in a pattern: first on the downbeat every two bars, then twice as often, on beat 3 of each bar, and finally back on a downbeat for the last word. The rhymes speed up like a drum fill, and the fun is hearing how many words the writers can find to land on them.</p>
       ${rhPat()}
-      <p><b>Try it:</b> write four short lines and decide where the rhyme goes: at the end (closing), at the start of the bar (driving), or on the same beat every bar (patterned). Sing each version over a beat and listen to how differently they move.</p>`, after: root => rhWire(root) },
-    { title: "Prosody", kick: "Words and music agree", render: (H, k, U) => `<p><b>Prosody</b> is the fit between a lyric's natural rhythm, stress and meaning and the music it's set to. Stressed syllables usually go on <b>strong beats, longer notes or higher notes</b>.</p>
+      ${TIP("pencil", "<b>Try it:</b> write four short lines and decide where the rhyme goes: at the end (closing), at the start of the bar (driving), or on the same beat every bar (patterned). Sing each version over a beat and listen to how differently they move.")}`, after: root => rhWire(root) },
+    { title: "Prosody", kick: "Words and music agree", render: (H, k, U) => `${BIG("fit", "<b>Prosody</b> is the fit between a lyric's natural rhythm, stress and meaning and the music it's set to. Stressed syllables belong on <b>strong beats, longer notes or higher notes</b>.")}
+      <div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> Fits</p><p>to-<b>MOR</b>-row, with “MOR” on the downbeat and a long note</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> Sounds wrong</p><p><b>TO</b>-mor-row, with the stress pushed onto the wrong syllable</p></div></div>
       ${U.fig(pros, "Good prosody (bars 1–2): the stressed syllable falls on a strong beat and a long note. Poor prosody (bars 3–4): the stress lands on the wrong syllable. The piano plays a boom-chuck-chuck accompaniment: bass note on beat 1, chord on beats 2 and 3.", { play: false })}
       <div class="lbtns"><button class="play" data-pros="1"><span aria-hidden="true">▶ </span>Play: sung, with click and piano</button></div>
-      <ul><li><b>Syllabic</b> setting gives one note per syllable; a <b>melisma</b> stretches one syllable over several notes.</li>
-      <li><b>Word painting</b> makes the music imitate the text: rising on "up", a long note on "forever", a sudden silence on "stop". Renaissance madrigal composers made it famous.</li>
-      <li>Emotional prosody: the melody's peak, the harmony and the arrangement can reinforce the most important words.</li></ul>` },
-    { title: "Song form and the hook", kick: "Where the words go", render: () => `${tbl("Common sections", ["Section", "Lyric job"], [["Verse", "new words each time; story, details, setting"], ["Pre-chorus", "builds toward the chorus"], ["Chorus", "repeated words; the main idea, usually with the title"], ["Bridge", "a new angle or turn before the last chorus"], ["Refrain", "a line returning at the end of each verse (strophic songs)"]])}
-      <p>The <b>hook</b> is the most memorable part, often the title, placed where it's heard most: the first or last line of the chorus. In <b>AABA</b> (32-bar) form, the title usually sits in the first or last line of the A sections, and the B section (the bridge, or release) contrasts.</p>` },
-    { title: "Meaning and point of view", kick: "What the words say", render: () => `<ul><li><b>Point of view</b>: first person (I), second person (you), third person (she, they). Switching point of view between sections (a verse about “she,” a chorus to “you”) changes who the song is talking to.</li>
-      <li><b>Tense and time</b>: verses often move the story forward in time; the chorus stays fixed.</li>
-      <li><b>Concrete images</b>: specific details (objects, places, actions) let listeners feel emotions rather than being told about them.</li>
-      <li><b>Figurative language</b>: metaphor, simile, personification, repetition with a changed meaning.</li>
-      <li><b>Conversational tone</b>: sung lyrics usually work best close to natural speech.</li></ul>` },
-    { title: "Analyzing a lyric musically", kick: "A checklist", render: () => `<ol><li>Map the <b>form</b>: label sections and note which words repeat.</li>
-      <li>Mark the <b>rhyme scheme</b> and rhyme types in each section.</li>
-      <li>Count <b>syllables and line lengths</b>; notice where lines get longer or shorter.</li>
-      <li>Check <b>prosody</b>: are stressed syllables on strong beats? Where are melismas?</li>
-      <li>Find the <b>hook</b> and where the title appears.</li>
-      <li>Connect <b>meaning and music</b>: what happens in the melody, harmony and arrangement on the key words (a high note, a surprising chord, a sudden drop in texture)?</li></ol>` },
-    { title: "Lyrics or music first?", kick: "Many ways in", render: () => `${tbl("Ways songs get written", ["Approach", "How it works", "Strengths and risks"], [["Words first", "a poem or finished lyric is set to music (most art song; some lyricist–composer teams)", "strong prosody and meaning; the melody may follow the words too closely"], ["Music first", "melody or track first, sung on placeholder syllables, then lyrics (common for topliners and producers)", "strong melody and groove; risk of awkward stresses or filler words"], ["Together", "lines arrive with their melodies, revised back and forth (many singer-songwriters and co-writing teams)", "natural fit; can stall without a plan"], ["Title first", "a strong title or hook line, then the chorus around it, then verses leading to it", "focused songs; can feel formulaic"]])}
-      <p>There's no single right order. Most professionals use several, and revise words and music together until they fit.</p>` },
+      ${CARDS([["note", "Syllabic or melisma", "<b>Syllabic</b> setting gives one note per syllable; a <b>melisma</b> stretches one syllable over several notes."], ["brush", "Word painting", "The music imitates the words: rising on “up,” a long note on “forever,” a sudden silence on “stop.”", "Renaissance madrigal composers made it famous."], ["peak", "Emotional prosody", "The melody's peak, a surprising chord or a change in the arrangement can land on the most important words."]])}` },
+    { title: "Song form and the hook", kick: "Where the words go", render: () => `${BIG("hook", "The <b>hook</b> is the most memorable part, often the title, placed where it's heard most: the first or last line of the chorus.")}
+      ${FORM("A typical verse–chorus song", [["v", "Verse 1"], ["p", "Pre"], ["c", "Chorus", 1], ["v", "Verse 2"], ["p", "Pre"], ["c", "Chorus", 1], ["b", "Bridge"], ["c", "Chorus", 1]])}
+      ${CARDS([["pencil", "Verse", "New words each time: the story, details and setting."], ["layers", "Pre-chorus", "Builds toward the chorus."], ["star", "Chorus", "Repeated words: the main idea, usually with the title."], ["map", "Bridge", "A new angle or turn before the last chorus."], ["clock", "Refrain", "A line returning at the end of each verse (in strophic songs, instead of a chorus)."]])}
+      ${FORM("AABA (32-bar) form", [["a", "A", 1], ["a", "A", 1], ["b", "B (bridge)"], ["a", "A", 1]])}
+      <p>In <b>AABA</b> form, the title usually sits in the first or last line of each A section, and the B section (the bridge, or release) contrasts.</p>` },
+    { title: "Meaning and point of view", kick: "What the words say", render: () => `${BIG("heart", "Specific details let listeners <b>feel</b> an emotion instead of being told about it.")}
+      ${CARDS([["people", "Point of view", "First person (I), second (you), third (she, they). A verse about “she” and a chorus to “you” changes who the song is talking to."], ["clock", "Tense and time", "Verses often move the story forward in time; the chorus stays fixed."], ["image", "Concrete images", "Objects, places and actions you can picture."], ["wand", "Figurative language", "Metaphor, simile, personification, repetition with a changed meaning."], ["chat", "Conversational tone", "Sung lyrics usually work best close to natural speech."]])}` },
+    { title: "Analyzing a lyric musically", kick: "A checklist", render: () => `${BIG("search", "Work through a lyric in six passes, from the big shape down to single words and back out to the music.")}
+      <ol class="ly-check">${[["map", "Map the form", "Label the sections and note which words repeat."], ["abc", "Mark the rhyme", "Write the rhyme scheme and the kinds of rhyme in each section."], ["ruler", "Measure the lines", "Count syllables and line lengths; notice where lines get longer or shorter."], ["fit", "Check prosody", "Are stressed syllables on strong beats? Where are the melismas?"], ["hook", "Find the hook", "Where does the title appear, and how often?"], ["heart", "Connect meaning and music", "What happens in the melody, harmony and arrangement on the key words (a high note, a surprising chord, a sudden drop in texture)?"]].map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">Step ${i + 1}</span><b>${t}</b><p>${d}</p></div></li>`).join("")}</ol>` },
+    { title: "Lyrics or music first?", kick: "Many ways in", render: () => `${BIG("bulb", "There's no single right order. Most professionals use several, and revise words and music together until they fit.")}
+      ${ROUTES([["quote", "Words first", "A poem or finished lyric is set to music.", "strong prosody and meaning", "the melody may follow the words too closely", "Most art song; some lyricist–composer teams."], ["note", "Music first", "A melody or track comes first, sung on placeholder syllables; then the lyrics.", "strong melody and groove", "awkward stresses or filler words", "Common for topliners and producers."], ["people", "Together", "Lines arrive with their melodies and are revised back and forth.", "a natural fit", "can stall without a plan", "Many singer-songwriters and co-writing teams."], ["star", "Title first", "A strong title or hook line, then the chorus around it, then verses leading to it.", "focused songs", "can feel formulaic", "A favorite in commercial songwriting."]])}` },
     { title: "Quick check", kick: "Before the drills", render: H => Object.keys(F).map(m => { const [q, a, w, y] = F[m][0]; return H.check(q, a, w, y); }).join("") },
   ] };
   const ALL = Object.values(F).flat();
