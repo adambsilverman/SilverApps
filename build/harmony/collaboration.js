@@ -33,26 +33,27 @@ window.FAM = (() => {
       ["Using a sample of someone else's recording in a collaboration generally needs…", "permission (clearance) from both the recording owner and the song's publisher", ["no permission if it's short", "only the drummer's permission", "a credit line only"], "There's no automatic 'few seconds' exemption."],
     ],
   };
+  const { icon, BIG, CARDS, TIP, STEPS, VS, CHIPS, FLOW, SHARE } = window.LV;
   const lesson = { steps: [
-    { title: "Why and how musicians collaborate", kick: "Working together", render: () => `<p>Most music is collaborative: ensembles, bands, choirs, songwriting teams, composer–performer partnerships, producers and artists, and music for dance, theater, film and games. Good collaborations combine different strengths, and they depend on clear roles, communication and trust.</p>
-      ${tbl("Kinds of collaboration", ["Kind", "Typical partners"], [["Ensemble performance", "players, conductor or leader"], ["Co-writing", "songwriters, topliners, track producers"], ["Commissions and premieres", "composer, performers, presenter"], ["Production", "artist, producer, engineers, session musicians"], ["Interdisciplinary", "choreographers, directors, filmmakers, game designers, visual artists"]])}` },
-    { title: "Roles and decisions", kick: "Who does what", render: () => `<p>Agree early on: who is doing what, who has the final say on which decisions, the schedule and deadlines, and how credit and money will be shared. Write it down, even informally. Roles that often need defining: leader or director, composer, lyricist, arranger, producer, performers, engineer, and (in theater, dance and media) the director whose vision the music serves.</p>` },
-    { title: "Communication", kick: "Saying it clearly", render: () => `<ul><li><b>Shared reference points</b>: bar numbers, rehearsal letters, timecode, lyric lines.</li>
-      <li><b>Specific feedback</b>: where, what, and a suggestion ("Bar 32: horns cover the melody; try mp").</li>
-      <li><b>Build before judging</b>: "yes, and…"; try ideas before rejecting them.</li>
-      <li><b>Disagreements</b>: separate the idea from the person, try both versions, then let the agreed decision-maker decide.</li>
-      <li><b>Across traditions</b>: learn the terms, roles and expectations of the tradition you're working in, and credit sources.</li></ul>` },
-    { title: "Rehearsals, sessions and files", kick: "Process", render: () => `<ul><li><b>Rehearsals</b>: share music in advance; plan what to run and fix; run, fix, run again; finish on time.</li>
-      <li><b>Recording sessions</b>: confirm tempo, key, click, charts and the order of songs beforehand.</li>
-      <li><b>Files</b>: agree on sample rate and formats; name files with song, part, version and date; export <b>stems</b> from the same start point; keep a shared folder with versions.</li>
-      <li><b>Remote work</b>: latency makes real-time playing hard, so most remote projects pass parts along one at a time over a shared click and tempo map.</li></ul>` },
-    { title: "Credit, splits and agreements", kick: "The business side", render: () => `<p>Talk about credit and money early, when it's easy. (This is general information, not legal advice.)</p>
-      <ul><li><b>Songwriting splits</b>: who owns what share of the composition. Record it on a signed <b>split sheet</b>.</li>
-      <li><b>Recording</b>: producers may receive a fee, <b>points</b> (a share of royalties) or both; session musicians are usually paid a fee.</li>
-      <li><b>Work made for hire</b>: under US law, the commissioning party may own the work if agreed in writing; read contracts.</li>
-      <li><b>Registration</b>: register songs and shares with a performing rights organization (in the US: ASCAP, BMI, SESAC or GMR), and keep credits and metadata accurate.</li>
-      <li><b>Samples and borrowed material</b> need clearance.</li></ul>
-      <p>The Distribution and Rights app on this site explains these rights in more detail.</p>` },
+    { title: "Why and how musicians collaborate", kick: "Working together", render: () => `${BIG("people", "Most music is collaborative. Good collaborations combine different strengths, and they depend on <b>clear roles</b>, <b>communication</b> and <b>trust</b>.")}
+      <p>Ensembles, bands, choirs, songwriting teams, composer–performer partnerships, producers and artists, and music for dance, theater, film and games are all collaborations.</p>
+      <h3>Kinds of collaboration</h3>
+      ${CARDS([["band", "Ensemble performance", "Players, with a conductor or leader."], ["pencil", "Co-writing", "Songwriters, topliners, track producers."], ["gift", "Commissions and premieres", "Composer, performers, presenter."], ["headphones", "Production", "Artist, producer, engineers, session musicians."], ["film", "Interdisciplinary", "Choreographers, directors, filmmakers, game designers, visual artists."]])}` },
+    { title: "Roles and decisions", kick: "Who does what", render: () => `${BIG("clipboard", "Agree early, and <b>write it down</b>, even informally.")}
+      <h3>Settle these four things first</h3>
+      ${CARDS([["people", "Who does what", "Each person's job on the project."], ["crown", "Who has the final say", "On which decisions: arrangement, mix, lyrics, schedule."], ["calendar", "Schedule and deadlines", "When drafts, rehearsals and final versions are due."], ["coins", "Credit and money", "How credit and any income will be shared."]])}
+      ${CHIPS("Roles that often need defining", ["leader or director", "composer", "lyricist", "arranger", "producer", "performers", "engineer", "the director whose vision the music serves (theater, dance, media)"])}` },
+    { title: "Communication", kick: "Saying it clearly", render: () => `${BIG("chat", "Feedback works best when it says <b>where</b>, <b>what</b>, and offers a <b>suggestion</b>.")}
+      ${VS("“Bar 32: the horns cover the melody. Try <i>mp</i>.”", "“The horns are too loud.”", "Specific", "Vague")}
+      ${CARDS([["flag", "Shared reference points", "Bar numbers, rehearsal letters, timecode, lyric lines."], ["plus", "Build before judging", "“Yes, and…”: try ideas before rejecting them."], ["balance", "Disagreements", "Separate the idea from the person, try both versions, then let the agreed decision-maker decide."], ["globe", "Across traditions", "Learn the terms, roles and expectations of the tradition you're working in, and credit sources."]])}` },
+    { title: "Rehearsals, sessions and files", kick: "Process", render: () => `${BIG("repeat", "Prepare before, work in a clear cycle during, and keep files organized after.")}
+      ${FLOW("A rehearsal that works", [["file", "Share", "music in advance"], ["clipboard", "Plan", "what to run and fix"], ["band", "Run", "play it through"], ["pencil", "Fix", "the problem spots"], ["repeat", "Run again", "check the fixes"], ["clock", "Finish", "on time"]])}
+      ${CARDS([["mic", "Recording sessions", "Confirm tempo, key, click, charts and the order of songs beforehand."], ["folder", "Files", "Agree on sample rate and formats; export <b>stems</b> from the same start point; keep a shared folder with versions."], ["wifi", "Remote work", "Latency makes real-time playing hard, so most remote projects pass parts along one at a time over a shared click and tempo map."]])}
+      ${TIP("tag", "Name files with <b>song, part, version and date</b>, for example <code>NightDrive_Bass_v3_2027-04-20.wav</code>, so everyone can tell versions apart.")}` },
+    { title: "Credit, splits and agreements", kick: "The business side", render: () => `${BIG("pie", "Talk about credit and money <b>early</b>, when it's easy.")}
+      ${SHARE("An example split sheet for one song (made-up numbers)", [["Writer 1", 40], ["Writer 2", 40], ["Producer", 20]], "Co-writers agree on each person's share of the song and sign the split sheet. Any split is possible, as long as it's agreed.")}
+      ${CARDS([["contract", "Songwriting splits", "Who owns what share of the composition. Record it on a signed <b>split sheet</b>."], ["percent", "Recording", "Producers may receive a fee, <b>points</b> (a share of royalties) or both; session musicians are usually paid a fee."], ["clipboard", "Work made for hire", "Under US law, the commissioning party may own the work if agreed in writing; read contracts."], ["register", "Registration", "Register songs and shares with a performing rights organization (in the US: ASCAP, BMI, SESAC or GMR), and keep credits and metadata accurate."], ["vinyl", "Samples and borrowed material", "Need clearance before release."]])}
+      ${TIP("book", "This is general information, not legal advice. The Distribution and Rights app on this site explains these rights in more detail.")}` },
     { title: "Quick check", kick: "Before the drills", render: H => Object.keys(F).map(m => { const [q, a, w, y] = F[m][0]; return H.check(q, a, w, y); }).join("") },
   ] };
   const ALL = Object.values(F).flat();
