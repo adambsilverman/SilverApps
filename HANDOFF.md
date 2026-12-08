@@ -950,3 +950,7 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 - 2026-12-05: Conducting: annotated, animated 2-pattern (cdBD) with tempo slider; pattern buttons; conduct-the-ensemble controls above the pad (Cut off, Stop, Start over, camera), cutoff on the last chord ends it, Stop/Escape ends early; camera mode (frame-difference motion, a beat = fall then bounce up, sensitivity setting). Harmonic Succession: Will You Love Me Tomorrow play-along chart with Roman numerals (WY_T bar times from beat tracking). First Steps: current step under the notation, finished steps newest first, Express option. Bumble Lancers easier.
 
 - 2026-12-07: GitHub Actions outage (19:29–20:09 UTC) left two Pages deploys queued; this note was pushed to start a fresh deploy.
+
+## 2026-12-08: shared lesson visuals
+- `build/harmony/lesvis.js` defines `window.LV` (icons, BIG banner, CARDS, TIP, TL timeline, STEPS, VS good/bad, CHIPS, FLOW, SHARE); styles `ly-*`, `pp-*`, `lv-*`, `tx-*`, `mn-*` in extra.css. Lessons that use it list it first in `data=[...]` in assemble.py (collaboration, improvisation, lead sheets, texture, accompaniment, rhythm notation). Lyrics and Minimalism carry their own copies of the helpers.
+- Minimalism: Clapping Music tool (`clapWire`, fixed 300 eighths/min, real clap sample `assets/audio/drums/clap.mp3` with a round robin of small variations).
