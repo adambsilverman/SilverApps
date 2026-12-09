@@ -147,7 +147,7 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
     song: [] };   // song: [{ c: chord slot 0-3, on: { drums: true, ... } }]
   const INST = { bass: [["bass", "Synth bass"], ["808", "808 bass"], ["pick", "Picked bass"]], chord: [["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["steel", "Acoustic guitar"], ["egtr", "Electric guitar"], ["pad", "Synth pad"]],
     pulse: [["stab", "Synth stab"], ["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["egtr", "Electric guitar"], ["trumpet", "Brass"], ["pad", "Synth pad"]],
-    riff: [["egtr", "Electric guitar"], ["nylon", "Nylon guitar"], ["piano", "Piano"], ["rhodes", "Rhodes"], ["lead", "Synth lead"], ["trumpet", "Trumpet"]], drum: [["kit", "Drum kit"]] };
+    riff: [["egtr", "Electric guitar"], ["nylon", "Nylon guitar"], ["piano", "Piano"], ["rhodes", "Rhodes"], ["lead", "Synth lead"], ["trumpet", "Trumpet"]], drum: [["kit", "Drum kit"], ["k808", "808"], ["beatbox", "Beatbox"], ["latin", "Latin percussion"], ["chip", "Chiptune"]] };
   const cur = { chord: 0, on: { drums: false, bass: false, chords: false, pulse: false, riff: false } }, want = { chord: 0, on: { ...cur.on } }, at = { chord: null, on: {} };
   const chordOf = slot => CH[S.mode][S.chords[slot]];
   // spell a note by its letter: deg = scale degree above the tonic (0-6), pc = the pitch
@@ -183,7 +183,7 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
   }
   const ac = () => { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!AC) { AC = new C(); build(); prep(AC); } if (AC.state !== "running") AC.resume(); return AC; };
   const SAMPK = { rhodes: "rhodes", piano: "piano", wurli: "wurli", steel: "steel", egtr: "egtr", nylon: "nylon", trumpet: "trumpet" };
-  const prep = C => !window.SAMP ? Promise.resolve() : Promise.all([SAMP.loadDrums(C), ...[...new Set(S.layers.map(L => SAMPK[L.inst]).filter(Boolean))].map(k => SAMP.load(C, k))]);
+  const prep = C => !window.SAMP ? loadKit(C, S.layers[0].inst) : Promise.all([SAMP.loadDrums(C), loadKit(C, S.layers[0].inst), ...[...new Set(S.layers.map(L => SAMPK[L.inst]).filter(Boolean))].map(k => SAMP.load(C, k))]);
   function synth(C, dest, m, t, dur, kind, vel) {
     const f = 440 * Math.pow(2, (m - 69) / 12), g = C.createGain(), o = C.createOscillator(), lp = C.createBiquadFilter(); lp.type = "lowpass";
     if (kind === "808") { o.type = "sine"; o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + .06); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9 * vel, t + .005); g.gain.setTargetAtTime(0, t + dur * .9, .08); lp.frequency.value = 900; }
@@ -201,6 +201,40 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
     if (k && window.SAMP) SAMP.load(C, k);
     synth(C, dest, m, t, dur, k ? "lead" : inst, vel);
   }
+  const KITS = {
+    kit: { rows: ["Kick", "Snare", "Clap", "Hi-hat", "Open hat"], starter: ["x.....x...x.....", "....x.......x...", "................", "x.x.x.x.x.x.x.x.", "..............x."] },
+    k808: { rows: ["808 kick", "Snare", "Clap", "Closed hat", "Open hat"], starter: ["x......x..x.....", "................", "....x.......x...", "x.xxx.x.x.xxx.x.", "..............x."] },
+    beatbox: { rows: ["Kick (“b”)", "Snare (“pf”)", "Kick + hat (“kkhh”)", "Hi-hat (“ts”)", "Ooh"], starter: ["x.....x...x.....", "....x.......x...", "................", "..x...x...x...x.", "................"] },
+    latin: { rows: ["Low conga", "High conga", "Claves", "Shaker", "Cowbell"], starter: ["......x.x.....x.", "..x.x.....x.x...", "x..x..x...x.x...", "xxxxxxxxxxxxxxxx", "x...x...x...x..."] },
+    chip: { rows: ["Kick", "Noise snare", "Blip tom", "Noise hat", "Long noise"], starter: ["x.......x.x.....", "....x.......x...", "..............x.", "x.x.x.x.x.x.x.x.", "................"] } };
+  const BB = { 0: ["kick", 4], 1: ["snare", 4], 2: ["kkhh", 2], 3: ["hihat", 5], 4: ["ooh", 3] }, RR = {};
+  const LAT = { 2: "claves", 3: "shaker", 4: "cowbell" };
+  const kitUrls = k => k === "beatbox" ? Object.values(BB).flatMap(([f, n]) => Array.from({ length: n }, (_, i) => `assets/audio/beatbox/${f}-${i + 1}.wav`))
+    : k === "latin" ? Object.values(LAT).map(f => `assets/audio/drums/${f}.mp3`) : [];
+  const smp = C => C.__ll || (C.__ll = {});
+  const loadKit = (C, k) => Promise.all(kitUrls(k).map(u => smp(C)[u] ? null : fetch(u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => C.decodeAudioData(a, ok, no))).then(b => { smp(C)[u] = b; }).catch(() => {})));
+  function shot(C, dest, url, t, vel, rate) { const b = smp(C)[url]; if (!b) { loadKit(C, url.includes("beatbox") ? "beatbox" : "latin"); return; }
+    const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; if (rate) s.playbackRate.value = rate; g.gain.value = vel; s.connect(g); g.connect(dest); s.start(t); }
+  function noise(C, dest, t, f, type, dec, vel, q) { const n = C.createBufferSource(), fl = C.createBiquadFilter(), g = C.createGain(); n.buffer = NZ; fl.type = type; fl.frequency.value = f; if (q) fl.Q.value = q;
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.001, t + dec); n.connect(fl); fl.connect(g); g.connect(dest); n.start(t); n.stop(t + dec + .05); }
+  function boom(C, dest, t, f0, f1, dec, vel, type) { const o = C.createOscillator(), g = C.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(.12, dec * .4));
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.001, t + dec); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dec + .05); }
+  // play row i of a kit
+  function kitHit(C, dest, k, i, t, vel) {
+    if (k === "kit") return drum(C, dest, ["kick", "snare", "clap", "hat", "hat-open"][i], t, vel);
+    if (k === "beatbox") { const [f, n] = BB[i], j = RR[f] = ((RR[f] || 0) + 1) % n; return shot(C, dest, `assets/audio/beatbox/${f}-${j + 1}.wav`, t, vel); }
+    if (k === "latin") { if (LAT[i]) return shot(C, dest, `assets/audio/drums/${LAT[i]}.mp3`, t, vel * (i === 3 ? .7 : 1), 1 + (Math.random() - .5) * .03);
+      const f = i === 0 ? 175 : 265; boom(C, dest, t, f * 1.25, f, .32, vel * .8); noise(C, dest, t, 2500, "bandpass", .03, vel * .35, 1.5); return; }
+    if (k === "k808") { if (i === 0) return boom(C, dest, t, 120, 46, .9, vel);
+      if (i === 1) { noise(C, dest, t, 1800, "bandpass", .16, vel * .7, .8); return boom(C, dest, t, 220, 180, .1, vel * .4, "triangle"); }
+      if (i === 2) { [0, .011, .022].forEach((d, n) => noise(C, dest, t + d, 1200, "bandpass", n === 2 ? .14 : .02, vel * .7, 2)); return; }
+      return noise(C, dest, t, 8000, "highpass", i === 3 ? .045 : .32, vel * .45); }
+    // chiptune
+    if (i === 0) return boom(C, dest, t, 160, 40, .14, vel * .5, "square");
+    if (i === 1) return noise(C, dest, t, 1200, "highpass", .12, vel * .5);
+    if (i === 2) return boom(C, dest, t, 300, 120, .12, vel * .35, "square");
+    return noise(C, dest, t, 6000, "highpass", i === 3 ? .03 : .25, vel * .4);
+  }
   function drum(C, dest, name, t, vel) {
     if (window.SAMP && SAMP.drumsReady(C) && SAMP.drum(C, name, t, vel, dest)) return;
     if (window.SAMP) SAMP.loadDrums(C);
@@ -210,7 +244,7 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
   }
   // play one 16th-note step of one layer, in the chord of that bar
   function stepLayer(C, dest, L, step, slot, t, sp) {
-    if (L.kind === "drum") { L.rows.forEach(([, name, on]) => { if (on[step]) drum(C, dest, name, t, step % 4 === 0 ? 1 : .8); }); return; }
+    if (L.kind === "drum") { L.rows.forEach(([, , on], i) => { if (on[step]) kitHit(C, dest, L.inst, i, t, step % 4 === 0 ? 1 : .8); }); return; }
     const lenTo = (row) => { let n = 1; while (step + n < 16 && !row[step + n]) n++; return n; };
     if (L.kind === "pulse") {   // chord pulses: the chord's notes in rhythm; Accent makes that step louder
       const acc = L.rows.find(r => r[1] === "A")[2][step], vel = acc ? 1 : .62, root = rootMidi(slot, 12 * (L.oct + 1) - 3), T = TONES[chordOf(slot)[2]];
@@ -301,9 +335,9 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
     const help = L.kind === "drum" ? "Click the boxes to build a one-bar beat. Each column is a 16th note; the shaded columns are the beats."
       : L.kind === "pulse" ? "Pattern the chord in rhythm, like a drum machine: a Stab is short, a Hold rings until the next Hold, High notes are the top of the chord and Low notes its root and 5th. Accent makes everything on that 16th louder. The pulses always play the chord of the moment."
       : `Rows are the scale's steps, 1 to 8 (the octave), counted up from ${on}.${L.kind === "chord" ? " Notes ring until the next note in their row." : " A gap after a note lets it ring a little longer."}${L.kind === "chord" ? " The top row plays the whole chord." : ""}${L.kind === "bass" ? " A bass line plays one note at a time." : ""}`;
-    const lab = (r) => { const [l, v] = r; if (L.kind === "drum" || L.kind === "pulse" || v === "C") return l; const n = degName(L, want.chord, v); return `${l} <small style="opacity:.75">(${n})</small>`; };
-    $("editor").innerHTML = `<div class="ll-ed" style="--c:${L.c}"><div class="row"><b>${L.name} pattern</b><span class="note">${help}</span><button type="button" id="edClear">Clear</button><button type="button" id="edClose">Done</button></div>
-      <div class="ll-grid" role="grid" aria-label="${L.name} pattern: rows are sounds, columns are 16th notes">${L.rows.map((row, r) => { const [l, , on] = row; return `<span class="lab">${lab(row)}</span>${on.map((x, s) => `<button type="button" class="cell${s % 4 === 0 ? " beat" : ""}" data-s="${s}" data-r="${r}" aria-pressed="${x}" aria-label="${L.kind === "drum" || L.kind === "pulse" || row[1] === "C" ? l : "Scale step " + l}, 16th note ${s + 1}"></button>`).join("")}`; }).join("")}</div></div>`;
+    const lab = (r) => { const [l, v] = r; if (L.kind === "drum") return KITS[L.inst].rows[L.rows.indexOf(r)]; if ( L.kind === "pulse" || v === "C") return l; const n = degName(L, want.chord, v); return `${l} <small style="opacity:.75">(${n})</small>`; };
+    $("editor").innerHTML = `<div class="ll-ed" style="--c:${L.c}"><div class="row"><b>${L.name} pattern</b><span class="note">${help}</span>${L.kind === "drum" ? '<button type="button" id="edStarter">Starter beat</button>' : ""}<button type="button" id="edClear">Clear</button><button type="button" id="edClose">Done</button></div>
+      <div class="ll-grid" role="grid" aria-label="${L.name} pattern: rows are sounds, columns are 16th notes">${L.rows.map((row, r) => { const [l, , on] = row; return `<span class="lab">${lab(row)}</span>${on.map((x, s) => `<button type="button" class="cell${s % 4 === 0 ? " beat" : ""}" data-s="${s}" data-r="${r}" aria-pressed="${x}" aria-label="${L.kind === "drum" ? KITS[L.inst].rows[r] : L.kind === "pulse" || row[1] === "C" ? l : "Scale step " + l}, 16th note ${s + 1}"></button>`).join("")}`; }).join("")}</div></div>`;
   }
   function drawSong(nowBar) {
     const n = S.song.length; $("songLen").textContent = n ? `${n} bar${n > 1 ? "s" : ""} (${Math.round(n * 16 * SP())} seconds)` : "No bars yet.";
@@ -333,7 +367,7 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
       msg(playing && !songMode ? `${L.name} ${want.on[id] ? "comes in" : "drops out"} at bar ${at.on[id] + 1}.` : `${L.name} is ${want.on[id] ? "in" : "out"}.`); return; }
     const ed = e.target.closest("[data-ed]"); if (ed) { openEd = openEd === ed.dataset.ed ? null : ed.dataset.ed; drawLayers(); drawEditor(); if (openEd) $("editor").scrollIntoView({ block: "nearest" }); }
   });
-  $("layers").addEventListener("change", e => { const i = e.target.closest("[data-inst]"); if (i) { const L = S.layers.find(x => x.id === i.dataset.inst); L.inst = i.value; if (AC) prep(AC); }
+  $("layers").addEventListener("change", e => { const i = e.target.closest("[data-inst]"); if (i) { const L = S.layers.find(x => x.id === i.dataset.inst); L.inst = i.value; if (AC) prep(AC); if (L.kind === "drum") { if (openEd === "drums") drawEditor(); msg(`${i.selectedOptions[0].text}: the pattern stays, the sounds change. Press Edit, then Starter beat, for a pattern made for this kit.`); } }
     const b = e.target.closest("[data-base]"); if (b) { S.layers.find(x => x.id === b.dataset.base).base = b.value; drawEditor(); }
     const o = e.target.closest("[data-oct]"); if (o) S.layers.find(x => x.id === o.dataset.oct).oct = +o.value; });
   $("layers").addEventListener("input", e => { const v = e.target.closest("[data-vol]"); if (v) { const L = S.layers.find(x => x.id === v.dataset.vol); L.vol = +v.value; if (AC && cur.on[L.id]) BUS[L.id].gain.setTargetAtTime(L.vol, AC.currentTime, .02); } });
@@ -341,6 +375,7 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
     const c = e.target.closest(".cell"); if (c) { const r = +c.dataset.r, s = +c.dataset.s; L.rows[r][2][s] = !L.rows[r][2][s];
       if ((L.kind === "bass") && L.rows[r][2][s]) L.rows.forEach((row, k) => { if (k !== r) row[2][s] = false; });   // a bass line plays one note at a time
       drawEditor(); drawMini(L); if (L.rows[r][2][s] && ac() && !playing) stepLayer(AC, AC.destination, L, s, want.chord, AC.currentTime + .02, SP()); return; }
+    if (e.target.id === "edStarter") { KITS[L.inst].starter.forEach((p, i) => { L.rows[i][2] = g16(p); }); drawEditor(); drawMini(L); msg("A starter beat for this kit. Change it however you like."); }
     if (e.target.id === "edClear") { L.rows.forEach(r => r[2].fill(false)); drawEditor(); drawMini(L); }
     if (e.target.id === "edClose") { openEd = null; drawLayers(); drawEditor(); } });
   $("chords").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; ac(); const i = +b.dataset.c; want.chord = i;
@@ -361,7 +396,7 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
       const sp = SP(), len = S.song.length * 16 * sp + 2, tracks = [];
       for (const L of S.layers) {
         if (!S.song.some(x => x.on[L.id])) continue;
-        const C = new OfflineAudioContext(2, Math.ceil(44100 * len), 44100); await prep(C); if (window.SAMP && L.kind === "drum") await SAMP.loadDrums(C);
+        const C = new OfflineAudioContext(2, Math.ceil(44100 * len), 44100); await prep(C); if (L.kind === "drum") { if (window.SAMP) await SAMP.loadDrums(C); await loadKit(C, L.inst); }
         const save = NZ; NZ = C.createBuffer(1, 22050, 44100); { const d = NZ.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
         const g = C.createGain(); g.gain.value = L.vol; g.connect(C.destination);
         S.song.forEach((x, b) => { if (!x.on[L.id]) return; for (let s = 0; s < 16; s++) stepLayer(C, g, L, s, x.c, .05 + (b * 16 + s) * sp, sp); });
