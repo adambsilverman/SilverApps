@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Major and Minor Scales, with key signatures. Engine: build/harmony/engine.js =====
   const MAJ = ["C", "G", "D", "A", "E", "B", "F♯", "C♯", "F", "B♭", "E♭", "A♭", "D♭", "G♭", "C♭"];
@@ -332,6 +421,7 @@ window.FAM = (() => {
     value(root) { const x = root._ss; return x ? ssNotes(window.__harm.H, x.c, x.q).map(n => window.__harm.H.nm(n)).join(" ") : null; },
   } };
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { defMode: "major", steps: [
     { title: "Major and minor scales", kick: "What a scale is", render: (H, k, U) => {
       const M = scale(H, "C", "major").notes, m = scale(H, "C", "natural").notes, pl = ns => ({ play: { chords: ns.map(n => [H.midi(n)]), gap: .4 } });
@@ -344,7 +434,7 @@ window.FAM = (() => {
       <figure class="lfig"><video controls preload="metadata" playsinline src="assets/video/Scales.mp4?v=2" style="width:100%;height:auto;border-radius:8px;background:#000"><track kind="captions" srclang="en" label="English" src="assets/video/scales.vtt" default></video>
       <figcaption>Scales hide inside songs, but rarely as a tidy climb from do to do: a descending scale opens “Joy to the World,” Katy Perry's “Firework” runs from mi up past the octave to sol, and the jagged melody of Justin Bieber's “Stay” uses five notes of the D♭ major scale, with the chords filling in the rest.<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>`;
     } },
-    { title: "Half steps and whole steps", kick: "The two step sizes", render: (H, k, U) => `<p>A <b>half step</b> (semitone) is the distance from one key on the piano to the very next one, black or white. A <b>whole step</b> (tone) is two half steps. Between the white keys, E–F and B–C are half steps; all the other neighbors are whole steps.</p>`
+    { title: "Half steps and whole steps", kick: "The two step sizes", render: (H, k, U) => `${BIG("stairs", `A <b>half step</b> (semitone) is the distance from one key on the piano to the very next one, black or white.`)}<p>A <b>whole step</b> (tone) is two half steps. Between the white keys, E–F and B–C are half steps; all the other neighbors are whole steps.</p>`
       + U.fig(staffOf(H, ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"].map(H.parse), { ly: ["C", "D", "E", "F", "G", "A", "B", "C"] }), "The white notes from C to C: W W H W W W H (half steps E–F and B–C).", { play: { chords: [60, 62, 64, 65, 67, 69, 71, 72].map(m => [m]), gap: .4 } }) },
     { title: "The major scale", kick: "W W H W W W H", keyed: "major", render: (H, k, U) => {
       const { notes } = scale(H, k.name, "major");
@@ -365,12 +455,12 @@ window.FAM = (() => {
     { title: "Reading key signatures", kick: "Order and tricks", render: (H, k, U) => {
       const sig = n => U.fig(sigStaff(H.key(n, "major")), `${n} major / ${MIN[MAJ.indexOf(n)]} minor`, { small: true, play: false });
       return `<p>Sharps and flats are always written in the same order, in the same positions:</p>
-        <ul><li><b>Sharps: F C G D A E B</b> (“Father Charles Goes Down And Ends Battle”).</li><li><b>Flats: B E A D G C F</b> (the same, backwards: “Battle Ends And Down Goes Charles' Father”).</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("flag")}</span><div><b>Sharps: F C G D A E B</b><p>(“Father Charles Goes Down And Ends Battle”).</p></div></li><li><span class="pp-cic">${icon("flag")}</span><div><b>Flats: B E A D G C F</b><p>(the same, backwards: “Battle Ends And Down Goes Charles' Father”).</p></div></li></ul>
         <p><b>Finding the major key:</b> with sharps, the last sharp is the leading tone, so go up a half step (F♯ C♯ G♯ → A major). With flats, the next-to-last flat is the tonic (B♭ E♭ A♭ → E♭ major); one flat is F major. No sharps or flats: C major.</p>
         <div class="lfigs">${sig("A")}${sig("E♭")}${sig("B")}${sig("D♭")}</div>`
         + H.check("Which major key has four sharps?", "E major", ["A major", "B major", "D major"], "F♯ C♯ G♯ D♯: D♯ up a half step is E.");
     } },
-    { title: "The circle of fifths", kick: "One more sharp or flat", render: (H) => `<p>Going <b>up a perfect 5th</b> (clockwise) adds a sharp: C, G, D, A, E, B, F♯, C♯. Going <b>down a 5th</b> (counterclockwise) adds a flat: C, F, B♭, E♭, A♭, D♭, G♭, C♭. Around the bottom, the two sides meet at three <b>enharmonic</b> pairs that sound the same: B = C♭, F♯ = G♭, C♯ = D♭. Each major key's relative minor sits just inside it.</p>
+    { title: "The circle of fifths", kick: "One more sharp or flat", render: (H) => `${BIG("spark", `Going <b>up a perfect 5th</b> (clockwise) adds a sharp: C, G, D, A, E, B, F♯, C♯.`)}<p>Going <b>down a 5th</b> (counterclockwise) adds a flat: C, F, B♭, E♭, A♭, D♭, G♭, C♭. Around the bottom, the two sides meet at three <b>enharmonic</b> pairs that sound the same: B = C♭, F♯ = G♭, C♯ = D♭. Each major key's relative minor sits just inside it.</p>
       <p>The circle also shows <b>which seven notes</b> make up a key: they're the key's own note plus its neighbors, one step counterclockwise and five steps clockwise (for C major: F C G D A E B). Rotate the circle (or tap any key) to bring a key to the top; the shaded window always holds its seven notes.</p>${cofHTML()}`,
       after: (root, H, k, tools) => cofWire(root, H, k, tools) },
     { title: "Natural minor", kick: "Relative minor", keyed: "minor", render: (H, k, U) => {
@@ -386,8 +476,7 @@ window.FAM = (() => {
       const h = scale(H, k.name, "harmonic").notes, m = scale(H, k.name, "melodic").notes, nat = scale(H, k.name, "natural").notes;
       const desc = nat.slice().reverse();
       return `<p>Natural minor has no leading tone: its 7th degree is a whole step below the tonic, so the V chord is minor and the pull to the tonic is weak.</p>
-        <ul><li><b>Harmonic minor</b> raises 7̂ to make a <b>leading tone</b>, so V is major and resolves strongly to i. The cost: an <b>augmented 2nd</b> (W+H) between 6̂ and 7̂, awkward in a melody.</li>
-        <li><b>Melodic minor</b> raises 6̂ <i>and</i> 7̂ going up, keeping the leading tone but smoothing out the augmented 2nd; coming down, it usually returns to natural minor.</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("note")}</span><div><b>Harmonic minor</b><p>Raises 7̂ to make a <b>leading tone</b>, so V is major and resolves strongly to i. The cost: an <b>augmented 2nd</b> (W+H) between 6̂ and 7̂, awkward in a melody.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Melodic minor</b><p>Raises 6̂ <i>and</i> 7̂ going up, keeping the leading tone but smoothing out the augmented 2nd; coming down, it usually returns to natural minor.</p></div></li></ul>
         <h3>Try it: raise and restore 6̂ and 7̂</h3><div class="toy" id="hmBox"><div class="toy-row"><button class="play" id="hm6" aria-pressed="false"></button><button class="play" id="hm7" aria-pressed="false"></button><button class="play" id="hmPlay">▶ Play</button></div>
           <div class="staff" id="hmStaff"></div><p class="lnote" id="hmInfo" aria-live="polite" style="margin:0"></p></div>
         <p><b>Raise only 6̂</b> and you get something else: the <b>Dorian mode</b>. It is minor (its 3rd is minor) but with a bright, major 6th, and like natural minor it has no leading tone. Dorian uses the notes of the major scale a whole step below its tonic (${k.name} Dorian has the notes of ${H.nm(H.up(k.scale[0], -1, -2))} major), and it is common in folk tunes, rock and jazz. See the <a href="modes-the-simple-truth.html">Modes</a> lesson for the rest of the family.</p>
@@ -430,11 +519,11 @@ window.FAM = (() => {
         ${solTable([["Degree", "1̂", "2̂", "3̂", "4̂", "5̂", "6̂", "7̂", "raised 7̂"], ["Do-based minor", "do", "re", "<b>me</b>", "fa", "sol", "<b>le</b>", "<b>te</b>", "ti"], ["La-based minor", "<b>la</b>", "ti", "do", "re", "mi", "fa", "sol", "<b>si</b>"]])}
         <details class="ldet"><summary>Do-based minor</summary>
         <p>The tonic is always <b>do</b>, in major and minor. Minor's lowered 3rd, 6th and 7th get the lowered syllables <b>me, le, te</b>; the raised 7th of harmonic minor is <b>ti</b>, as in major.</p>
-        <ul><li><b>Strength:</b> the syllables always tell you the scale degree and the tonic, and parallel major and minor (C major and C minor) share their tonic syllable.</li><li><b>Trade-off:</b> minor needs three altered syllables.</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Strength</b><p>The syllables always tell you the scale degree and the tonic, and parallel major and minor (C major and C minor) share their tonic syllable.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Trade-off</b><p>Minor needs three altered syllables.</p></div></li></ul>
         <p class="lbtns">${singBtn(H, DOM, nat, "Sing natural minor")} ${singBtn(H, DOMh, har, "Sing harmonic minor")}</p></details>
         <details class="ldet"><summary>La-based minor</summary>
         <p>Minor is sung with the syllables of its <b>relative major</b>, so the tonic is <b>la</b>. Natural minor needs no altered syllables; the raised 7th becomes <b>si</b> (and a raised 6th, <b>fi</b>).</p>
-        <ul><li><b>Strength:</b> relative major and minor (which share a key signature) share their syllables, and natural minor uses only the seven basic syllables.</li><li><b>Trade-off:</b> the tonic syllable changes between major and minor, so do no longer always means “tonic.”</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("tag")}</span><div><b>Strength</b><p>Relative major and minor (which share a key signature) share their syllables, and natural minor uses only the seven basic syllables.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Trade-off</b><p>The tonic syllable changes between major and minor, so do no longer always means “tonic.”</p></div></li></ul>
         <p class="lbtns">${singBtn(H, LAM, nat, "Sing natural minor")} ${singBtn(H, LAMh, har, "Sing harmonic minor")}</p></details>`
         + U.fig(staffOf(H, har, { vf: k.vf, sig: k.sig, ly: DOMh }), `${k.label} (harmonic), do-based syllables.`, { play: false })
         + H.check("In la-based minor, what is the syllable of the raised 7th (the leading tone)?", "si", ["ti", "te", "sol"], "Raised sol: si.");

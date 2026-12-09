@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Cadences: content (lesson + drills). Engine: build/harmony/engine.js =====
   const NAME = { PAC: "Perfect authentic (PAC)", IAC: "Imperfect authentic (IAC)", HC: "Half cadence (HC)", PC: "Plagal (PC)", DC: "Deceptive (DC)", PHC: "Plagal half (PHC)", SHC: "Secondary half (SHC)" };
@@ -165,8 +254,9 @@ window.FAM = (() => {
   // fixed lesson examples, voiced in the chosen key
   const exV = (H, k, toks, sop) => { for (let i = 0; i < 6; i++) { const chords = toks.map(t => tok(H, k, t)), vs = H.satb(k, chords, { sop }); if (vs) return { k, chords, vs }; } return null; };
   const fig = (H, k, U, toks, cap, sop) => { const x = exV(H, k, toks, sop); return x ? U.fig({ type: "voices", vf: k.vf, sig: k.sig, cols: H.satbCols(x.vs, x.chords.map(c => c.rn)) }, cap, { small: true, play: H.satbPlay(x.vs, .9) }) : ""; };
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { defMode: "major", steps: [
-    { title: "What is a cadence?", kick: "Endings", render: (H, _k, U) => `<p>A <b>cadence</b> is a phrase-ending pattern: a combination of <b>harmonic and melodic</b> factors that gives a sense of completion. Cadences happen only at <b>points of closure</b> (the ends of phrases) or at an <b>elision</b>, where one phrase ends just as the next begins. That sense of <b>closure</b> ranges from <b>open</b> (suggesting that a later phrase will resolve it) to <b>closed</b>, mostly depending on the final chord.</p>
+    { title: "What is a cadence?", kick: "Endings", render: (H, _k, U) => `${BIG("note", `A <b>cadence</b> is a phrase-ending pattern: a combination of <b>harmonic and melodic</b> factors that gives a sense of completion.`)}<p>Cadences happen only at <b>points of closure</b> (the ends of phrases) or at an <b>elision</b>, where one phrase ends just as the next begins. That sense of <b>closure</b> ranges from <b>open</b> (suggesting that a later phrase will resolve it) to <b>closed</b>, mostly depending on the final chord.</p>
       <ul><li>Cadences ending on the <b>tonic</b> (or a tonic substitute) have the greatest closure.</li><li>Cadences ending on the <b>dominant</b> or <b>subdominant</b> have the weakest.</li></ul>
       <figure class="lfig cad-fig"><audio controls preload="none" src="assets/audio/cadences/auld-lang-syne.mp3" aria-label="Auld Lang Syne, sung by the Strathclyde University Chamber Choir">Your browser can't play this audio clip.</audio>
         <img src="assets/img/cadences/auld-lang-syne.jpg" width="2216" height="902" alt="Lead sheet of the first two phrases of Auld Lang Syne in F major with chord symbols. The first phrase, ending on “brought to mind?”, is boxed and labeled: open cadence, ending on IV (B-flat), with the melody on scale degree 6. The second phrase, ending on “auld lang syne?”, is boxed and labeled: closed cadence, Gm, C7, F, ending on I with the melody on scale degree 1." loading="lazy">
@@ -178,7 +268,7 @@ window.FAM = (() => {
       <p>An open phrase is usually answered by one with a stronger cadence, the way “Auld Lang Syne” answers its first phrase. That's how periods work.</p>
       <p>Cadences are described with a handful of formulas. The examples in this lesson are in four voices; choose a key to hear them anywhere.</p>
       <div class="callout"><b>Not every V–I is a cadence</b>The cadence names below describe <i>phrase-ending</i> scenarios only. A V–I (or IV–I, or V–vi) at the start or in the middle of a phrase is simply a progression: in I – V⁶ – I – IV – V⁷ – I, only the final V⁷–I is a cadence; the first V⁶–I just prolongs the tonic.</div>` },
-    { title: "The cadence patterns", kick: "An outline", render: (H) => `<p>Every cadence is named for its last two chords, or for its last chord alone. Here's the whole set before the real examples.</p>
+    { title: "The cadence patterns", kick: "An outline", render: (H) => `${BIG("chord", `Every cadence is named for its last two chords, or for its last chord alone.`)}<p>Here's the whole set before the real examples.</p>
       <div class="ltable-wrap" tabindex="0" role="region" aria-label="Cadence patterns"><table class="ltable cad-pat"><thead><tr><th scope="col">Cadence</th><th scope="col">Last chords</th><th scope="col">What makes it</th><th scope="col">Closure</th></tr></thead><tbody>
       <tr><th scope="row">Perfect authentic (PAC)</th><td>{rn:V} (or {rn:V7}) → {rn:I}</td><td>Both chords in root position; the tonic in the bass <i>and</i> the melody at the end.</td><td>closed</td></tr>
       <tr><th scope="row">Imperfect authentic (IAC)</th><td>{rn:V} → {rn:I}</td><td>Anything short of perfect: the melody ends on 3̂ or 5̂, or a chord is inverted, or vii° stands in for V.</td><td>weak</td></tr>
@@ -212,9 +302,8 @@ window.FAM = (() => {
       <p><b>Third cadence: perfect authentic.</b> Then the line is repeated, and this time the music corrects the ending: B♭ – C⁷ – F, {rn:IV} – {rn:V7} – {rn:I}. The same IV is still there, but now V⁷ comes between it and I, and the melody rises E – F, 7̂ to 1̂. The leading tone resolves and the tonic is in both the bass and the melody. This is a <b>revised cadence</b>: the plagal ending was enough to pause on, and the authentic one replaces it with stronger closure.</p></details>`
       + H.check("The second and third cadences both arrive on F from B♭. What does the third one add?", "V⁷ between IV and I, with the melody rising 7̂ – 1̂", ["a deceptive resolution", "a key change", "nothing: they're the same cadence"], "Look at what comes between B♭ and F.")
       + H.check("Why does a plagal cadence close more softly than an authentic one?", "There's no leading tone resolving into the tonic", ["It ends on V", "It never reaches the tonic", "It's always in minor"], "IV doesn't contain scale degree 7.") },
-    { title: "Weakly closed cadences", kick: "“Castle on a Cloud”", render: (H) => `<p>A closed cadence comes to rest on a stable chord. Some cadences close only partway: the music settles, but on a chord other than the tonic, or on a chord we weren't expecting. These are <b>weakly closed</b>. Two kinds turn up all the time.</p>
-      <ul><li><b>Deceptive cadence (DC).</b> {rn:V} goes to something other than {rn:I}, usually {rn:vi} ({rn:VI} in minor). The pull toward home is there, and then home doesn't come.</li>
-      <li><b>Authentic cadence on a non-tonic chord.</b> A chord's own dominant leads to it at the end of a phrase, {rn:V/III} → {rn:III} for example. It sounds like an arrival because it is one, just not at home. Name it for where it lands: “AC on III.”</li></ul>
+    { title: "Weakly closed cadences", kick: "“Castle on a Cloud”", render: (H) => `${BIG("chord", `A closed cadence comes to rest on a stable chord.`)}<p>Some cadences close only partway: the music settles, but on a chord other than the tonic, or on a chord we weren't expecting. These are <b>weakly closed</b>. Two kinds turn up all the time.</p>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("flag")}</span><div><b>Deceptive cadence (DC)</b><p>{rn:V} goes to something other than {rn:I}, usually {rn:vi} ({rn:VI} in minor). The pull toward home is there, and then home doesn't come.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Authentic cadence on a non-tonic chord</b><p>A chord's own dominant leads to it at the end of a phrase, {rn:V/III} → {rn:III} for example. It sounds like an arrival because it is one, just not at home. Name it for where it lands: “AC on III.”</p></div></li></ul>
       <p>“Castle on a Cloud” has both, in between two perfect authentic cadences. Listen, then look at how each of the four phrases ends.</p>
       <figure class="lfig cad-fig"><audio controls preload="none" src="assets/audio/cadences/castle-on-a-cloud.mp3" aria-label="Castle on a Cloud, from the Les Misérables film soundtrack">Your browser can't play this audio clip.</audio>
         <img src="assets/img/cadences/castle-on-a-cloud.jpg" width="2192" height="745" alt="Lead sheet of Castle on a Cloud in A minor, four short phrases alternating bars of 3/4 and 2/4, with chord symbols and Roman numerals. Phrase 1: Am, F, Dm, E, Am, i VI iv V i, boxed PAC. Phrase 2: Am, G, C, i, VII (V of III), III, boxed AC on III. Phrase 3: Dm, Am over E, E, F, iv, i six-four, V, VI, boxed DC. Phrase 4: Dm, E, Am, iv V i, boxed PAC." loading="lazy">
@@ -261,7 +350,7 @@ window.FAM = (() => {
             det.open = true; det.dataset.cur = id; btn.setAttribute("aria-expanded", "true"); if (para) { para.classList.add("cad-cur"); para.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }); });
         det.addEventListener("toggle", () => { if (!det.open) { det.dataset.cur = ""; reset(); } });
         root.addEventListener("keydown", e => { if (e.key === "Escape") hs.forEach(x => x.querySelector(".cad-hot").blur()); }); } },
-    { title: "Where cadences land", kick: "Rhythm, elision, turnarounds", render: (H) => `<p>In a balanced four-bar phrase, the cadence usually arrives on or near the downbeat of bar 3 or 4. The melody's point of repose (“arrival”) coincides with the conclusive harmony, while the accompaniment often keeps going to balance the stopped melody.</p>
+    { title: "Where cadences land", kick: "Rhythm, elision, turnarounds", render: (H) => `${BIG("pulse", `In a balanced four-bar phrase, the cadence usually arrives on or near the downbeat of bar 3 or 4.`)}<p>The melody's point of repose (“arrival”) coincides with the conclusive harmony, while the accompaniment often keeps going to balance the stopped melody.</p>
       <ul><li>The <b>fourth downbeat</b> (the downbeat of bar 4) is the most typical cadence point; Ken Stephenson calls this the <b>fourth-downbeat cadence</b>.<sup class="fnref"><a href="#fn-stephenson" id="fnref-stephenson" aria-label="Footnote 1">1</a></sup></li>
       <li>A cadence on the <b>third downbeat</b> gives more partial, provisional closure: the phrase hasn't reached its last strong downbeat.</li>
       <li>In much popular music, a chord is cadential mostly because of <b>where</b> it falls (the last strong downbeat of the phrase), not only because of which chord it is. That's why IV, ♭VII and other chords can be cadential arrivals.</li>

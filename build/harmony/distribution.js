@@ -228,6 +228,7 @@ window.FAM = (() => {
       el.querySelectorAll("[data-pi]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
       const o = p.opts[+b.dataset.pi]; el.querySelector(".dr-say").innerHTML = `<p><b>${o[0]}:</b> ${o[1]}</p>`; }); }); }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "Why rights matter", html: "<p>Every time a song is streamed, sold, covered, sampled or played in a café, someone is owed money, and someone had to give permission. Knowing how that works protects musicians' work, and keeps them out of trouble when they use other people's music.</p><p>This lesson follows a song from its creation to its listeners: who owns it, how it reaches the services, who gets paid, how independent artists release and promote music, what record labels offer, and the rules for covers, samples and misuse. It describes the US system in general terms; it isn't legal advice, and other countries differ.</p>" }, steps: [
     { title: "Two copyrights", kick: "The song and the recording", render: () => `<p class="dr-lead">Here's the idea everything else in this lesson builds on: every recorded song is really <b>two</b> things, each with its own copyright, its own owners and its own money.</p>
       ${twoCopyrights()}

@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Chord Figures and Symbols: lesson only (the drills are the Chord Figures and Symbols app). Engine: build/harmony/engine.js =====
   const tbl = (cap, head, rows) => `<div class="ltable-wrap" tabindex="0" role="region" aria-label="${cap}"><table class="ltable"><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -166,26 +255,27 @@ window.FAM = (() => {
       if (k) { T.root = +k.dataset.ck; show(true); } });
     show(false);
   }
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
-    { title: "Triads", kick: "Stacking 3rds", render: (H, k, U) => `<p>A <b>triad</b> is three notes stacked in 3rds: the <b>root</b>, the <b>3rd</b> (a 3rd above the root) and the <b>5th</b> (a 5th above the root). On the staff, a root-position triad looks like a snowman: line–line–line or space–space–space.</p>
+    { title: "Triads", kick: "Stacking 3rds", render: (H, k, U) => `${BIG("chord", `A <b>triad</b> is three notes stacked in 3rds: the <b>root</b>, the <b>3rd</b> (a 3rd above the root) and the <b>5th</b> (a 5th above the root).`)}<p>On the staff, a root-position triad looks like a snowman: line–line–line or space–space–space.</p>
       ${tfig(H, U, [[["C4", "E4", "G4"], "C"], [["C4", "E♭4", "G4"], "Cm"], [["C4", "E♭4", "G♭4"], "C°"], [["C4", "E4", "G♯4"], "C+"]], "Four triad qualities on C: major, minor, diminished, augmented.")}
       <h3>Try it: triads on the keyboard</h3>
       ${kbHTML("trk")}
       ${tbl("The four triad qualities", ["Quality", "3rd above the root", "5th above the root", "Built from", "Symbol on C"], [["major", "major 3rd", "perfect 5th", "M3 + m3", C("C")], ["minor", "minor 3rd", "perfect 5th", "m3 + M3", `${C("Cm")}, ${C("C–")}`], ["diminished", "minor 3rd", "diminished 5th", "m3 + m3", `${C("C°")}, ${C("Cdim")}`], ["augmented", "major 3rd", "augmented 5th", "M3 + M3", `${C("C+")}, ${C("Caug")}`]])}`
       + H.check("Which triad is built from two minor 3rds?", "diminished", ["major", "minor", "augmented"], "m3 + m3 = diminished (C–E♭–G♭)."), after: (root, H, k, tools) => kbWire(root, H, tools, "trk") },
-    { title: "Seventh chords", kick: "Adding a 7th", render: (H, k, U) => `<p>A <b>seventh chord</b> adds another 3rd on top of a triad: the <b>7th</b>. Five kinds are common, named by the triad and the 7th:</p>
+    { title: "Seventh chords", kick: "Adding a 7th", render: (H, k, U) => `${BIG("chord", `A <b>seventh chord</b> adds another 3rd on top of a triad: the <b>7th</b>.`)}<p>Five kinds are common, named by the triad and the 7th:</p>
       ${tfig(H, U, [[["C4", "E4", "G4", "B4"], "C△7"], [["C4", "E4", "G4", "B♭4"], "C7"], [["C4", "E♭4", "G4", "B♭4"], "Cm7"], [["C4", "E♭4", "G♭4", "B♭4"], "Cø7"], [["C4", "E♭4", "G♭4", "B𝄫4"], "C°7"]], "Five seventh chords on C.")}
       <h3>Try it: seventh chords on the keyboard</h3>
       ${kbHTML("svk")}
       ${tbl("Common seventh chords", ["Name", "Triad + 7th", "On C", "Symbol"], [["major seventh (MM7)", "major triad + major 7th", "C–E–G–B", `${C("C△7")}, ${C("Cmaj7")}`], ["dominant seventh (Mm7)", "major triad + minor 7th", "C–E–G–B♭", C("C7")], ["minor seventh (mm7)", "minor triad + minor 7th", "C–E♭–G–B♭", `${C("Cm7")}, ${C("C–7")}`], ["half-diminished seventh", "diminished triad + minor 7th", "C–E♭–G♭–B♭", `${C("Cø7")}, ${C("Cm7(♭5)")}`], ["fully diminished seventh", "diminished triad + diminished 7th", "C–E♭–G♭–B𝄫", `${C("C°7")}, ${C("Cdim7")}`]])}
       <p>In any major key, the seventh chord built on the 5th degree is always a dominant seventh, and the one on the 7th degree is half-diminished; in minor, the seventh chord on the raised 7th degree (the leading tone) is fully diminished.</p>`
       + H.check("A major triad with a minor 7th is a…", "dominant seventh", ["major seventh", "minor seventh", "half-diminished seventh"], "Mm7: the seventh chord on the 5th degree of a major key."), after: (root, H, k, tools) => kbWire(root, H, tools, "svk") },
-    { title: "Inversions", kick: "Which note is in the bass?", render: (H, k, U) => `<p>A chord is named by its root wherever its notes are placed. Its <b>inversion</b> depends only on which chord member is in the <b>bass</b> (the lowest note):</p>
+    { title: "Inversions", kick: "Which note is in the bass?", render: (H, k, U) => `${BIG("chord", `A chord is named by its root wherever its notes are placed.`)}<p>Its <b>inversion</b> depends only on which chord member is in the <b>bass</b> (the lowest note):</p>
       ${gfig(H, U, [{ t: ["E4", "G4", "C5"], b: ["C3"] }, { t: ["E4", "G4", "C5"], b: ["E3"] }, { t: ["E4", "G4", "C5"], b: ["G3"] }], "C major in root position, first inversion and second inversion. The right hand stays the same; only the bass note changes, and that alone sets the inversion.")}
       ${tbl("Inversions", ["Bass note", "Triad", "Seventh chord"], [["root", "root position", "root position"], ["3rd", "first inversion", "first inversion"], ["5th", "second inversion", "second inversion"], ["7th", "—", "third inversion"]])}
       <p>The upper notes don't affect the inversion: C in the bass with E–G–C, G–C–E or E–C–G above is always root position. To find the root of an inverted chord, rearrange the notes into stacked 3rds; the bottom of the stack is the root.</p>`
       + H.check("E in the bass, with G and C above it. What is the chord and its position?", "C major, first inversion", ["E minor, root position", "C major, root position", "C major, second inversion"], "Stacked in 3rds it's C–E–G; the 3rd (E) is in the bass.") },
-    { title: "Figures", kick: "Intervals above the bass", render: (H, k, U) => `<p><b>Figures</b> (from <b>figured bass</b>) are small numbers showing the <b>intervals above the bass note</b>. Baroque keyboard and lute players read a bass line with figures and improvised the chords from them; today figures are also attached to chord labels to show inversions.</p>
+    { title: "Figures", kick: "Intervals above the bass", render: (H, k, U) => `${BIG("stairs", `<b>Figures</b> (from <b>figured bass</b>) are small numbers showing the <b>intervals above the bass note</b>.`)}<p>Baroque keyboard and lute players read a bass line with figures and improvised the chords from them; today figures are also attached to chord labels to show inversions.</p>
       <p>To read them, count letter names up from the bass, calling the bass 1. Octaves don't matter: a 10th counts as a 3rd, a 13th as a 6th, and a note an octave (or two) above the bass is an 8.</p>
       ${gsSVG([{ t: ["D4", "F4", "B4"], b: ["G2"], ivs: true, fig: ["7"], sym: "G7" }, { t: ["D4", "F4", "G4"], b: ["B2"], ivs: true, fig: ["6", "5"], sym: "G7/B" }, { t: ["B3", "F4", "G4"], b: ["D3"], ivs: true, fig: ["4", "3"], sym: "G7/D" }, { t: ["B3", "D4", "G4"], b: ["F3"], ivs: true, fig: ["4", "2"], sym: "G7/F" }], { label: "G7 in four positions; each right-hand note is labeled with its interval above the bass, and the figures are written under the bass" })}
       <p class="lcap" style="text-align:center">G7 in all four positions. Red numbers: each upper note's interval above the bass. Under the bass: the figures, the essential intervals only.</p>
@@ -202,13 +292,13 @@ window.FAM = (() => {
       ${gfig(H, U, [{ t: ["C4", "E4", "A4"], b: ["A2"] }, { t: ["B3", "E4", "G♯4"], b: ["E3"], lab: "♯" }, { t: ["C4", "E4", "A4"], b: ["A2"] }], "A minor: the ♯ under E raises the 3rd above the bass (G → G♯).")}
       <p>Figured-bass players also used figures to show suspensions and passing tones (4–3, 7–6, 9–8), so a figured bass is a compact record of the whole texture.</p>`
       + H.check("In a figured bass, a ♯ alone under a bass note means…", "raise the 3rd above the bass", ["raise the bass note", "raise the 6th", "play a major 7th"], "A lone accidental applies to the 3rd.") },
-    { title: "Chord symbols and slash chords", kick: "Lead-sheet style", render: (H, k, U) => `<p>Lead sheets name chords with <b>chord symbols</b>: the root's letter, then the quality. Inversions are shown with a <b>slash</b>: the letter after the slash is the bass note.</p>
+    { title: "Chord symbols and slash chords", kick: "Lead-sheet style", render: (H, k, U) => `${BIG("chord", `Lead sheets name chords with <b>chord symbols</b>: the root's letter, then the quality.`)}<p>Inversions are shown with a <b>slash</b>: the letter after the slash is the bass note.</p>
       ${tbl("Figures and symbols side by side (C major)", ["Chord and position", "Figure over the bass", "Chord symbol", "Bass note"], [["C, root position", "(none)", C("C"), "C"], ["C, 1st inversion", F(6), C("C/E"), "E"], ["C, 2nd inversion", F(6, 4), C("C/G"), "G"], ["G7, root position", F(7), C("G7"), "G"], ["G7, 1st inversion", F(6, 5), C("G7/B"), "B"], ["G7, 2nd inversion", F(4, 3), C("G7/D"), "D"], ["G7, 3rd inversion", F(4, 2), C("G7/F"), "F"], ["Dm7, 1st inversion", F(6, 5), C("Dm7/F"), "F"]])}
       <p>A slash chord can also put a note that isn't in the chord in the bass, like ${C("D/C")} (a D major triad over a C bass) or a pedal point under changing chords. Figures describe intervals above a bass; chord symbols just say what to play. The <a href="extended-and-altered-chords-lesson.html">Extended and Altered Chords</a> lesson covers 9ths, 11ths, 13ths and alterations.</p>`
       + `<h3>Try it</h3>${slHTML()}`
       + H.check("What does G7/B mean?", "a G dominant 7th chord with B in the bass (first inversion)", ["a G7 chord followed by B", "G7 with an added B", "a B chord over G"], "The letter after the slash is the bass note."),
       after: (root, H, k, tools) => slWire(root, Object.assign({ H }, tools)) },
-    { title: "How a lead sheet works", kick: "Melody, words and chord symbols", render: (H, k, U) => `<p>A <b>lead sheet</b> is the usual written form of a song in jazz, pop and musical theater. It gives only three things: the <b>melody</b> on one staff, the <b>lyrics</b> under it, and <b>chord symbols</b> above it. Everything else (the bass line, the voicings, the rhythm of the accompaniment) is left to the players, who make it up from the symbols.</p>
+    { title: "How a lead sheet works", kick: "Melody, words and chord symbols", render: (H, k, U) => `${BIG("map", `A <b>lead sheet</b> is the usual written form of a song in jazz, pop and musical theater.`)}<p>It gives only three things: the <b>melody</b> on one staff, the <b>lyrics</b> under it, and <b>chord symbols</b> above it. Everything else (the bass line, the voicings, the rhythm of the accompaniment) is left to the players, who make it up from the symbols.</p>
       <figure class="lfig lsfig"><img src="assets/img/Gershwin%20-%20Love%20Is%20Here%20to%20Stay.png" alt="Lead sheet of the first eight bars of (Our) Love Is Here to Stay by George and Ira Gershwin, in F major, 4/4. A pickup bar with C13 under the words It's very; then a boxed A1 and the chords G9, Gm7 C7, F B-flat, Am7 D7, G9, Gm7 C7, E-flat7(flat 5), Bm7(flat 5) E7, above the melody and lyrics." loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px">
       <figcaption><p class="small lcite"><i>(Our) Love Is Here to Stay</i> (1938), music by George Gershwin, lyrics by Ira Gershwin: the opening bars as a lead sheet.</p><p class="note lcite fair-use" data-fair-use></p></figcaption></figure>
       <p>For a full walkthrough, with a song you can hear and click through region by region, see <a href="lead-sheets-lesson.html"><b>Understanding Lead Sheets</b></a>.</p>
@@ -222,7 +312,7 @@ window.FAM = (() => {
       <p>Pianists and guitarists <b>voice</b> each symbol however they like: the order of the notes, which octave, and which tones to leave out (usually the 5th first) are up to them.</p>`
       + H.check("On a lead sheet, how long does a chord last?", "until the next chord symbol", ["one beat", "one bar, always", "until the melody changes"], "A symbol holds until a new one replaces it; two symbols in a 4/4 bar usually split it two beats each.")
       + H.check("Which of these is NOT written on a lead sheet?", "the bass line and the chord voicings", ["the melody", "the lyrics", "the chord symbols"], "The players make up the accompaniment from the symbols.") },
-    { title: "Suspended chords (sus4)", kick: "A 4th instead of a 3rd", render: (H, k, U) => `<p>A <b>sus4</b> chord replaces the 3rd with a <b>perfect 4th</b> above the root: root, 4th, 5th. ${C("Csus4")} is C–F–G; ${C("Gsus4")} is G–C–D. With no 3rd it is neither major nor minor, so it sounds open and unsettled, as if it wants to move.</p>
+    { title: "Suspended chords (sus4)", kick: "A 4th instead of a 3rd", render: (H, k, U) => `${BIG("chord", `A <b>sus4</b> chord replaces the 3rd with a <b>perfect 4th</b> above the root: root, 4th, 5th.`)}<p>${C("Csus4")} is C–F–G; ${C("Gsus4")} is G–C–D. With no 3rd it is neither major nor minor, so it sounds open and unsettled, as if it wants to move.</p>
       ${tfig(H, U, [[["C4", "E4", "G4"], "C"], [["C4", "F4", "G4"], "Csus4"], [["C4", "E4", "G4"], "C"]], "C, Csus4, C: the 3rd (E) moves up to the 4th (F) and back down. Only one note changes.")}
       <p>The name comes from the <b>suspension</b>. In classical music a 4th above the bass is held over from the previous chord and then resolves down by step to the 3rd: the <b>4–3 suspension</b>. Figured bass writes it as 4 then 3 under the bass note, often on the chord built on the 5th degree. That chord (the dominant) is the most common place for it, right before a cadence:</p>
       ${gfig(H, U, [{ t: ["F4", "A4", "C5"], b: ["F2"] }, { t: ["D4", "G4", "C5"], b: ["G2"], lab: "4" }, { t: ["D4", "G4", "B4"], b: ["G2"], lab: "3" }, { t: ["E4", "G4", "C5"], b: ["C3"] }], "A 4–3 suspension: over the bass G, the top voice holds C (a 4th above G) over from the F chord, then falls to B (the 3rd) before the cadence.")}
@@ -710,4 +800,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("sevenths");
+figSplit("triads");

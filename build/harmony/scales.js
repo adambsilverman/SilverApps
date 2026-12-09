@@ -331,6 +331,7 @@ window.FAM = (() => {
     value(root) { const x = root._ss; return x ? ssNotes(window.__harm.H, x.c, x.q).map(n => window.__harm.H.nm(n)).join(" ") : null; },
   } };
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { defMode: "major", steps: [
     { title: "Major and minor scales", kick: "What a scale is", render: (H, k, U) => {
       const M = scale(H, "C", "major").notes, m = scale(H, "C", "natural").notes, pl = ns => ({ play: { chords: ns.map(n => [H.midi(n)]), gap: .4 } });
@@ -343,7 +344,7 @@ window.FAM = (() => {
       <figure class="lfig"><video controls preload="metadata" playsinline src="assets/video/Scales.mp4?v=2" style="width:100%;height:auto;border-radius:8px;background:#000"><track kind="captions" srclang="en" label="English" src="assets/video/scales.vtt" default></video>
       <figcaption>Scales hide inside songs, but rarely as a tidy climb from do to do: a descending scale opens “Joy to the World,” Katy Perry's “Firework” runs from mi up past the octave to sol, and the jagged melody of Justin Bieber's “Stay” uses five notes of the D♭ major scale, with the chords filling in the rest.<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>`;
     } },
-    { title: "Half steps and whole steps", kick: "The two step sizes", render: (H, k, U) => `<p>A <b>half step</b> (semitone) is the distance from one key on the piano to the very next one, black or white. A <b>whole step</b> (tone) is two half steps. Between the white keys, E–F and B–C are half steps; all the other neighbors are whole steps.</p>`
+    { title: "Half steps and whole steps", kick: "The two step sizes", render: (H, k, U) => `${BIG("stairs", `A <b>half step</b> (semitone) is the distance from one key on the piano to the very next one, black or white.`)}<p>A <b>whole step</b> (tone) is two half steps. Between the white keys, E–F and B–C are half steps; all the other neighbors are whole steps.</p>`
       + U.fig(staffOf(H, ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"].map(H.parse), { ly: ["C", "D", "E", "F", "G", "A", "B", "C"] }), "The white notes from C to C: W W H W W W H (half steps E–F and B–C).", { play: { chords: [60, 62, 64, 65, 67, 69, 71, 72].map(m => [m]), gap: .4 } }) },
     { title: "The major scale", kick: "W W H W W W H", keyed: "major", render: (H, k, U) => {
       const { notes } = scale(H, k.name, "major");
@@ -364,12 +365,12 @@ window.FAM = (() => {
     { title: "Reading key signatures", kick: "Order and tricks", render: (H, k, U) => {
       const sig = n => U.fig(sigStaff(H.key(n, "major")), `${n} major / ${MIN[MAJ.indexOf(n)]} minor`, { small: true, play: false });
       return `<p>Sharps and flats are always written in the same order, in the same positions:</p>
-        <ul><li><b>Sharps: F C G D A E B</b> (“Father Charles Goes Down And Ends Battle”).</li><li><b>Flats: B E A D G C F</b> (the same, backwards: “Battle Ends And Down Goes Charles' Father”).</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("flag")}</span><div><b>Sharps: F C G D A E B</b><p>(“Father Charles Goes Down And Ends Battle”).</p></div></li><li><span class="pp-cic">${icon("flag")}</span><div><b>Flats: B E A D G C F</b><p>(the same, backwards: “Battle Ends And Down Goes Charles' Father”).</p></div></li></ul>
         <p><b>Finding the major key:</b> with sharps, the last sharp is the leading tone, so go up a half step (F♯ C♯ G♯ → A major). With flats, the next-to-last flat is the tonic (B♭ E♭ A♭ → E♭ major); one flat is F major. No sharps or flats: C major.</p>
         <div class="lfigs">${sig("A")}${sig("E♭")}${sig("B")}${sig("D♭")}</div>`
         + H.check("Which major key has four sharps?", "E major", ["A major", "B major", "D major"], "F♯ C♯ G♯ D♯: D♯ up a half step is E.");
     } },
-    { title: "The circle of fifths", kick: "One more sharp or flat", render: (H) => `<p>Going <b>up a perfect 5th</b> (clockwise) adds a sharp: C, G, D, A, E, B, F♯, C♯. Going <b>down a 5th</b> (counterclockwise) adds a flat: C, F, B♭, E♭, A♭, D♭, G♭, C♭. Around the bottom, the two sides meet at three <b>enharmonic</b> pairs that sound the same: B = C♭, F♯ = G♭, C♯ = D♭. Each major key's relative minor sits just inside it.</p>
+    { title: "The circle of fifths", kick: "One more sharp or flat", render: (H) => `${BIG("spark", `Going <b>up a perfect 5th</b> (clockwise) adds a sharp: C, G, D, A, E, B, F♯, C♯.`)}<p>Going <b>down a 5th</b> (counterclockwise) adds a flat: C, F, B♭, E♭, A♭, D♭, G♭, C♭. Around the bottom, the two sides meet at three <b>enharmonic</b> pairs that sound the same: B = C♭, F♯ = G♭, C♯ = D♭. Each major key's relative minor sits just inside it.</p>
       <p>The circle also shows <b>which seven notes</b> make up a key: they're the key's own note plus its neighbors, one step counterclockwise and five steps clockwise (for C major: F C G D A E B). Rotate the circle (or tap any key) to bring a key to the top; the shaded window always holds its seven notes.</p>${cofHTML()}`,
       after: (root, H, k, tools) => cofWire(root, H, k, tools) },
     { title: "Natural minor", kick: "Relative minor", keyed: "minor", render: (H, k, U) => {
@@ -385,8 +386,7 @@ window.FAM = (() => {
       const h = scale(H, k.name, "harmonic").notes, m = scale(H, k.name, "melodic").notes, nat = scale(H, k.name, "natural").notes;
       const desc = nat.slice().reverse();
       return `<p>Natural minor has no leading tone: its 7th degree is a whole step below the tonic, so the V chord is minor and the pull to the tonic is weak.</p>
-        <ul><li><b>Harmonic minor</b> raises 7̂ to make a <b>leading tone</b>, so V is major and resolves strongly to i. The cost: an <b>augmented 2nd</b> (W+H) between 6̂ and 7̂, awkward in a melody.</li>
-        <li><b>Melodic minor</b> raises 6̂ <i>and</i> 7̂ going up, keeping the leading tone but smoothing out the augmented 2nd; coming down, it usually returns to natural minor.</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("note")}</span><div><b>Harmonic minor</b><p>Raises 7̂ to make a <b>leading tone</b>, so V is major and resolves strongly to i. The cost: an <b>augmented 2nd</b> (W+H) between 6̂ and 7̂, awkward in a melody.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Melodic minor</b><p>Raises 6̂ <i>and</i> 7̂ going up, keeping the leading tone but smoothing out the augmented 2nd; coming down, it usually returns to natural minor.</p></div></li></ul>
         <h3>Try it: raise and restore 6̂ and 7̂</h3><div class="toy" id="hmBox"><div class="toy-row"><button class="play" id="hm6" aria-pressed="false"></button><button class="play" id="hm7" aria-pressed="false"></button><button class="play" id="hmPlay">▶ Play</button></div>
           <div class="staff" id="hmStaff"></div><p class="lnote" id="hmInfo" aria-live="polite" style="margin:0"></p></div>
         <p><b>Raise only 6̂</b> and you get something else: the <b>Dorian mode</b>. It is minor (its 3rd is minor) but with a bright, major 6th, and like natural minor it has no leading tone. Dorian uses the notes of the major scale a whole step below its tonic (${k.name} Dorian has the notes of ${H.nm(H.up(k.scale[0], -1, -2))} major), and it is common in folk tunes, rock and jazz. See the <a href="modes-the-simple-truth.html">Modes</a> lesson for the rest of the family.</p>
@@ -429,11 +429,11 @@ window.FAM = (() => {
         ${solTable([["Degree", "1̂", "2̂", "3̂", "4̂", "5̂", "6̂", "7̂", "raised 7̂"], ["Do-based minor", "do", "re", "<b>me</b>", "fa", "sol", "<b>le</b>", "<b>te</b>", "ti"], ["La-based minor", "<b>la</b>", "ti", "do", "re", "mi", "fa", "sol", "<b>si</b>"]])}
         <details class="ldet"><summary>Do-based minor</summary>
         <p>The tonic is always <b>do</b>, in major and minor. Minor's lowered 3rd, 6th and 7th get the lowered syllables <b>me, le, te</b>; the raised 7th of harmonic minor is <b>ti</b>, as in major.</p>
-        <ul><li><b>Strength:</b> the syllables always tell you the scale degree and the tonic, and parallel major and minor (C major and C minor) share their tonic syllable.</li><li><b>Trade-off:</b> minor needs three altered syllables.</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Strength</b><p>The syllables always tell you the scale degree and the tonic, and parallel major and minor (C major and C minor) share their tonic syllable.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Trade-off</b><p>Minor needs three altered syllables.</p></div></li></ul>
         <p class="lbtns">${singBtn(H, DOM, nat, "Sing natural minor")} ${singBtn(H, DOMh, har, "Sing harmonic minor")}</p></details>
         <details class="ldet"><summary>La-based minor</summary>
         <p>Minor is sung with the syllables of its <b>relative major</b>, so the tonic is <b>la</b>. Natural minor needs no altered syllables; the raised 7th becomes <b>si</b> (and a raised 6th, <b>fi</b>).</p>
-        <ul><li><b>Strength:</b> relative major and minor (which share a key signature) share their syllables, and natural minor uses only the seven basic syllables.</li><li><b>Trade-off:</b> the tonic syllable changes between major and minor, so do no longer always means “tonic.”</li></ul>
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("tag")}</span><div><b>Strength</b><p>Relative major and minor (which share a key signature) share their syllables, and natural minor uses only the seven basic syllables.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Trade-off</b><p>The tonic syllable changes between major and minor, so do no longer always means “tonic.”</p></div></li></ul>
         <p class="lbtns">${singBtn(H, LAM, nat, "Sing natural minor")} ${singBtn(H, LAMh, har, "Sing harmonic minor")}</p></details>`
         + U.fig(staffOf(H, har, { vf: k.vf, sig: k.sig, ly: DOMh }), `${k.label} (harmonic), do-based syllables.`, { play: false })
         + H.check("In la-based minor, what is the syllable of the raised 7th (the leading tone)?", "si", ["ti", "te", "sol"], "Raised sol: si.");

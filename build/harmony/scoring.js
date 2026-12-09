@@ -229,6 +229,7 @@ window.FAM = (() => {
       const t = HITS[HP.scene][1], beat = 60 / HP.bpm, end = t + 1.2, W = 100 / end, tl = el.querySelector(".sc-tl"); tl.querySelectorAll("i").forEach(x => x.remove()); for (let i = 0; i * beat < end; i++) tl.insertAdjacentHTML("afterbegin", `<i class="${i % 4 ? "" : "bar"}" style="left:${i * beat * W}%"></i>`); } });
   }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
     { title: "What film music does", kick: "Functions", render: () => { wire(); return `<p>Music in a film is rarely just background. It does at least one of these jobs, often several at once:</p>`
       + fcards([["heart", "Emotion", "Tells the audience how to feel, or what a character feels but doesn't say."], ["globe", "Place and time", "Instruments, styles and scales that suggest where and when we are."], ["link", "Continuity", "Smooths cuts and montages and carries us across scenes."], ["pulse", "Pacing and tension", "Builds suspense, releases it, marks the climax."], ["note", "Identity: leitmotifs", "Recurring themes for characters, places or ideas, developed as the story changes. Wagner developed the technique in opera."], ["masks", "Irony", "Music that contrasts with the image can comment on it."]])
