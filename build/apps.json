@@ -587,7 +587,7 @@
         {
           "name": "Layer Lab",
           "topic": "Building a song from layers",
-          "blurb": "Make a drum loop, bass line, chords and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over.",
+          "blurb": "Make a drum loop, bass line, chords, chord pulses and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over.",
           "open": "layer-lab.html",
           "note": "Creative tool"
         },

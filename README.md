@@ -118,7 +118,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Minimalist Process Lab** | Write a fragment and run canons, phasing, additive and subtractive processes, chord loops, drones and drum beats on it; export audio. | [Open](https://adambsilverman.github.io/SilverApps/process-lab.html) |
 | **Piano Accompaniment** | Block chords, boom-chuck, waltz, stride, Alberti bass, broken chords and active bass lines, built from a lead sheet. | [Lesson](https://adambsilverman.github.io/SilverApps/piano-accompaniment-lesson.html) |
 | **Groove Maker** | Build progressions from diatonic and chromatic Roman numerals, drag them into order, give them a style, meter, bass line and beat, transpose and export audio. | [Open](https://adambsilverman.github.io/SilverApps/groove-maker.html) |
-| **Layer Lab** | Make a drum loop, bass line, chords and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over. | [Open](https://adambsilverman.github.io/SilverApps/layer-lab.html) |
+| **Layer Lab** | Make a drum loop, bass line, chords, chord pulses and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over. | [Open](https://adambsilverman.github.io/SilverApps/layer-lab.html) |
 | **Game Scoring Lab** | Score six vegetable-themed retro games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/game-scoring-lab.html) |
 
 ### Music Technology and the Music Business
