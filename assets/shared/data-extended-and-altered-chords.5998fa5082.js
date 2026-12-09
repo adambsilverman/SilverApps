@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Extended and Altered Chords: lesson only (the drills are the Chord Extensions app). Engine: build/harmony/engine.js =====
   // a chord on the treble staff from a root and [letter steps, semitones] above it
@@ -36,6 +125,7 @@ window.FAM = (() => {
     draw();
   }
   const armFig = (H, U, idx, cap) => U.fig({ type: "score", clefs: ["treble", "bass"], time: null, vf: "C", sig: {}, bpm: 50, final: false, minBar: 120, bars: idx.map(i => ({ t: [[{ k: ARM[i][2], d: "w", sym: ARM[i][0] }]], b: [[{ k: [ARM[i][1]], d: "w" }]] })) }, cap, { play: { chords: idx.map(i => [ARM[i][1]].concat(ARM[i][2]).map(s => H.midi(H.parse(s)))), gap: 1.6, dur: .9 } });
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "Beyond triads", html: "<p>Jazz, R&amp;B, gospel, neo-soul and a lot of pop use chords richer than simple triads: sevenths, 9ths, 11ths and 13ths, and chords with altered notes. On a lead sheet they appear as chord symbols such as Cmaj7, G7(♭9) or Dm11, and reading them quickly is a core skill for anyone who plays or writes from charts.</p><p>This lesson shows how these chords are built by stacking 3rds, how to read and write their symbols, which notes players leave out, and how they work in real music.</p>" }, steps: [
     { title: "Chord tones and extensions", kick: "Stacking 3rds", render: (H, k, U) => `<p>This lesson covers the chord symbols in lead sheets and jazz/pop charts beyond basic triads: seventh chords, added tones (6, add2, sus), extended chords (9, 11, 13), altered tones (♭5, ♯5, ♭9, ♯9, ♯11, ♭13), and N.C. and (omit 5).</p>
       <p><b>Extended chords</b> keep stacking 3rds above a seventh chord: the <b>9th</b>, <b>11th</b> and <b>13th</b>. Another 3rd above the 13th would repeat the root, so 13 is the highest.</p>`
@@ -47,11 +137,11 @@ window.FAM = (() => {
       + `<p>A plain <b>7</b> always means a dominant seventh (Mm7). Any other quality needs its own symbol: maj7, △, m, –, ø or °.</p>` },
     { title: "Without sevenths", kick: "6, add2, sus, 5", render: (H, k, U) => fig(H, U, [[S(H, "C", ["r", "3", "5", "6"]), "C6"], [S(H, "C", ["r", "2", "3", "5"]), "Cadd2"], [S(H, "C", ["r", "4", "5"]), "Csus4"], [S(H, "C", ["r", "2", "5"]), "Csus2"], [S(H, "C", ["r", "5"]), "C5"]], "Added and substituted tones, no 7th.")
       + tbl(["Symbol", "Construction", "Spelling"], [[C("C6"), "major triad + M6", "C–E–G–A"], [`${C("Cm6")}, ${C("C–6")}`, "minor triad + <b>M6</b>", "C–E♭–G–A"], [C("C6/9"), "major triad + M6 + M9 (no 7th)", "C–E–G–A–D"], [`${C("Cadd2")}, ${C("Cadd9")}`, "major triad + M2/M9 (no 7th)", "C–D–E–G or C–E–G–D"], [C("Cm(add9)"), "minor triad + M2/M9", "C–D–E♭–G"], [`${C("Csus4")}, ${C("Csus")}`, "P4 <i>replaces</i> the 3rd", "C–F–G"], [C("Csus2"), "M2 <i>replaces</i> the 3rd", "C–D–G"], [C("C5"), "“power chord”: root and 5th", "C–G"]])
-      + `<ul><li><b>6 vs. 13:</b> C6 has no 7th; C13 has the 7th (B♭) plus the 13th (A).</li><li><b>add2/add9 vs. 9:</b> Cadd9 has no 7th; C9 has B♭ and D. (add2 usually puts D near the root, add9 an octave up; charts often use them interchangeably.)</li><li><b>add vs. sus:</b> “add” keeps the 3rd; “sus” replaces it.</li><li><b>C6 vs. Am7:</b> the same pitches; name it by the bass note and the function.</li></ul>` },
-    { title: "9ths, 11ths and 13ths", kick: "Extended chords", render: (H, k, U) => `<p>A chord extended beyond the 7th <b>implies the 7th and the unaltered extensions below it</b>, sounded or available to an improviser: D11 implies C (7th) and E (9th). Unaltered 9ths, 11ths and 13ths belong to the major key of the root. Unless the symbol says maj7 (△) or m, extensions sit on a dominant seventh.</p>`
+      + `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("spark")}</span><div><b>6 vs. 13</b><p>C6 has no 7th; C13 has the 7th (B♭) plus the 13th (A).</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>add2/add9 vs. 9</b><p>Cadd9 has no 7th; C9 has B♭ and D. (add2 usually puts D near the root, add9 an octave up; charts often use them interchangeably.)</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>add vs. sus</b><p>“add” keeps the 3rd; “sus” replaces it.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>C6 vs. Am7</b><p>The same pitches; name it by the bass note and the function.</p></div></li></ul>` },
+    { title: "9ths, 11ths and 13ths", kick: "Extended chords", render: (H, k, U) => `${BIG("chord", `A chord extended beyond the 7th <b>implies the 7th and the unaltered extensions below it</b>, sounded or available to an improviser: D11 implies C (7th) and E (9th).`)}<p>Unaltered 9ths, 11ths and 13ths belong to the major key of the root. Unless the symbol says maj7 (△) or m, extensions sit on a dominant seventh.</p>`
       + fig(H, U, [[S(H, "D", ["r", "3", "5", "7", "9"]), "D9"], [S(H, "D", ["r", "3", "5", "7", "9", "11"]), "D11"], [S(H, "D", ["r", "3", "5", "7", "9", "11", "13"]), "D13"]], "D9, D11 and D13.")
       + tbl(["Symbol", "Built on", "Spelling"], [[C("C9"), "C7", "C–E–G–B♭–D"], [`${C("Cmaj9")}, ${C("C△9")}`, "Cmaj7", "C–E–G–B–D"], [`${C("Cm9")}, ${C("C–9")}`, "Cm7", "C–E♭–G–B♭–D"], [C("C11"), "C7", "C–E–G–B♭–D–F"], [C("Cm11"), "Cm7", "C–E♭–G–B♭–D–F"], [C("C13"), "C7", "C–E–G–B♭–D–F–A"], [`${C("Cmaj13")}, ${C("C△13")}`, "Cmaj7", "C–E–G–B–D–F–A"]]) },
-    { title: "Altered tones", kick: "♭5 ♯5 ♭9 ♯9 ♯11 ♭13", render: (H, k, U) => `<p>An <b>altered</b> tone is a 5th, 9th, 11th or 13th raised or lowered a half step. The ♭ or ♯ in the symbol shows the <i>direction</i> of the change, not the accidental on the note: the ♯11 of A♭7 is D♮.</p>`
+    { title: "Altered tones", kick: "♭5 ♯5 ♭9 ♯9 ♯11 ♭13", render: (H, k, U) => `${BIG("stairs", `An <b>altered</b> tone is a 5th, 9th, 11th or 13th raised or lowered a half step.`)}<p>The ♭ or ♯ in the symbol shows the <i>direction</i> of the change, not the accidental on the note: the ♯11 of A♭7 is D♮.</p>`
       + tbl(["Alteration", "Above the root", "On C", "Example"], [["♭5", "°5", "G♭", `${C("C7(♭5)")} = C–E–G♭–B♭`], ["♯5", "+5", "G♯", `${C("C7(♯5)")} = C–E–G♯–B♭ (also C+7)`], ["♭9", "m2/m9", "D♭", `${C("C7(♭9)")} = C–E–G–B♭–D♭`], ["♯9", "+2/+9", "D♯", `${C("C7(♯9)")} = C–E–G–B♭–D♯`], ["♯11", "+4/+11", "F♯", `${C("C9(♯11)")} = C–E–G–B♭–D–F♯`], ["♭13", "m6/m13", "A♭", `${C("C9(♭13)")} = C–E–G–B♭–D–A♭`]])
       + fig(H, U, [[S(H, "D", ["r", "3", "5", "7", "b9", "11"]), "D11(♭9)"], [S(H, "D", ["r", "3", "5", "7", "9", "s11"]), "D9(♯11)"], [S(H, "D", ["r", "3", "5", "M7", "b13"]), "D△7(♭13)"]], "Alterations go in parentheses.")
       + `<ul><li><b>♭5 and ♯5 replace</b> the perfect 5th. ♭5: C7(♭5), C7♭5, C7–5; Cm7(♭5) = Cø7. ♯5: C7(♯5), C7+5, C+7, Caug7; a triad with ♯5 is simply C+.</li><li><b>♭5 vs. ♯11:</b> G♭ and F♯ sound the same above C, but C7(♭5) <i>replaces</i> G with G♭ (a °5), while C9(♯11) <i>adds</i> F♯ (a +4/+11) on top, and G may still be there.</li><li><b>♯5 vs. ♭13:</b> likewise, ♯5 replaces G; ♭13 adds A♭ above.</li><li>You won't see ♭11 (it would duplicate the 3rd) or ♯13 (it would duplicate the 7th).</li>
@@ -60,17 +150,17 @@ window.FAM = (() => {
       <ol><li><b>Find the root.</b> In this course, treat extended chords as root position.</li><li><b>Identify the quality</b> from the triad and 7th: 7, maj7/△, m7/–7, ø7, °7 or +7 (no 7th: 6, add2, sus or 5).</li><li><b>Write the highest unaltered extension</b> in place of the 7: 9, 11 or 13. It implies the 7th and any unaltered extensions below it.</li><li><b>Put only alterations</b> in parentheses, separated by a slash or stacked: C7(♭9/♯11).</li><li><b>Add an omission</b> like (omit 5) only if the arranger wants a tone left out.</li></ol>`
       + fig(H, U, [[S(H, "C", ["r", "3", "5", "M7", "13"]), "C△13"], [S(H, "A♭", ["r", "3", "5", "7", "s11"]), "A♭7(♯11)"], [S(H, "F", ["r", "m3", "5", "7", "9", "b13"]), "Fm9(♭13)"], [S(H, "D", ["r", "3", "5", "7", "s9", "11", "b13"]), "D11(♯9/♭13)"]], "Worked examples.")
       + `<ul><li>{sym:C△13}: △ shows the M7 (B); 9th and 11th omitted; nothing altered, so 13 goes in without parentheses.</li><li>{sym:A♭7(♯11)}: a m7 above the root (G♭); D is a +4/+11 above A♭, so it's ♯11 though the note is D♮.</li><li>{sym:Fm9(♭13)}: m = F–A♭–C; 9 implies E♭ and G; D♭ is a lowered 13th.</li><li>{sym:D11(♯9/♭13)}: core D7, highest unaltered extension G (11th); E♯ (♯9) and B♭ (♭13) altered.</li></ul>` },
-    { title: "Leaving tones out", kick: "Omissions and N.C.", render: () => `<p>Extended chords are rarely played complete. Performers thin them out, without any instruction, in this order: <b>the 5th</b> (unless altered: ♭5 and ♯5 are always played), <b>unaltered extensions below the highest one named</b> (C13 is often C–E–B♭–A), and <b>the root</b> (pianists and guitarists often leave it to the bass). The 3rd and 7th define the quality, so they stay.</p>
+    { title: "Leaving tones out", kick: "Omissions and N.C.", render: () => `${BIG("chord", `Extended chords are rarely played complete.`)}<p>Performers thin them out, without any instruction, in this order: <b>the 5th</b> (unless altered: ♭5 and ♯5 are always played), <b>unaltered extensions below the highest one named</b> (C13 is often C–E–B♭–A), and <b>the root</b> (pianists and guitarists often leave it to the bass). The 3rd and 7th define the quality, so they stay.</p>
       ${tbl(["Symbol", "Spelling", "Why you might see it"], [["{sym:C(omit 5)}", "C–E", "a bare, open sound, or keeping the 5th out of the melody's way"], ["{sym:D9(omit 5)}", "D–F♯–C–E", "a thinner voicing"], ["{sym:C7(omit 3)}", "C–G–B♭", "neither major nor minor: an ambiguous, open dominant"], ["{sym:C(omit 3)} = {sym:C5}", "C–G", "the power chord; C5 is more common"]])}
       <p><b>N.C.</b> means “no chord”: chord players stop until the next symbol. You might hear the melody alone (often a pickup or intro), the band in unison or octaves, or a break where a soloist fills the gap. In analysis, N.C. gets no label or Roman numeral; if the melody clearly outlines a harmony, describe it in words (“the pickup implies the dominant”).</p>` },
     { title: "Extended chords and inversion", kick: "Which root?", render: () => `<p>With extensions (especially with tones omitted), the same notes can often be named from more than one root: G–B–D–F–A–C could be G11, Bm7(♭5/♭9/♭13), Dm13… Fortunately, the more extended a chord is, the less likely it is to be inverted. <b>In this course, analyze every extended chord as root position.</b> In real music, context usually makes an inversion clear (a walking bass, or upper voices held while the bass moves); it's shown with a slash, like C7/E.</p>
       <p>Chord charts write alterations with or without parentheses: E7(♭5) and E7♭5 mean the same thing. This lesson uses the parentheses.</p>` },
-    { title: "Wayne Shorter, “Armageddon”", kick: "Reading a real chart", render: () => `<p>Seven chord symbols, eight bars, and almost every kind of symbol from this lesson. This is the intro of Wayne Shorter's “Armageddon,” from his 1964 album <i>Night Dreamer</i>.</p>
+    { title: "Wayne Shorter, “Armageddon”", kick: "Reading a real chart", render: () => `${BIG("chord", `Seven chord symbols, eight bars, and almost every kind of symbol from this lesson.`)}<p>This is the intro of Wayne Shorter's “Armageddon,” from his 1964 album <i>Night Dreamer</i>.</p>
       ${YT("0nXqhfry8KQ", "Wayne Shorter, Armageddon")}
       <figure class="lfig ext-fig"><img src="assets/img/extended/shorter-armageddon.png" width="1800" height="680" alt="Lead sheet of the intro of Armageddon in 4/4: a pickup bar marked N.C. with a descending chromatic sixteenth-note run; then E7 flat 5, E-flat 7 and D-flat 7 sharp 11; G-flat over C, F7 sharp 5 and B-flat minor 7; the same again; then rhythmic slashes and diamonds for B-flat minor 7 and G-flat 13." loading="lazy"><figcaption><p>Wayne Shorter, “Armageddon” (1964), intro. The slashes and diamond noteheads in the last line show the band's rhythm only, not pitches.</p>${FU}</figcaption></figure>
       <p>Tap each chord to see how it's spelled and hear it. The voicings are the kind a jazz pianist would play: the root in the left hand, and in the right the 7th and 3rd with a 9th, 13th or altered note on top, often one the chart doesn't name.</p>
       ${armHTML()}`, after: (root, H, k, tools) => armWire(root, H, tools) },
-    { title: "Sliding dominants", kick: "E7(♭5), E♭7, D♭7(♯11)", render: (H, k, U) => `<p>The run marked <b>N.C.</b> (no chord) falls through a chromatic scale with nothing under it. Then three dominant 7ths in a row, and none of them resolves the way a dominant should.</p>`
+    { title: "Sliding dominants", kick: "E7(♭5), E♭7, D♭7(♯11)", render: (H, k, U) => `${BIG("chord", `The run marked <b>N.C.</b> (no chord) falls through a chromatic scale with nothing under it.`)}<p>Then three dominant 7ths in a row, and none of them resolves the way a dominant should.</p>`
       + armFig(H, U, [0, 1, 2], "E7(♭5), E♭7, D♭7(♯11): the roots slide down a half step, then a whole step.")
       + `<p>A dominant 7th wants its root to fall a 5th. E7 should go to A, E♭7 to A♭. Here they slide sideways instead, keeping the same color and moving the whole chord, a technique called <b>planing</b>. What holds it together is the melody: the long B♭ is the ♭5 of E7, and the D♭ is the 7th of E♭7.</p>
       <p>The alterations matter. E7(♭5) has the same four notes as B♭7(♭5), so it can stand in for a dominant on B♭. D♭7(♯11) adds G♮, a tritone above the root, the bright edge of the Lydian dominant sound.</p>`

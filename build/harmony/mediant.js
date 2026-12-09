@@ -51,6 +51,7 @@
       ${[["C", "M"], ["D", "M"], ["E", "m"], ["G", "m"]].map(([r, q]) => `<tr><td>{sym:${H.chord(H.parse(r), q).sym}}</td><td>${meds(H, H.parse(r), q).map(m => `{sym:${m.c.sym}}`).join(", ")}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
     { title: "Chromatic mediants", kick: "Thirds apart, same quality", keyed: "major", nokeys: true, render: (H, k, U) => {
       const I = H.diat(k, 1), M = meds(H, k.tonic, "M");
@@ -60,12 +61,12 @@
         + `<div class="lfigs">${M.map(m => U.fig(pair(H, I, m.c, ["I", MRN[String(REL.find(r => r[2] === m.how)[1])]]), `{sym:${I.sym}} → {sym:${m.c.sym}}: ${m.how}, common tone ${ct(H, I, m.c).map(H.nm).join("")}`, { small: true })).join("")}</div>`
         + CX("chromatic-mediants.png", 2206, 374, "1. The four chromatic mediants of F major: D-flat, D, A-flat and A, a major or minor 3rd below or above. 2. The four chromatic mediants of F minor: C-sharp minor, D minor, G-sharp minor and A minor. Common tones with F or F minor are color-coded.", "The chromatic mediants of F (1) and F minor (2). Colors mark the notes each one shares with F or Fm. C♯m and G♯m are spelled with sharps because they're more common that way than D♭m and A♭m.");
     } },
-    { title: "Finding them", kick: "Four for every chord", render: (H) => `<p>Any major or minor chord has four chromatic mediants: the chords of the same quality with roots a major 3rd and a minor 3rd above and below. Enharmonic spellings are often used to make the chords more common: for F minor, C♯m rather than D♭m, and G♯m rather than A♭m.</p>${reference(H)}`
+    { title: "Finding them", kick: "Four for every chord", render: (H) => `${BIG("chord", `Any major or minor chord has four chromatic mediants: the chords of the same quality with roots a major 3rd and a minor 3rd above and below.`)}<p>Enharmonic spellings are often used to make the chords more common: for F minor, C♯m rather than D♭m, and G♯m rather than A♭m.</p>${reference(H)}`
       + H.check("Which is a chromatic mediant of C major?", "E", ["Em", "Am", "D"], "E major: a major 3rd up, same quality, common tone E. Em and Am are diatonic to C.", "sym") },
     { title: "How they're used", kick: "In real music", keyed: "major", nokeys: true, render: (H, k, U) => {
       const I = H.diat(k, 1), c3 = H.chord(H.up(k.tonic, 2, 3), "M"), c6 = H.chord(H.up(k.tonic, -2, -4), "M");
       return `<p>Chromatic mediants create expressive harmonic shifts: color and contrast, while keeping a connection to the home key through the common tone (often, but not always, present in the melody).</p>
-      <ul><li><b>Modulation:</b> because they share tones with the original key, chromatic mediants can be pivot or destination chords for smooth yet striking key changes.</li><li><b>Substitution:</b> a chromatic mediant can replace a diatonic chord for a surprising color.</li></ul>`
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("chord")}</span><div><b>Modulation</b><p>Because they share tones with the original key, chromatic mediants can be pivot or destination chords for smooth yet striking key changes.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Substitution</b><p>A chromatic mediant can replace a diatonic chord for a surprising color.</p></div></li></ul>`
         + U.fig(H.grand({ key: k, chords: [I, c6, I, c3, H.diat(k, 4), H.diat(k, 5), I], labels: ["I", "♭VI", "I", "♭III", "IV", "V", "I"], syms: [I, c6, I, c3, H.diat(k, 4), H.diat(k, 5), I].map(c => c.sym) }), "Chromatic mediants as color chords between tonics.")
         + `<p>John Coltrane's <i>Giant Steps</i> is the famous case. Its main chords, Bmaj7 → Gmaj7 → E♭maj7, move by chromatic mediants and split the octave into three major 3rds. Each one is approached by its own dominant 7th (D7 to G, B♭7 to E♭, F♯7 to B), which makes them secondary dominants in the key of the moment.</p>`;
     } },

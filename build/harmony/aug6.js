@@ -116,6 +116,7 @@
       <div class="ltable-wrap"><table class="ltable"><caption>Spellings (bass first)</caption><thead><tr><th scope="col">Key</th><th scope="col">${H.rnHTML("It+6")}</th><th scope="col">${H.rnHTML("Fr+6")}</th><th scope="col">${H.rnHTML("Ger+6")}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { defMode: "minor", steps: [
     { title: "An interval, not a stack of thirds", kick: "The frame", keyed: "both", nokeys: true, defKey: "C", render: (H, k, U) => {
       if (!usable(H, k)) return `<p>Choose another key above (this one would need double sharps).</p>`;

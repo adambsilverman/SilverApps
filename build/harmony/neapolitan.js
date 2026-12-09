@@ -110,6 +110,7 @@
       <div class="ltable-wrap"><table class="ltable"><caption>The Neapolitan in minor keys</caption><thead><tr><th scope="col">Key</th><th scope="col">♭II</th><th scope="col">♭II⁶</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { defMode: "minor", steps: [
     { title: "A major chord on ♭2̂", kick: "What it is", keyed: "both", nokeys: true, defKey: "A", render: (H, k, U) => {
       const n0 = N(H, k, 0), n6 = N(H, k, 1), d2 = H.deg(k, 2);

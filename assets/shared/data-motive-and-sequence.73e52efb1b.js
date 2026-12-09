@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Motive and Sequence. Engine: build/harmony/engine.js =====
   const KEYS = ["C", "G", "D", "F", "B♭", "E♭", "A"];
@@ -184,14 +273,15 @@ window.FAM = (() => {
     }
     return { html, wire };
   })();
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { defMode: "major", steps: [
-    { title: "What is a motive?", kick: "The smallest idea", render: () => `<p>A <b>motive</b> (or motif; the terms are interchangeable) is a short musical idea: melodic, harmonic, rhythmic, or any combination. It's usually thought of as the shortest part of a theme or phrase that still keeps its identity as an idea. (After William Drabkin, “Motif,” <i>Grove Music Online</i>.)</p>`
+    { title: "What is a motive?", kick: "The smallest idea", render: () => `${BIG("note", `A <b>motive</b> (or motif; the terms are interchangeable) is a short musical idea: melodic, harmonic, rhythmic, or any combination.`)}<p>It's usually thought of as the shortest part of a theme or phrase that still keeps its identity as an idea. (After William Drabkin, “Motif,” <i>Grove Music Online</i>.)</p>`
         + EX("ash-grove-motive-x xs", 1165, 480, "The first two bars of The Ash Grove in A major, 3/4, with chord symbols A and F-sharp minor. A bracket labels motive x; under it, x part 1 (a rising pickup figure, E, A, C-sharp) and x part 2, an inversion of part 1 (falling, E, D, C-sharp, A).", "The opening of “The Ash Grove” (traditional Welsh): motive x, whose second part inverts the first. The whole tune is explored in <b>The Ash Grove</b>, near the end of this lesson.")
         + `<ul><li><b>Motives are small</b> (a few notes) and <b>distinctive</b>. A long gesture may be a phrase or sub-phrase; a nondescript one (like an undeveloped ostinato) isn't of much analytical interest.</li>
         <li><b>Motives are usually in the foreground.</b> In the accompaniment, they usually imitate the melody.</li>
         <li>Label motives with lowercase letters from the end of the alphabet: <b>x, y, z</b>. A changed version can take a prime: <b>x′</b>.</li>
         <li>Favor observations about <b>audible processes</b> and compositional approach: an inversion might be obvious or might not; a retrograde is often more interesting to a composer than audible to a listener.</li></ul>` },
-    { title: "Motives at work", kick: "Recurrence and rhythm", render: () => `<p>Motive can be found in most music, but it matters more where it's used thoroughly. In the Eagles' fight song, two fragments are prominent, labeled <b>x</b> and <b>y</b>, and a third, <b>z</b>, starts as a fragment of y before gaining independence:</p>
+    { title: "Motives at work", kick: "Recurrence and rhythm", render: () => `${BIG("spark", `Motive can be found in most music, but it matters more where it's used thoroughly.`)}<p>In the Eagles' fight song, two fragments are prominent, labeled <b>x</b> and <b>y</b>, and a third, <b>z</b>, starts as a fragment of y before gaining independence:</p>
       ${EX("eagles", 1800, 1211, "Lead sheet of The Eagles' Victory Song in cut time, four lines. Brackets mark motive x (a long note, a step down to a 3rd lower, then rising), motive y (stepwise quarter notes rising to a held note), and a two-note fragment of y labeled z. Later lines label x transposed, y transposed with its contour changed, z up a third, z with intervals reduced, and y with its contour changed.", "Charles Borrelli and Roger Courtland, <i>The Eagles' Victory Song</i> (“Fly, Eagles, Fly”): x, y and z, each coming back transposed or with its contour or intervals changed.", "eagles", "The Eagles' Victory Song")}
       <p>In Mel Tormé's <i>The Christmas Song</i>, two motives are prominent. <b>x</b>, a leap at the start of each two-bar unit, keeps changing its interval (an octave, a sixth, a unison). <b>y</b>, a stepwise descent, is more interesting: it shifts its scale position with the changing harmony, then turns up unexpectedly at the end of the phrase, forming an elision with the first beat of the next verse.</p>
       ${EX("christmas-song sm", 1632, 1601, "Lead sheet of the opening of The Christmas Song in D-flat major with chord symbols, four lines. Brackets label x (octave), y (steps down to scale degree 3), x (sixth), y (steps down to 1), x (unison) twice, y harmonizing G-flat, and y steps down to 1 at the end.", "Mel Tormé and Bob Wells, <i>The Christmas Song</i>: x changes its interval each time; y moves with the harmony.", "christmas-song", "The Christmas Song")}
@@ -200,23 +290,18 @@ window.FAM = (() => {
       <ul><li><b>Real</b> transposition keeps every interval's exact quality. Billy Joel's “Allentown” (in <b>Transposition or sequence?</b>, at the end of this lesson) moves a whole gesture up a 4th this way.</li><li><b>Tonal</b> transposition keeps interval sizes (2nds, 3rds…) but not necessarily their qualities (m2, M3…).</li><li>Many transpositions just keep the basic contour, as when x comes back transposed in the Eagles' fight song.</li></ul>
       <p>In “Let It Go” from <i>Frozen</i>, a figure is immediately repeated with a slight change (its last two pitches swapped), then heard a third time with every note a diatonic step lower: a tonal transposition.</p>`
         + EX("let-it-go", 1800, 238, "Melody in A-flat major, 4/4: motive x (eighth notes leaping and a tied note), x adapted (last two notes reversed), and x transposed down a step.", "Kristen Anderson-Lopez and Robert Lopez, “Let It Go” (<i>Frozen</i>, 2013): x, x adapted, then x transposed down a step.", "let-it-go", "Let It Go, excerpt") },
-    { title: "Changing the shape", kick: "Inversion and retrograde", render: H => `<ul><li><b>Inversion</b> reverses the contour: “upside down,” a mirror image. Each interval changes direction. Inversions may be transposed. In “The Ash Grove,” the second half of motive x inverts the first: a rising figure answered by a falling one.</li><li><b>Retrograde</b> plays the notes backwards, keeping the original rhythm or reversing it too.</li></ul>
+    { title: "Changing the shape", kick: "Inversion and retrograde", render: H => `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("ruler")}</span><div><b>Inversion</b><p>Reverses the contour: “upside down,” a mirror image. Each interval changes direction. Inversions may be transposed. In “The Ash Grove,” the second half of motive x inverts the first: a rising figure answered by a falling one.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Retrograde</b><p>Plays the notes backwards, keeping the original rhythm or reversing it too.</p></div></li></ul>
       <p>“Do You Want to Build a Snowman?” (also from <i>Frozen</i>) uses the same motive as “Let It Go” three times in a row, each one changed: in <b>augmentation</b> (longer note values, ending on a long held note), then augmented an octave higher, then augmented and in <b>retrograde</b>. The notes are numbered 1–5, then 5–1:</p>`
         + EX("snowman", 1800, 529, "Melody in E-flat major with three bracketed statements: x in augmentation with notes numbered 1 to 5, x in augmentation an octave higher, and x in augmentation and retrograde with notes numbered 5 to 1.", "Anderson-Lopez and Lopez, “Do You Want to Build a Snowman?” (<i>Frozen</i>, 2013): augmentation, augmentation an octave up, augmentation in retrograde.", "snowman", "Do You Want to Build a Snowman?, excerpt")
         + `<p>Inversion and retrograde work on different axes. Here the pitches are in retrograde while the rhythm stays the same; compare what an inversion of the same motive would be. Retrograde reverses the <b>order of the pitches</b>; inversion reverses the <b>direction of each interval</b>.</p>`
         + EX("inv-retro", 1800, 506, "Two comparisons in E-flat major. Top: the original motive with note order 1 2 3 4 5, and its retrograde with note order 5 4 3 2 1. Bottom: the original with intervals up a 2nd, down a 6th, up a 5th, up a 2nd, and its inversion with intervals down a 2nd, up a 6th, down a 5th, down a 2nd.", "Retrograde reverses the note order; inversion reverses each interval's direction.")
         + H.check("The notes come back in reverse order. That's…", "retrograde", ["inversion", "augmentation", "tonal transposition"], "Back to front.") },
     { title: "Rhythm and length", kick: "Augmentation, diminution, fragmentation", render: H => `<p>The examples so far show the other common changes:</p>
-      <ul><li><b>Change of interval</b>, often to fit a change of harmony or a stepwise pattern of starting notes: x in <i>The Christmas Song</i> leaps an octave, then a sixth, then a unison; in “The Ash Grove,” x′ is x adapted to new chords.</li>
-        <li><b>Change of rhythm</b>, keeping pitches or contour: <b>augmentation</b> (longer values) and <b>diminution</b> (shorter values), usually not strictly proportional. “Do You Want to Build a Snowman?” brings back the “Let It Go” motive in augmentation.</li>
-        <li><b>Change of length</b>: <b>fragmentation</b> (breaking off part of a motive and developing it), or adding and removing notes through extension or ornamentation. In the Eagles' fight song, z starts as a fragment of y and then gains independence.</li></ul>`
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("chord")}</span><div><b>Change of interval</b><p>Often to fit a change of harmony or a stepwise pattern of starting notes: x in <i>The Christmas Song</i> leaps an octave, then a sixth, then a unison; in “The Ash Grove,” x′ is x adapted to new chords.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Change of rhythm</b><p>Keeping pitches or contour: <b>augmentation</b> (longer values) and <b>diminution</b> (shorter values), usually not strictly proportional. “Do You Want to Build a Snowman?” brings back the “Let It Go” motive in augmentation.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Change of length</b><p><b>fragmentation</b> (breaking off part of a motive and developing it), or adding and removing notes through extension or ornamentation. In the Eagles' fight song, z starts as a fragment of y and then gains independence.</p></div></li></ul>`
       + H.check("A motive comes back with every note longer. That's…", "augmentation", ["diminution", "fragmentation", "retrograde"], "Longer values: augmentation.")
       + H.check("Only the first few notes of a motive are repeated and developed. That's…", "fragmentation", ["augmentation", "inversion", "real transposition"], "A fragment of the motive takes on a life of its own.") },
-    { title: "Sequence", kick: "Tonal, real and modified", render: () => `<p>A <b>sequence</b> is the more or less exact repetition of a melody at another level, higher or lower (<i>Oxford Companion to Music</i>). If only the melody repeats, with changed harmony, it's a <b>melodic sequence</b>; if the harmony follows the pattern too, a <b>harmonic sequence</b>.</p>
-      <ul><li><b>Tonal sequence</b>: the repetitions stay in the key, so some intervals get larger or smaller by a half step.</li>
-        <li><b>Real sequence</b>: exact intervals are kept, so the key changes (or accidentals appear).</li>
-        <li><b>Mixed sequence</b>: real in some repetitions, tonal in others (sometimes to avoid modulating too far).</li>
-        <li><b>Modified sequence</b>: a repetition is adapted or embellished, most often the third, to avoid monotony.</li></ul>
+    { title: "Sequence", kick: "Tonal, real and modified", render: () => `${BIG("note", `A <b>sequence</b> is the more or less exact repetition of a melody at another level, higher or lower (<i>Oxford Companion to Music</i>).`)}<p>If only the melody repeats, with changed harmony, it's a <b>melodic sequence</b>; if the harmony follows the pattern too, a <b>harmonic sequence</b>.</p>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Tonal sequence</b><p>The repetitions stay in the key, so some intervals get larger or smaller by a half step.</p></div></li><li><span class="pp-cic">${icon("tag")}</span><div><b>Real sequence</b><p>Exact intervals are kept, so the key changes (or accidentals appear).</p></div></li><li><span class="pp-cic">${icon("clock")}</span><div><b>Mixed sequence</b><p>Real in some repetitions, tonal in others (sometimes to avoid modulating too far).</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Modified sequence</b><p>A repetition is adapted or embellished, most often the third, to avoid monotony.</p></div></li></ul>
       <h3>Tonal</h3>
       <p>A famous sequence: the “Gloria” of “Angels We Have Heard on High.” It has both melodic and harmonic elements. The one-bar melodic pattern moves down a step each bar; harmonically, the chords move around the circle of fifths (D7–G–C–F–B♭), then ordinary progression returns for the cadence (C7 as V7, then I–IV–I⁶₄–V7). Because it stays within the notes of F major, it's a <b>tonal sequence</b>.</p>`
         + EX("angels-tonal", 959, 166, "Angels We Have Heard on High in F major, the Gloria: a one-bar descending eighth-note pattern repeated a step lower each bar, with chord symbols F, D7, G minor, C7, F, B-flat, C7, then F, B-flat, F over C, C7 at the cadence.", "Traditional, “Angels We Have Heard on High”: a tonal sequence descending by step.", "angels-tonal", "Angels We Have Heard on High, Gloria, as written")
@@ -234,7 +319,7 @@ window.FAM = (() => {
         + EX("as-time-goes-by", 960, 143, "Lead sheet in E-flat major, 4/4, with chord symbols F minor 7, B-flat 7, F minor 7, B-flat 7, E-flat, E-flat 6: a one-bar melodic figure repeated a step higher while the chords alternate F minor 7 and B-flat 7.", "Herman Hupfeld, “As Time Goes By” (1931): the melody sequences up by step over a repeating ii–V.")
         + YT("d22CiKMPpaY", "As Time Goes By", 11)
         + `<p>Others are <b>harmonic only</b>, with a free melody over a sequential chord pattern. And some sequences <b>modulate</b>: one in a Billy Joel song moves from D♭ to E♭ major.</p>` },
-    { title: "Transposition or sequence?", kick: "The spirit of sequence", render: () => `<p>Is every repetition at a new pitch a sequence? In Billy Joel's “Allentown,” a segment is transposed up a 4th (a real transposition: the melody's intervals repeat exactly), with the chords moving right along with it, like ii–V–I in D and then in G. A third repetition begins (“Out in Bethlehem”) before the pattern breaks off and the phrase moves on.</p>
+    { title: "Transposition or sequence?", kick: "The spirit of sequence", render: () => `${BIG("stairs", `Is every repetition at a new pitch a sequence?`)}<p>In Billy Joel's “Allentown,” a segment is transposed up a 4th (a real transposition: the melody's intervals repeat exactly), with the chords moving right along with it, like ii–V–I in D and then in G. A third repetition begins (“Out in Bethlehem”) before the pattern breaks off and the phrase moves on.</p>
       ${EX("allentown", 886, 375, "Lead sheet in D major with chord symbols: E minor 7, A7 sus, D; then A minor 7, D7 sus, G, the same melody a fourth higher; then E minor 7, A, B minor, F-sharp minor over A, E minor over G, D over F-sharp, A7 sus as the phrase continues.", "Billy Joel, “Allentown” (1982): a gesture transposed up a 4th, chords and all.")}
       ${YT("BHnJp0oyOxs", "Billy Joel, Allentown", 17)}
       <p>Is that a sequence, or just transposition? Adam Silverman's view: there's a “spirit” of sequence missing there. A true sequence, rooted in Baroque practice, uses transposed motives and chord patterns to move a phrase along its path to the cadence. That song uses transposed gestures as the beginning of a musical <i>sentence</i> instead. Common usage often applies “sequence” to any transposition (even in descriptions of the sentence on openmusictheory.com), but that colloquial usage misses the majesty of a true sequence.</p>` },

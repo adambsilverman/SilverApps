@@ -34,8 +34,9 @@ window.FAM = (() => {
   }
   // a chord chart with bar lines: lines of bars, each bar a string of one or more chords ("B A")
   const BARS = (artist, title, lines, times) => { const ch = CHS(times); return `<div class="ps-sheet" role="group" aria-label="${artist}, ${title}: chords, one line per line of the song, with bar lines"><p class="ps-st">${artist}: <i>${title}</i></p>${lines.map((l, n) => `<p class="ps-cl ps-bars"><span class="sr">Line ${n + 1}: </span>${l.map((bar, j) => `<span class="ps-bar"><span class="sr">bar ${j + 1}: </span>${bar.split(" ").map(ch).join("")}</span>`).join("")}</p>`).join("")}</div>`; };
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
-    { title: "How this works", kick: "Before you start", render: () => `<p>Five songs, one per step. Play the recording, look at the chords, and talk through the questions before anyone opens the <b>Analysis</b>. Most of these progressions do something the chart in <a href="harmonic-succession-lesson.html">Harmonic Succession</a> predicts. A couple don't, and those are the interesting ones.</p>
+    { title: "How this works", kick: "Before you start", render: () => `${BIG("stairs", `Five songs, one per step.`)}<p>Play the recording, look at the chords, and talk through the questions before anyone opens the <b>Analysis</b>. Most of these progressions do something the chart in <a href="harmonic-succession-lesson.html">Harmonic Succession</a> predicts. A couple don't, and those are the interesting ones.</p>
       <p>For each song, look for two things. Which chords carry the progression, and which ones only fill in or decorate? And where does the harmony move toward the tonic, where does it stall, and where does it go backward?</p>` },
 
     { title: "Taylor Swift, “Betty”", kick: "Expanding the tonic", render: () => FIG(AUD("betty", "Taylor Swift, Betty, excerpt") + IMG("betty", 1800, 1094, "Lead sheet excerpt of Betty with chord symbols D, A/C sharp, G/B, D/A, G, D/F sharp, E minor, A, repeated; then a chorus alternating D, A and G, ending D, D/F sharp, G."), "Taylor Swift, Joe Alwyn and Aaron Dessner, “Betty” (2020).")

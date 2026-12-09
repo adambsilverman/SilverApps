@@ -123,6 +123,7 @@
       <p class="legend">Capital = major, lower case = minor, ° = diminished, ø = half-diminished; ♭ before the numeral = lowered root. A major chord made minor → mixture; a minor chord made major → secondary dominant.</p>`;
   }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
     { title: "Borrowing from the parallel key", kick: "Same tonic", keyed: "major", nokeys: true, defKey: "G", render: (H, k, U) => {
       const m = pm(H, k), maj = [1, 2, 3, 4, 5, 6, 7].map(d => H.diat(k, d)), min = [1, 2, 3, 4, 5, 6, 7].map(d => d === 7 ? H.chord(H.deg(m, 7), "M") : d === 5 ? H.chord(H.deg(m, 5), "m") : H.diat(m, d));

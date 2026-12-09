@@ -611,6 +611,7 @@ window.FAM = (() => {
   if (typeof window !== "undefined" && !window.__nciPre && /-lesson\.html$/.test(location.pathname)) { window.__nciPre = 1; const go = () => PRE.forEach((f, i) => setTimeout(() => { const im = new Image(); im.decoding = "async"; im.src = "assets/img/nct-intro/" + f; }, i * 60));
     if (document.readyState === "complete") setTimeout(go, 800); else window.addEventListener("load", () => setTimeout(go, 800)); }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { defMode: "major", steps: [
     { title: "What is a non-chord tone?", kick: "Consonance and dissonance", render: (H) => `
       <p>Most harmony is built from triads, but that does not mean every note sounding at a given moment belongs to the triad (or seventh chord) being implied. A <b>non-chord tone</b> is a pitch outside the three or four notes of the current chord.</p>
@@ -636,8 +637,7 @@ window.FAM = (() => {
     { title: "When it could go either way", kick: "Let style guide you", render: () => `
       <p>Part of the challenge is deciding which notes are the dissonances and which are the “proper” harmony. Sometimes more than one answer seems valid.</p>
       <p>Let stylistic assumptions guide your choices:</p>
-      <ul><li><b>Progression types.</b> Is something an incomplete iii chord or a V chord? In most cases it will be V.</li>
-      <li><b>Sevenths and extensions.</b> In classical and folk music, sevenths are usually dissonances, except on the dominant chord. In jazz they are usually treated as consonant chord tones.</li></ul>` },
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("chord")}</span><div><b>Progression types</b><p>Is something an incomplete iii chord or a V chord? In most cases it will be V.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Sevenths and extensions</b><p>In classical and folk music, sevenths are usually dissonances, except on the dominant chord. In jazz they are usually treated as consonant chord tones.</p></div></li></ul>` },
 
     { title: "Step, leap or hold", kick: "How it is approached and left", keyed: "major", nokeys: true, render: (H, k, U) => `
       <p>To label a non-chord tone, sort it by how it is <b>approached</b> and how it is <b>resolved</b> (left): by <b>step</b>, by <b>leap</b> or by <b>hold</b> (a held or repeated note). Notes approached and left by step sound more natural than ones that involve leaps.</p>

@@ -246,6 +246,7 @@ window.FAM = (() => {
   }
 
   const ex2 = (H, k, s1, s2, b1, b2) => ({ spec: voicesSpec(k, [{ t: [s1], b: [b1] }, { t: [s2], b: [b2] }]), play: { chords: [[H.midi(H.parse(s1)), H.midi(H.parse(b1))], [H.midi(H.parse(s2)), H.midi(H.parse(b2))]], timbre: "voice" } });
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "Several melodies at once", html: "<p>Music with several parts is really several melodies sounding at once. How those lines move against each other (together, in contrast, or one imitating another) shapes the sound as much as the chords they make.</p><p>This lesson starts with four-voice writing and the kinds of motion between voices, then the guidelines for smooth voice leading, and widens out to textures and the history of polyphony, from early church music to imitation.</p>" }, steps: [
     { title: "Four voices", kick: "Ranges and stems", render: (H, k, U) => {
       const C = H.key("G", "major");
@@ -280,9 +281,7 @@ window.FAM = (() => {
     { title: "Crossing, spacing, doubling", kick: "Four-part chords", render: (H, k, U) => {
       const G = H.key("G", "major");
       const good = voicesSpec(G, [{ t: ["D5"], a: ["B4"], tn: ["G4"], b: ["G2"] }]), cross = voicesSpec(G, [{ t: ["B4"], a: ["D5"], tn: ["G4"], b: ["G2"] }]), space = voicesSpec(G, [{ t: ["D5"], a: ["G4"], tn: ["B3"], b: ["G2"] }].map(c => c)), wide = voicesSpec(G, [{ t: ["G5"], a: ["B4"], tn: ["D3"], b: ["G2"] }]);
-      return `<ul><li><b>Doubling:</b> a triad in four voices doubles one note. In root position, double the <b>root</b> (or the 5th); double the 3rd only rarely.</li>
-      <li><b>Voicing (spacing):</b> a wide gap between bass and tenor is normal, but keep adjacent <i>upper</i> voices within an octave. Close voicing: soprano, alto and tenor as close as possible. Open voicing: a chord tone is skipped between them.</li>
-      <li><b>Voice crossing:</b> when a voice goes below the next lower voice (soprano under alto). Avoid it: it hides the independence of the parts.</li></ul>
+      return `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("chord")}</span><div><b>Doubling</b><p>A triad in four voices doubles one note. In root position, double the <b>root</b> (or the 5th); double the 3rd only rarely.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Voicing (spacing)</b><p>A wide gap between bass and tenor is normal, but keep adjacent <i>upper</i> voices within an octave. Close voicing: soprano, alto and tenor as close as possible. Open voicing: a chord tone is skipped between them.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Voice crossing</b><p>When a voice goes below the next lower voice (soprano under alto). Avoid it: it hides the independence of the parts.</p></div></li></ul>
       <div class="lfigs">${U.fig(good, "Close voicing, root doubled", { small: true, play: { chords: [[74, 71, 67, 43]], timbre: "voice", dur: 1.5 } })}${U.fig(space, "Open voicing", { small: true, play: { chords: [[74, 67, 59, 43]], timbre: "voice", dur: 1.5 } })}${U.fig(cross, "Voice crossing: alto above soprano", { small: true, play: { chords: [[71, 74, 67, 43]], timbre: "voice", dur: 1.5 } })}${U.fig(wide, "Too wide: more than an octave between alto and tenor", { small: true, play: { chords: [[79, 71, 50, 43]], timbre: "voice", dur: 1.5 } })}</div>`;
     } },
     { title: "Beyond SATB", kick: "Melody and bass in pop", render: (H, k, U) => {

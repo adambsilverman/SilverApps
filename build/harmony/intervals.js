@@ -131,6 +131,7 @@ window.FAM = (() => {
     },
   };
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [{ title: "Intervals", kick: "Lesson", render: () => `<p>The lesson for these drills is <a href="intervals-what-why-how.html">Intervals: What, Why and How</a>.</p>` }] };
   return {
     key: "silverapps-intervals-v1", lesson, make, reference, widgets,
