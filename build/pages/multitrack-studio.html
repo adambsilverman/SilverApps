@@ -1817,7 +1817,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       await idb("readwrite", st => st.delete("incoming"));
       if (!ac()) return;
       if (x.tracks) {   // the Layer Lab sends each layer as its own track
-        { P.bpm = x.bpm; $("bpm").value = x.bpm; setTs("4/4"); }
+        { P.bpm = x.bpm; $("bpm").value = x.bpm; setTs(x.ts || "4/4"); }
         x.tracks.forEach(t => { const b = AC.createBuffer(2, t.ch[0].length, x.sr); b.getChannelData(0).set(t.ch[0]); b.getChannelData(1).set(t.ch[1]); addTrack("audio", { name: t.name, buf: b, color: t.color, src: "Layer Lab" }); });
         addTrack("synth", { name: "Melody", inst: "lead" });
         status("Your Layer Lab song arrived, one track per layer. To sing over it, add a microphone track and press Record; or play a melody on the new Melody track.");

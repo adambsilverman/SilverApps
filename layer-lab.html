@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layer Lab · SilverApps Interactive Music Training</title>
-<meta name="description" content="Make your own layers (a drum loop, a bass line, chords, chord pulses and a riff), then perform a whole song by dropping layers in and out and switching chords; every layer follows the chord. Record your performance as an arrangement, then send each layer to the Multitrack Studio as its own track and sing over it.">
+<meta name="description" content="Make your own layers (a beat, a bass line, chords, chord pulses and a riff) over a chord loop of any length, in any common meter, then perform a whole song by dropping layers in and out; every layer follows the chords. Arrange it bar by bar, then send each layer to the Multitrack Studio as its own track and sing over it.">
 <link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
 <script src="assets/audio-unlock.js?v=216dcd36"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
 </head>
@@ -11,173 +11,224 @@
 <header class="site-strip" role="banner"><a class="site-home" href="index.html" aria-label="SilverApps Interactive Music Training — all SilverApps"><img class="site-logo" src="assets/silverapps-logo-light.png?v=3" alt="" width="118" height="30"><span class="lbl-long site-sub">Interactive Music Training</span></a><span class="spacer"></span><span id="saJumpSlot" data-cls="site-btn" hidden></span><button class="site-btn" data-sfx aria-pressed="true" type="button" aria-label="Answer sounds on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span class="lbl">Sound on</span></button></header>
 <script src="assets/samplers.js?v=36e11f6d"></script>
 <style>
-.tool{max-width:1100px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
+.tool{max-width:1180px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
 .tool h1{font:400 clamp(40px,7vw,64px)/.92 var(--fi-display);margin:0;border-top:2px solid var(--fi-red);padding-top:12px}
 .tool h1 span{color:var(--fi-red-dk)}
-.tool header p{max-width:70ch;margin:8px 0 0}
-.ll{--bg:#17181c;--pn:#202227;--pn2:#2a2c32;--ln:#3b3e45;--tx:#eef0f2;--mu:#b9bdc4;--hl:#ffb02e;
-  background:var(--bg);color:var(--tx);border-radius:14px;border:1px solid #000;box-shadow:var(--fi-shadow);overflow:hidden;font:14px/1.4 var(--fi-ui);min-width:0}
-.ll a{color:#ffc766}
-.ll section{padding:12px 14px;border-bottom:1px solid #000;display:grid;gap:10px;min-width:0}
-.ll section:last-child{border-bottom:0}
-.ll h2{font:800 13px var(--fi-ui);text-transform:uppercase;letter-spacing:.09em;margin:0;color:var(--hl);display:flex;align-items:center;gap:8px}
-.ll h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--hl);color:#111;font-size:12px}
-.ll .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.ll .note{font-size:13px;color:var(--mu);margin:0}
-.ll label.f{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)}
-main.tool .ll button{font:700 13px/1.1 var(--fi-ui)!important;text-transform:none!important;letter-spacing:.01em!important;border-radius:8px!important;border:1px solid #000!important;
-  background:linear-gradient(#474a51,#383a40)!important;color:#eef0f2!important;min-height:36px!important;padding:6px 12px!important;cursor:pointer;box-shadow:none!important}
-main.tool .ll button:hover{background:linear-gradient(#54575f,#43464c)!important}
-main.tool .ll button.go{background:linear-gradient(#3f8f4d,#2f6f3b)!important;color:#fff!important}
-main.tool .ll button.rec{background:linear-gradient(#b8362f,#912a25)!important;color:#fff!important}
+.tool header p{max-width:72ch;margin:8px 0 0}
+/* ---------- the instrument: a dark synth with wooden end cheeks ---------- */
+.ll{--bg:#1b1c1f;--pn:#25272b;--pn2:#2e3035;--ln:#43464d;--tx:#eceae6;--mu:#b6b3ad;--hl:#ff8a3d;--lcd:#b7c9a0;--lcdtx:#16210f;
+  position:relative;color:var(--tx);font:13px/1.35 var(--fi-ui);min-width:0;border-radius:10px;padding:0 18px;
+  background:linear-gradient(90deg,#5a3016,#8a5228 40%,#6b3b1c) left/18px 100% no-repeat,linear-gradient(90deg,#6b3b1c,#8a5228 60%,#5a3016) right/18px 100% no-repeat,#5a3016;
+  box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.ll-body{background:linear-gradient(180deg,#2a2c30,#1d1e21);border-left:1px solid #000;border-right:1px solid #000;padding:0 12px 12px}
+.ll-brand{display:flex;align-items:baseline;gap:12px;padding:10px 2px 8px;border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.ll-brand b{font:800 15px/1 var(--fi-ui);letter-spacing:.22em;text-transform:uppercase;color:#f3efe7}
+.ll-brand i{font:italic 700 12px var(--fi-ui);color:var(--hl);letter-spacing:.06em}
+.ll-brand span{margin-left:auto;font:700 11px ui-monospace,Menlo,monospace;color:#8f8b84;letter-spacing:.12em}
+.ll a{color:#ffbf86}
+.ll-sec{padding:10px 0;border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.05);display:grid;gap:8px;min-width:0}
+.ll-sec:last-child{border-bottom:0;box-shadow:none}
+.ll-h{font:800 11px var(--fi-ui);text-transform:uppercase;letter-spacing:.16em;margin:0;color:#d8d3ca;display:flex;align-items:center;gap:8px}
+.ll-h .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--hl);color:#111;font-size:11px;letter-spacing:0}
+.ll .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.ll .note{font-size:12.5px;color:var(--mu);margin:0;max-width:95ch}
+.ll label.f{display:inline-flex;gap:5px;align-items:center;font:700 11px var(--fi-ui);color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+/* hardware buttons */
+main.tool .ll button{font:800 12px/1 var(--fi-ui)!important;text-transform:uppercase!important;letter-spacing:.06em!important;border-radius:5px!important;border:1px solid #000!important;
+  background:linear-gradient(#505359,#393b40)!important;color:#f1eee8!important;min-height:30px!important;padding:5px 10px!important;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 #000!important}
+main.tool .ll button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #000!important}
+main.tool .ll button.go{background:linear-gradient(#47a45a,#2f7a40)!important}
+main.tool .ll button.rec{background:linear-gradient(#cf453b,#99302a)!important}
 main.tool .ll button.rec[aria-pressed="true"]{animation:llblink 1s steps(2) infinite}
-@keyframes llblink{50%{background:#5a1a17!important}}
+@keyframes llblink{50%{background:#4d1714!important}}
 @media (prefers-reduced-motion:reduce){main.tool .ll button.rec[aria-pressed="true"]{animation:none;outline:3px solid #ff6b5e}}
-main.tool .ll select{font:14px var(--fi-ui)!important;min-height:34px!important;padding:2px 6px!important;border-radius:6px!important;background:#2a2c32!important;color:#eef0f2!important;border:1px solid #000!important}
-.ll input[type=range]{accent-color:var(--hl)}
+main.tool .ll select{font:600 12.5px var(--fi-ui)!important;min-height:28px!important;height:28px;padding:0 4px!important;border-radius:4px!important;background:#121315!important;color:#eceae6!important;border:1px solid #000!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.ll input[type=range]{accent-color:var(--hl);width:100%;min-width:0}
+.ll input[type=checkbox]{accent-color:var(--hl);width:16px;height:16px}
 .ll :focus-visible{outline:3px solid var(--hl)!important;outline-offset:2px}
-/* transport */
-.ll-led{display:flex;gap:5px}.ll-led i{width:14px;height:14px;border-radius:50%;background:#33363c;border:1px solid #000}.ll-led i.on{background:var(--hl);box-shadow:0 0 8px var(--hl)}
-.ll-bar{font:700 15px ui-monospace,Menlo,monospace;min-width:7.5em}
-/* chords */
-.ll-chords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ll-chord{display:grid;gap:6px;padding:8px;border-radius:12px;background:var(--pn2);border:2px solid #000}
-.ll-chord.live{border-color:var(--hl)}
-.ll-chord.wait{border-style:dashed;border-color:var(--hl)}
-main.tool .ll .ll-chord button.cbig{min-height:64px!important;font-size:22px!important;background:linear-gradient(#3a3d44,#2c2e33)!important}
-main.tool .ll .ll-chord.live button.cbig{background:linear-gradient(#ffcb6b,#ffb02e)!important;color:#111!important}
-.ll-chord small{font-size:12px;color:var(--mu);text-align:center}
-/* layer boxes */
-.ll-layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px}
-.ll-layer{--c:#e8573f;border-radius:14px;background:var(--pn2);border:2px solid #000;padding:10px;display:grid;gap:8px;position:relative}
-.ll-layer .top{display:flex;align-items:center;gap:8px}
-.ll-layer .ico{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#111}
-.ll-layer .ico svg{width:20px;height:20px}
-.ll-layer h3{margin:0;font:800 16px var(--fi-ui);flex:1}
-main.tool .ll .ll-layer button.pad{min-height:58px!important;font-size:15px!important;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.ll-layer button.pad .lamp{width:14px;height:14px;border-radius:50%;background:#555;border:1px solid #000}
-.ll-layer.on button.pad{background:var(--c)!important;color:#111!important}
-.ll-layer.on button.pad .lamp{background:#fff;box-shadow:0 0 10px #fff}
-.ll-layer.wait button.pad{outline:3px dashed var(--c);outline-offset:2px}
-.ll-layer .st{font-size:13px;color:var(--mu);text-align:center;min-height:1.3em}
-.ll-mini{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;height:22px}
-.ll-mini i{border-radius:2px;background:#33363c}.ll-mini i.on{background:var(--c)}.ll-mini i.now{outline:2px solid #fff}
-/* editor */
-.ll-ed{border:2px solid var(--c,#555);border-radius:12px;padding:10px;background:#1c1d21;display:grid;gap:8px}
-.ll-grid{display:grid;grid-template-columns:auto repeat(16,minmax(26px,1fr));gap:3px;overflow-x:auto;touch-action:manipulation}
-.ll-grid .lab{font:700 13px var(--fi-ui);color:var(--mu);padding-right:8px;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
-main.tool .ll .ll-grid button.cell{min-height:30px!important;min-width:0!important;padding:0!important;border-radius:5px!important;background:#33363c!important}
-main.tool .ll .ll-grid button.cell.beat{background:#3f434a!important}
+/* transport and LCD */
+.ll-transport{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.ll-lcd{background:linear-gradient(180deg,#c3d5ac,#a9bd92);color:var(--lcdtx);border:2px solid #0d0e0f;border-radius:5px;box-shadow:inset 0 2px 6px rgba(0,0,0,.45);padding:6px 10px;
+  font:700 14px/1.2 ui-monospace,Menlo,monospace;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;min-height:38px}
+.ll-lcd .led{display:inline-flex;gap:4px}.ll-lcd .led i{width:9px;height:9px;border-radius:50%;background:rgba(22,33,15,.22)}.ll-lcd .led i.on{background:var(--lcdtx)}
+.ll-lcd .dim{opacity:.6}
+/* chord loop */
+.ll-loop{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;align-items:flex-start}
+.ll-cb{flex:none;display:grid;gap:4px;padding:6px;border-radius:7px;background:#16171a;border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);min-width:118px}
+.ll-cb.live{box-shadow:0 0 0 2px var(--hl)}
+.ll-cb.wait{box-shadow:0 0 0 2px var(--hl) inset}
+.ll-cb .bn{font:700 10.5px ui-monospace,Menlo,monospace;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
+main.tool .ll .ll-cb button.go2{min-height:40px!important;font:800 16px/1 var(--fi-ui)!important;text-transform:none!important;letter-spacing:0!important;background:linear-gradient(#3b3e44,#2a2c30)!important;color:#ffd7b3!important}
+.ll-cb.live button.go2{background:linear-gradient(#ffb070,#ff8a3d)!important;color:#1a0d04!important}
+main.tool .ll .ll-cb button.x{min-height:20px!important;padding:0 6px!important;font-size:11px!important}
+.ll-cb .cs{display:flex;gap:4px;align-items:center}
+.ll-cb .cs select{flex:1}
+.ll-cb label{font:700 11px var(--fi-ui);color:var(--mu);display:inline-flex;gap:3px;align-items:center}
+/* layer strips: identical rows, so the controls line up */
+.ll-strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:6px}
+.ll-strip{--c:#e8573f;display:grid;grid-template-rows:30px 46px 18px 30px 30px 30px 30px 22px;gap:5px;align-items:center;padding:7px;border-radius:7px;background:linear-gradient(180deg,#303237,#232428);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);min-width:0}
+.ll-strip .top{display:flex;align-items:center;gap:6px;min-width:0}
+.ll-strip .ico{flex:none;width:24px;height:24px;border-radius:5px;display:grid;place-items:center;background:var(--c);color:#111}
+.ll-strip .ico svg{width:15px;height:15px}
+.ll-strip h3{margin:0;font:800 13px var(--fi-ui);letter-spacing:.08em;text-transform:uppercase;flex:1;min-width:0}
+main.tool .ll .ll-strip button.pad{width:100%;height:46px;min-height:46px!important;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:7px!important;
+  background:linear-gradient(#3b3d42,#2b2d31)!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #000!important}
+.ll-strip button.pad .lamp{width:11px;height:11px;border-radius:50%;background:#4a4c50;border:1px solid #000}
+.ll-strip.on button.pad{background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),var(--c))!important;color:#111!important}
+.ll-strip.on button.pad .lamp{background:#fff;box-shadow:0 0 8px #fff}
+.ll-strip.wait button.pad{outline:2px dashed var(--c);outline-offset:2px}
+.ll-strip .ctl{display:grid;grid-template-columns:54px 1fr;gap:5px;align-items:center;min-width:0}
+.ll-strip .ctl > span{font:700 10.5px var(--fi-ui);color:var(--mu);text-transform:uppercase;letter-spacing:.07em}
+.ll-strip .ctl select{width:100%;min-width:0}
+.ll-strip .ctl.na{visibility:hidden}
+.ll-strip .st{font:700 11px ui-monospace,Menlo,monospace;color:var(--mu);text-align:center}
+.ll-mini{display:grid;gap:2px;height:16px}
+.ll-mini i{border-radius:2px;background:#3a3c41}.ll-mini i.on{background:var(--c)}.ll-mini i.now{outline:2px solid #fff;outline-offset:-1px}
+/* pattern editor */
+.ll-ed{border:1px solid #000;border-top:3px solid var(--c,#666);border-radius:7px;padding:8px;background:#141517;display:grid;gap:6px}
+.ll-grid{display:grid;gap:3px;overflow-x:auto;touch-action:manipulation}
+.ll-grid .lab{font:700 12px var(--fi-ui);color:var(--mu);padding-right:8px;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+.ll-grid .lab small{opacity:.75;margin-left:3px}
+main.tool .ll .ll-grid button.cell{min-height:26px!important;min-width:0!important;padding:0!important;border-radius:3px!important;background:#33363b!important;box-shadow:none!important}
+main.tool .ll .ll-grid button.cell.beat{background:#43464d!important}
 main.tool .ll .ll-grid button.cell[aria-pressed="true"]{background:var(--c)!important}
 main.tool .ll .ll-grid button.cell.now{box-shadow:inset 0 0 0 2px #fff!important}
-/* arrangement */
-.ll-arrwrap{overflow-x:auto;border:1px solid #000;border-radius:10px;background:#141518;padding:8px}
+main.tool .ll button.prev[aria-pressed="true"]{background:linear-gradient(#ffb070,#ff8a3d)!important;color:#1a0d04!important}
+/* song grid */
+.ll-arrwrap{overflow-x:auto;border:1px solid #000;border-radius:7px;background:#121315;padding:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
 .ll-arr{display:grid;gap:3px;width:max-content}
-.ll-arr .lab{font:700 13px var(--fi-ui);color:var(--mu);padding-right:8px;display:flex;align-items:center;justify-content:flex-end;position:sticky;left:0;background:#141518;z-index:1}
-main.tool .ll .ll-arr button{min-height:34px!important;width:58px;padding:0!important;border-radius:6px!important;background:#2c2e33!important;font-size:12px!important;touch-action:none}
-main.tool .ll .ll-arr select{width:58px;min-height:32px!important;padding:0 2px!important;font-size:13px!important;font-weight:700;color:#ffcb6b!important}
+.ll-arr .lab{font:700 11px var(--fi-ui);color:var(--mu);text-transform:uppercase;letter-spacing:.06em;padding-right:8px;display:flex;align-items:center;justify-content:flex-end;position:sticky;left:0;background:#121315;z-index:1}
+main.tool .ll .ll-arr button{min-height:30px!important;width:64px;padding:0!important;border-radius:4px!important;background:#2a2c30!important;font-size:11px!important;touch-action:none;box-shadow:none!important}
 main.tool .ll .ll-arr button[aria-pressed="true"]{background:var(--c)!important;color:#111!important}
-main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!important}
-.ll-arr .bn{font:700 12px ui-monospace,Menlo,monospace;color:var(--mu);text-align:center}
-.ll-arr .bn.now{color:#fff;background:#b8362f;border-radius:4px}
-.ll .msg{font-size:14px;color:#fff;background:#2a2c32;border-left:4px solid var(--hl);padding:8px 10px;border-radius:0 8px 8px 0;margin:0}
-@media (max-width:640px){.ll-chords{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!important}
+.ll-arr .bn{font:700 11px ui-monospace,Menlo,monospace;color:var(--mu);text-align:center}
+.ll-arr .bn.now{color:#111;background:var(--hl);border-radius:3px}
+.ll .msg{font:700 12.5px var(--fi-ui);color:#eceae6;background:#121315;border-left:3px solid var(--hl);padding:6px 9px;border-radius:0 5px 5px 0;margin:0}
+@media (max-width:700px){.ll{padding:0 7px;background-size:7px 100%}.ll-body{padding:0 8px 10px}.ll-transport{grid-template-columns:1fr}.ll-transport > .note{display:none}.ll-brand span{display:none}.ll-strips{grid-template-columns:repeat(2,minmax(0,1fr))}.ll-strip .ctl{grid-template-columns:48px 1fr}}
 </style>
 <main class="tool" id="main">
   <header>
     <h1>Layer <span>Lab</span></h1>
-    <p>Make your own layers (a drum loop, a bass line, chords, chord pulses and a riff), then perform a whole song: drop layers in and out and switch chords, and every layer follows the chord. Record the performance, edit it, and send each layer to the <a href="multitrack-studio.html">Multitrack Studio</a> as its own track to sing over. It works like the Billie Jean stem player in <a href="composition-lesson.html">Understanding Composition</a>, but every layer is yours.</p>
+    <p>Make your own layers (a beat, a bass line, chords, chord pulses and a riff) over a chord loop, then perform a whole song by dropping layers in and out. Every layer follows the chords. Arrange the song bar by bar and send each layer to the <a href="multitrack-studio.html">Multitrack Studio</a> as its own track to sing over. It works like the Billie Jean stem player in <a href="composition-lesson.html">Understanding Composition</a>, but every layer is yours. Best on a laptop or desktop screen.</p>
   </header>
-  <div class="ll" id="ll">
-    <section aria-labelledby="h1x">
-      <h2 id="h1x"><span class="n">1</span>Key, tempo and chords</h2>
+  <div class="ll" id="ll"><div class="ll-body">
+    <div class="ll-brand"><b>SilverApps</b><i>Layer Lab</i><span>LL-5 · 5-LAYER LOOP PERFORMER</span></div>
+    <section class="ll-sec" aria-labelledby="hA">
+      <h2 class="ll-h" id="hA"><span class="n">1</span>Key, meter and chord loop</h2>
       <div class="row">
         <label class="f">Key <select id="tonic"></select></label>
-        <label class="f"><select id="mode"><option value="major">major</option><option value="minor">minor</option></select></label>
-        <label class="f">Tempo <input type="range" id="bpm" min="60" max="160" step="1" value="96" aria-describedby="bpmv"> <output id="bpmv">96</output> BPM</label>
-        <label class="f">Changes land on <select id="q"><option value="1" selected>the next bar</option><option value="2">the next 2 bars</option><option value="4">the next 4 bars</option></select></label>
+        <label class="f">Mode <select id="mode"><option value="major">major</option><option value="minor">minor</option></select></label>
+        <label class="f">Meter <select id="ts"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option><option>5/4</option><option>7/8</option></select></label>
+        <label class="f">Tempo <input type="range" id="bpm" min="60" max="170" step="1" value="96" style="width:110px" aria-describedby="bpmv"> <output id="bpmv">96</output></label>
+        <label class="f">Changes on <select id="q"><option value="1" selected>next bar</option><option value="2">next 2 bars</option><option value="4">next 4 bars</option></select></label>
+        <label class="f"><input type="checkbox" id="follow" checked> Loop plays in order</label>
       </div>
-      <p class="note">Pick four chords for your song. While it plays, press a chord to move there; the layers follow it at the next bar line.</p>
-      <div class="ll-chords" id="chords" role="group" aria-label="Chords: press one to change to it"></div>
+      <p class="note">The chord loop can have any number of bars. Each bar can have a 7th added, or be split into two chords (two beats each in 4/4, 2 + 1 beats in 3/4). While it plays, the loop moves on every bar; press a bar's chord to jump there instead.</p>
+      <div class="ll-loop" id="loop" role="group" aria-label="Chord loop"></div>
     </section>
-    <section aria-labelledby="h2x">
-      <h2 id="h2x"><span class="n">2</span>Your layers</h2>
-      <p class="note">Press a layer's pad to bring it in or take it out. Press <b>Edit</b> to write its pattern: the bass, chord and riff patterns use the steps of the scale, counted up from the chord's root (or from any note of the key you choose), so they follow the chords.</p>
-      <div class="row"><button type="button" class="go" id="play">▶ Play</button><span class="ll-led" id="led" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ll-bar" id="barNo" aria-live="off">Bar –</span>
-        <button type="button" class="rec" id="rec" aria-pressed="false">● Record</button><button type="button" id="allOut">All out</button></div>
-      <div class="ll-layers" id="layers"></div>
+    <section class="ll-sec" aria-labelledby="hB">
+      <h2 class="ll-h" id="hB"><span class="n">2</span>Layers</h2>
+      <div class="ll-transport"><div class="row"><button type="button" class="go" id="play">▶ Play</button><button type="button" class="rec" id="rec" aria-pressed="false">● Rec</button><button type="button" id="allOut">All out</button></div>
+        <div class="ll-lcd" aria-live="off"><span class="led" id="led" aria-hidden="true"></span><span id="lcdBar">BAR --</span><span id="lcdChord">--</span><span class="dim" id="lcdInfo"></span></div>
+        <span class="note" style="font-size:11px">Pads switch a layer in or out at the next bar line.</span></div>
+      <div class="ll-strips" id="strips"></div>
       <div id="editor"></div>
       <p class="msg" id="msg" aria-live="polite">Press Play, then bring in the drums.</p>
     </section>
-    <section aria-labelledby="h3x">
-      <h2 id="h3x"><span class="n">3</span>Your song</h2>
-      <p class="note">Build your song bar by bar: each layer has a row of bars to switch on or off (click, or drag across several), and the menu above each bar picks its chord. Or press <b>Record</b> in step 2 and perform it: the bars you play are written here.</p>
-      <div class="row"><button type="button" class="go" id="playSong">▶ Play the song</button><button type="button" id="addBar">+ 4 bars</button><button type="button" id="delBar">− 4 bars</button><button type="button" id="clearSong">Clear the song</button>
-        <span class="note" id="songLen">No bars yet.</span></div>
+    <section class="ll-sec" aria-labelledby="hC">
+      <h2 class="ll-h" id="hC"><span class="n">3</span>Song</h2>
+      <p class="note">Build the song bar by bar: switch each layer's bars on or off (click, or drag along a row), and pick which loop bar (chord) each bar uses. Or press <b>Rec</b> and perform it.</p>
+      <div class="row"><button type="button" class="go" id="playSong">▶ Play the song</button><button type="button" id="addBar">+ 4 bars</button><button type="button" id="delBar">− 4 bars</button><button type="button" id="clearSong">Clear</button><span class="note" id="songLen"></span></div>
       <div class="ll-arrwrap"><div class="ll-arr" id="arr" role="group" aria-label="Song arrangement: one column per bar"></div></div>
     </section>
-    <section aria-labelledby="h4x">
-      <h2 id="h4x"><span class="n">4</span>Sing over it</h2>
+    <section class="ll-sec" aria-labelledby="hD">
+      <h2 class="ll-h" id="hD"><span class="n">4</span>Sing over it</h2>
       <div class="row"><button type="button" class="go" id="toStudio">Send to the Multitrack Studio</button><span class="note">Each layer arrives as its own track, ready for a vocal or a melody on top.</span></div>
     </section>
-  </div>
+  </div></div>
 </main>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const NAMES_S = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"], NAMES_F = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
   const TONICS = [["C", 0], ["G", 7], ["D", 2], ["A", 9], ["E", 4], ["F", 5], ["B♭", 10], ["E♭", 3], ["A♭", 8]];
   // [numeral, root in semitones above the tonic, quality, scale degree of the root (0 = tonic)]
-  const CH = { major: [["I", 0, "M", 0], ["ii", 2, "m", 1], ["iii", 4, "m", 2], ["IV", 5, "M", 3], ["V", 7, "M", 4], ["vi", 9, "m", 5], ["♭VII", 10, "M", 6], ["iv", 5, "m", 3], ["♭VI", 8, "M", 5]],
-               minor: [["i", 0, "m", 0], ["III", 3, "M", 2], ["iv", 5, "m", 3], ["v", 7, "m", 4], ["V", 7, "M", 4], ["VI", 8, "M", 5], ["VII", 10, "M", 6], ["ii°", 2, "d", 1]] };
+  const CH = { major: [["I", 0, "M", 0], ["ii", 2, "m", 1], ["iii", 4, "m", 2], ["IV", 5, "M", 3], ["V", 7, "M", 4], ["vi", 9, "m", 5], ["vii°", 11, "d", 6], ["♭VII", 10, "M", 6], ["iv", 5, "m", 3], ["♭VI", 8, "M", 5], ["♭III", 3, "M", 2]],
+               minor: [["i", 0, "m", 0], ["ii°", 2, "d", 1], ["III", 3, "M", 2], ["iv", 5, "m", 3], ["v", 7, "m", 4], ["V", 7, "M", 4], ["VI", 8, "M", 5], ["VII", 10, "M", 6], ["IV", 5, "M", 3]] };
   const TONES = { M: [0, 4, 7], m: [0, 3, 7], d: [0, 3, 6] };
+  // meters: sixteenths per bar, beat lengths (in sixteenths), and where a split bar's second chord starts
+  const TS = { "4/4": { n: 16, beats: [4, 4, 4, 4], split: 8 }, "3/4": { n: 12, beats: [4, 4, 4], split: 8 }, "2/4": { n: 8, beats: [4, 4], split: 4 },
+               "6/8": { n: 12, beats: [6, 6], split: 6 }, "5/4": { n: 20, beats: [4, 4, 4, 4, 4], split: 12 }, "7/8": { n: 14, beats: [4, 4, 6], split: 8 } };
+  const MAX = 20;
   const ICON = { drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>', bass: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
     chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/>', riff: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>', pulse: '<path d="M4 18V8M9 18V4M14 18V10M19 18V6"/>' };
-  const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
-  // ---------- the song state ----------
-  const g16 = s => s.split("").map(c => c === "x");
-  // rows for a pitched layer: scale steps 1-8 above the layer's base note (8 = the octave), top row highest
-  const SC = pats => [7, 6, 5, 4, 3, 2, 1, 0].map(d => [String(d + 1), d, g16(pats[d] || "................")]);
-  const S = { tonic: 0, mode: "major", bpm: 96, chords: [0, 4, 5, 3],   // indexes into CH[mode]: I V vi IV
+  const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+  // ---------- state ----------
+  const gp = s => { const a = s.split("").map(c => c === "x"); while (a.length < MAX) a.push(false); return a; };
+  const SC = pats => [7, 6, 5, 4, 3, 2, 1, 0].map(d => [String(d + 1), d, gp(pats[d] || "")]);   // scale steps 1-8 above the base note
+  const S = { tonic: 0, mode: "major", bpm: 96, ts: "4/4", follow: true,
+    loop: [{ a: { i: 0, s7: false }, b: null }, { a: { i: 4, s7: false }, b: null }, { a: { i: 5, s7: false }, b: null }, { a: { i: 3, s7: false }, b: null }],
     layers: [
-      { id: "drums", name: "Drums", kind: "drum", c: "#e8573f", inst: "kit", vol: .9, rows: [["Kick", "kick", g16("x.....x...x.....")], ["Snare", "snare", g16("....x.......x...")], ["Clap", "clap", g16("................")], ["Hi-hat", "hat", g16("x.x.x.x.x.x.x.x.")], ["Open hat", "hat-open", g16("..............x.")]] },
+      { id: "drums", name: "Drums", kind: "drum", c: "#e8573f", inst: "kit", vol: .9, rows: [0, 1, 2, 3, 4].map(() => ["", "", gp("")]) },
       { id: "bass", name: "Bass", kind: "bass", c: "#3d8bfd", inst: "bass", vol: .85, base: "chord", oct: 2, rows: SC({ 0: "x.....x.x.......", 4: "......x........." }) },
-      { id: "chords", name: "Chords", kind: "chord", c: "#ffb02e", inst: "rhodes", vol: .7, base: "chord", oct: 3, rows: [["Full chord", "C", g16("x.......x.......")]].concat(SC({})) },
-      { id: "pulse", name: "Pulses", kind: "pulse", c: "#b07cff", inst: "stab", vol: .6, oct: 4, rows: [["Accent", "A", g16("..x...........x.")], ["Hold", "H", g16("................")], ["Stab", "S", g16("..x...x...x...x.")], ["High notes", "U", g16("................")], ["Low notes", "L", g16("................")]] },
+      { id: "chords", name: "Chords", kind: "chord", c: "#ffb02e", inst: "rhodes", vol: .7, base: "chord", oct: 3, rows: [["Full chord", "C", gp("x.......x.......")]].concat(SC({})) },
+      { id: "pulse", name: "Pulses", kind: "pulse", c: "#b07cff", inst: "stab", vol: .6, oct: 4, rows: [["Accent", "A", gp("..x...........x.")], ["Hold", "H", gp("")], ["Stab", "S", gp("..x...x...x...x.")], ["High notes", "U", gp("")], ["Low notes", "L", gp("")]] },
       { id: "riff", name: "Riff", kind: "riff", c: "#3fbf6b", inst: "egtr", vol: .6, base: "chord", oct: 4, rows: SC({ 0: "x.............x.", 2: "..x.........x...", 4: "....x.......x...", 7: "........x.x....." }) }],
     song: [] };
-  const blank = n => Array.from({ length: n }, (_, b) => ({ c: b % 4, on: {} }));
-  S.song = blank(8);
-  const pristine = () => S.song.every(x => !Object.values(x.on).some(Boolean));   // song: [{ c: chord slot 0-3, on: { drums: true, ... } }]
   const INST = { bass: [["bass", "Synth bass"], ["808", "808 bass"], ["pick", "Picked bass"]], chord: [["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["steel", "Acoustic guitar"], ["egtr", "Electric guitar"], ["pad", "Synth pad"]],
     pulse: [["stab", "Synth stab"], ["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["egtr", "Electric guitar"], ["trumpet", "Brass"], ["pad", "Synth pad"]],
     riff: [["egtr", "Electric guitar"], ["nylon", "Nylon guitar"], ["piano", "Piano"], ["rhodes", "Rhodes"], ["lead", "Synth lead"], ["trumpet", "Trumpet"]], drum: [["kit", "Drum kit"], ["k808", "808"], ["beatbox", "Beatbox"], ["latin", "Latin percussion"], ["chip", "Chiptune"]] };
-  const cur = { chord: 0, on: { drums: false, bass: false, chords: false, pulse: false, riff: false } }, want = { chord: 0, on: { ...cur.on } }, at = { chord: null, on: {} };
-  const chordOf = slot => CH[S.mode][S.chords[slot]];
-  // spell a note by its letter: deg = scale degree above the tonic (0-6), pc = the pitch
-  const LET = "CDEFGAB", NAT = [0, 2, 4, 5, 7, 9, 11];
+  const KITS = {
+    kit: { rows: ["Kick", "Snare", "Clap", "Hi-hat", "Open hat"], starter: ["x.....x...x.....", "....x.......x...", "................", "x.x.x.x.x.x.x.x.", "..............x."] },
+    k808: { rows: ["808 kick", "Snare", "Clap", "Closed hat", "Open hat"], starter: ["x......x..x.....", "................", "....x.......x...", "x.xxx.x.x.xxx.x.", "..............x."] },
+    beatbox: { rows: ["Kick (“b”)", "Snare (“pf”)", "Kick + hat (“kkhh”)", "Hi-hat (“ts”)", "Ooh"], starter: ["x.....x...x.....", "....x.......x...", "................", "..x...x...x...x.", "................"] },
+    latin: { rows: ["Low conga", "High conga", "Claves", "Shaker", "Cowbell"], starter: ["......x.x.....x.", "..x.x.....x.x...", "x..x..x...x.x...", "xxxxxxxxxxxxxxxx", "x...x...x...x..."] },
+    chip: { rows: ["Kick", "Noise snare", "Blip tom", "Noise hat", "Long noise"], starter: ["x.......x.x.....", "....x.......x...", "..............x.", "x.x.x.x.x.x.x.x.", "................"] } };
+  const M = () => TS[S.ts], N = () => M().n;
+  const beatStarts = () => { const o = []; let p = 0; M().beats.forEach(b => { o.push(p); p += b; }); return o; };
+  // a starter beat in any meter: the kit's own 4/4 beat, or one built from the beats (kick on 1, snare on the backbeats, 8th-note hats)
+  function starter(kit) {
+    if (S.ts === "4/4") return KITS[kit].starter.map(gp);
+    const bs = beatStarts(), n = N(), row = f => { const a = gp(""); for (let s = 0; s < n; s++) if (f(s)) a[s] = true; return a; };
+    const kick = row(s => s === 0 || (bs.length > 3 && s === bs[2])), back = row(s => bs.indexOf(s) > 0 && (bs.length < 3 || bs.indexOf(s) % 2 === 1 || S.ts === "6/8" || S.ts === "7/8")), hat = row(s => s % 2 === 0);
+    const empty = gp("");
+    return kit === "latin" ? [row(s => s === bs[bs.length - 1]), row(s => s % 4 === 2), row(s => s === 0 || s === bs[1] || s === bs[1] + 3), row(() => true), row(s => bs.includes(s))]
+      : [kick, back, empty, hat, row(s => s === n - 2)];
+  }
+  S.layers[0].rows = starter("kit").map(r => ["", "", r]);
+  const cur = { li: 0, on: { drums: false, bass: false, chords: false, pulse: false, riff: false } }, want = { li: 0, on: { ...cur.on } }, at = { li: null, on: {} };
+  let solo = null;   // a layer previewed from its editor plays alone, in a loop
+  const blank = n => Array.from({ length: n }, (_, b) => ({ l: b % S.loop.length, on: {} }));
+  S.song = blank(8);
+  const pristine = () => S.song.every(x => !Object.values(x.on).some(Boolean));
+  // ---------- harmony ----------
+  const LET = "CDEFGAB", NAT = [0, 2, 4, 5, 7, 9, 11], SCALE = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
+  const mod = x => ((x % 12) + 12) % 12;
   const tonicLetter = () => LET.indexOf(TONICS.find(t => t[1] === S.tonic)[0][0]);
   const spell = (deg, pc) => { const li = (tonicLetter() + deg) % 7, a = ((pc - NAT[li]) % 12 + 18) % 12 - 6; return LET[li] + (a === 1 ? "♯" : a === -1 ? "♭" : a === 2 ? "𝄪" : a === -2 ? "𝄫" : ""); };
-  const nm = (pc, deg) => spell(deg, pc);
-  const chordName = slot => { const [, r, q, d] = chordOf(slot); return spell(d, (S.tonic + r) % 12) + (q === "m" ? "m" : q === "d" ? "°" : ""); };
-  const SCALE = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
-  const mod = x => ((x % 12) + 12) % 12;
-  const rootMidi = (slot, lo) => { const pc = mod(S.tonic + chordOf(slot)[1]); return lo + mod(pc - lo); };
+  const chordOf = ch => CH[S.mode][ch.i] || CH[S.mode][0];
   // the key's scale, bent to fit the chord (a borrowed chord such as ♭VII brings its own notes), starting on the chord's root
-  function chordScale(slot) {
-    const [, r, q, d] = chordOf(slot), key = SCALE[S.mode].map(x => mod(S.tonic + x));
-    TONES[q].forEach((x, i) => { key[(d + 2 * i) % 7] = mod(S.tonic + r + x); });   // root, 3rd and 5th sit on every other letter
+  function chordScale(ch) {
+    const [, r, q, d] = chordOf(ch), key = SCALE[S.mode].map(x => mod(S.tonic + x));
+    TONES[q].forEach((x, i) => { key[(d + 2 * i) % 7] = mod(S.tonic + r + x); });
+    if (S.mode === "minor" && q === "M" && d === 4) key[6] = mod(S.tonic + 11);   // V in minor: the raised 7th
     const root = key[d];
     return { root, deg: d, pcs: [0, 1, 2, 3, 4, 5, 6].map(i => key[(d + i) % 7]), steps: [0, 1, 2, 3, 4, 5, 6].map(i => mod(key[(d + i) % 7] - root)) };
   }
-  // the layer's base note: the chord's root (follows the chords) or a fixed degree of the key (1-7)
-  function baseScale(L, slot) {
-    if (L.base === "chord") return chordScale(slot);
+  const tones = ch => { const T = TONES[chordOf(ch)[2]].slice(); if (ch.s7) T.push(chordScale(ch).steps[6]); return T; };
+  const qualName = ch => { const q = chordOf(ch)[2], s = ch.s7 ? chordScale(ch).steps[6] : 0;
+    if (!ch.s7) return q === "m" ? "m" : q === "d" ? "°" : ""; return q === "M" ? (s === 11 ? "maj7" : "7") : q === "m" ? (s === 10 ? "m7" : "m(maj7)") : s === 10 ? "ø7" : "°7"; };
+  const chordName = ch => { const [, r, , d] = chordOf(ch); return spell(d, mod(S.tonic + r)) + qualName(ch); };
+  const numeral = ch => chordOf(ch)[0] + (ch.s7 ? (chordOf(ch)[2] === "d" ? "" : "7") : "");
+  const loopName = li => { const x = S.loop[li]; return x ? chordName(x.a) + (x.b ? "–" + chordName(x.b) : "") : "--"; };
+  const chordAt = (li, step) => { const x = S.loop[li] || S.loop[0]; return x.b && step >= M().split ? x.b : x.a; };
+  const rootMidi = (ch, lo) => { const pc = mod(S.tonic + chordOf(ch)[1]); return lo + mod(pc - lo); };
+  function baseScale(L, ch) {
+    if (L.base === "chord") return chordScale(ch);
     const key = SCALE[S.mode].map(x => mod(S.tonic + x)), k = +L.base;
     return { root: key[k], deg: k, pcs: [0, 1, 2, 3, 4, 5, 6].map(i => key[(k + i) % 7]), steps: [0, 1, 2, 3, 4, 5, 6].map(i => mod(key[(k + i) % 7] - key[k])) };
   }
-  const degMidi = (L, slot, d) => { const b = baseScale(L, slot), lo = 12 * (L.oct + 1); return lo + mod(b.root - lo) + (d < 7 ? b.steps[d] : 12); };
-  const degName = (L, slot, d) => { const b = baseScale(L, slot); return spell((b.deg + d) % 7, b.pcs[d % 7]); };
+  const degMidi = (L, ch, d) => { const b = baseScale(L, ch), lo = 12 * (L.oct + 1); return lo + mod(b.root - lo) + (d < 7 ? b.steps[d] : 12); };
+  const degName = (L, ch, d) => { const b = baseScale(L, ch); return spell((b.deg + d) % 7, b.pcs[d % 7]); };
   // ---------- audio ----------
   let AC = null, OUT = null, BUS = {}, NZ = null;
   function build() {
@@ -187,6 +238,12 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
   }
   const ac = () => { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!AC) { AC = new C(); build(); prep(AC); } if (AC.state !== "running") AC.resume(); return AC; };
   const SAMPK = { rhodes: "rhodes", piano: "piano", wurli: "wurli", steel: "steel", egtr: "egtr", nylon: "nylon", trumpet: "trumpet" };
+  const BB = { 0: ["kick", 4], 1: ["snare", 4], 2: ["kkhh", 2], 3: ["hihat", 5], 4: ["ooh", 3] }, RR = {};
+  const LAT = { 2: "claves", 3: "shaker", 4: "cowbell" };
+  const kitUrls = k => k === "beatbox" ? Object.values(BB).flatMap(([f, n]) => Array.from({ length: n }, (_, i) => `assets/audio/beatbox/${f}-${i + 1}.wav`))
+    : k === "latin" ? Object.values(LAT).map(f => `assets/audio/drums/${f}.mp3`) : [];
+  const smp = C => C.__ll || (C.__ll = {});
+  const loadKit = (C, k) => Promise.all(kitUrls(k).map(u => smp(C)[u] ? null : fetch(u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => C.decodeAudioData(a, ok, no))).then(b => { smp(C)[u] = b; }).catch(() => {})));
   const prep = C => !window.SAMP ? loadKit(C, S.layers[0].inst) : Promise.all([SAMP.loadDrums(C), loadKit(C, S.layers[0].inst), ...[...new Set(S.layers.map(L => SAMPK[L.inst]).filter(Boolean))].map(k => SAMP.load(C, k))]);
   function synth(C, dest, m, t, dur, kind, vel) {
     const f = 440 * Math.pow(2, (m - 69) / 12), g = C.createGain(), o = C.createOscillator(), lp = C.createBiquadFilter(); lp.type = "lowpass";
@@ -205,25 +262,18 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
     if (k && window.SAMP) SAMP.load(C, k);
     synth(C, dest, m, t, dur, k ? "lead" : inst, vel);
   }
-  const KITS = {
-    kit: { rows: ["Kick", "Snare", "Clap", "Hi-hat", "Open hat"], starter: ["x.....x...x.....", "....x.......x...", "................", "x.x.x.x.x.x.x.x.", "..............x."] },
-    k808: { rows: ["808 kick", "Snare", "Clap", "Closed hat", "Open hat"], starter: ["x......x..x.....", "................", "....x.......x...", "x.xxx.x.x.xxx.x.", "..............x."] },
-    beatbox: { rows: ["Kick (“b”)", "Snare (“pf”)", "Kick + hat (“kkhh”)", "Hi-hat (“ts”)", "Ooh"], starter: ["x.....x...x.....", "....x.......x...", "................", "..x...x...x...x.", "................"] },
-    latin: { rows: ["Low conga", "High conga", "Claves", "Shaker", "Cowbell"], starter: ["......x.x.....x.", "..x.x.....x.x...", "x..x..x...x.x...", "xxxxxxxxxxxxxxxx", "x...x...x...x..."] },
-    chip: { rows: ["Kick", "Noise snare", "Blip tom", "Noise hat", "Long noise"], starter: ["x.......x.x.....", "....x.......x...", "..............x.", "x.x.x.x.x.x.x.x.", "................"] } };
-  const BB = { 0: ["kick", 4], 1: ["snare", 4], 2: ["kkhh", 2], 3: ["hihat", 5], 4: ["ooh", 3] }, RR = {};
-  const LAT = { 2: "claves", 3: "shaker", 4: "cowbell" };
-  const kitUrls = k => k === "beatbox" ? Object.values(BB).flatMap(([f, n]) => Array.from({ length: n }, (_, i) => `assets/audio/beatbox/${f}-${i + 1}.wav`))
-    : k === "latin" ? Object.values(LAT).map(f => `assets/audio/drums/${f}.mp3`) : [];
-  const smp = C => C.__ll || (C.__ll = {});
-  const loadKit = (C, k) => Promise.all(kitUrls(k).map(u => smp(C)[u] ? null : fetch(u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => C.decodeAudioData(a, ok, no))).then(b => { smp(C)[u] = b; }).catch(() => {})));
   function shot(C, dest, url, t, vel, rate) { const b = smp(C)[url]; if (!b) { loadKit(C, url.includes("beatbox") ? "beatbox" : "latin"); return; }
     const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; if (rate) s.playbackRate.value = rate; g.gain.value = vel; s.connect(g); g.connect(dest); s.start(t); }
   function noise(C, dest, t, f, type, dec, vel, q) { const n = C.createBufferSource(), fl = C.createBiquadFilter(), g = C.createGain(); n.buffer = NZ; fl.type = type; fl.frequency.value = f; if (q) fl.Q.value = q;
     g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.001, t + dec); n.connect(fl); fl.connect(g); g.connect(dest); n.start(t); n.stop(t + dec + .05); }
   function boom(C, dest, t, f0, f1, dec, vel, type) { const o = C.createOscillator(), g = C.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(.12, dec * .4));
     g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.001, t + dec); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dec + .05); }
-  // play row i of a kit
+  function drum(C, dest, name, t, vel) {
+    if (window.SAMP && SAMP.drumsReady(C) && SAMP.drum(C, name, t, vel, dest)) return;
+    if (window.SAMP) SAMP.loadDrums(C);
+    if (name === "kick") return boom(C, dest, t, 140, 45, .3, vel);
+    noise(C, dest, t, name.startsWith("hat") ? 7000 : 1500, "highpass", name === "hat" ? .05 : .18, vel * .5);
+  }
   function kitHit(C, dest, k, i, t, vel) {
     if (k === "kit") return drum(C, dest, ["kick", "snare", "clap", "hat", "hat-open"][i], t, vel);
     if (k === "beatbox") { const [f, n] = BB[i], j = RR[f] = ((RR[f] || 0) + 1) % n; return shot(C, dest, `assets/audio/beatbox/${f}-${j + 1}.wav`, t, vel); }
@@ -233,186 +283,215 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
       if (i === 1) { noise(C, dest, t, 1800, "bandpass", .16, vel * .7, .8); return boom(C, dest, t, 220, 180, .1, vel * .4, "triangle"); }
       if (i === 2) { [0, .011, .022].forEach((d, n) => noise(C, dest, t + d, 1200, "bandpass", n === 2 ? .14 : .02, vel * .7, 2)); return; }
       return noise(C, dest, t, 8000, "highpass", i === 3 ? .045 : .32, vel * .45); }
-    // chiptune
     if (i === 0) return boom(C, dest, t, 160, 40, .14, vel * .5, "square");
     if (i === 1) return noise(C, dest, t, 1200, "highpass", .12, vel * .5);
     if (i === 2) return boom(C, dest, t, 300, 120, .12, vel * .35, "square");
     return noise(C, dest, t, 6000, "highpass", i === 3 ? .03 : .25, vel * .4);
   }
-  function drum(C, dest, name, t, vel) {
-    if (window.SAMP && SAMP.drumsReady(C) && SAMP.drum(C, name, t, vel, dest)) return;
-    if (window.SAMP) SAMP.loadDrums(C);
-    const g = C.createGain(); g.connect(dest);   // a simple stand-in while the samples load
-    if (name === "kick") { const o = C.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); o.start(t); o.stop(t + .32); }
-    else { const n = C.createBufferSource(), hp = C.createBiquadFilter(); n.buffer = NZ; hp.type = "highpass"; hp.frequency.value = name.startsWith("hat") ? 7000 : 1500; g.gain.setValueAtTime(vel * .5, t); g.gain.exponentialRampToValueAtTime(.001, t + (name === "hat" ? .05 : .18)); n.connect(hp); hp.connect(g); n.start(t); n.stop(t + .3); }
-  }
-  // play one 16th-note step of one layer, in the chord of that bar
-  function stepLayer(C, dest, L, step, slot, t, sp) {
-    if (L.kind === "drum") { L.rows.forEach(([, , on], i) => { if (on[step]) kitHit(C, dest, L.inst, i, t, step % 4 === 0 ? 1 : .8); }); return; }
-    const lenTo = (row) => { let n = 1; while (step + n < 16 && !row[step + n]) n++; return n; };
-    if (L.kind === "pulse") {   // chord pulses: the chord's notes in rhythm; Accent makes that step louder
-      const acc = L.rows.find(r => r[1] === "A")[2][step], vel = acc ? 1 : .62, root = rootMidi(slot, 12 * (L.oct + 1) - 3), T = TONES[chordOf(slot)[2]];
+  // play one 16th-note step of one layer; ch is the chord sounding at that step
+  function stepLayer(C, dest, L, step, ch, t, sp) {
+    const n = N(), strong = beatStarts().includes(step);
+    if (L.kind === "drum") { L.rows.forEach(([, , on], i) => { if (on[step]) kitHit(C, dest, L.inst, i, t, step === 0 ? 1 : strong ? .9 : .78); }); return; }
+    const lenTo = row => { let k = 1; while (step + k < n && !row[step + k]) k++; return k; };
+    const T = tones(ch);
+    if (L.kind === "pulse") {
+      const acc = L.rows[0][2][step], vel = acc ? 1 : .62, root = rootMidi(ch, 12 * (L.oct + 1) - 3);
       L.rows.forEach(([, v, on]) => { if (!on[step] || v === "A") return;
-        const notes = v === "L" ? [root, root + T[2]] : v === "U" ? [root + T[1] + 12, root + T[2] + 12, root + 24] : [root + 12, root + T[1] + 12, root + T[2] + 12, root + 24];
+        const notes = v === "L" ? [root, root + T[2]] : v === "U" ? T.slice(1).map(x => root + x + 12).concat([root + 24]) : T.map(x => root + x + 12).concat([root + 24]);
         const dur = v === "H" ? lenTo(on) * sp * .95 : sp * .55;
         notes.forEach((m, i) => tone(C, dest, L.inst, m, t + i * .003, dur, vel)); });
       return;
     }
     L.rows.forEach(([, v, on]) => { if (!on[step]) return;
-      if (v === "C") { const dur = lenTo(on) * sp * .95, root = rootMidi(slot, 12 * (L.oct + 1) + 4);   // the whole chord, root position, near the layer's octave
-        TONES[chordOf(slot)[2]].concat([12]).forEach((iv, i) => tone(C, dest, L.inst, root + iv, t + i * .006, dur, .7)); return; }
+      if (v === "C") { const dur = lenTo(on) * sp * .95, root = rootMidi(ch, 12 * (L.oct + 1) + 4);
+        T.concat(ch.s7 ? [] : [12]).forEach((iv, i) => tone(C, dest, L.inst, root + iv, t + i * .006, dur, .7)); return; }
       const dur = (L.kind === "bass" ? Math.min(lenTo(on), 4) : L.kind === "chord" ? lenTo(on) : Math.min(lenTo(on), 2)) * sp * .9;
-      tone(C, dest, L.inst, degMidi(L, slot, v), t, dur, step % 4 === 0 ? .9 : .75); });
+      tone(C, dest, L.inst, degMidi(L, ch, v), t, dur, strong ? .9 : .75); });
   }
-  // ---------- live transport ----------
-  let playing = false, songMode = false, recOn = false, t0 = 0, nextT = 0, step = 0, bar = 0, timer = 0, raf = 0, marks = [];
+  // ---------- transport ----------
+  let playing = false, songMode = false, recOn = false, nextT = 0, step = 0, bar = 0, timer = 0, raf = 0, marks = [];
   const SP = () => 60 / S.bpm / 4;
   const Q = () => +$("q").value;
-  function applyBar(b) {   // at a bar line: changes that are due take effect; in song mode, the bar's saved state
-    if (songMode) { const x = S.song[b]; if (!x) return false; cur.chord = x.c; S.layers.forEach(L => cur.on[L.id] = !!x.on[L.id]); return true; }
-    if (at.chord != null && b >= at.chord) { cur.chord = want.chord; at.chord = null; }
+  const sounding = id => solo ? id === solo : cur.on[id];
+  function applyBar(b) {
+    if (songMode) { const x = S.song[b]; if (!x) return false; cur.li = Math.min(x.l, S.loop.length - 1); S.layers.forEach(L => cur.on[L.id] = !!x.on[L.id]); return true; }
+    if (at.li != null && b >= at.li) { cur.li = want.li; at.li = null; }
+    else if (b > 0 && S.follow) cur.li = (cur.li + 1) % S.loop.length;
+    want.li = cur.li;
     S.layers.forEach(L => { if (at.on[L.id] != null && b >= at.on[L.id]) { cur.on[L.id] = want.on[L.id]; at.on[L.id] = null; } });
-    if (recOn) S.song.push({ c: cur.chord, on: { ...cur.on } });
+    if (recOn) S.song.push({ l: cur.li, on: { ...cur.on } });
     return true;
   }
+  function gains(t) { S.layers.forEach(L => BUS[L.id].gain.setTargetAtTime(sounding(L.id) ? L.vol : 0, t, .004)); }
   function sched() {
     while (nextT < AC.currentTime + .12) {
       if (step === 0 && !applyBar(bar)) { stop(); msg("The song is over. Press Play the song to hear it again, or keep building."); return; }
-      if (step === 0) S.layers.forEach(L => { const g = BUS[L.id].gain; g.setTargetAtTime(cur.on[L.id] ? L.vol : 0, nextT - .004, .004); });
-      S.layers.forEach(L => { if (cur.on[L.id]) stepLayer(AC, BUS[L.id], L, step, cur.chord, nextT, SP()); });
-      marks.push([nextT, bar, step, cur.chord]);
-      nextT += SP(); step++; if (step === 16) { step = 0; bar++; }
+      if (step === 0) gains(nextT - .004);
+      const ch = chordAt(cur.li, step);
+      S.layers.forEach(L => { if (sounding(L.id)) stepLayer(AC, BUS[L.id], L, step, ch, nextT, SP()); });
+      marks.push([nextT, bar, step, cur.li, ch]);
+      nextT += SP(); step++; if (step >= N()) { step = 0; bar++; }
     }
   }
   function paint() {
     const now = AC.currentTime; let m = null; while (marks.length && marks[0][0] <= now) m = marks.shift();
-    if (m) { const [, b, st, c] = m; $("barNo").textContent = (songMode ? "Song bar " : "Bar ") + (b + 1); [...$("led").children].forEach((x, i) => x.classList.toggle("on", i === Math.floor(st / 4)));
+    if (m) { const [, b, st, li, ch] = m, bs = beatStarts(), beat = bs.filter(x => x <= st).length - 1;
+      $("lcdBar").textContent = `${songMode ? "SONG " : ""}BAR ${String(b + 1).padStart(2, "0")}.${beat + 1}`; $("lcdChord").textContent = chordName(ch);
+      [...$("led").children].forEach((x, i) => x.classList.toggle("on", i === beat));
       document.querySelectorAll(".ll-mini i, .ll-grid .cell").forEach(x => x.classList.toggle("now", +x.dataset.s === st));
-      if (st === 0) { markChords(); markLayers(); if (songMode) drawSong(b); else if (recOn) drawSong(); if (openEd && openEd !== "drums" && openEd !== "pulse") relabel(); } }
+      if (st === 0) { markLoop(); markStrips(); if (songMode) drawSong(b); else if (recOn) drawSong(); relabel(); } }
     raf = requestAnimationFrame(paint);
   }
   function start(song) {
-    if (!ac()) return; songMode = !!song; playing = true; bar = 0; step = 0; marks = []; t0 = nextT = AC.currentTime + .12;
-    S.layers.forEach(L => BUS[L.id].gain.value = 0);
+    if (!ac()) return; songMode = !!song; playing = true; bar = 0; step = 0; marks = [];
+    if (!songMode) cur.li = want.li;
+    nextT = AC.currentTime + .12; S.layers.forEach(L => BUS[L.id].gain.value = 0);
     timer = setInterval(sched, 25); sched(); raf = requestAnimationFrame(paint);
     $("play").textContent = songMode ? "▶ Play" : "■ Stop"; $("playSong").textContent = songMode ? "■ Stop" : "▶ Play the song";
   }
   function stop() {
     playing = false; clearInterval(timer); cancelAnimationFrame(raf); if (AC) S.layers.forEach(L => BUS[L.id].gain.setTargetAtTime(0, AC.currentTime, .02));
-    if (recOn) { recOn = false; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "● Record"; }
-    if (songMode) { songMode = false; Object.assign(cur.on, want.on); }
-    at.chord = null; S.layers.forEach(L => at.on[L.id] = null); cur.chord = want.chord; Object.assign(cur.on, want.on);
-    $("play").textContent = "▶ Play"; $("playSong").textContent = "▶ Play the song"; $("barNo").textContent = "Bar –"; [...$("led").children].forEach(x => x.classList.remove("on"));
+    if (recOn) { recOn = false; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "● Rec"; }
+    songMode = false; at.li = null; S.layers.forEach(L => at.on[L.id] = null); Object.assign(cur.on, want.on); cur.li = want.li;
+    if (solo) { solo = null; }
+    $("play").textContent = "▶ Play"; $("playSong").textContent = "▶ Play the song"; lcdIdle(); [...$("led").children].forEach(x => x.classList.remove("on"));
     document.querySelectorAll(".now").forEach(x => x.classList.remove("now")); drawAll();
   }
-  const nextLine = () => { const b = bar + (step > 0 ? 1 : 0); const q = Q(); return Math.ceil(b / q) * q; };
+  const nextLine = () => { const b = bar + (step > 0 ? 1 : 0), q = Q(); return Math.ceil(b / q) * q; };
   const msg = t => { $("msg").textContent = t; };
+  const lcdIdle = () => { $("lcdBar").textContent = "BAR --"; $("lcdChord").textContent = loopName(want.li); $("lcdInfo").textContent = `${S.ts} · ${S.bpm} BPM · ${S.loop.length}-BAR LOOP`; $("led").innerHTML = M().beats.map(() => "<i></i>").join(""); };
   // ---------- drawing ----------
-  function drawChords() {
-    $("chords").innerHTML = [0, 1, 2, 3].map(i => { const live = (playing ? cur.chord : want.chord) === i, wait = playing && !songMode && at.chord != null && want.chord === i;
-      return `<div class="ll-chord${live ? " live" : ""}${wait ? " wait" : ""}"><button type="button" class="cbig" data-c="${i}" aria-pressed="${live}" aria-label="Chord ${i + 1}: ${chordName(i)} (${chordOf(i)[0]})">${chordName(i)}</button>
-        <select data-cs="${i}" aria-label="Chord ${i + 1}">${CH[S.mode].map((c, k) => `<option value="${k}"${k === S.chords[i] ? " selected" : ""}>${c[0]}</option>`).join("")}</select><small>${wait ? "next" : live ? "playing" : "&nbsp;"}</small></div>`; }).join("");
+  const chordSel = (ch, attr, lab) => `<select ${attr} aria-label="${lab}">${CH[S.mode].map((c, k) => `<option value="${k}"${k === ch.i ? " selected" : ""}>${c[0]}</option>`).join("")}</select>`;
+  function drawLoop() {
+    $("loop").innerHTML = S.loop.map((x, i) => `<div class="ll-cb" data-lb="${i}"><div class="bn"><span>BAR ${i + 1}</span>${S.loop.length > 1 ? `<button type="button" class="x" data-del="${i}" aria-label="Remove loop bar ${i + 1}">×</button>` : ""}</div>
+      <button type="button" class="go2" data-jump="${i}" aria-label="Loop bar ${i + 1}: ${loopName(i)}. Press to go there.">${loopName(i)}</button>
+      <div class="cs">${chordSel(x.a, `data-ca="${i}"`, `Loop bar ${i + 1} chord`)}<label><input type="checkbox" data-a7="${i}"${x.a.s7 ? " checked" : ""}>7th</label></div>
+      <label><input type="checkbox" data-split="${i}"${x.b ? " checked" : ""}>Split the bar</label>
+      ${x.b ? `<div class="cs">${chordSel(x.b, `data-cb="${i}"`, `Loop bar ${i + 1} second chord`)}<label><input type="checkbox" data-b7="${i}"${x.b.s7 ? " checked" : ""}>7th</label></div>` : ""}</div>`).join("")
+      + `<button type="button" id="addLoop" style="align-self:center">+ Bar</button>`;
+    markLoop();
   }
-  function markChords() { document.querySelectorAll(".ll-chord").forEach((el, i) => { const live = (playing ? cur.chord : want.chord) === i, wait = playing && !songMode && at.chord != null && want.chord === i;
-    el.classList.toggle("live", live); el.classList.toggle("wait", wait); el.querySelector("[data-c]").setAttribute("aria-pressed", String(live)); el.querySelector("small").innerHTML = wait ? "next" : live ? "playing" : "&nbsp;"; }); }
-  function markLayers() { document.querySelectorAll(".ll-layer").forEach((el, i) => { const L = S.layers[i], on = playing ? cur.on[L.id] : want.on[L.id], wait = playing && !songMode && at.on[L.id] != null;
+  function markLoop() { document.querySelectorAll(".ll-cb").forEach((el, i) => { el.classList.toggle("live", (playing && !solo ? cur.li : want.li) === i && playing); el.classList.toggle("wait", playing && at.li != null && want.li === i); }); }
+  function drawStrips() {
+    const n = N();
+    $("strips").innerHTML = S.layers.map(L => { const on = playing ? cur.on[L.id] : want.on[L.id];
+      const mini = `<div class="ll-mini" aria-hidden="true" style="grid-template-columns:repeat(${n},1fr)">${Array.from({ length: n }, (_, s) => `<i data-s="${s}" class="${L.rows.some(r => r[2][s]) ? "on" : ""}"></i>`).join("")}</div>`;
+      const base = L.base != null ? `<label class="ctl"><span>Built on</span><select data-base="${L.id}"><option value="chord"${L.base === "chord" ? " selected" : ""}>chord root</option>${[0, 1, 2, 3, 4, 5, 6].map(k => `<option value="${k}"${L.base === String(k) ? " selected" : ""}>${spell(k, S.tonic + SCALE[S.mode][k])} (deg. ${k + 1})</option>`).join("")}</select></label>` : `<span class="ctl na" aria-hidden="true"></span>`;
+      const oct = L.oct != null ? `<label class="ctl"><span>Octave</span><select data-oct="${L.id}">${[1, 2, 3, 4, 5].map(o => `<option value="${o}"${o === L.oct ? " selected" : ""}>${o}</option>`).join("")}</select></label>` : `<span class="ctl na" aria-hidden="true"></span>`;
+      return `<div class="ll-strip${on ? " on" : ""}" style="--c:${L.c}"><div class="top"><span class="ico">${ico(L.kind === "drum" ? "drum" : L.kind)}</span><h3>${L.name}</h3><button type="button" data-ed="${L.id}" aria-expanded="${openEd === L.id}">${openEd === L.id ? "Close" : "Edit"}</button></div>
+        <button type="button" class="pad" data-l="${L.id}" aria-pressed="${!!want.on[L.id]}"><span class="lamp" aria-hidden="true"></span><span>${want.on[L.id] ? "In" : "Out"}</span></button>
+        ${mini}
+        <label class="ctl"><span>Sound</span><select data-inst="${L.id}">${INST[L.kind].map(([v, t]) => `<option value="${v}"${v === L.inst ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="ctl"><span>Level</span><input type="range" min="0" max="1" step=".05" value="${L.vol}" data-vol="${L.id}" aria-label="${L.name} level"></label>
+        ${base}${oct}<div class="st">${on ? "PLAYING" : "SILENT"}</div></div>`; }).join("");
+  }
+  function markStrips() { document.querySelectorAll(".ll-strip").forEach((el, i) => { const L = S.layers[i], on = playing ? sounding(L.id) : want.on[L.id], wait = playing && !songMode && at.on[L.id] != null;
     el.classList.toggle("on", !!on); el.classList.toggle("wait", wait); const p = el.querySelector("[data-l]"); p.setAttribute("aria-pressed", String(!!want.on[L.id])); p.lastChild.textContent = want.on[L.id] ? "In" : "Out";
-    el.querySelector(".st").textContent = wait ? (want.on[L.id] ? `in at bar ${at.on[L.id] + 1}` : `out at bar ${at.on[L.id] + 1}`) : on ? "playing" : "silent"; }); }
+    el.querySelector(".st").textContent = solo === L.id ? "PREVIEW" : wait ? (want.on[L.id] ? `IN AT BAR ${at.on[L.id] + 1}` : `OUT AT BAR ${at.on[L.id] + 1}`) : on ? "PLAYING" : "SILENT"; }); }
   let openEd = null;
-  function relabel() { const L = S.layers.find(x => x.id === openEd); if (!L || L.kind === "pulse" || L.kind === "drum") return; document.querySelectorAll(".ll-grid .lab").forEach((el, r) => { const row = L.rows[r]; if (row && row[1] !== "C") el.innerHTML = `${row[0]} <small style="opacity:.75">(${degName(L, playing ? cur.chord : want.chord, row[1])})</small>`; }); }
-  function drawLayers() {
-    $("layers").innerHTML = S.layers.map(L => { const on = playing ? cur.on[L.id] : want.on[L.id], wait = playing && !songMode && at.on[L.id] != null;
-      const mini = Array.from({ length: 16 }, (_, s) => `<i data-s="${s}" class="${L.rows.some(r => r[2][s]) ? "on" : ""}"></i>`).join("");
-      return `<div class="ll-layer${on ? " on" : ""}${wait ? " wait" : ""}" style="--c:${L.c}"><div class="top"><span class="ico">${ico(L.kind === "drum" ? "drum" : L.kind)}</span><h3>${L.name}</h3>
-        <button type="button" data-ed="${L.id}" aria-expanded="${openEd === L.id}">${openEd === L.id ? "Close" : "Edit"}</button></div>
-        <button type="button" class="pad" data-l="${L.id}" aria-pressed="${!!want.on[L.id]}"><span class="lamp" aria-hidden="true"></span>${want.on[L.id] ? "In" : "Out"}</button>
-        <div class="st">${wait ? (want.on[L.id] ? `in at bar ${at.on[L.id] + 1}` : `out at bar ${at.on[L.id] + 1}`) : on ? "playing" : "silent"}</div>
-        <div class="ll-mini" aria-hidden="true">${mini}</div>
-        <div class="row"><label class="f">Sound <select data-inst="${L.id}">${INST[L.kind].map(([v, t]) => `<option value="${v}"${v === L.inst ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-        <label class="f">Level <input type="range" min="0" max="1" step=".05" value="${L.vol}" data-vol="${L.id}" aria-label="${L.name} level"></label></div>
-        ${L.kind === "drum" ? "" : L.kind === "pulse" ? `<div class="row"><label class="f">Octave <select data-oct="${L.id}">${[2, 3, 4, 5].map(o => `<option value="${o}"${o === L.oct ? " selected" : ""}>${o}</option>`).join("")}</select></label></div>` : `<div class="row"><label class="f">Built on <select data-base="${L.id}"><option value="chord"${L.base === "chord" ? " selected" : ""}>the chord's root</option>${[0, 1, 2, 3, 4, 5, 6].map(k => `<option value="${k}"${L.base === String(k) ? " selected" : ""}>${spell(k, S.tonic + SCALE[S.mode][k])} (degree ${k + 1})</option>`).join("")}</select></label>
-        <label class="f">Octave <select data-oct="${L.id}">${[1, 2, 3, 4, 5].map(o => `<option value="${o}"${o === L.oct ? " selected" : ""}>${o}</option>`).join("")}</select></label></div>`}</div>`; }).join("");
-  }
+  const liveCh = () => chordAt(playing ? cur.li : want.li, 0);
+  function rowLab(L, r) { const [l, v] = L.rows[r]; if (L.kind === "drum") return KITS[L.inst].rows[r]; if (L.kind === "pulse" || v === "C") return l; return `${l}<small>(${degName(L, liveCh(), v)})</small>`; }
+  function relabel() { const L = S.layers.find(x => x.id === openEd); if (!L || L.kind === "drum" || L.kind === "pulse") return; document.querySelectorAll(".ll-grid .lab").forEach((el, r) => { el.innerHTML = rowLab(L, r); }); }
   function drawEditor() {
     const L = S.layers.find(x => x.id === openEd); if (!L) { $("editor").innerHTML = ""; return; }
-    const on = L.base === "chord" ? "the chord's root, so the pattern moves with each chord" : `${spell(+L.base, S.tonic + SCALE[S.mode][+L.base])}, the key's degree ${+L.base + 1}, so it stays put`;
-    const help = L.kind === "drum" ? "Click the boxes to build a one-bar beat. Each column is a 16th note; the shaded columns are the beats."
-      : L.kind === "pulse" ? "Pattern the chord in rhythm, like a drum machine: a Stab is short, a Hold rings until the next Hold, High notes are the top of the chord and Low notes its root and 5th. Accent makes everything on that 16th louder. The pulses always play the chord of the moment."
-      : `Rows are the scale's steps, 1 to 8 (the octave), counted up from ${on}.${L.kind === "chord" ? " Notes ring until the next note in their row." : " A gap after a note lets it ring a little longer."}${L.kind === "chord" ? " The top row plays the whole chord." : ""}${L.kind === "bass" ? " A bass line plays one note at a time." : ""}`;
-    const lab = (r) => { const [l, v] = r; if (L.kind === "drum") return KITS[L.inst].rows[L.rows.indexOf(r)]; if ( L.kind === "pulse" || v === "C") return l; const n = degName(L, want.chord, v); return `${l} <small style="opacity:.75">(${n})</small>`; };
-    $("editor").innerHTML = `<div class="ll-ed" style="--c:${L.c}"><div class="row"><b>${L.name} pattern</b><span class="note">${help}</span>${L.kind === "drum" ? '<button type="button" id="edStarter">Starter beat</button>' : ""}<button type="button" id="edClear">Clear</button><button type="button" id="edClose">Done</button></div>
-      <div class="ll-grid" role="grid" aria-label="${L.name} pattern: rows are sounds, columns are 16th notes">${L.rows.map((row, r) => { const [l, , on] = row; return `<span class="lab">${lab(row)}</span>${on.map((x, s) => `<button type="button" class="cell${s % 4 === 0 ? " beat" : ""}" data-s="${s}" data-r="${r}" aria-pressed="${x}" aria-label="${L.kind === "drum" ? KITS[L.inst].rows[r] : L.kind === "pulse" || row[1] === "C" ? l : "Scale step " + l}, 16th note ${s + 1}"></button>`).join("")}`; }).join("")}</div></div>`;
+    const n = N(), bs = beatStarts();
+    const help = L.kind === "drum" ? `Click the boxes to build a one-bar beat in ${S.ts}. Each column is a 16th note; the shaded columns start the beats.`
+      : L.kind === "pulse" ? "Pattern the chord in rhythm: a Stab is short, a Hold rings until the next Hold, High notes are the top of the chord, Low notes its root and 5th. Accent makes that 16th louder."
+      : `Rows are the scale's steps, 1 to 8 (the octave), counted up from ${L.base === "chord" ? "the chord's root, so the pattern moves with each chord" : `${spell(+L.base, S.tonic + SCALE[S.mode][+L.base])} (degree ${+L.base + 1}), so it stays put`}.${L.kind === "chord" ? " The top row plays the whole chord." : ""}${L.kind === "bass" ? " A bass line plays one note at a time." : ""}`;
+    $("editor").innerHTML = `<div class="ll-ed" style="--c:${L.c}"><div class="row"><b style="text-transform:uppercase;letter-spacing:.08em">${L.name} pattern</b>
+      <button type="button" class="prev" id="edPrev" aria-pressed="${solo === L.id}">${solo === L.id ? "■ Preview loop" : "▶ Preview loop"}</button>${L.kind === "drum" ? '<button type="button" id="edStarter">Starter beat</button>' : ""}<button type="button" id="edClear">Clear</button><button type="button" id="edClose">Done</button></div>
+      <p class="note">${help}</p>
+      <div class="ll-grid" role="grid" aria-label="${L.name} pattern: rows are sounds, columns are 16th notes" style="grid-template-columns:auto repeat(${n},minmax(22px,1fr))">${L.rows.map((row, r) => `<span class="lab">${rowLab(L, r)}</span>${row[2].slice(0, n).map((x, s) => `<button type="button" class="cell${bs.includes(s) ? " beat" : ""}" data-s="${s}" data-r="${r}" aria-pressed="${x}" aria-label="${L.kind === "drum" ? KITS[L.inst].rows[r] : L.kind === "pulse" || row[1] === "C" ? row[0] : "Scale step " + row[0]}, 16th note ${s + 1}"></button>`).join("")}`).join("")}</div></div>`;
   }
+  const drawMini = L => { const i = S.layers.indexOf(L), m = document.querySelectorAll(".ll-mini")[i]; if (m) [...m.children].forEach((x, s) => x.classList.toggle("on", L.rows.some(r => r[2][s]))); };
   function drawSong(nowBar) {
-    const n = S.song.length; $("songLen").textContent = n ? `${n} bar${n > 1 ? "s" : ""} (${Math.round(n * 16 * SP())} seconds)` : "No bars yet.";
-    const cols = Math.max(n, 1);
-    $("arr").style.gridTemplateColumns = `auto repeat(${cols}, 58px)`;
-    let h = `<span class="lab">Bar</span>` + Array.from({ length: cols }, (_, b) => `<span class="bn${b === nowBar ? " now" : ""}">${n ? b + 1 : ""}</span>`).join("");
-    h += `<span class="lab">Chord</span>` + (n ? S.song.map((x, b) => `<select data-sc="${b}" aria-label="Bar ${b + 1} chord">${[0, 1, 2, 3].map(i => `<option value="${i}"${i === x.c ? " selected" : ""}>${chordName(i)}</option>`).join("")}</select>`).join("") : "<span></span>");
-    S.layers.forEach(L => { h += `<span class="lab">${L.name}</span>` + (n ? S.song.map((x, b) => `<button type="button" style="--c:${L.c}" data-sl="${L.id}" data-sb="${b}" aria-pressed="${!!x.on[L.id]}" aria-label="Bar ${b + 1}, ${L.name}: ${x.on[L.id] ? "in" : "out"}">${x.on[L.id] ? "on" : ""}</button>`).join("") : "<span></span>"); });
+    const n = S.song.length; $("songLen").textContent = `${n} bar${n === 1 ? "" : "s"} · ${Math.round(n * N() * SP())} s`;
+    $("arr").style.gridTemplateColumns = `auto repeat(${Math.max(n, 1)}, 64px)`;
+    let h = `<span class="lab">Bar</span>` + S.song.map((_, b) => `<span class="bn${b === nowBar ? " now" : ""}">${b + 1}</span>`).join("");
+    h += `<span class="lab">Chord</span>` + S.song.map((x, b) => `<select data-sc="${b}" aria-label="Bar ${b + 1} chord (loop bar)">${S.loop.map((_, i) => `<option value="${i}"${i === x.l ? " selected" : ""}>${loopName(i)}</option>`).join("")}</select>`).join("");
+    S.layers.forEach(L => { h += `<span class="lab">${L.name}</span>` + S.song.map((x, b) => `<button type="button" style="--c:${L.c}" data-sl="${L.id}" data-sb="${b}" aria-pressed="${!!x.on[L.id]}" aria-label="Bar ${b + 1}, ${L.name}: ${x.on[L.id] ? "in" : "out"}">${x.on[L.id] ? "ON" : ""}</button>`).join(""); });
     $("arr").innerHTML = h;
   }
-  const drawMini = L => { const i = S.layers.indexOf(L); const m = document.querySelectorAll(".ll-mini")[i]; if (m) [...m.children].forEach((x, s) => x.classList.toggle("on", L.rows.some(r => r[2][s]))); };
-  const drawAll = () => { drawChords(); drawLayers(); drawEditor(); drawSong(); };
+  const drawAll = () => { drawLoop(); drawStrips(); drawEditor(); drawSong(); if (!playing) lcdIdle(); };
   // ---------- controls ----------
   $("tonic").innerHTML = TONICS.map(([n, v]) => `<option value="${v}">${n}</option>`).join("");
+  const halt = () => { if (playing) stop(); };
   $("tonic").onchange = e => { S.tonic = +e.target.value; drawAll(); };
-  $("mode").onchange = e => { S.mode = e.target.value; S.chords = S.mode === "major" ? [0, 4, 5, 3] : [0, 5, 6, 4]; drawAll(); };
-  $("bpm").oninput = e => { S.bpm = +e.target.value; $("bpmv").textContent = S.bpm; drawSong(); };
+  $("mode").onchange = e => { halt(); S.mode = e.target.value; S.loop = (S.mode === "major" ? [0, 4, 5, 3] : [0, 6, 7, 5]).map(i => ({ a: { i, s7: false }, b: null })); want.li = 0; drawAll(); };
+  $("ts").onchange = e => { halt(); S.ts = e.target.value; const L = S.layers[0]; starter(L.inst).forEach((r, i) => { L.rows[i][2] = r; }); msg(`${S.ts}: the beat is reset to a starter beat for this meter.`); drawAll(); };
+  $("bpm").oninput = e => { S.bpm = +e.target.value; $("bpmv").textContent = S.bpm; drawSong(); if (!playing) lcdIdle(); };
+  $("follow").onchange = e => { S.follow = e.target.checked; };
   $("play").onclick = () => { if (playing) { stop(); msg("Stopped."); } else { start(false); msg(Object.values(want.on).some(Boolean) ? "Playing." : "Playing (silently). Bring in a layer: the drums are a good start."); } };
-  $("playSong").onclick = () => { if (playing && songMode) { stop(); return; } if (!S.song.length || pristine()) { msg("Switch on some bars in the song grid first (or record a performance)."); return; } if (playing) stop(); start(true); msg("Playing your song."); };
-  $("rec").onclick = () => { if (recOn) { recOn = false; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "● Record"; msg(`Recording stopped. Your song has ${S.song.length} bars.`); return; }
-    if (songMode) stop(); if (pristine()) S.song = []; recOn = true; $("rec").setAttribute("aria-pressed", "true"); $("rec").textContent = "■ Stop recording";
+  $("playSong").onclick = () => { if (playing && songMode) { stop(); return; } if (pristine()) { msg("Switch on some bars in the song grid first (or record a performance)."); return; } halt(); start(true); msg("Playing your song."); };
+  $("rec").onclick = () => { if (recOn) { recOn = false; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "● Rec"; msg(`Recording stopped. Your song has ${S.song.length} bars.`); return; }
+    if (songMode || solo) stop(); if (pristine()) S.song = []; recOn = true; $("rec").setAttribute("aria-pressed", "true"); $("rec").textContent = "■ Stop rec";
     if (!playing) start(false); msg(S.song.length ? "Recording: new bars are added to the end of your song." : "Recording: every bar is written into your song below."); };
-  $("allOut").onclick = () => { S.layers.forEach(L => setLayer(L.id, false)); };
-  function setLayer(id, on) { want.on[id] = on; if (!playing || songMode) { cur.on[id] = on; at.on[id] = null; } else at.on[id] = nextLine(); markLayers(); }
-  $("layers").addEventListener("click", e => {
+  $("allOut").onclick = () => S.layers.forEach(L => setLayer(L.id, false));
+  function setLayer(id, on) { want.on[id] = on; if (!playing || songMode) { cur.on[id] = on; at.on[id] = null; } else at.on[id] = nextLine(); markStrips(); }
+  // loop editing
+  $("loop").addEventListener("click", e => {
+    const j = e.target.closest("[data-jump]"); if (j) { ac(); const i = +j.dataset.jump; want.li = i;
+      if (!playing || songMode) { cur.li = i; at.li = null; msg(`${loopName(i)}.`); const L = S.layers.find(x => x.id === "chords"); stepLayer(AC, AC.destination, { ...L, rows: [["", "C", gp("x")]] }, 0, S.loop[i].a, AC.currentTime + .02, .6); lcdIdle(); }
+      else { at.li = nextLine(); msg(`${loopName(i)} at bar ${at.li + 1}.`); } markLoop(); return; }
+    const d = e.target.closest("[data-del]"); if (d) { halt(); const i = +d.dataset.del; S.loop.splice(i, 1); S.song.forEach(x => { if (x.l >= S.loop.length) x.l = x.l % S.loop.length; }); want.li = Math.min(want.li, S.loop.length - 1); drawAll(); return; }
+    if (e.target.id === "addLoop") { const last = S.loop[S.loop.length - 1]; S.loop.push({ a: { ...last.a }, b: null }); drawAll(); } });
+  $("loop").addEventListener("change", e => { const t = e.target, ds = t.dataset;
+    if (ds.ca != null) S.loop[+ds.ca].a.i = +t.value;
+    else if (ds.cb != null) S.loop[+ds.cb].b.i = +t.value;
+    else if (ds.a7 != null) S.loop[+ds.a7].a.s7 = t.checked;
+    else if (ds.b7 != null) S.loop[+ds.b7].b.s7 = t.checked;
+    else if (ds.split != null) { const x = S.loop[+ds.split]; x.b = t.checked ? { i: (x.a.i + 4) % CH[S.mode].length, s7: false } : null; }
+    drawLoop(); drawSong(); relabel(); if (!playing) lcdIdle(); });
+  // strips
+  $("strips").addEventListener("click", e => {
     const p = e.target.closest("[data-l]"); if (p) { ac(); const id = p.dataset.l; setLayer(id, !want.on[id]); const L = S.layers.find(x => x.id === id);
       msg(playing && !songMode ? `${L.name} ${want.on[id] ? "comes in" : "drops out"} at bar ${at.on[id] + 1}.` : `${L.name} is ${want.on[id] ? "in" : "out"}.`); return; }
-    const ed = e.target.closest("[data-ed]"); if (ed) { openEd = openEd === ed.dataset.ed ? null : ed.dataset.ed; drawLayers(); drawEditor(); if (openEd) $("editor").scrollIntoView({ block: "nearest" }); }
-  });
-  $("layers").addEventListener("change", e => { const i = e.target.closest("[data-inst]"); if (i) { const L = S.layers.find(x => x.id === i.dataset.inst); L.inst = i.value; if (AC) prep(AC); if (L.kind === "drum") { if (openEd === "drums") drawEditor(); msg(`${i.selectedOptions[0].text}: the pattern stays, the sounds change. Press Edit, then Starter beat, for a pattern made for this kit.`); } }
-    const b = e.target.closest("[data-base]"); if (b) { S.layers.find(x => x.id === b.dataset.base).base = b.value; drawEditor(); }
-    const o = e.target.closest("[data-oct]"); if (o) S.layers.find(x => x.id === o.dataset.oct).oct = +o.value; });
-  $("layers").addEventListener("input", e => { const v = e.target.closest("[data-vol]"); if (v) { const L = S.layers.find(x => x.id === v.dataset.vol); L.vol = +v.value; if (AC && cur.on[L.id]) BUS[L.id].gain.setTargetAtTime(L.vol, AC.currentTime, .02); } });
+    const ed = e.target.closest("[data-ed]"); if (ed) { if (solo) previewOff(); openEd = openEd === ed.dataset.ed ? null : ed.dataset.ed; drawStrips(); drawEditor(); } });
+  $("strips").addEventListener("change", e => { const t = e.target, L = S.layers.find(x => x.id === (t.dataset.inst || t.dataset.base || t.dataset.oct)); if (!L) return;
+    if (t.dataset.inst) { L.inst = t.value; if (AC) prep(AC); if (L.kind === "drum") { if (openEd === "drums") drawEditor(); msg(`${t.selectedOptions[0].text}: the pattern stays, the sounds change. Edit › Starter beat gives a pattern made for this kit.`); } }
+    if (t.dataset.base) { L.base = t.value; if (openEd === L.id) drawEditor(); }
+    if (t.dataset.oct) { L.oct = +t.value; if (openEd === L.id) drawEditor(); } });
+  $("strips").addEventListener("input", e => { const v = e.target.closest("[data-vol]"); if (v) { const L = S.layers.find(x => x.id === v.dataset.vol); L.vol = +v.value; if (AC && sounding(L.id)) BUS[L.id].gain.setTargetAtTime(L.vol, AC.currentTime, .02); } });
+  // editor
+  function previewOff() { const was = solo; solo = null; if (!playing) return; if (was && !Object.values(cur.on).some(Boolean) && !recOn) { stop(); return; } gains(AC.currentTime); markStrips(); drawEditor(); }
   $("editor").addEventListener("click", e => { const L = S.layers.find(x => x.id === openEd); if (!L) return;
     const c = e.target.closest(".cell"); if (c) { const r = +c.dataset.r, s = +c.dataset.s; L.rows[r][2][s] = !L.rows[r][2][s];
-      if ((L.kind === "bass") && L.rows[r][2][s]) L.rows.forEach((row, k) => { if (k !== r) row[2][s] = false; });   // a bass line plays one note at a time
-      drawEditor(); drawMini(L); if (L.rows[r][2][s] && ac() && !playing) stepLayer(AC, AC.destination, L, s, want.chord, AC.currentTime + .02, SP()); return; }
-    if (e.target.id === "edStarter") { KITS[L.inst].starter.forEach((p, i) => { L.rows[i][2] = g16(p); }); drawEditor(); drawMini(L); msg("A starter beat for this kit. Change it however you like."); }
+      if (L.kind === "bass" && L.rows[r][2][s]) L.rows.forEach((row, k) => { if (k !== r) row[2][s] = false; });
+      drawEditor(); drawMini(L); if (L.rows[r][2][s] && ac() && !playing) stepLayer(AC, AC.destination, L, s, liveCh(), AC.currentTime + .02, SP()); return; }
+    if (e.target.id === "edPrev") { ac(); if (solo === L.id) { previewOff(); drawEditor(); markStrips(); msg("Preview off."); return; }
+      solo = L.id; if (!playing) start(false); else gains(AC.currentTime); drawEditor(); markStrips(); msg(`Previewing the ${L.name.toLowerCase()} pattern on its own, in a loop. Edit it while it plays.`); return; }
+    if (e.target.id === "edStarter") { starter(L.inst).forEach((r, i) => { L.rows[i][2] = r; }); drawEditor(); drawMini(L); msg("A starter beat for this kit and meter. Change it however you like."); }
     if (e.target.id === "edClear") { L.rows.forEach(r => r[2].fill(false)); drawEditor(); drawMini(L); }
-    if (e.target.id === "edClose") { openEd = null; drawLayers(); drawEditor(); } });
-  $("chords").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; ac(); const i = +b.dataset.c; want.chord = i;
-    if (!playing || songMode) { cur.chord = i; at.chord = null; msg(`Chord: ${chordName(i)}.`); if (!playing) { const L = S.layers.find(x => x.id === "chords"); stepLayer(AC, AC.destination, { ...L, rows: [["", "C", Array(16).fill(true)]] }, 15, i, AC.currentTime + .02, .6); } }
-    else { at.chord = nextLine(); msg(`${chordName(i)} at bar ${at.chord + 1}.`); } markChords(); if (!playing) relabel(); });
-  $("chords").addEventListener("change", e => { const s = e.target.closest("[data-cs]"); if (s) { S.chords[+s.dataset.cs] = +s.value; drawAll(); } });
-  $("arr").addEventListener("change", e => { const c = e.target.closest("[data-sc]"); if (c) { S.song[+c.dataset.sc].c = +c.value; } });
-  let brush = null;   // drag across bars to switch several on (or off) at once
-  const setCell = el => { const x = S.song[+el.dataset.sb], id = el.dataset.sl; if (!!x.on[id] === brush.v) return; x.on[id] = brush.v; el.setAttribute("aria-pressed", String(brush.v)); el.textContent = brush.v ? "on" : ""; el.setAttribute("aria-label", `Bar ${+el.dataset.sb + 1}, ${S.layers.find(L => L.id === id).name}: ${brush.v ? "in" : "out"}`); };
+    if (e.target.id === "edClose") { if (solo) previewOff(); openEd = null; drawStrips(); drawEditor(); } });
+  // song grid
+  $("arr").addEventListener("change", e => { const c = e.target.closest("[data-sc]"); if (c) S.song[+c.dataset.sc].l = +c.value; });
+  let brush = null;
+  const setCell = el => { const x = S.song[+el.dataset.sb], id = el.dataset.sl; if (!!x.on[id] === brush.v) return; x.on[id] = brush.v; el.setAttribute("aria-pressed", String(brush.v)); el.textContent = brush.v ? "ON" : ""; el.setAttribute("aria-label", `Bar ${+el.dataset.sb + 1}, ${S.layers.find(L => L.id === id).name}: ${brush.v ? "in" : "out"}`); };
   $("arr").addEventListener("pointerdown", e => { const l = e.target.closest("[data-sl]"); if (!l) return; e.preventDefault(); brush = { v: l.getAttribute("aria-pressed") !== "true", row: l.dataset.sl }; setCell(l); });
   $("arr").addEventListener("pointermove", e => { if (!brush) return; const el = document.elementFromPoint(e.clientX, e.clientY), l = el && el.closest("[data-sl]"); if (l && l.dataset.sl === brush.row) setCell(l); });
   window.addEventListener("pointerup", () => { brush = null; });
-  $("arr").addEventListener("keydown", e => { const l = e.target.closest("[data-sl]"); if (l && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); brush = { v: l.getAttribute("aria-pressed") !== "true", row: l.dataset.sl }; setCell(l); brush = null; } });
-  $("addBar").onclick = () => { const n = S.song.length; for (let i = 0; i < 4; i++) S.song.push({ c: (n + i) % 4, on: {} }); drawSong(); $("arr").parentElement.scrollLeft = 1e6; };
+  $("arr").addEventListener("keydown", e => { const l = e.target.closest("[data-sl]"); if (l && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); brush = { v: l.getAttribute("aria-pressed") !== "true" }; setCell(l); brush = null; } });
+  $("addBar").onclick = () => { const n = S.song.length; for (let i = 0; i < 4; i++) S.song.push({ l: (n + i) % S.loop.length, on: {} }); drawSong(); $("arr").parentElement.scrollLeft = 1e6; };
   $("delBar").onclick = () => { if (playing && songMode) stop(); S.song.splice(Math.max(0, S.song.length - 4)); drawSong(); };
   $("clearSong").onclick = () => { if (playing && songMode) stop(); S.song = blank(8); drawSong(); msg("The song is cleared: 8 empty bars."); };
   // ---------- send to the Multitrack Studio: each layer rendered as its own track ----------
   const idbPut = (key, val) => new Promise((ok, no) => { const r = indexedDB.open("silverapps-studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("x"); r.onerror = () => no(r.error); r.onsuccess = () => { const tx = r.result.transaction("x", "readwrite"); tx.objectStore("x").put(val, key); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }; });
   $("toStudio").onclick = async () => {
-    if (!S.song.length || pristine()) { msg("Build or record your song first (step 3): the studio gets the song as you arranged it."); return; }
-    const btn = $("toStudio"); btn.disabled = true; if (playing) stop(); msg("Rendering each layer…");
+    if (pristine()) { msg("Build or record your song first (step 3): the studio gets the song as you arranged it."); return; }
+    const btn = $("toStudio"); btn.disabled = true; halt(); msg("Rendering each layer…");
     try {
-      const sp = SP(), len = S.song.length * 16 * sp + 2, tracks = [];
+      const sp = SP(), n = N(), len = S.song.length * n * sp + 2, tracks = [];
       for (const L of S.layers) {
         if (!S.song.some(x => x.on[L.id])) continue;
         const C = new OfflineAudioContext(2, Math.ceil(44100 * len), 44100); await prep(C); if (L.kind === "drum") { if (window.SAMP) await SAMP.loadDrums(C); await loadKit(C, L.inst); }
         const save = NZ; NZ = C.createBuffer(1, 22050, 44100); { const d = NZ.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
         const g = C.createGain(); g.gain.value = L.vol; g.connect(C.destination);
-        S.song.forEach((x, b) => { if (!x.on[L.id]) return; for (let s = 0; s < 16; s++) stepLayer(C, g, L, s, x.c, .05 + (b * 16 + s) * sp, sp); });
+        S.song.forEach((x, b) => { if (!x.on[L.id]) return; for (let s = 0; s < n; s++) stepLayer(C, g, L, s, chordAt(x.l, s), .05 + (b * n + s) * sp, sp); });
         const buf = await C.startRendering(); NZ = save;
         tracks.push({ name: L.name, color: L.c, ch: [buf.getChannelData(0), buf.getChannelData(1)] });
       }
-      await idbPut("incoming", { tracks, sr: 44100, bpm: S.bpm, meter: 4, name: "Layer Lab song", len, ch: null });
+      const bpm = S.ts === "6/8" ? Math.round(S.bpm * 2 / 3) : S.ts === "7/8" ? S.bpm * 2 : S.bpm;
+      await idbPut("incoming", { tracks, sr: 44100, bpm, ts: S.ts, meter: +S.ts[0], name: "Layer Lab song", len, ch: null });
       location.href = "multitrack-studio.html#from=lab";
     } catch (e) { msg("Couldn't send it to the studio: " + e.message); }
     btn.disabled = false;
