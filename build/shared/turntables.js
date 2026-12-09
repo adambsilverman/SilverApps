@@ -3,7 +3,7 @@
    SATT.mount(host, opts) draws the decks into host and returns { refresh(), destroy() }. opts:
      ctx()        → the page's AudioContext (created on first use)
      out()        → the node to play into (default: ctx().destination)
-     sources()    → async list of records: [{ id, name, buf (AudioBuffer), bpm }]; the built-in groove is always offered first
+     sources()    → async list of records: [{ id, name, buf (AudioBuffer), bpm }]; the built-in records (synth groove, boom bap, house, funk, disco, drum and bass) are always offered first
      record       → true: show "Record to a new audio track"; onRecorded(AudioBuffer) gets the take
      onRecStart() → called as recording starts (the studio starts its own playback here)
    Each deck reads its record at its own position and speed in one audio callback, so a deck can run at any speed, stop, or go backward (scratching).
@@ -30,6 +30,54 @@ window.SATT = (() => {
       .forEach(([m, b, l]) => note(m, b * beat, l * beat * 2, "sawtooth", .28, 700));
     [[69, .5], [72, 1.5], [76, 2.5], [74, 3.5], [72, 4.5], [69, 5.5], [71, 6.5], [68, 7.5]].forEach(([m, b]) => note(m, b * beat, beat * .45, "square", .09, 2400));
     return (made[sr] = await O.startRendering());
+  }
+  // the built-in records: short original loops in several styles (two bars each), rendered once per sample rate
+  const P = s => s.replace(/\s/g, "").split("").map(c => c === "x" ? 1 : c === "o" ? .45 : 0);   // x = hit, o = soft (ghost) hit, . = rest; 32 sixteenths = 2 bars
+  const RECS = [
+    { id: "groove", name: "Synth groove (100 bpm)", bpm: 100 },   // the original built-in groove (kept as it was)
+    { id: "boombap", name: "Boom bap (90 bpm)", bpm: 90, swing: .6,
+      k: P("x.....x...x..... x......x..x....."), s: P("....x.......x... ....x.......x..o"), h: P("x.x.x.x.x.x.x.x. x.x.x.x.x.x.x.x."),
+      bass: [[0, 38, 6], [10, 41, 4], [16, 34, 6], [26, 36, 4]], bassT: "triangle", bassCut: 500,
+      ch: [[0, [50, 53, 57, 60, 64], 14], [16, [46, 50, 53, 57, 60], 14]], chT: "rhodes" },
+    { id: "house", name: "House (124 bpm)",  bpm: 124,
+      k: P("x...x...x...x... x...x...x...x..."), c: P("....x.......x... ....x.......x..."), oh: P("..x...x...x...x. ..x...x...x...x."), h: P("xxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxx"),
+      bass: [[2, 43, 1.5], [6, 43, 1.5], [10, 43, 1.5], [14, 46, 1.5], [18, 39, 1.5], [22, 39, 1.5], [26, 41, 1.5], [30, 41, 1.5]], bassT: "sawtooth", bassCut: 600,
+      ch: [[3, [67, 70, 74], 1], [9, [67, 70, 74], 1], [14, [67, 70, 74], 1.5], [19, [63, 67, 70], 1], [25, [65, 69, 72], 1], [30, [65, 69, 72], 1.5]], chT: "organ" },
+    { id: "funk", name: "Funk (105 bpm)", bpm: 105,
+      k: P("x.....x.x.....x. ..x...x.x......."), s: P("....x..o.o..x..o .o..x..o.o..x.o."), h: P("xxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxx"),
+      bass: [[0, 40, 1], [3, 40, 1], [6, 52, 1], [8, 43, 1], [10, 45, 1], [14, 47, 1], [16, 40, 1], [19, 40, 1], [22, 50, 1], [24, 52, 1], [27, 47, 1], [30, 45, 1.5]], bassT: "square", bassCut: 900,
+      ch: [[2, [64, 68, 71, 74], .5], [5, [64, 68, 71, 74], .5], [7, [64, 68, 71, 74], .5], [11, [64, 68, 71, 74], .5], [13, [64, 68, 71, 74], .5], [18, [64, 68, 71, 74], .5], [21, [64, 68, 71, 74], .5], [23, [64, 68, 71, 74], .5], [27, [62, 66, 69, 72], .5], [29, [64, 68, 71, 74], .5]], chT: "wah" },
+    { id: "disco", name: "Disco (118 bpm)", bpm: 118,
+      k: P("x...x...x...x... x...x...x...x..."), s: P("....x.......x... ....x.......x..."), oh: P("..x...x...x...x. ..x...x...x...x."), h: P("x.x.x.x.x.x.x.x. x.x.x.x.x.x.x.x."),
+      bass: [0, 2, 4, 6, 8, 10, 12, 14].map((s, i) => [s, i % 2 ? 53 : 41, 1.6]).concat([16, 18, 20, 22, 24, 26, 28, 30].map((s, i) => [s, i % 2 ? 55 : 43, 1.6])), bassT: "sawtooth", bassCut: 1100,
+      ch: [[0, [65, 69, 72, 76], 12], [16, [67, 71, 74, 77], 12]], chT: "strings" },
+    { id: "dnb", name: "Drum and bass (172 bpm)", bpm: 172,
+      k: P("x.........x..... x.........x....."), s: P("....x..o.....x.. ....x..o..o.x..."), h: P("x.x.x.x.x.x.x.x. x.x.x.x.x.x.x.x."),
+      bass: [[0, 28, 10], [10, 31, 6], [16, 26, 12], [28, 33, 4]], bassT: "sine", bassCut: 300,
+      ch: [[0, [64, 67, 71, 74], 16], [16, [62, 65, 69, 72], 16]], chT: "pad" },
+  ];
+  const madeR = {};
+  async function record(def, sr) {
+    const key = def.id + sr; if (madeR[key]) return madeR[key];
+    if (def.id === "groove") return (madeR[key] = await groove(sr));
+    const st = 60 / def.bpm / 4, LEN = 32 * st, O = new OfflineAudioContext(1, Math.ceil(LEN * sr), sr), out = O.createGain(); out.gain.value = .75; out.connect(O.destination);
+    const nz = O.createBuffer(1, sr * .5, sr), d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const at = s => s * st + (def.swing && s % 2 ? (def.swing - .5) * 2 * st : 0);
+    const kick = (t, v) => { const o = O.createOscillator(), g = O.createGain(); o.frequency.setValueAtTime(def.id === "dnb" ? 160 : 130, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.connect(g); g.connect(out); o.start(t); o.stop(t + .45); };
+    const noise = (t, f, len, v, type) => { const n = O.createBufferSource(), fl = O.createBiquadFilter(), g = O.createGain(); n.buffer = nz; fl.type = type || "highpass"; fl.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(fl); fl.connect(g); g.connect(out); n.start(t); n.stop(t + len + .05); };
+    const tone = (m, t, len, type, v, cut, wah) => { const o = O.createOscillator(), g = O.createGain(), f = O.createBiquadFilter(); o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); f.type = "lowpass"; f.frequency.value = cut;
+      if (wah) { f.Q.value = 8; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2600, t + len * .7); }
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.setTargetAtTime(v * .7, t + .02, .1); g.gain.setTargetAtTime(0, t + len, .04); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + len + .3); };
+    for (let s = 0; s < 32; s++) { const t = at(s);
+      if (def.k && def.k[s]) kick(t, def.k[s]);
+      if (def.s && def.s[s]) { noise(t, 1600, .17, .5 * def.s[s], "bandpass"); noise(t, 4000, .1, .25 * def.s[s]); }
+      if (def.c && def.c[s]) [0, .01, .02].forEach((x, i) => noise(t + x, 1300, i === 2 ? .15 : .02, .45, "bandpass"));
+      if (def.h && def.h[s]) noise(t, 8000, .035, s % 4 === 0 ? .16 : .1);
+      if (def.oh && def.oh[s]) noise(t, 7000, .22, .14); }
+    (def.bass || []).forEach(([s, m, l]) => tone(m, at(s), l * st, def.bassT, .32, def.bassCut));
+    const CH = { rhodes: ["triangle", .06, 1800], organ: ["square", .045, 2200], wah: ["sawtooth", .05, 2000, true], strings: ["sawtooth", .035, 2600], pad: ["sawtooth", .03, 1500] }[def.chT];
+    (def.ch || []).forEach(([s, ms, l]) => ms.forEach((m, i) => tone(m, at(s) + i * .004, l * st, CH[0], CH[1], CH[2], CH[3])));
+    return (madeR[key] = await O.startRendering());
   }
   const mono = b => { if (b.numberOfChannels < 2) return b.getChannelData(0); const L = b.getChannelData(0), R = b.getChannelData(1), m = new Float32Array(L.length); for (let i = 0; i < L.length; i++) m[i] = (L[i] + R[i]) / 2; return m; };
   const fmtF = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(1) + "%";
@@ -120,9 +168,9 @@ window.SATT = (() => {
     const rate = i => (T.rpm45[i] ? 1.35 : 1) * (1 + T.fader[i] / 100) * (1 + T.nudge[i]);   // the speed relative to the record's own
     const ready = () => T.src[0] && T.src[1];
     async function loadList() {
-      const C = AC(); if (!C) return; const base = { id: "groove", name: "Built-in groove (100 bpm)", buf: await groove(C.sampleRate), bpm: BPM0 };
+      const C = AC(); if (!C) return; const base = await Promise.all(RECS.map(async r => ({ id: r.id, name: r.name, buf: await record(r, C.sampleRate), bpm: r.bpm })));
       let more = []; try { more = (opts.sources ? await opts.sources() : []) || []; } catch (e) {}
-      T.list = [base].concat(more.filter(s => s && s.buf), T.imports);
+      T.list = base.concat(more.filter(s => s && s.buf), T.imports);
       for (let i = 0; i < 2; i++) if (!T.src[i] || !T.list.some(s => s.id === T.src[i].s.id)) T.src[i] = { s: T.list[0], data: mono(T.list[0].buf), sr: T.list[0].buf.sampleRate };
       host.querySelectorAll(".satt-src").forEach((sel, i) => { sel.innerHTML = T.list.map(s => `<option value="${esc(s.id)}"${T.src[i].s.id === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join(""); });
     }
