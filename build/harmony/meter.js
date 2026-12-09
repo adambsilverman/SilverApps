@@ -308,7 +308,7 @@ window.FAM = (() => {
         const counted = sp => { const p = H.withClick(sp), spb = 60 / sp.bpm, ev = p.ev.slice(); for (let i = 0; i < sp.bars.length * 3; i++) ev.push([0, i * spb, 0, i % 3 ? .8 : 1, "say", String(i % 3 + 1)]); return Object.assign({}, p, { ev }); };
         const tune = [[N("A4", "q"), N("G4", "q"), N("C5", "q")], [N("B4", "h"), N("G4", "8d"), N("G4", "16")], [N("A4", "q"), N("G4", "q"), N("D5", "q")], [N("C5", "hd")]];
         const right = mel([[N(null, "q"), N(null, "q"), N("G4", "8d"), N("G4", "16")]].concat(tune));
-        const wrong = mel([[N(null, "q"), N(null, "q"), N(null, "q")], [N("G4", "8d"), N("G4", "16"), N("A4", "q"), N("G4", "q")], [N("C5", "q"), N("B4", "h")], [N("G4", "8d"), N("G4", "16"), N("A4", "q"), N("G4", "q")], [N("D5", "q"), N("C5", "h")]]);
+        const wrong = mel([[N("G4", "8d"), N("G4", "16"), N("A4", "q"), N("G4", "q")], [N("C5", "q"), N("B4", "h")], [N("G4", "8d"), N("G4", "16"), N("A4", "q"), N("G4", "q")], [N("D5", "q"), N("C5", "h")]]);
         return `<aside class="callout lpull" aria-labelledby="hbdH"><b id="hbdH">Pull-out: “Happy Birthday to You”</b>
           <p>The most-sung song in English starts with a pick-up. In 3/4, its first two quick notes come on beat 3, and the downbeat arrives on the stressed first syllable of “birthday.”</p>
           <p>That's why so many groups get off to a bad start. Someone counts “one, two, three!” and everyone starts singing on the next “one,” treating the pick-up as the downbeat. Now the stress falls on the wrong syllable and the long note lands on beat 2, so the group stretches and squeezes notes until it finds the meter again, or sings the whole song a beat off.</p>

@@ -251,9 +251,16 @@
         {
           "name": "Secondary Function Chords",
           "topic": "Secondary function",
-          "blurb": "Secondary dominants, leading-tone chords and pre-dominants.",
+          "blurb": "Reading secondary chords: secondary dominants and secondary leading-tone chords.",
           "lesson": "secondary-function-chords-lesson.html",
           "drills": "secondary-function-chords.html",
+          "class": true
+        },
+        {
+          "name": "Advanced Tonicization",
+          "topic": "Secondary function",
+          "blurb": "Common-tone diminished 7ths, ii–V of another chord, chains, and tonicizing chromatic chords like ♭VI and ♭II.",
+          "lesson": "advanced-tonicization-lesson.html",
           "class": true
         },
         {

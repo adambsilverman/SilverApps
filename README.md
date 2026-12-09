@@ -49,7 +49,8 @@ Designed to meet WCAG 2.1 AA, and to work on phones, tablets and computers.
 |---|---|---|
 | **Harmonic Succession** | Chord functions, the progression chart, the phrase model, embellishing chords. | [Lesson](https://adambsilverman.github.io/SilverApps/harmonic-succession-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/harmonic-succession.html) |
 | **Chord Progressions in Real Songs** | Songs for in-class study of chord progressions. | [Lesson](https://adambsilverman.github.io/SilverApps/chord-progressions-in-real-songs.html) |
-| **Secondary Function Chords** | Secondary dominants, leading-tone chords and pre-dominants. | [Lesson](https://adambsilverman.github.io/SilverApps/secondary-function-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/secondary-function-chords.html) |
+| **Secondary Function Chords** | Reading secondary chords: secondary dominants and secondary leading-tone chords. | [Lesson](https://adambsilverman.github.io/SilverApps/secondary-function-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/secondary-function-chords.html) |
+| **Advanced Tonicization** | Common-tone diminished 7ths, ii–V of another chord, chains, and tonicizing chromatic chords like ♭VI and ♭II. | [Lesson](https://adambsilverman.github.io/SilverApps/advanced-tonicization-lesson.html) |
 | **Chromatic Chords** | Mode mixture, the Neapolitan, augmented sixths and chromatic mediants. | [Lesson](https://adambsilverman.github.io/SilverApps/chromatic-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/chromatic-chords.html) |
 | **Extended and Altered Chords** | 9ths, 11ths, 13ths, altered tones and how to write chord symbols. | [Lesson](https://adambsilverman.github.io/SilverApps/extended-and-altered-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/chord-extension-practicer.html) |
 | **Modulation** | Tonicization, pivot chords and every other way to change key. | [Lesson](https://adambsilverman.github.io/SilverApps/modulation-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/modulation-trainer.html) |
@@ -147,7 +148,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Gradebook Sync** | Download a SCORM package for any Test Yourself quiz so scores go straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook. | [Open](https://adambsilverman.github.io/SilverApps/gradebook-sync.html) |
 | **Connecting to Your LMS** | Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported. | [Open](https://adambsilverman.github.io/SilverApps/about-this-site.html#lms) |
 
-74 apps in all.
+75 apps in all.
 
 ## For developers
 
