@@ -123,6 +123,7 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
     <section class="ll-sec" aria-labelledby="hA">
       <h2 class="ll-h" id="hA"><span class="n">1</span>Key, meter and chord loop</h2>
       <div class="knobs">
+        <label class="f">Demo <select id="demo"><option value="">Start fresh…</option><option value="bj">Billie Jean groove</option><option value="hc">Hotel California groove</option></select></label>
         <label class="f">Key <select id="tonic"></select></label>
         <label class="f">Mode <select id="mode"><option value="major">major</option><option value="minor">minor</option></select></label>
         <label class="f">Meter <select id="ts"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option><option>5/4</option><option>7/8</option></select></label>
@@ -157,10 +158,10 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const TONICS = [["C", 0], ["G", 7], ["D", 2], ["A", 9], ["E", 4], ["F", 5], ["B♭", 10], ["E♭", 3], ["A♭", 8]];
+  const TONICS = [["C", 0], ["G", 7], ["D", 2], ["A", 9], ["E", 4], ["B", 11], ["F♯", 6], ["F", 5], ["B♭", 10], ["E♭", 3], ["A♭", 8]];
   // [numeral, root in semitones above the tonic, quality, scale degree of the root (0 = tonic)]
   const CH = { major: [["I", 0, "M", 0], ["ii", 2, "m", 1], ["iii", 4, "m", 2], ["IV", 5, "M", 3], ["V", 7, "M", 4], ["vi", 9, "m", 5], ["vii°", 11, "d", 6], ["♭VII", 10, "M", 6], ["iv", 5, "m", 3], ["♭VI", 8, "M", 5], ["♭III", 3, "M", 2]],
-               minor: [["i", 0, "m", 0], ["ii°", 2, "d", 1], ["III", 3, "M", 2], ["iv", 5, "m", 3], ["v", 7, "m", 4], ["V", 7, "M", 4], ["VI", 8, "M", 5], ["VII", 10, "M", 6], ["IV", 5, "M", 3]] };
+               minor: [["i", 0, "m", 0], ["ii°", 2, "d", 1], ["III", 3, "M", 2], ["iv", 5, "m", 3], ["v", 7, "m", 4], ["V", 7, "M", 4], ["VI", 8, "M", 5], ["VII", 10, "M", 6], ["IV", 5, "M", 3], ["ii", 2, "m", 1]] };
   const TONES = { M: [0, 4, 7], m: [0, 3, 7], d: [0, 3, 6] };
   // meters: sixteenths per bar, beat lengths (in sixteenths), and where a split bar's second chord starts
   const TS = { "4/4": { n: 16, beats: [4, 4, 4, 4], split: 8 }, "3/4": { n: 12, beats: [4, 4, 4], split: 8 }, "2/4": { n: 8, beats: [4, 4], split: 4 },
@@ -503,6 +504,38 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
     } catch (e) { msg("Couldn't send it to the studio: " + e.message); }
     btn.disabled = false;
   };
+  // ---------- demos: each song's chord loop and a groove in its style, with a ready-made arrangement ----------
+  const DEMO = {
+    bj: { tonic: 6, mode: "minor", ts: "4/4", bpm: 117, loop: [[0, 1], [9, 1], [2, 0], [9, 1]], credit: "Billie Jean (Michael Jackson, 1982)",
+      drums: ["x.......x.......", "....x.......x...", "", "x.x.x.x.x.x.x.x.", ""],
+      bass: { inst: "bass", base: "0", oct: 2, n: [[0, 0], [2, 4], [4, 7], [6, 4], [8, 0], [10, 4], [12, 7], [14, 4]] },
+      chords: { inst: "pad", oct: 3, vol: .45, full: "x..............." },
+      pulse: { inst: "stab", oct: 4, rows: ["", "", "..x.......x.....", "", ""] },
+      riff: { inst: "lead", base: "chord", oct: 4, n: [] },
+      song: (b, on) => { on.drums = true; if (b >= 2) on.bass = true; if (b >= 4) on.pulse = true; if (b >= 8) on.chords = true; }, bars: 16 },
+    hc: { tonic: 11, mode: "minor", ts: "4/4", bpm: 74, loop: [[0], [5], [7], [8], [6], [2], [3], [5]], credit: "Hotel California (Don Felder, Don Henley and Glenn Frey, 1976)",
+      drums: ["x.....x.x.......", "....x.......x...", "", "x.x.x.x.x.x.x.x.", ""],
+      bass: { inst: "pick", base: "chord", oct: 2, n: [[0, 0], [6, 0], [8, 0], [12, 4]] },
+      chords: { inst: "steel", oct: 3, vol: .55, full: "x.......x......." },
+      pulse: { inst: "stab", oct: 4, rows: ["", "", "", "", ""] },
+      riff: { inst: "nylon", base: "chord", oct: 4, n: [[0, 0], [2, 4], [4, 7], [6, 4], [8, 2], [10, 4], [12, 7], [14, 4]] },
+      song: (b, on) => { on.riff = true; if (b >= 8) { on.chords = on.bass = on.drums = true; } }, bars: 24 } };
+  function loadDemo(k) {
+    const D = DEMO[k]; if (!D) return; halt();
+    Object.assign(S, { tonic: D.tonic, mode: D.mode, ts: D.ts, bpm: D.bpm });
+    S.loop = D.loop.map(([i, s7]) => ({ a: { i, s7: !!s7 }, b: null }));
+    const [dr, ba, chd, pu, ri] = S.layers;
+    dr.inst = "kit"; D.drums.forEach((r, i) => { dr.rows[i][2] = gp(r); });
+    const put = (L, cfg) => { Object.assign(L, { inst: cfg.inst, oct: cfg.oct }); if (cfg.base) L.base = cfg.base; if (cfg.vol) L.vol = cfg.vol;
+      L.rows.forEach(r => r[2].fill(false)); (cfg.n || []).forEach(([st, d]) => { L.rows.find(r => r[1] === d)[2][st] = true; }); };
+    put(ba, D.bass); put(ri, D.riff); put(chd, D.chords); chd.rows[0][2] = gp(D.chords.full);
+    Object.assign(pu, { inst: D.pulse.inst, oct: D.pulse.oct }); D.pulse.rows.forEach((r, i) => { pu.rows[i][2] = gp(r); });
+    S.song = Array.from({ length: D.bars }, (_, b) => { const on = {}; D.song(b, on); return { l: b % S.loop.length, on }; });
+    S.layers.forEach(L => { want.on[L.id] = cur.on[L.id] = false; }); want.li = cur.li = 0; openEd = null;
+    $("tonic").value = S.tonic; $("mode").value = S.mode; $("ts").value = S.ts; $("bpm").value = S.bpm; $("bpmv").textContent = S.bpm;
+    drawAll(); msg(`Loaded a groove in the style of ${D.credit}: its chord loop, a beat, and a song already arranged below. Press “Play the song”, or press Play and bring the layers in yourself.`);
+  }
+  $("demo").onchange = e => { loadDemo(e.target.value); };
   drawAll();
   window.__ll = { S, cur, want, start, stop };   // used by automated tests
 })();
