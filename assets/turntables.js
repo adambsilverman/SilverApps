@@ -131,7 +131,9 @@ window.SATT = (() => {
     // ---- audio: one callback reads both records (deck A on channel 0, B on channel 1); each deck then has its own EQ, filter and fader into the crossfader and master ----
     function engine() {
       const C = AC(); if (T.sp || !C || !C.createScriptProcessor) return !!T.sp;
-      const sp = C.createScriptProcessor(1024, 0, 2), pos = [0, 0];
+      const sp = C.createScriptProcessor(1024, 1, 2), pos = [0, 0];
+      // iPhone and iPad (WebKit, including Chrome on iOS) only run a script processor that has something connected to its input, so feed it silence
+      { const z = C.createBufferSource(), zg = C.createGain(); z.buffer = C.createBuffer(1, 128, C.sampleRate); z.loop = true; zg.gain.value = 0; z.connect(zg); zg.connect(sp); z.start(); T.zsrc = z; }
       sp.onaudioprocess = ev => {
         const out = [ev.outputBuffer.getChannelData(0), ev.outputBuffer.getChannelData(1)]; if (!ready()) { out[0].fill(0); out[1].fill(0); return; }
         if (T.seek) { T.seek.forEach((x, i) => { if (x == null) return; const N = T.src[i].data.length; pos[i] = ((x * T.src[i].sr) % N + N) % N; }); T.seek = null; }
