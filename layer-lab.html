@@ -74,7 +74,8 @@ main.tool .ll .ll-grid button.cell.now{box-shadow:inset 0 0 0 2px #fff!important
 .ll-arrwrap{overflow-x:auto;border:1px solid #000;border-radius:10px;background:#141518;padding:8px}
 .ll-arr{display:grid;gap:3px;width:max-content}
 .ll-arr .lab{font:700 13px var(--fi-ui);color:var(--mu);padding-right:8px;display:flex;align-items:center;justify-content:flex-end;position:sticky;left:0;background:#141518;z-index:1}
-main.tool .ll .ll-arr button{min-height:28px!important;width:34px;padding:0!important;border-radius:5px!important;background:#2c2e33!important;font-size:12px!important}
+main.tool .ll .ll-arr button{min-height:34px!important;width:58px;padding:0!important;border-radius:6px!important;background:#2c2e33!important;font-size:12px!important;touch-action:none}
+main.tool .ll .ll-arr select{width:58px;min-height:32px!important;padding:0 2px!important;font-size:13px!important;font-weight:700;color:#ffcb6b!important}
 main.tool .ll .ll-arr button[aria-pressed="true"]{background:var(--c)!important;color:#111!important}
 main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!important}
 .ll-arr .bn{font:700 12px ui-monospace,Menlo,monospace;color:var(--mu);text-align:center}
@@ -110,8 +111,8 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
     </section>
     <section aria-labelledby="h3x">
       <h2 id="h3x"><span class="n">3</span>Your song</h2>
-      <p class="note">Press <b>Record</b> and perform: every bar you play is written here, with its chord and the layers that were in. Click a cell to change it, or a chord to change that bar's chord.</p>
-      <div class="row"><button type="button" class="go" id="playSong">▶ Play the song</button><button type="button" id="addBar">+ Add a bar</button><button type="button" id="clearSong">Clear the song</button>
+      <p class="note">Build your song bar by bar: each layer has a row of bars to switch on or off (click, or drag across several), and the menu above each bar picks its chord. Or press <b>Record</b> in step 2 and perform it: the bars you play are written here.</p>
+      <div class="row"><button type="button" class="go" id="playSong">▶ Play the song</button><button type="button" id="addBar">+ 4 bars</button><button type="button" id="delBar">− 4 bars</button><button type="button" id="clearSong">Clear the song</button>
         <span class="note" id="songLen">No bars yet.</span></div>
       <div class="ll-arrwrap"><div class="ll-arr" id="arr" role="group" aria-label="Song arrangement: one column per bar"></div></div>
     </section>
@@ -144,7 +145,10 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
       { id: "chords", name: "Chords", kind: "chord", c: "#ffb02e", inst: "rhodes", vol: .7, base: "chord", oct: 3, rows: [["Full chord", "C", g16("x.......x.......")]].concat(SC({})) },
       { id: "pulse", name: "Pulses", kind: "pulse", c: "#b07cff", inst: "stab", vol: .6, oct: 4, rows: [["Accent", "A", g16("..x...........x.")], ["Hold", "H", g16("................")], ["Stab", "S", g16("..x...x...x...x.")], ["High notes", "U", g16("................")], ["Low notes", "L", g16("................")]] },
       { id: "riff", name: "Riff", kind: "riff", c: "#3fbf6b", inst: "egtr", vol: .6, base: "chord", oct: 4, rows: SC({ 0: "x.............x.", 2: "..x.........x...", 4: "....x.......x...", 7: "........x.x....." }) }],
-    song: [] };   // song: [{ c: chord slot 0-3, on: { drums: true, ... } }]
+    song: [] };
+  const blank = n => Array.from({ length: n }, (_, b) => ({ c: b % 4, on: {} }));
+  S.song = blank(8);
+  const pristine = () => S.song.every(x => !Object.values(x.on).some(Boolean));   // song: [{ c: chord slot 0-3, on: { drums: true, ... } }]
   const INST = { bass: [["bass", "Synth bass"], ["808", "808 bass"], ["pick", "Picked bass"]], chord: [["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["steel", "Acoustic guitar"], ["egtr", "Electric guitar"], ["pad", "Synth pad"]],
     pulse: [["stab", "Synth stab"], ["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["egtr", "Electric guitar"], ["trumpet", "Brass"], ["pad", "Synth pad"]],
     riff: [["egtr", "Electric guitar"], ["nylon", "Nylon guitar"], ["piano", "Piano"], ["rhodes", "Rhodes"], ["lead", "Synth lead"], ["trumpet", "Trumpet"]], drum: [["kit", "Drum kit"], ["k808", "808"], ["beatbox", "Beatbox"], ["latin", "Latin percussion"], ["chip", "Chiptune"]] };
@@ -342,10 +346,10 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
   function drawSong(nowBar) {
     const n = S.song.length; $("songLen").textContent = n ? `${n} bar${n > 1 ? "s" : ""} (${Math.round(n * 16 * SP())} seconds)` : "No bars yet.";
     const cols = Math.max(n, 1);
-    $("arr").style.gridTemplateColumns = `auto repeat(${cols}, 34px)`;
+    $("arr").style.gridTemplateColumns = `auto repeat(${cols}, 58px)`;
     let h = `<span class="lab">Bar</span>` + Array.from({ length: cols }, (_, b) => `<span class="bn${b === nowBar ? " now" : ""}">${n ? b + 1 : ""}</span>`).join("");
-    h += `<span class="lab">Chord</span>` + (n ? S.song.map((x, b) => `<button type="button" class="ch" data-sc="${b}" aria-label="Bar ${b + 1} chord: ${chordName(x.c)}. Press to change.">${chordName(x.c)}</button>`).join("") : "<span></span>");
-    S.layers.forEach(L => { h += `<span class="lab">${L.name}</span>` + (n ? S.song.map((x, b) => `<button type="button" style="--c:${L.c}" data-sl="${L.id}" data-sb="${b}" aria-pressed="${!!x.on[L.id]}" aria-label="Bar ${b + 1}, ${L.name}: ${x.on[L.id] ? "in" : "out"}">${x.on[L.id] ? "■" : ""}</button>`).join("") : "<span></span>"); });
+    h += `<span class="lab">Chord</span>` + (n ? S.song.map((x, b) => `<select data-sc="${b}" aria-label="Bar ${b + 1} chord">${[0, 1, 2, 3].map(i => `<option value="${i}"${i === x.c ? " selected" : ""}>${chordName(i)}</option>`).join("")}</select>`).join("") : "<span></span>");
+    S.layers.forEach(L => { h += `<span class="lab">${L.name}</span>` + (n ? S.song.map((x, b) => `<button type="button" style="--c:${L.c}" data-sl="${L.id}" data-sb="${b}" aria-pressed="${!!x.on[L.id]}" aria-label="Bar ${b + 1}, ${L.name}: ${x.on[L.id] ? "in" : "out"}">${x.on[L.id] ? "on" : ""}</button>`).join("") : "<span></span>"); });
     $("arr").innerHTML = h;
   }
   const drawMini = L => { const i = S.layers.indexOf(L); const m = document.querySelectorAll(".ll-mini")[i]; if (m) [...m.children].forEach((x, s) => x.classList.toggle("on", L.rows.some(r => r[2][s]))); };
@@ -356,9 +360,9 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
   $("mode").onchange = e => { S.mode = e.target.value; S.chords = S.mode === "major" ? [0, 4, 5, 3] : [0, 5, 6, 4]; drawAll(); };
   $("bpm").oninput = e => { S.bpm = +e.target.value; $("bpmv").textContent = S.bpm; drawSong(); };
   $("play").onclick = () => { if (playing) { stop(); msg("Stopped."); } else { start(false); msg(Object.values(want.on).some(Boolean) ? "Playing." : "Playing (silently). Bring in a layer: the drums are a good start."); } };
-  $("playSong").onclick = () => { if (playing && songMode) { stop(); return; } if (!S.song.length) { msg("Record a performance first: press Record, then bring layers in and out."); return; } if (playing) stop(); start(true); msg("Playing your song."); };
+  $("playSong").onclick = () => { if (playing && songMode) { stop(); return; } if (!S.song.length || pristine()) { msg("Switch on some bars in the song grid first (or record a performance)."); return; } if (playing) stop(); start(true); msg("Playing your song."); };
   $("rec").onclick = () => { if (recOn) { recOn = false; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "● Record"; msg(`Recording stopped. Your song has ${S.song.length} bars.`); return; }
-    if (songMode) stop(); recOn = true; $("rec").setAttribute("aria-pressed", "true"); $("rec").textContent = "■ Stop recording";
+    if (songMode) stop(); if (pristine()) S.song = []; recOn = true; $("rec").setAttribute("aria-pressed", "true"); $("rec").textContent = "■ Stop recording";
     if (!playing) start(false); msg(S.song.length ? "Recording: new bars are added to the end of your song." : "Recording: every bar is written into your song below."); };
   $("allOut").onclick = () => { S.layers.forEach(L => setLayer(L.id, false)); };
   function setLayer(id, on) { want.on[id] = on; if (!playing || songMode) { cur.on[id] = on; at.on[id] = null; } else at.on[id] = nextLine(); markLayers(); }
@@ -382,15 +386,20 @@ main.tool .ll .ll-arr button.ch{background:#2c2e33!important;color:#ffcb6b!impor
     if (!playing || songMode) { cur.chord = i; at.chord = null; msg(`Chord: ${chordName(i)}.`); if (!playing) { const L = S.layers.find(x => x.id === "chords"); stepLayer(AC, AC.destination, { ...L, rows: [["", "C", Array(16).fill(true)]] }, 15, i, AC.currentTime + .02, .6); } }
     else { at.chord = nextLine(); msg(`${chordName(i)} at bar ${at.chord + 1}.`); } markChords(); if (!playing) relabel(); });
   $("chords").addEventListener("change", e => { const s = e.target.closest("[data-cs]"); if (s) { S.chords[+s.dataset.cs] = +s.value; drawAll(); } });
-  $("arr").addEventListener("click", e => {
-    const c = e.target.closest("[data-sc]"); if (c) { const x = S.song[+c.dataset.sc]; x.c = (x.c + 1) % 4; drawSong(); return; }
-    const l = e.target.closest("[data-sl]"); if (l) { const x = S.song[+l.dataset.sb]; x.on[l.dataset.sl] = !x.on[l.dataset.sl]; drawSong(); } });
-  $("addBar").onclick = () => { const last = S.song[S.song.length - 1]; S.song.push(last ? { c: last.c, on: { ...last.on } } : { c: want.chord, on: { ...want.on } }); drawSong(); };
-  $("clearSong").onclick = () => { if (!S.song.length) return; if (playing && songMode) stop(); S.song = []; drawSong(); msg("The song is cleared."); };
+  $("arr").addEventListener("change", e => { const c = e.target.closest("[data-sc]"); if (c) { S.song[+c.dataset.sc].c = +c.value; } });
+  let brush = null;   // drag across bars to switch several on (or off) at once
+  const setCell = el => { const x = S.song[+el.dataset.sb], id = el.dataset.sl; if (!!x.on[id] === brush.v) return; x.on[id] = brush.v; el.setAttribute("aria-pressed", String(brush.v)); el.textContent = brush.v ? "on" : ""; el.setAttribute("aria-label", `Bar ${+el.dataset.sb + 1}, ${S.layers.find(L => L.id === id).name}: ${brush.v ? "in" : "out"}`); };
+  $("arr").addEventListener("pointerdown", e => { const l = e.target.closest("[data-sl]"); if (!l) return; e.preventDefault(); brush = { v: l.getAttribute("aria-pressed") !== "true", row: l.dataset.sl }; setCell(l); });
+  $("arr").addEventListener("pointermove", e => { if (!brush) return; const el = document.elementFromPoint(e.clientX, e.clientY), l = el && el.closest("[data-sl]"); if (l && l.dataset.sl === brush.row) setCell(l); });
+  window.addEventListener("pointerup", () => { brush = null; });
+  $("arr").addEventListener("keydown", e => { const l = e.target.closest("[data-sl]"); if (l && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); brush = { v: l.getAttribute("aria-pressed") !== "true", row: l.dataset.sl }; setCell(l); brush = null; } });
+  $("addBar").onclick = () => { const n = S.song.length; for (let i = 0; i < 4; i++) S.song.push({ c: (n + i) % 4, on: {} }); drawSong(); $("arr").parentElement.scrollLeft = 1e6; };
+  $("delBar").onclick = () => { if (playing && songMode) stop(); S.song.splice(Math.max(0, S.song.length - 4)); drawSong(); };
+  $("clearSong").onclick = () => { if (playing && songMode) stop(); S.song = blank(8); drawSong(); msg("The song is cleared: 8 empty bars."); };
   // ---------- send to the Multitrack Studio: each layer rendered as its own track ----------
   const idbPut = (key, val) => new Promise((ok, no) => { const r = indexedDB.open("silverapps-studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("x"); r.onerror = () => no(r.error); r.onsuccess = () => { const tx = r.result.transaction("x", "readwrite"); tx.objectStore("x").put(val, key); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }; });
   $("toStudio").onclick = async () => {
-    if (!S.song.length) { msg("Record your song first (step 3): the studio gets the song as you arranged it."); return; }
+    if (!S.song.length || pristine()) { msg("Build or record your song first (step 3): the studio gets the song as you arranged it."); return; }
     const btn = $("toStudio"); btn.disabled = true; if (playing) stop(); msg("Rendering each layer…");
     try {
       const sp = SP(), len = S.song.length * 16 * sp + 2, tracks = [];
