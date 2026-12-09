@@ -1826,7 +1826,15 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     try {
       const x = await idb("readonly", st => st.get("incoming")); if (!x) return;
       await idb("readwrite", st => st.delete("incoming"));
-      if (!ac()) return; const buf = AC.createBuffer(2, x.ch[0].length, x.sr); buf.getChannelData(0).set(x.ch[0]); buf.getChannelData(1).set(x.ch[1]);
+      if (!ac()) return;
+      if (x.tracks) {   // the Layer Lab sends each layer as its own track
+        { P.bpm = x.bpm; $("bpm").value = x.bpm; setTs("4/4"); }
+        x.tracks.forEach(t => { const b = AC.createBuffer(2, t.ch[0].length, x.sr); b.getChannelData(0).set(t.ch[0]); b.getChannelData(1).set(t.ch[1]); addTrack("audio", { name: t.name, buf: b, color: t.color, src: "Layer Lab" }); });
+        addTrack("synth", { name: "Melody", inst: "lead" });
+        status("Your Layer Lab song arrived, one track per layer. To sing over it, add a microphone track and press Record; or play a melody on the new Melody track.");
+        return;
+      }
+      const buf = AC.createBuffer(2, x.ch[0].length, x.sr); buf.getChannelData(0).set(x.ch[0]); buf.getChannelData(1).set(x.ch[1]);
       { const c = x.meter === 6 ? ["6/8", Math.round(x.bpm / 3)] : x.meter === 7 ? ["7/8", x.bpm] : [x.meter + "/4", x.bpm]; P.bpm = c[1]; $("bpm").value = c[1]; setTs(c[0]); }
       addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker" }); addTrack("synth", { name: "Melody", inst: "lead" });
       status("Your progression is the backing track. The new Melody track is selected: press Record and play the keyboard, or add a microphone track to sing.");

@@ -954,3 +954,6 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 ## 2026-12-08: shared lesson visuals
 - `build/harmony/lesvis.js` defines `window.LV` (icons, BIG banner, CARDS, TIP, TL timeline, STEPS, VS good/bad, CHIPS, FLOW, SHARE); styles `ly-*`, `pp-*`, `lv-*`, `tx-*`, `mn-*` in extra.css. Lessons that use it list it first in `data=[...]` in assemble.py (collaboration, improvisation, lead sheets, texture, accompaniment, rhythm notation). Lyrics and Minimalism carry their own copies of the helpers.
 - Minimalism: Clapping Music tool (`clapWire`, fixed 300 eighths/min, real clap sample `assets/audio/drums/clap.mp3` with a round robin of small variations).
+
+## 2026-12-08: Layer Lab
+- `build/pages/layer-lab.html`: four layer boxes (drums, bass, chords, riff) with step editors; bass/chord/riff rows are chord tones, so patterns follow the chord. Live in/out and chord changes land on the next bar (or 2/4 bars). Record writes one column per bar into the song grid (editable); Play the song; Send to the Multitrack Studio renders each layer offline and passes `{tracks:[{name,color,ch}], sr, bpm}` through IndexedDB `incoming` (studio `incoming()` now accepts `tracks`).

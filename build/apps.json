@@ -585,6 +585,13 @@
           "note": "Creative tool"
         },
         {
+          "name": "Layer Lab",
+          "topic": "Building a song from layers",
+          "blurb": "Make a drum loop, bass line, chords and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over.",
+          "open": "layer-lab.html",
+          "note": "Creative tool"
+        },
+        {
           "name": "Game Scoring Lab",
           "topic": "Adaptive music for games",
           "blurb": "Score six vegetable-themed retro games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading.",
