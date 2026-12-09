@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // one staff showing every clef in order (treble, the five C-clef positions, bass), each with middle C
   function clefLine() {
@@ -290,6 +379,7 @@ window.FAM = (() => {
         requestAnimationFrame(step); } }); }
 
   // ---------- clef history pictures ----------
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "Pitch on the page", html: "<p>Written music shows pitch as height: the higher a note sits on the staff, the higher it sounds. A clef tells you which notes the lines and spaces stand for, so the same five lines can show a tuba part or a flute part.</p><p>This lesson starts with the staff and the clefs, then covers accidentals, writing notes clearly by hand, and two other ways of showing pitch: guitar tablature and the piano roll in a DAW.</p>" }, steps: [
     { title: "The staff", kick: "Lines, spaces, letters", render: (H, k, U) => {
       // a bare staff (no clef yet): notes stepping up line, space, line…, numbered from the bottom
@@ -311,7 +401,7 @@ window.FAM = (() => {
       <p>The same spot on the staff gets a different name in each clef. Why have more than one? Each clef fits a <b>range</b>: treble clef for higher sounds (the right hand at the piano, flute, violin, most melodies) and bass clef for lower ones (the left hand, cello, tuba, low voices), so the notes stay on the staff instead of climbing onto piles of ledger lines.</p>`
         + H.check("What does a clef tell you?", "which pitch each line and space stands for", ["how fast to play", "how many beats are in a bar", "how loud to play"], "A clef names one line; the rest follow in alphabet order.");
     } },
-    { title: "Treble and bass clefs", kick: "The G clef and the F clef", render: (H, k, U) => `<p>The <b>treble clef</b> is a <b>G clef</b>: it began as a letter G, and its curl still circles the 2nd line, <b>G4</b> (the G above middle C). The <b>bass clef</b> is an <b>F clef</b>: it began as a letter F, and its two dots still surround the 4th line, <b>F3</b> (the F below middle C).</p>
+    { title: "Treble and bass clefs", kick: "The G clef and the F clef", render: (H, k, U) => `${BIG("score", `The <b>treble clef</b> is a <b>G clef</b>: it began as a letter G, and its curl still circles the 2nd line, <b>G4</b> (the G above middle C).`)}<p>The <b>bass clef</b> is an <b>F clef</b>: it began as a letter F, and its two dots still surround the 4th line, <b>F3</b> (the F below middle C).</p>
       <h3>Treble clef</h3>
       <div class="lfigs">${U.fig(one("treble", lineNotes(H, "treble", "lines")), `<b>Lines: E G B D F</b>: &ldquo;Every Good Boy Does Fine&rdquo;`, { small: true })}${U.fig(one("treble", lineNotes(H, "treble", "spaces")), "<b>Spaces: F A C E</b>: they spell &ldquo;FACE&rdquo;", { small: true })}</div>
       <h3>Bass clef</h3>
@@ -321,7 +411,7 @@ window.FAM = (() => {
       + H.check("Bass clef, 2nd space:", "C", ["A", "E", "B"], "A C E G: the 2nd space is C.")
       + `<h3>Try it: move the note</h3><p>Pick a clef, then move the note and watch its name change.</p>${mvToy(H)}
       <h3>Game: put the note in its place</h3><p>Ten rounds. Drag the note (or use the arrow keys) to the line or space the game asks for, then press <b>Check</b>. Any octave counts.</p>${pgToy(H)}` },
-    { title: "The grand staff", kick: "Middle C in the middle", render: (H, k, U) => `<p>Piano music joins a treble and a bass staff with a brace: the <b>grand staff</b>. <b>Middle C</b> sits on a ledger line between them: one ledger line below the treble staff, or one above the bass staff. The same pitch can be written either way.</p>`
+    { title: "The grand staff", kick: "Middle C in the middle", render: (H, k, U) => `${BIG("stairs", `Piano music joins a treble and a bass staff with a brace: the <b>grand staff</b>.`)}<p><b>Middle C</b> sits on a ledger line between them: one ledger line below the treble staff, or one above the bass staff. The same pitch can be written either way.</p>`
       + U.fig(grand([{ t: { k: ["C4"], ly: "C4" }, b: rest }, { t: rest, b: { k: ["C4"], ly: "C4" } }, { t: { k: ["D4"], ly: "D4" }, b: rest }, { t: rest, b: { k: ["B3"], ly: "B3" } }, { t: { k: ["G4"], ly: "G4" }, b: { k: ["F3"], ly: "F3" } }].map(c => c)), "Middle C from either staff; the notes just above and below it; and the clefs' own notes, G4 and F3.")
       + `<p><b>Landmarks:</b> learn a few notes cold and read the rest by step or skip from them: treble G (the clef's curl), bass F (between the dots), middle C, high G (the space above the treble staff) and low G (the bass staff's bottom line).</p>` },
     { title: "The great staff", kick: "Eleven lines", render: (H, k, U) => {
@@ -330,30 +420,22 @@ window.FAM = (() => {
         + U.fig(grand(lines), "Every line of the grand staff, bottom to top: every other letter, all the way up.")
         + `<p>Every clef is just a window of five lines onto this great staff, labeled by the pitch it points to: the G clef marks G4, the F clef F3, and the C clef middle C.</p>`;
     } },
-    { title: "Alto and tenor clefs", kick: "The C clef", render: (H, k, U) => `<p>The <b>C clef</b> points its center at <b>middle C</b>. Placed on the 3rd line it's the <b>alto clef</b>; on the 4th line, the <b>tenor clef</b>.</p>
+    { title: "Alto and tenor clefs", kick: "The C clef", render: (H, k, U) => `${BIG("score", `The <b>C clef</b> points its center at <b>middle C</b>.`)}<p>Placed on the 3rd line it's the <b>alto clef</b>; on the 4th line, the <b>tenor clef</b>.</p>
       <p>These are <b>old clefs</b>. Centuries ago, C clefs on different lines were everyday tools for fitting each voice part on the staff. Today they survive only in a few special cases: the <b>viola</b> reads alto clef; some <b>cello</b>, <b>bassoon</b> and <b>trombone</b> music switches to tenor clef for higher passages, to avoid ledger lines; and singers and players performing <b>early music from old editions</b> meet C clefs on any line. Most musicians read treble and bass clef almost all the time.</p>
       <div class="lfigs">${U.fig(one("alto", lineNotes(H, "alto", "lines")), "<b>Alto lines: F A C E G</b>: “Fat Alley Cats Eat Grapes”", { small: true })}${U.fig(one("alto", lineNotes(H, "alto", "spaces")), "<b>Alto spaces: G B D F</b>: “Good Birds Don't Fly”", { small: true })}${U.fig(one("tenor", lineNotes(H, "tenor", "lines")), "<b>Tenor lines: D F A C E</b>: “Don't Forget Any Cello Etudes”", { small: true })}${U.fig(one("tenor", lineNotes(H, "tenor", "spaces")), "<b>Tenor spaces: E G B D</b>: “Every Good Bassoon Delights”", { small: true })}</div>
       <p>On the great staff, the alto clef's five lines are the <i>middle</i> five (F3 A3 C4 E4 G4); the tenor clef's are the next five down (D3 F3 A3 C4 E4).</p>`
       + H.check("Alto clef, middle line:", "C", ["B", "D", "A"], "The C clef's center marks middle C.") },
-    { title: "A short history of clefs", kick: "Letters on lines", render: (H, k, U) => `<p>Early chant notation (neumes) showed the shape of a melody but not exact pitches. Around the year 1000, <b>Guido of Arezzo</b> is credited with the staff of lines a 3rd apart, marking key lines with letters (and colors: often red for F, and yellow or green for C) so singers could find exact pitches.</p>
+    { title: "A short history of clefs", kick: "Letters on lines", render: (H, k, U) => `${BIG("note", `Early chant notation (neumes) showed the shape of a melody but not exact pitches.`)}<p>Around the year 1000, <b>Guido of Arezzo</b> is credited with the staff of lines a 3rd apart, marking key lines with letters (and colors: often red for F, and yellow or green for C) so singers could find exact pitches.</p>
       <figure class="lfig"><img class="histimg" src="assets/img/schoyen-ms207-chant.jpg" width="1090" height="708" alt="A page of 12th-century chant: Latin words under rows of neumes written along staff lines drawn in red and green, with letter clefs at the start of each staff."><figcaption>Chant from the 12th century, written in neumes on staff lines drawn in color, with letter clefs at the left edge marking which line is which pitch. <span class="lcite">Schøyen Collection MS 207 (Wikimedia Commons, public domain).</span></figcaption></figure>
       <p>Those letters are our clefs. Over centuries the written <b>C</b>, <b>F</b> and <b>G</b> became today's stylized signs: the C clef's two curves frame its line, the F clef's two dots frame theirs, and the G clef's curl circles G.</p>
       <figure class="lfig"><img class="histimg" src="assets/img/clef-evolution.png" width="386" height="205" style="max-width:520px" alt="A chart of how the C, F and G clefs developed: in each row, the written letter gradually changes shape from left to right until it becomes today's C clef, bass clef and treble clef, shown at the right."><figcaption>From letters to signs: over the centuries scribes' C, F and G turned into today's C, bass and treble clefs. <span class="lcite">Image: creator unknown, via <a href="https://www.reddit.com/r/mildlyinteresting/comments/9yz18j/the_evolution_of_music_clefs/" target="_blank" rel="noopener">r/mildlyinteresting, “The evolution of music clefs”</a>.</span></figcaption></figure>
       <p>Clefs were <b>movable</b>. Rather than add ledger lines, scribes slid the clef up or down so each voice's range fit on the five lines. The C clef had a position for each voice: <b>soprano</b> (C on the 1st line), <b>mezzo-soprano</b> (2nd), <b>alto</b> (3rd), <b>tenor</b> (4th) and <b>baritone</b> (5th; the F clef on the 3rd line made the same staff). Renaissance and Baroque choral parts, and many older editions, use them.</p>
       ${clefLine()}
       <p>As music standardized, most parts settled into the G clef on the 2nd line (treble) and the F clef on the 4th line (bass). Today the C clef survives as the <b>alto</b> clef (viola) and <b>tenor</b> clef (cello, bassoon, trombone). Every one of these is still a five-line window onto the same great staff.</p>` },
-    { title: "Reading strategies", kick: "Faster reading", render: () => `<ul><li><b>Memory devices</b> (EGBDF, FACE, GBDFA, ACEG…) get you started; drill until you don't need them.</li>
-      <li><b>Landmarks:</b> know the clef's own note (G4, F3, middle C) and a few others instantly; read nearby notes by counting steps.</li>
-      <li><b>Intervals:</b> read the <i>distance</i> to the next note: next line or space = a step; line to line or space to space = a skip (3rd); and so on.</li>
-      <li><b>Patterns:</b> lines and spaces each spell every other letter, so if you know one line you know them all.</li>
-      <li><b>Same pitch, different clef:</b> find middle C in each clef first, then count.</li></ul>` },
+    { title: "Reading strategies", kick: "Faster reading", render: () => `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("flag")}</span><div><b>Memory devices</b><p>(EGBDF, FACE, GBDFA, ACEG…) get you started; drill until you don't need them.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Landmarks</b><p>Know the clef's own note (G4, F3, middle C) and a few others instantly; read nearby notes by counting steps.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Intervals</b><p>Read the <i>distance</i> to the next note: next line or space = a step; line to line or space to space = a skip (3rd); and so on.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Patterns</b><p>Lines and spaces each spell every other letter, so if you know one line you know them all.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Same pitch, different clef</b><p>Find middle C in each clef first, then count.</p></div></li></ul>` },
     { title: "Lining things up", kick: "Notes and accidentals", render: (H, k, U) => {
       const sp = { type: "score", clefs: ["treble", "bass"], time: "4/4", vf: "C", sig: {}, bpm: 120, minBar: 260, bars: [{ t: [[{ k: ["C5", "E5", "G5"], d: "h" }, { k: ["F♯4", "A4", "D5"], d: "q" }, { k: ["G4", "A4", "C5"], d: "q" }]], b: [[{ k: ["C3"], d: "q" }, { k: ["E3"], d: "q" }, { k: ["D3"], d: "q" }, { k: ["E♭3", "G3"], d: "q" }]] }, { t: [[{ k: ["C♯5", "E♭5", "G♯5"], d: "w" }]], b: [[{ k: ["A2"], d: "w" }]] }] };
-      return `<ul><li><b>Notes that sound together line up vertically</b>, across every staff of a system: chords, grand staff, full scores. Horizontal spacing follows time: longer values get more room, so a half note in one hand lines up with the first of two quarters in the other.</li>
-        <li><b>Seconds in a chord:</b> the two noteheads sit on opposite sides of the stem, with the <b>higher note always to the right</b>.</li>
-        <li><b>Accidentals</b> go immediately before the notehead, centered on exactly the same line or space, and last until the bar line for that line or space (in that octave).</li>
-        <li><b>Several accidentals in a chord</b> stack in columns: the highest goes closest to the chord, then the lowest, then the next highest, working inward. Accidentals a 7th or more apart can share a column.</li>
-        <li><b>Accidentals don't change the alignment</b>: the noteheads line up, and space is made in front for the accidental in every part.</li></ul>`
+      return `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("chord")}</span><div><b>Notes that sound together line up vertically</b><p>Across every staff of a system: chords, grand staff, full scores. Horizontal spacing follows time: longer values get more room, so a half note in one hand lines up with the first of two quarters in the other.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Seconds in a chord</b><p>The two noteheads sit on opposite sides of the stem, with the <b>higher note always to the right</b>.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Accidentals</b><p>Go immediately before the notehead, centered on exactly the same line or space, and last until the bar line for that line or space (in that octave).</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Several accidentals in a chord</b><p>Stack in columns: the highest goes closest to the chord, then the lowest, then the next highest, working inward. Accidentals a 7th or more apart can share a column.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Accidentals don't change the alignment</b><p>The noteheads line up, and space is made in front for the accidental in every part.</p></div></li></ul>`
         + U.fig(sp, "Noteheads align across both staves; a 2nd in a chord puts the higher note on the right; accidentals stack in columns in front of the chord.");
     } },
     { title: "Accidentals", kick: "Sharps, flats and naturals", render: (H, k, U) => {
@@ -366,21 +448,14 @@ window.FAM = (() => {
         <tr><td><span style="font-size:1.7em;line-height:1">♮</span></td><td>natural</td><td>cancels a sharp or flat (from the key signature or earlier in the bar)</td></tr>
         <tr><td><span style="font-size:1.7em;line-height:1">𝄪</span></td><td>double sharp</td><td>up two semitones</td></tr>
         <tr><td><span style="font-size:1.7em;line-height:1">𝄫</span></td><td>double flat</td><td>down two semitones</td></tr></tbody></table></div>
-        <ul><li><b>An accidental lasts until the bar line</b>, for every later note on that same line or space in that bar. It does not need repeating.</li>
-        <li><b>The bar line cancels it.</b> In the next bar the note goes back to what the key signature says.</li>
-        <li><b>Only that line or space</b> (that octave) is affected. An F♯4 doesn't change an F5 in the same bar, though careful editors add a reminder.</li>
-        <li><b>Ties carry it across the bar line</b>: a tied note keeps its accidental without rewriting it. A fresh note after the tie needs its own.</li>
-        <li><b>Courtesy (cautionary) accidentals</b> are optional reminders, sometimes in parentheses, e.g. a natural in the bar after a sharp, or in another octave or part.</li></ul>`
+        <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("layers")}</span><div><b>An accidental lasts until the bar line</b><p>For every later note on that same line or space in that bar. It does not need repeating.</p></div></li><li><span class="pp-cic">${icon("tag")}</span><div><b>The bar line cancels it</b><p>In the next bar the note goes back to what the key signature says.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Only that line or space</b><p>(that octave) is affected. An F♯4 doesn't change an F5 in the same bar, though careful editors add a reminder.</p></div></li><li><span class="pp-cic">${icon("tie")}</span><div><b>Ties carry it across the bar line</b><p>A tied note keeps its accidental without rewriting it. A fresh note after the tie needs its own.</p></div></li><li><span class="pp-cic">${icon("clock")}</span><div><b>Courtesy (cautionary) accidentals</b><p>Are optional reminders, sometimes in parentheses, e.g. a natural in the bar after a sharp, or in another octave or part.</p></div></li></ul>`
         + U.fig(a, "Bar 1: the second F♯ needs no sign. Bar 2: the bar line has cancelled the sharp; a natural cancels the flat and lasts to the bar line.")
         + U.fig(b, "Double sharps and double flats move two semitones: C𝄪 sounds the same as D, and E𝄫 the same as D.", { small: true });
     } },
     { title: "Writing accidentals", kick: "Size, place, stacking, enharmonics", render: (H, k, U) => {
       const c = { type: "score", clefs: ["treble"], time: "4/4", vf: "C", sig: {}, bpm: 120, minBar: 260, bars: [{ t: [[{ k: ["E♭4", "G4", "B♭4"], d: "h" }, { k: ["C♯4", "F♯4", "A♯4", "C♯5"], d: "h" }]] }, { t: [[{ k: ["D♭4", "F4", "A♭4", "C♭5"], d: "w" }]] }] };
       const e = { type: "score", clefs: ["treble"], time: "4/4", vf: "C", sig: {}, bpm: 60, minBar: 220, bars: [{ t: [[{ k: ["C♯4"], d: "q", ly: "C♯" }, { k: ["D♭4"], d: "q", ly: "D♭" }, { k: ["E♯4"], d: "q", ly: "E♯" }, { k: ["F4"], d: "q", ly: "F" }]] }, { t: [[{ k: ["B♯4"], d: "q", ly: "B♯" }, { k: ["C5"], d: "q", ly: "C" }, { k: ["C♭5"], d: "q", ly: "C♭" }, { k: ["B4"], d: "q", ly: "B" }]] }] };
-      return `<ul><li><b>Placement:</b> immediately before the notehead, centered on exactly the same line or space. A sharp's center box or a flat's round belly sits on that line or space. In text, accidentals come after the letter (F♯), but on the staff they come first.</li>
-        <li><b>Size:</b> about the height of three staff spaces for a sharp or natural (a flat is a little shorter), so the sign reaches roughly a space above and below its note. Too small and it is hard to read; too large and it crowds the notes around it. Accidentals for grace notes and cue notes are reduced with the notehead.</li>
-        <li><b>Stacking in chords:</b> accidentals can't overlap, so they fan out to the left in columns. The usual order: highest accidental closest to the chord, then the lowest, then the next highest, then the next lowest, working in toward the middle. Accidentals a 7th or more apart can share a column. Notation software does this for you, but check it.</li>
-        <li><b>Spacing:</b> make room for the accidental in front of the note; the noteheads of other staves still line up vertically.</li></ul>`
+      return `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("layers")}</span><div><b>Placement</b><p>Immediately before the notehead, centered on exactly the same line or space. A sharp's center box or a flat's round belly sits on that line or space. In text, accidentals come after the letter (F♯), but on the staff they come first.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Size</b><p>About the height of three staff spaces for a sharp or natural (a flat is a little shorter), so the sign reaches roughly a space above and below its note. Too small and it is hard to read; too large and it crowds the notes around it. Accidentals for grace notes and cue notes are reduced with the notehead.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Stacking in chords</b><p>Accidentals can't overlap, so they fan out to the left in columns. The usual order: highest accidental closest to the chord, then the lowest, then the next highest, then the next lowest, working in toward the middle. Accidentals a 7th or more apart can share a column. Notation software does this for you, but check it.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Spacing</b><p>Make room for the accidental in front of the note; the noteheads of other staves still line up vertically.</p></div></li></ul>`
         + U.fig(c, "Accidentals in chords stack in columns to the left of the noteheads.")
         + `<p><b>Enharmonic</b> notes sound the same but are spelled differently: C♯ and D♭, F♯ and G♭, and also the white-key pairs E♯ = F, B♯ = C, C♭ = B and F♭ = E. Spelling matters because it shows the note's job: in A major the third of the chord is C♯, not D♭, and the leading tone of F♯ minor is E♯, not F. Each letter name is used once in a scale, so scales and chords "spell" correctly with stacked thirds.</p>`
         + U.fig(e, "Enharmonic pairs: each pair sounds the same pitch on a piano.", { small: true })
@@ -407,20 +482,12 @@ window.FAM = (() => {
       const dirs = { type: "score", clefs: ["treble"], time: "4/4", vf: "C", sig: {}, bpm: 100, bars: [{ t: [["C4", "E4", "G4", "B4"].map(p => ({ k: [p], d: "q" }))] }, { t: [["D5", "F5", "A5", "C6"].map(p => ({ k: [p], d: "q" }))] }, { t: [[{ k: ["F4"], d: "8" }, { k: ["G4"], d: "8" }, { k: ["E5"], d: "8" }, { k: ["D5"], d: "8" }, { k: ["G4"], d: "8" }, { k: [], d: "8" }, { k: ["E5"], d: "8" }, { k: [], d: "8" }]] }] };
       return `<p>Notation software lays everything out for you, but on paper you are the engraver. Neat, consistent handwriting is what makes your music readable. Use a pencil (you will erase), and always write on <b>printed staff paper</b>: hand-drawn staff lines are never evenly spaced, so the notes can't be either.</p>
       ${svg}
-      <ul><li><b>Noteheads</b> are ovals tilted slightly up to the right, exactly <b>one space tall</b>. In a space, the head touches both lines; on a line, the line runs through its middle. A head that is too small, too round or hanging between positions makes the pitch ambiguous. Filled heads (quarters and shorter) are filled in completely; half and whole notes stay hollow, and a whole note is a little wider and has no stem.</li>
-      <li><b>Stems</b> are thin, straight and vertical, about <b>3½ spaces</b> long (an octave). Notes <b>below the middle line</b> get a stem going <b>up from the right side</b> of the head; notes <b>on or above the middle line</b> get a stem going <b>down from the left side</b>. The stem touches the edge of the head: no gap, and it doesn't cross through the head. Notes on ledger lines far above or below the staff get longer stems that reach the middle line.</li>
-      <li><b>Flags</b> go at the end of the stem and <b>always on the right side</b>, whichever way the stem points, curving back toward the notehead: one flag for an eighth note, two for a sixteenth.</li>
-      <li><b>Beams</b> replace flags when short notes are grouped by beat (see the Meter and Beaming lesson). Draw them thick and straight, sloping gently with the melody (never steeper than about one space). All the stems in a beamed group point the same way, chosen by the note farthest from the middle line.</li>
-      <li><b>Dots</b> sit just to the right of the head: in the same space for a note in a space, in the space above for a note on a line. A staccato dot is different: it goes above or below the head, on the side away from the stem.</li>
-      <li><b>Bar lines:</b> <b>every bar ends with a bar line</b>, including the last bar on each line of music: don&rsquo;t leave the end of a line open. Draw them straight down from the top line to the bottom line. The very end of the piece gets a <b>final bar line</b> (a thin line and a thick line).</li>
-      <li><b>Rests:</b> a whole rest hangs from the 4th line, a half rest sits on the middle line, and a quarter rest is a zigzag spanning the middle of the staff.</li>
-      <li><b>Ledger lines</b> are spaced like the staff, just a little wider than the notehead. Write only as many as the note needs.</li>
-      <li><b>Spacing:</b> give longer notes more room than shorter ones, leave space for accidentals in front of their notes, and keep beats lined up from bar to bar so the rhythm is easy to see.</li></ul>`
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("layers")}</span><div><b>Noteheads</b><p>Are ovals tilted slightly up to the right, exactly <b>one space tall</b>. In a space, the head touches both lines; on a line, the line runs through its middle. A head that is too small, too round or hanging between positions makes the pitch ambiguous. Filled heads (quarters and shorter) are filled in completely; half and whole notes stay hollow, and a whole note is a little wider and has no stem.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Stems</b><p>Are thin, straight and vertical, about <b>3½ spaces</b> long (an octave). Notes <b>below the middle line</b> get a stem going <b>up from the right side</b> of the head; notes <b>on or above the middle line</b> get a stem going <b>down from the left side</b>. The stem touches the edge of the head: no gap, and it doesn't cross through the head. Notes on ledger lines far above or below the staff get longer stems that reach the middle line.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Flags</b><p>Go at the end of the stem and <b>always on the right side</b>, whichever way the stem points, curving back toward the notehead: one flag for an eighth note, two for a sixteenth.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Beams</b><p>Replace flags when short notes are grouped by beat (see the Meter and Beaming lesson). Draw them thick and straight, sloping gently with the melody (never steeper than about one space). All the stems in a beamed group point the same way, chosen by the note farthest from the middle line.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Dots</b><p>Sit just to the right of the head: in the same space for a note in a space, in the space above for a note on a line. A staccato dot is different: it goes above or below the head, on the side away from the stem.</p></div></li><li><span class="pp-cic">${icon("ruler")}</span><div><b>Bar lines</b><p><b>every bar ends with a bar line</b>, including the last bar on each line of music: don&rsquo;t leave the end of a line open. Draw them straight down from the top line to the bottom line. The very end of the piece gets a <b>final bar line</b> (a thin line and a thick line).</p></div></li><li><span class="pp-cic">${icon("ruler")}</span><div><b>Rests</b><p>A whole rest hangs from the 4th line, a half rest sits on the middle line, and a quarter rest is a zigzag spanning the middle of the staff.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Ledger lines</b><p>Are spaced like the staff, just a little wider than the notehead. Write only as many as the note needs.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Spacing</b><p>Give longer notes more room than shorter ones, leave space for accidentals in front of their notes, and keep beats lined up from bar to bar so the rhythm is easy to see.</p></div></li></ul>`
         + U.fig(dirs, "Stems flip at the middle line: up (on the right) below it, down (on the left) on or above it. Eighth notes beamed by beat; single eighths keep their flag on the right.")
         + H.check("A notehead below the middle line gets its stem…", "up, on the right side", ["down, on the left side", "up, on the left side", "down, on the right side"], "Below the middle line: stem up from the right. On or above it: stem down from the left.")
         + H.check("On a stem-down eighth note, the flag goes…", "on the right side of the stem", ["on the left side of the stem", "below the notehead", "either side"], "Flags are always on the right, curving back toward the notehead.");
     } },
-    { title: "Tablature", kick: "Strings and frets instead of pitches", render: (H, k, U) => `<p><b>Tablature</b> (<b>tab</b>) is a way of writing music for fretted instruments such as guitar and bass. Instead of showing pitches, it shows <b>where to put your fingers</b>:</p>
+    { title: "Tablature", kick: "Strings and frets instead of pitches", render: (H, k, U) => `${BIG("stairs", `<b>Tablature</b> (<b>tab</b>) is a way of writing music for fretted instruments such as guitar and bass.`)}<p>Instead of showing pitches, it shows <b>where to put your fingers</b>:</p>
       <ul><li>Each <b>line</b> is a <b>string</b>. Guitar tab has six lines: the <b>top line is the highest-sounding string</b> (high E) and the bottom line is the lowest (low E). Bass tab has four (G D A E, top to bottom).</li>
       <li>Each <b>number</b> is a <b>fret</b>: 0 means the open string, 3 means press behind the 3rd fret. Numbers stacked vertically are played together (a chord).</li>
       <li>Basic tab shows <b>no rhythm</b>. Many published parts pair tab with standard notation, or add stems and beams to the numbers, so you get rhythm from the staff and fingering from the tab.</li></ul>
@@ -429,9 +496,8 @@ window.FAM = (() => {
       <p>Tab is quick to learn and great for showing a specific fingering, but it is tied to one instrument and its tuning, and it hides the pitch relationships (intervals, keys, chords) that the staff makes visible.</p>`
       + H.check("In guitar tab, the top line stands for…", "the highest-sounding string (high E)", ["the lowest-sounding string (low E)", "the highest note in the bar", "the 1st fret"], "Tab is drawn as if you were looking down at the guitar on your lap: the thinnest, highest string on top.")
       + H.check("In tab, a 0 on a line means…", "play that string open (no finger on a fret)", ["rest", "the note C", "mute the string"], "Numbers count frets; 0 is the open string.") },
-    { title: "Pitch in a DAW", kick: "The timeline and the piano roll", render: (H, k, U) => `<p>A <b>digital audio workstation</b> (DAW) shows music on a <b>timeline</b>: time runs from left to right, measured in bars and beats along a ruler at the top, and each <b>track</b> (vocals, drums, a synth part) is a horizontal lane. A <b>playhead</b> line sweeps across as the music plays.</p>
-      <ul><li><b>Audio clips</b> show a <b>waveform</b>: the height is loudness, not pitch. You can see where notes start and how loud they are, but not which notes they are.</li>
-      <li><b>MIDI clips</b> open in the <b>piano roll</b>, which <i>does</i> show pitch: a keyboard runs down the left edge, and each note is a bar whose height is its pitch and whose length is its duration.</li></ul>
+    { title: "Pitch in a DAW", kick: "The timeline and the piano roll", render: (H, k, U) => `${BIG("pulse", `A <b>digital audio workstation</b> (DAW) shows music on a <b>timeline</b>: time runs from left to right, measured in bars and beats along a ruler at the top, and each <b>track</b> (vocals, drums, a synth part) is a horizontal lane.`)}<p>A <b>playhead</b> line sweeps across as the music plays.</p>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Audio clips</b><p>Show a <b>waveform</b>: the height is loudness, not pitch. You can see where notes start and how loud they are, but not which notes they are.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>MIDI clips</b><p>Open in the <b>piano roll</b>, which <i>does</i> show pitch: a keyboard runs down the left edge, and each note is a bar whose height is its pitch and whose length is its duration.</p></div></li></ul>
       ${rollFig()}
       <p>The same two bars in standard notation:</p>
       ${U.fig(ROLLSCORE, "The piano roll's notes on a staff: a quarter, two eighths, two quarters; two eighths, a quarter, and a half-note chord.")}

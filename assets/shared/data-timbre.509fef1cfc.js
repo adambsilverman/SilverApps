@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Timbre: spectrum, envelope, formants, noise, performance and orchestration. Engine: build/harmony/engine.js =====
   const tbl = (cap, head, rows) => `<div class="ltable-wrap" tabindex="0" role="region" aria-label="${cap}"><table class="ltable"><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -169,44 +258,41 @@ window.FAM = (() => {
     return tbl("What shapes timbre", ["Ingredient", "What to listen for"], [["Spectrum", "which partials are present and how strong (bright vs dark, hollow, nasal)"], ["Envelope", "attack, decay, sustain, release; the attack transient especially"], ["Formants", "fixed resonances: vowels, instrument bodies"], ["Noise", "breath, bow, hammer, consonants"], ["Change over time", "vibrato, brightening, decay of high partials"]]);
   }
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
-    { title: "What is timbre?", kick: "Tone color", render: H => `<p><b>Timbre</b> (pronounced TAM-ber), or <b>tone color</b>, is what lets you tell one instrument from another when both play the same pitch at the same loudness. A standard acoustical definition says just that: timbre is the attribute that distinguishes two sounds with the same pitch, loudness and duration.</p>
+    { title: "What is timbre?", kick: "Tone color", render: H => `${BIG("stairs", `<b>Timbre</b> (pronounced TAM-ber), or <b>tone color</b>, is what lets you tell one instrument from another when both play the same pitch at the same loudness.`)}<p>A standard acoustical definition says just that: timbre is the attribute that distinguishes two sounds with the same pitch, loudness and duration.</p>
       <p>Here is the same note played by eight simple synthesized "instruments":</p>
       ${row(...Object.keys(INSTR).map(n => btn(INSTR[n], { tm: "inst", i: n, f: 262 })), btn("All in turn", { tm: "install", f: 262 }), stop)}
       <p>Timbre comes from several ingredients: the <b>spectrum</b> (which overtones sound and how strongly), the <b>envelope</b> (how the sound starts, holds and fades), <b>resonances</b> (formants), <b>noise</b>, and how all of these <b>change over time</b>. The next steps take them one at a time.</p>` + H.check("Two sounds have the same pitch, loudness and length but sound different. What differs?", "timbre", ["tempo", "meter", "key"], "That's the definition of timbre.") },
-    { title: "Waveforms and spectra", kick: "Which partials, and how loud", render: H => `<p>Almost every pitched sound is a blend of <b>partials</b>: the fundamental plus overtones at 2, 3, 4… times its frequency (the harmonic series; see Introduction to Pitch). The strengths of the partials are the sound's <b>spectrum</b>. Four classic synthesizer waveforms show how much the recipe matters:</p>
+    { title: "Waveforms and spectra", kick: "Which partials, and how loud", render: H => `${BIG("wave", `Almost every pitched sound is a blend of <b>partials</b>: the fundamental plus overtones at 2, 3, 4… times its frequency (the harmonic series; see Introduction to Pitch).`)}<p>The strengths of the partials are the sound's <b>spectrum</b>. Four classic synthesizer waveforms show how much the recipe matters:</p>
       <div class="lfigs">${["sine", "triangle", "square", "sawtooth"].map(w => `<figure class="lfig small">${waveSVG(w)}${specSVG(SPEC[w], w + " spectrum")}<figcaption><b>${w}</b>: ${{ sine: "fundamental only; pure", triangle: "odd partials, fading fast; soft", square: "odd partials (1/n); hollow, clarinet-like", sawtooth: "all partials (1/n); bright, brassy or string-like" }[w]}</figcaption>${row(btn("Play", { tm: "wave", w, f: 220 }))}</figure>`).join("")}</div>
       <p>Real instruments have their own recipes: a flute is close to a sine; a clarinet in its low register favors odd partials; an oboe's 2nd–4th partials are stronger than its fundamental, giving its nasal sound; brass and bowed strings are rich in high partials.</p>` + H.check("Which waveform has only odd-numbered partials, at 1/n strength?", "square", ["sine", "sawtooth", "triangle"], "Square: 1, 1/3, 1/5, 1/7…; triangle has odd partials too, but much weaker (1/n²).") },
     { title: "Build a timbre", kick: "Additive synthesis", render: () => `<p>Set the strength of each of the first ten partials and listen. This is <b>additive synthesis</b>, the method behind pipe organ stops (each "rank" adds a partial) and the drawbars of a Hammond organ.</p>${buildToy()}
       <p>Try: only odd partials (hollow), only the fundamental and partial 2 (sweet), partials 3–6 strong (nasal), or everything strong (buzzy).</p>` },
-    { title: "Envelope", kick: "Attack, decay, sustain, release", render: H => `<p>The <b>envelope</b> is the loudness shape of a note. Synthesizers describe this with four stages, <b>ADSR</b>: attack (time to reach full level), decay (time to fall to the sustain level), sustain (the level held while the note is held) and release (time to fade after it ends).</p>
+    { title: "Envelope", kick: "Attack, decay, sustain, release", render: H => `${BIG("note", `The <b>envelope</b> is the loudness shape of a note.`)}<p>Synthesizers describe this with four stages, <b>ADSR</b>: attack (time to reach full level), decay (time to fall to the sustain level), sustain (the level held while the note is held) and release (time to fade after it ends).</p>
       ${adsrToy()}
       <p>The <b>attack</b> is especially important: in experiments, listeners often misidentified instruments once the first fraction of a second was removed. Hear a plucked note and a trumpet-like note, each first normally and then with its attack faded in:</p>
       ${row(btn("Plucked: normal, then no attack", { tm: "cut", i: "plucked", f: 196 }), btn("Trumpet-like: normal, then no attack", { tm: "cut", i: "trumpet", f: 262 }), btn("Piano-like: normal, then no attack", { tm: "cut", i: "piano", f: 262 }))}
       <p>Struck and plucked instruments (piano, guitar, harp, marimba) have very little sustain. Bowed and blown instruments, organs and voices can sustain and swell.</p>` + H.check("Which instruments can't sustain a note at a steady level?", "plucked and struck ones like guitar and piano", ["bowed strings", "organ", "voices"], "Once plucked or struck, the string or bar can only ring and decay.") },
-    { title: "Brightness and filters", kick: "Bright or dark", render: H => `<p>The most noticeable dimension of timbre is <b>brightness</b>: how much energy is in the high partials. Here a sawtooth plays through a low-pass filter, which removes partials above a cutoff:</p>
+    { title: "Brightness and filters", kick: "Bright or dark", render: H => `${BIG("arrowup", `The most noticeable dimension of timbre is <b>brightness</b>: how much energy is in the high partials.`)}<p>Here a sawtooth plays through a low-pass filter, which removes partials above a cutoff:</p>
       ${row(...[300, 800, 2000, 6000].map(c => btn(`Cutoff ${c} Hz`, { tm: "bright", c, f: 131 })), btn("Slow filter sweep", { tm: "sweep", f: 110 }), stop)}
       ${tbl("Some words for timbre", ["Word", "Often linked to"], [["bright / brilliant", "strong high partials"], ["dark / mellow / warm", "weak high partials, strong low ones"], ["hollow", "weak even partials (clarinet's low register)"], ["nasal / reedy", "strong partials in the middle of the spectrum (oboe)"], ["brassy", "many strong partials that grow as the note gets louder"], ["breathy / airy", "noise mixed with the tone"], ["pure", "few partials (flute, sine)"], ["metallic", "inharmonic partials (bells, cymbals)"]])}
       <p>On acoustic instruments brightness goes up with <b>loudness</b>: a fortissimo trumpet has far more high partials than a pianissimo one. That's one reason a recording made louder doesn't sound like the performer playing louder.</p>` + H.check("Lowering the cutoff of a low-pass filter makes a tone…", "darker", ["brighter", "higher", "faster"], "It removes high partials.") },
-    { title: "Formants: voices and vowels", kick: "Resonances that stay put", render: H => `<p>The vocal folds make a buzz rich in harmonics. The throat, mouth and lips then act as filters with a few resonant peaks called <b>formants</b>. Changing the shape of your mouth moves the formants, and we hear that as different <b>vowels</b>, even at the same pitch:</p>
+    { title: "Formants: voices and vowels", kick: "Resonances that stay put", render: H => `${BIG("chord", `The vocal folds make a buzz rich in harmonics.`)}<p>The throat, mouth and lips then act as filters with a few resonant peaks called <b>formants</b>. Changing the shape of your mouth moves the formants, and we hear that as different <b>vowels</b>, even at the same pitch:</p>
       ${row(...Object.keys(VOW).map(v => btn(VOW[v][0].split(" (")[0], { tm: "vowel", v, f: 131 })), btn("All five", { tm: "vowels", f: 131 }), btn("All five, higher", { tm: "vowels", f: 262 }))}
       ${tbl("Approximate formants (adult male voice)", ["Vowel", "F1", "F2", "F3"], Object.values(VOW).map(([n, f]) => [n, f[0] + " Hz", f[1] + " Hz", f[2] + " Hz"]))}
       <p>Formants don't move when the pitch changes, which is why a vowel stays recognizable across a melody and why speeding up a recording (moving formants up too) produces the "chipmunk" effect. Instruments have formants as well: the body of a violin or the bore of an oboe emphasizes the same frequency regions on every note. Trained classical singers add a <b>singer's formant</b> (a peak around 2,500–3,500 Hz) that helps a voice carry over an orchestra.</p>` + H.check("Why does a vowel stay recognizable when you sing it on different pitches?", "its formants stay in roughly the same place", ["its fundamental stays the same", "it has no partials", "vowels have no timbre"], "Formants are tied to the shape of the vocal tract, not to the pitch.") },
     { title: "Noise and inharmonic sounds", kick: "Sounds without a clear pitch", render: H => `<p>Not every component of a sound is a neat harmonic:</p>
-      <ul><li><b>Noise</b> is part of many timbres: the breath in a flute, the scrape of a bow, the thump of a piano hammer, the consonants of speech.</li>
-      <li><b>Inharmonic</b> partials (not whole-number multiples of the fundamental) give bells, gongs, cymbals and many drums their metallic or ambiguous pitch. Piano strings are slightly inharmonic too: their upper partials run a little sharp.</li></ul>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("wave")}</span><div><b>Noise</b><p>Is part of many timbres: the breath in a flute, the scrape of a bow, the thump of a piano hammer, the consonants of speech.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Inharmonic</b><p>Partials (not whole-number multiples of the fundamental) give bells, gongs, cymbals and many drums their metallic or ambiguous pitch. Piano strings are slightly inharmonic too: their upper partials run a little sharp.</p></div></li></ul>
       ${row(btn("Harmonic tone", { tm: "harm", f: 262 }), btn("Inharmonic bell", { tm: "inharm", f: 262 }), btn("Breath noise", { tm: "breath" }))}
       <h3>Try it: from harmonic to inharmonic</h3>
       <p>Start the tone, then move the slider. At the left, the eight partials sit exactly on the harmonic series (the dashed lines): you hear one clear pitch. Moving right slides each partial toward the ratios of a struck metal bar, a bell-like sound. Partway, the tone starts to sound like a piano's slightly stretched partials. Then the pitch turns ambiguous, and finally it sounds metallic.</p>
       ${inhToy()}` + H.check("Why does a bell's pitch sometimes seem unclear?", "its partials are inharmonic", ["it has no overtones", "it has only odd partials", "it's always out of tune"], "Partials that don't line up with the harmonic series weaken the sense of a single pitch.") },
-    { title: "Timbre in performance", kick: "Register, dynamics, technique", render: H => `<p>Performers change timbre constantly. Each instrument has distinct colors in each <b>register</b> (the clarinet's dark chalumeau and bright clarion; a voice's chest and head registers), and techniques can change the color without changing the pitch:</p>
+    { title: "Timbre in performance", kick: "Register, dynamics, technique", render: H => `${BIG("wave", `Performers change timbre constantly.`)}<p>Each instrument has distinct colors in each <b>register</b> (the clarinet's dark chalumeau and bright clarion; a voice's chest and head registers), and techniques can change the color without changing the pitch:</p>
       ${tbl("Some timbre-changing techniques", ["Technique", "Effect"], [["Vibrato (more, less, none)", "warmth and shimmer; straight tone sounds purer"], ["Mutes (strings, brass)", "veiled or buzzy colors: straight, cup, harmon, practice mutes"], ["Sul ponticello / sul tasto", "bowing near the bridge (glassy, bright) or over the fingerboard (soft, flute-like)"], ["Pizzicato", "plucked instead of bowed: percussive envelope"], ["Harmonics", "light, pure, flute-like tones on strings and harp"], ["Flutter-tonguing, growls", "rough, noisy colors on winds and brass"], ["Breathy tone, subtone", "airy colors on voice and saxophone"], ["Piano pedal, una corda", "more resonance, or a softer, darker sound"], ["Guitar pick position", "near the bridge bright, near the neck warm"]])}
       <p>The orchestration apps (Strings, Winds & Brass, Percussion, Harp, Keyboard Instruments, Plucked Instruments) describe each instrument's registers and colors in detail.</p>` + H.check("Bowing over the fingerboard (sul tasto) makes a string sound…", "softer and flute-like", ["glassy and bright", "plucked", "an octave higher"], "Bowing farther from the bridge weakens the high partials.") },
     { title: "Combining timbres", kick: "Blend, contrast and color melodies", render: H => `<p>Orchestrators mix timbres like paint:</p>
-      <ul><li><b>Unison doubling</b> blends spectra into a new color: flute and clarinet together sound like neither alone.</li>
-      <li><b>Octave doubling</b> adds brilliance (an octave above) or weight (an octave below).</li>
-      <li><b>Contrast</b> separates layers: a melody in a reed instrument stands out from string accompaniment.</li>
-      <li><b>Klangfarbenmelodie</b> ("sound-color melody"), a term Arnold Schoenberg introduced in 1911, treats timbre as a melodic element: a line passed from instrument to instrument. Anton Webern often passed a melody among instruments a few notes at a time.</li></ul>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("wave")}</span><div><b>Unison doubling</b><p>Blends spectra into a new color: flute and clarinet together sound like neither alone.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Octave doubling</b><p>Adds brilliance (an octave above) or weight (an octave below).</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Contrast</b><p>Separates layers: a melody in a reed instrument stands out from string accompaniment.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Klangfarbenmelodie</b><p>("sound-color melody"), a term Arnold Schoenberg introduced in 1911, treats timbre as a melodic element: a line passed from instrument to instrument. Anton Webern often passed a melody among instruments a few notes at a time.</p></div></li></ul>
       ${row(btn("Flute, then clarinet, then both together", { tm: "double", a: "flute,clarinet", mode: "seq", f: 330 }), btn("A line passed among timbres", { tm: "kfm" }))}
       <p>Electronic music opened timbre up completely: <b>synthesizers</b> build sounds from oscillators, filters and envelopes; <b>samplers</b> replay recorded sounds; and <b>effects</b> (distortion, chorus, reverb and more; see About Music Software) reshape any sound. In much pop, electronic and film music, the choice of sounds is as central as melody and harmony.</p>` + H.check("Playing the same line in flute and clarinet at once usually…", "makes a blended new color", ["makes harmony", "raises the pitch", "cancels the sound"], "Unison doubling mixes the spectra.") },
     { title: "Quick check", kick: "Before the drills", render: H => [0, 1, 3, 4, 5, 6].map(i => { const [q, a, w, y] = FACTS[i]; return H.check(q, a, w, y); }).join("") },

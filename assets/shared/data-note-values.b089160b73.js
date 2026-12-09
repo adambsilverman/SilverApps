@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Note Values and Rhythm Reading. Engine: build/harmony/engine.js =====
   const P = "B4";
@@ -646,11 +735,12 @@ window.FAM = (() => {
       },
     },
   };
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "How long, and when", html: "<p>Pitch tells you which note to play; rhythm tells you when, and for how long. Written rhythm works like fractions of time: each note value is half the one before, and the time signature tells you how those values group into beats and bars.</p><p>This lesson builds up from single note values and rests to dots and ties, time signatures, simple and compound meter, tempo and tuplets, and then shows how to count rhythms aloud and build them on a grid.</p>" }, steps: [
-    { title: "Note values", kick: "Each one half the last", render: (H, k, U) => `<p>Each note value is half the one before it: one <b>whole note</b> = two <b>halves</b> = four <b>quarters</b> = eight <b>eighths</b> = sixteen <b>sixteenths</b>.</p>`
+    { title: "Note values", kick: "Each one half the last", render: (H, k, U) => `${BIG("note", `Each note value is half the one before it: one <b>whole note</b> = two <b>halves</b> = four <b>quarters</b> = eight <b>eighths</b> = sixteen <b>sixteenths</b>.`)}`
       + U.fig(capd(rh("4/4", ["w", "h h", "q q q q", "8 8 8 8 8 8 8 8", "16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16"]), ["Whole note", "Half notes", "Quarter notes", "Eighth notes", "Sixteenth notes"]), "Each bar of 4/4 holds the same amount of time, divided into smaller and smaller values.", { small: false, play: H.withClick(rh("4/4", ["w", "h h", "q q q q", "8 8 8 8 8 8 8 8", "16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16"])) })
       + `<div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Note value</th><th scope="col">In 4/4</th></tr></thead><tbody><tr><td>whole note</td><td>4 beats</td></tr><tr><td>half note</td><td>2 beats</td></tr><tr><td>quarter note</td><td>1 beat</td></tr><tr><td>eighth note</td><td>½ beat</td></tr><tr><td>sixteenth note</td><td>¼ beat</td></tr></tbody></table></div>` + TOYS.order.html(), after: root => TOYS.order.wire(root) },
-    { title: "Parts of a note", kick: "Heads, stems, flags, beams", after: (root, H, k, tools) => TOYS.beam.wire(root, H, tools), render: () => partsFig() + `<ul><li><b>Notehead</b>: open (whole and half notes) or filled (quarter and shorter).</li><li><b>Stem</b>: every value shorter than a whole note has one. Notes above the middle line take stems <b>down</b> (on the left of the head); below it, <b>up</b> (on the right); on the middle line, <b>either way</b>, usually chosen to match the notes around it.</li><li><b>Flags</b>: one for an eighth, two for a sixteenth, and so on.</li><li><b>Beams</b> replace flags to group notes by beat, so the meter is easy to see.</li></ul>` + TOYS.beam.html() },
+    { title: "Parts of a note", kick: "Heads, stems, flags, beams", after: (root, H, k, tools) => TOYS.beam.wire(root, H, tools), render: () => partsFig() + `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("note")}</span><div><b>Notehead</b><p>Open (whole and half notes) or filled (quarter and shorter).</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Stem</b><p>Every value shorter than a whole note has one. Notes above the middle line take stems <b>down</b> (on the left of the head); below it, <b>up</b> (on the right); on the middle line, <b>either way</b>, usually chosen to match the notes around it.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Flags</b><p>One for an eighth, two for a sixteenth, and so on.</p></div></li><li><span class="pp-cic">${icon("beam")}</span><div><b>Beams</b><p>Replace flags to group notes by beat, so the meter is easy to see.</p></div></li></ul>` + TOYS.beam.html() },
     { title: "Rests", kick: "Measured silence", render: (H, k, U) => {
       const V = [["w", "whole"], ["h", "half"], ["q", "quarter"], ["8", "eighth"], ["16", "sixteenth"]];
       const sp = { type: "score", clefs: ["percussion", "percussion"], ids: ["t", "b"], brace: false, time: null, vf: "C", sig: {}, final: false, minBar: 108, rowW: 780, bars: V.map(([d, n]) => ({ t: [[{ k: [P], d, ly: n + " note", center: true }]], b: [[{ k: [], d, ly: n + " rest", center: true }]] })) };
@@ -670,11 +760,11 @@ window.FAM = (() => {
         <li>Several silent bars in a part become a <b>multi-bar rest</b>: a thick bar with the number of bars above it.</li></ul>
         <div class="lfigs">${fig(U, bars, "3/4: a centered bar rest fills the middle bar")}${fig(U, bars2, "6/8: the same symbol, still a full bar")}${fig(U, multi, "4/4: eight bars of rest, then the part comes back in")}</div>`;
     } },
-    { title: "Dots and ties", kick: "Longer values", render: (H, k, U) => `<p>A <b>dot</b> adds half of the note's value: a dotted half = 2 + 1 = 3 beats; a dotted quarter = 1 + ½ = 1½. A <b>second dot</b> adds half of the first dot: a double-dotted half = 2 + 1 + ½ = 3½.</p>
+    { title: "Dots and ties", kick: "Longer values", render: (H, k, U) => `${BIG("pulse", `A <b>dot</b> adds half of the note's value: a dotted half = 2 + 1 = 3 beats; a dotted quarter = 1 + ½ = 1½.`)}<p>A <b>second dot</b> adds half of the first dot: a double-dotted half = 2 + 1 + ½ = 3½.</p>
       <div class="lfigs">${fig(U, rh("4/4", ["hd q"]), "Dotted half + quarter")}${fig(U, rh("4/4", ["h~ q q"]), "The same rhythm with a tie")}${fig(U, rh("4/4", ["qd 8 qd 8"]), "Dotted quarter + eighth, twice")}${fig(U, rh("4/4", ["hdd 8"]), "Double-dotted half + eighth")}</div>
       <p>A <b>tie</b> joins two notes of the same pitch into one sound. Ties can cross bar lines (dots can't), and they keep the beat visible inside a bar.</p>`
       + H.check("How many beats is a dotted quarter note in 4/4?", "1½", ["1", "2", "1¾"], "A quarter note is 1 beat, and the dot adds half of that, ½ beat: 1 + ½ = 1½ beats. 1 would ignore the dot, 2 would add a whole beat, and 1¾ is a double-dotted quarter.") + TOYS.dots.html(), after: (root, H, k, tools) => TOYS.dots.wire(root, H, tools) },
-    { title: "Time signatures", kick: "Two numbers, two jobs", render: (H, k, U) => `<p>Every piece begins with a <b>time signature</b>: two numbers stacked on the staff. It isn't a fraction; each number has its own job. In <b>simple meter</b> (where we'll start):</p>
+    { title: "Time signatures", kick: "Two numbers, two jobs", render: (H, k, U) => `${BIG("clock", `Every piece begins with a <b>time signature</b>: two numbers stacked on the staff.`)}<p>It isn't a fraction; each number has its own job. In <b>simple meter</b> (where we'll start):</p>
       <ul><li>The <b>top number</b> says how many <b>beats</b> are in each bar.</li><li>The <b>bottom number</b> says which <b>note value gets one beat</b>: 2 = half note, 4 = quarter note, 8 = eighth note, 16 = sixteenth note. (Each is that fraction of a whole note: a quarter note is ¼ of a whole note, so “4” means quarter.)</li></ul>
       <p>So the beat doesn't have to be a quarter note. Each bar below has <b>three beats</b>; only the note value that shows the beat changes:</p>
       <div class="lfigs">${fig(U, rh("3/2", ["h h h"]), "3/2: three half-note beats")}${fig(U, rh("3/4", ["q q q"]), "3/4: three quarter-note beats")}${fig(U, rh("3/8", ["8 8 8"]), "3/8: three eighth-note beats")}</div>
@@ -683,7 +773,7 @@ window.FAM = (() => {
       + H.check("In 3/2, which note value gets one beat?", "the half note", ["the quarter note", "the dotted half note", "the whole note"], "The bottom number 2 stands for the half note (½ of a whole note), and the top number 3 says there are three of them in each bar.")
       + H.check("Which time signature has four eighth-note beats in each bar?", "4/8", ["8/4", "4/4", "2/8"], "Top number 4 = four beats; bottom number 8 = the eighth note gets the beat.") },
     { title: "Beats in a bar", kick: "Duple, triple, quadruple", render: (H, k, U) => `<p>The top number (in simple meter) also names the meter by how many beats each bar holds:</p>
-      <ul><li><b>Duple</b>: 2 beats, felt <b>strong</b>–weak, like marching left–right.</li><li><b>Triple</b>: 3 beats, <b>strong</b>–weak–weak, like a waltz.</li><li><b>Quadruple</b>: 4 beats, <b>strong</b>–weak–<i>medium</i>–weak; most pop and rock songs.</li></ul>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("pulse")}</span><div><b>Duple</b><p>2 beats, felt <b>strong</b>–weak, like marching left–right.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Triple</b><p>3 beats, <b>strong</b>–weak–weak, like a waltz.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Quadruple</b><p>4 beats, <b>strong</b>–weak–<i>medium</i>–weak; most pop and rock songs.</p></div></li></ul>
       <p>Beat 1, the <b>downbeat</b>, is the strongest, and a bar line comes right before it. Press play to hear the click on each beat, with a higher click on beat 1.</p>
       <div class="lfigs">${fig(U, rh("2/4", ["q q", "q q"]), "2/4, duple: 1 2 | 1 2")}${fig(U, rh("3/4", ["q q q", "q q q"]), "3/4, triple: 1 2 3 | 1 2 3")}${fig(U, rh("4/4", ["q q q q", "q q q q"]), "4/4, quadruple: 1 2 3 4 | 1 2 3 4")}</div>
       <h3>Longer bars, more beats</h3>
@@ -692,13 +782,13 @@ window.FAM = (() => {
       <p>That's also why a bar can't “borrow” from the next one: each bar holds exactly the beats the time signature promises (the <i>Every bar is complete</i> step showed what to write when a bar is silent).</p>`
       + H.check("How many beats are in each bar of a quadruple meter?", "4", ["2", "3", "8"], "Duple = 2, triple = 3, quadruple = 4.")
       + H.check("Which single note fills a whole bar of 3/4?", "a dotted half note", ["a whole note", "a half note", "a dotted quarter note"], "Three quarter-note beats: a half note (2) plus its dot (1) = 3. A whole note (4 beats) is too long for 3/4.") },
-    { title: "Simple meter", kick: "Beats that divide in two", render: (H, k, U) => `<p>In <b>simple meter</b> the beat is a plain (undotted) note, and it divides naturally into <b>two</b> equal halves, the <b>division</b>. Whatever note value carries the beat, its division is the next value down:</p>
+    { title: "Simple meter", kick: "Beats that divide in two", render: (H, k, U) => `${BIG("pulse", `In <b>simple meter</b> the beat is a plain (undotted) note, and it divides naturally into <b>two</b> equal halves, the <b>division</b>.`)}<p>Whatever note value carries the beat, its division is the next value down:</p>
       <div class="lfigs">${fig(U, rh("2/4", ["q q", "8 8 8 8"]), "2/4: each quarter-note beat = two eighths")}${fig(U, rh("2/2", ["h h", "q q q q"]), "2/2 (cut time): each half-note beat = two quarters")}${fig(U, rh("3/8", ["8 8 8", "16 16 16 16 16 16"]), "3/8 (slow): each eighth-note beat = two sixteenths")}</div>
       <p>You count the division with “&amp;”: <b>1 &amp; 2 &amp;</b>. Beams group the divisions beat by beat (two eighths per quarter-note beat), so you can see where each beat starts.</p>
       <p>Simple meters you'll meet most often: <b>2/4</b> (simple duple), <b>3/4</b> (simple triple), <b>4/4</b> (simple quadruple, also written <b>C</b>, “common time”), <b>2/2</b> (simple duple, also written <b>¢</b>, “cut time”), and <b>3/8</b> at slow tempos.</p>`
       + H.check("In 2/2 (cut time), each beat divides into…", "two quarter notes", ["two eighth notes", "three quarter notes", "four quarter notes"], "The beat is a half note, and in simple meter a beat divides in two: two quarter notes.")
       + H.check("Which of these is a simple meter?", "4/4", ["6/8", "9/8", "12/8"], "4/4 has quarter-note beats that divide in two. 6/8, 9/8 and 12/8 are compound: dotted-quarter beats that divide in three.") },
-    { title: "Compound meter", kick: "Beats that divide in three", render: (H, k, U) => `<p>In <b>compound meter</b> each beat divides into <b>three</b>. No plain note splits into three equal plain notes, so the beat is a <b>dotted</b> note: a <b>dotted quarter</b> = three eighths; a <b>dotted half</b> = three quarters.</p>
+    { title: "Compound meter", kick: "Beats that divide in three", render: (H, k, U) => `${BIG("pulse", `In <b>compound meter</b> each beat divides into <b>three</b>.`)}<p>No plain note splits into three equal plain notes, so the beat is a <b>dotted</b> note: a <b>dotted quarter</b> = three eighths; a <b>dotted half</b> = three quarters.</p>
       <p>That changes what the time signature's numbers mean. There's no number for “dotted quarter,” so the bottom number names the <b>division</b> instead (8 = eighth notes), and the top number counts <b>divisions</b>, not beats. Divide the top number by 3 to find the beats:</p>
       <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Time signature</th><th scope="col">Divisions per bar</th><th scope="col">Beats (÷ 3)</th><th scope="col">Beat note</th><th scope="col">Name</th></tr></thead><tbody><tr><td>6/8</td><td>6 eighths</td><td>2</td><td>dotted quarter</td><td>compound duple</td></tr><tr><td>9/8</td><td>9 eighths</td><td>3</td><td>dotted quarter</td><td>compound triple</td></tr><tr><td>12/8</td><td>12 eighths</td><td>4</td><td>dotted quarter</td><td>compound quadruple</td></tr><tr><td>6/4</td><td>6 quarters</td><td>2</td><td>dotted half</td><td>compound duple</td></tr></tbody></table></div>
       <div class="lfigs">${fig(U, rh("6/8", ["qd qd", "8 8 8 8 8 8"]), "6/8: two dotted-quarter beats, each = three eighths")}${fig(U, rh("9/8", ["qd qd qd", "8 8 8 8 8 8 8 8 8"]), "9/8: three dotted-quarter beats")}${fig(U, rh("12/8", ["qd qd qd qd", "8 8 8 8 8 8 8 8 8 8 8 8"]), "12/8: four dotted-quarter beats")}${fig(U, rh("6/4", ["hd hd", "q q q q q q"]), "6/4: two dotted-half beats, each = three quarters")}</div>
@@ -707,7 +797,7 @@ window.FAM = (() => {
       <p>People often say a bar of 6/8 “has six beats” and count it “1 2 3 4 5 6.” That's a figure of speech. In a compound time signature the top number counts the <b>divisions</b> (the eighth notes), not the beats: 6/8 has <b>two</b> beats, 9/8 has <b>three</b> and 12/8 has <b>four</b>, each a dotted quarter. Divide the top number by 3 to find the beats. In a very slow 6/8 a conductor may beat all six eighths, but the music is still heard as two groups of three.</p>`
       + H.check("In 6/8, how many beats are in a bar?", "2", ["6", "3", "8"], "Six eighth notes ÷ 3 = two dotted-quarter beats.")
       + H.check("How many beats are in a bar of 12/8?", "4", ["12", "3", "6"], "Twelve eighths ÷ 3 = four dotted-quarter beats: compound quadruple.") },
-    { title: "3/4 or 6/8?", kick: "Same six eighths, different beats", render: (H, k, U) => `<p>A bar of 3/4 and a bar of 6/8 last the same amount of time (three quarters = two dotted quarters = six eighths), so the same six eighth notes fit in either. What differs is how they're <b>grouped</b>, and that changes the beat:</p>
+    { title: "3/4 or 6/8?", kick: "Same six eighths, different beats", render: (H, k, U) => `${BIG("clock", `A bar of 3/4 and a bar of 6/8 last the same amount of time (three quarters = two dotted quarters = six eighths), so the same six eighth notes fit in either.`)}<p>What differs is how they're <b>grouped</b>, and that changes the beat:</p>
       <div class="lfigs">${fig(U, rh("3/4", ["8 8 8 8 8 8"]), "3/4: three beats, beamed 2 + 2 + 2")}${fig(U, rh("6/8", ["8 8 8 8 8 8"]), "6/8: two beats, beamed 3 + 3")}</div>
       <p>Play both and listen to the click: three clicks per bar in 3/4 (“<b>1</b> &amp; <b>2</b> &amp; <b>3</b> &amp;”), two in 6/8 (“<b>1</b> &amp; a <b>2</b> &amp; a”). The beaming shows the beat, so a reader knows the meter at a glance.</p>
       <p>Likewise <b>4/4</b> and <b>12/8</b> both have four beats and can sound alike at the beat level, but 12/8&rsquo;s beats divide in three: the long–short “shuffle” or triplet feel of many blues and doo-wop songs.</p>
@@ -721,12 +811,12 @@ window.FAM = (() => {
       + H.check("Six eighth notes are beamed in two groups of three. The meter is…", "6/8", ["3/4", "2/4", "6/4"], "Groups of three eighths are dotted-quarter beats: two of them make 6/8. In 3/4 the same eighths are beamed in three groups of two.")
       + H.check("Which two meters have bars of the same length?", "3/4 and 6/8", ["3/4 and 3/8", "2/4 and 6/8", "4/4 and 6/8"], "Both hold six eighth notes (three quarters = two dotted quarters); they differ only in how the eighths are grouped into beats.") },
     { title: "Beat, division, subdivision", kick: "Three levels of pulse", render: (H, k, U) => `<p>Three levels of pulse:</p>
-      <ul><li><b>Beat</b>: the main pulse you tap your foot to (the quarter note in 2/4, 3/4, 4/4; the dotted quarter in 6/8, 9/8, 12/8).</li><li><b>Division</b>: the beat split into its first smaller level: two eighths in simple meter, three eighths in compound meter.</li><li><b>Subdivision</b>: the division split again: sixteenths in both (four per beat in simple meter, six in compound).</li></ul>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("pulse")}</span><div><b>Beat</b><p>The main pulse you tap your foot to (the quarter note in 2/4, 3/4, 4/4; the dotted quarter in 6/8, 9/8, 12/8).</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Division</b><p>The beat split into its first smaller level: two eighths in simple meter, three eighths in compound meter.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Subdivision</b><p>The division split again: sixteenths in both (four per beat in simple meter, six in compound).</p></div></li></ul>
       ${fig(U, rh("2/4", ["q q", "8 8 8 8", "16 16 16 16 16 16 16 16"]), "2/4: beat, division, subdivision", { small: false })}${fig(U, rh("6/8", ["qd qd", "8 8 8 8 8 8", "16 16 16 16 16 16 16 16 16 16 16 16"]), "6/8: beat, division, subdivision", { small: false })}
       <p>Try it below: pick a time signature and fill the bar with the right values.</p>`
       + H.check("In 3/4, the division of the beat is…", "two eighth notes", ["three eighth notes", "four sixteenth notes", "a half note"], "Simple meter: the beat divides in two; the subdivision is four sixteenths.")
       + H.check("In 6/8, the subdivision of each beat is…", "six sixteenth notes", ["four sixteenth notes", "three eighth notes", "two eighth notes"], "The dotted-quarter beat divides into three eighths (the division), and each eighth into two sixteenths: six in all.") + TOYS.bars.html(), after: root => TOYS.bars.wire(root) },
-    { title: "Tempo", kick: "How fast the beat goes", render: (H) => `<p><b>Tempo</b> is the speed of the beat, measured in <b>beats per minute</b> (BPM). At 60 BPM each beat lasts one second; at 120 BPM, half a second. Tempo is separate from meter: a 3/4 waltz can be slow or fast, and the time signature doesn't say which.</p>
+    { title: "Tempo", kick: "How fast the beat goes", render: (H) => `${BIG("pulse", `<b>Tempo</b> is the speed of the beat, measured in <b>beats per minute</b> (BPM).`)}<p>At 60 BPM each beat lasts one second; at 120 BPM, half a second. Tempo is separate from meter: a 3/4 waltz can be slow or fast, and the time signature doesn't say which.</p>
       <ul><li>A <b>metronome mark</b> such as ♩ = 96 gives the beat unit and its speed. In compound meters the beat is the dotted quarter: ♩. = 60 in 6/8 means one beat per second, with three eighth notes in each.</li>
       <li>The mechanical metronome was patented by Johann Maelzel in 1815; "M.M." in old scores stands for Maelzel's Metronome. The <a href="metronome.html">Metronome</a> app on this site keeps time for practice.</li>
       <li>DAWs, drum machines and sequencers set the tempo in BPM, and their bars-and-beats ruler follows it.</li></ul>
@@ -745,7 +835,7 @@ window.FAM = (() => {
         + `<h3>Try it: tuplets on a timeline</h3>${tupletToy()}`
         + H.check("In 4/4, a quarter-note triplet lasts…", "2 beats", ["1 beat", "3 beats", "1½ beats"], "Three triplet quarters in the time of two quarters.");
     } },
-    { title: "Counting", kick: "Saying the rhythm", render: (H, k, U) => `<ul><li><b>Simple meter:</b> beats “1 2 3 4”; eighths “1 &amp; 2 &amp;”; sixteenths “1 e &amp; a”.</li><li><b>Compound meter:</b> beats “1 2” in 6/8, each dividing “1 &amp; a”.</li><li><b>Triplets:</b> “1 &amp; a 2 &amp; a”, like a beat of compound meter.</li></ul><p>Press <b>Play with counting</b> to hear each rhythm counted aloud over the click.</p>`
+    { title: "Counting", kick: "Saying the rhythm", render: (H, k, U) => `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("pulse")}</span><div><b>Simple meter</b><p>Beats “1 2 3 4”; eighths “1 &amp; 2 &amp;”; sixteenths “1 e &amp; a”.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Compound meter</b><p>Beats “1 2” in 6/8, each dividing “1 &amp; a”.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Triplets</b><p>“1 &amp; a 2 &amp; a”, like a beat of compound meter.</p></div></li></ul><p>Press <b>Play with counting</b> to hear each rhythm counted aloud over the click.</p>`
       + `<div class="lfigs">${fig(U, rh("4/4", ["16 16 16 16 8 8 q q"], { bpm: 72 }), "1 e &amp; a, 2 &amp;, 3, 4", { count: true })}${fig(U, rh("6/8", ["8 8 8 qd"]), "1 &amp; a, 2", { count: true })}${fig(U, rh("4/4", ["8t1 8t1 8t1 8t2 8t2 8t2 q q"], { bpm: 72 }), "1 &amp; a, 2 &amp; a, 3, 4", { count: true })}</div>` },
     { title: "Rhythm grid", kick: "Build a rhythm, hear it counted", render: () => `<p>Turn boxes on to build a rhythm, like a drum machine. Press <b>Play</b> to hear it counted aloud, one syllable for each box that's on (or switch to <b>Beatbox</b> and build a groove from beatbox sounds), and watch the notation above the grid change as you go: every beat is written as a quarter note, a rest, or the subdivision that matches its boxes.</p>${rgHTML()}`, after: (root, H, k, tools) => { RGdraw = tools.drawStaff; rgWire(root); } },
     { title: "Lining up rhythm", kick: "Vertical alignment", render: (H, k, U) => {

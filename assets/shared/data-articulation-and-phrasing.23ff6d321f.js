@@ -1,4 +1,93 @@
 
+window.LV = (() => {
+  // ===== Shared visual helpers for lessons: icons, big-idea banner, icon cards, call-outs, timelines, numbered steps,
+  // good/bad comparisons, chips and share bars. Styles: ly-*, pp-*, lv-* in extra.css. Every visual has visible text labels. =====
+  const IC = {
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 20a5 5 0 0 1 6.5-4.8"/>',
+    band: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    quote: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+    chat: '<path d="M4 4h16v11H10l-5 4v-4H4z"/>',
+    note: '<path d="M9 18V5l10-2v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    headphones: '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    crown: '<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    balance: '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+    repeat: '<path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    contract: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h4M9 19c1-2 2 1 3-1"/>',
+    register: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+    vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6"/>',
+    ear: '<path d="M8 9a5 5 0 1 1 9 3c-1 1.5-3 2-3 4a3 3 0 0 1-6 0"/><path d="M11 10a2 2 0 1 1 3 1.7"/>',
+    spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    piano: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v9M12 5v9M16 5v9M7 14h2M11 14h2M15 14h2"/>',
+    guitar: '<path d="M13.5 10.5L20 4M18 2.5l3.5 3.5"/><path d="M11 9.5c-2-1-4.5-.5-6 1.5-2 2.5-1.5 6 1 8s6 1.5 8-1c1.5-2 1.5-4 .5-6"/><circle cx="9" cy="15" r="1.5"/>',
+    sax: '<path d="M15 3h4M17 3v9a6 6 0 0 1-12 0v-1"/><circle cx="5" cy="9" r="2"/><path d="M11 12h2M11 15h2"/>',
+    drum: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 10.5v8M17 10.5v8"/>',
+    pulse: '<path d="M3 12h3l2-5 3 10 3-8 2 3h5"/>',
+    wave: '<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chord: '<circle cx="8" cy="17" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="8" cy="5" r="2"/><path d="M10 5v12"/><path d="M14 8h7M14 14h7"/>',
+    scale: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    stairs: '<path d="M3 19h4v-4h4v-4h4V7h4V3"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    seed: '<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>',
+    tree: '<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',
+    puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    mirror: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+    scissors: '<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+    eraser: '<path d="M8 20h12M4 15l9-9 6 6-7 7H8z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    check: '<path d="M4 12l5 5L20 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    lead: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><path d="M8 3h3M14 3h3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/>',
+    score: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    arrowup: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    beam: '<path d="M6 18V7M18 15V5M6 7l12-2M6 10l12-2"/><circle cx="4.5" cy="18" r="2"/><circle cx="16.5" cy="15" r="2"/>',
+    tie: '<path d="M4 15c4 5 12 5 16 0"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-6.5 0-3 2-4.5 3-7 1 2 2 2.5 3 2.5 0-3 1-6 4-7-1 3 3 5 3 9.5C21 18 16 21 12 21z"/>',
+    one: '<circle cx="12" cy="12" r="9"/><path d="M10.5 9l2-1.5V16"/>',
+  };
+  const icon = (k, cls = "pp-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.spark}</svg>`;
+  const BIG = (k, t) => `<div class="ly-big"><span class="ly-bigic">${icon(k, "ly-ic28")}</span><p><span class="ly-label">Big idea</span>${t}</p></div>`;
+  const CARDS = items => `<ul class="pp-cards ly-cards">${items.map(([k, t, d, foot]) => `<li><span class="pp-cic">${icon(k)}</span><div><b>${t}</b>${d ? `<p>${d}</p>` : ""}${foot ? `<p class="pp-foot">${foot}</p>` : ""}</div></li>`).join("")}</ul>`;
+  const TIP = (k, t) => `<div class="pp-callout ly-try">${icon(k)}<div>${t}</div></div>`;
+  const TL = (cap, items) => `<figure class="pp-tlwrap"><figcaption>${cap}</figcaption><ol class="pp-tl">${items.map(([y, t, d]) => `<li><span class="pp-yr">${y}</span><div><b>${t}</b>${d ? `<br>${d}` : ""}</div></li>`).join("")}</ol></figure>`;
+  const STEPS = (items, word = "Step") => `<ol class="ly-check">${items.map(([k, t, d], i) => `<li><span class="ly-cnode">${icon(k)}</span><div><span class="ly-cnum">${word} ${i + 1}</span><b>${t}</b>${d ? `<p>${d}</p>` : ""}</div></li>`).join("")}</ol>`;
+  const VS = (good, bad, gh = "Try this", bh = "Not this") => `<div class="ly-vs"><div class="ly-good"><p class="ly-vh"><span aria-hidden="true">✓</span> ${gh}</p><p>${good}</p></div><div class="ly-bad"><p class="ly-vh"><span aria-hidden="true">✗</span> ${bh}</p><p>${bad}</p></div></div>`;
+  const CHIPS = (label, items) => `<div class="lv-chips"><span class="lv-chlab">${label}</span>${items.map(t => `<span class="lv-chip">${t}</span>`).join("")}</div>`;
+  const FLOW = (cap, items) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><ol class="lv-flow">${items.map(([k, t, d]) => `<li><span class="lv-fnode">${icon(k)}</span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</li>`).join("")}</ol></figure>`;
+  const SHARE = (cap, parts, note) => `<figure class="ly-fig"><figcaption>${cap}</figcaption><div class="lv-share" role="img" aria-label="${parts.map(([n, p]) => `${n} ${p}%`).join(", ")}">${parts.map(([n, p], i) => `<span class="lv-sh${i % 4}" style="flex:${p}"><b>${p}%</b><small>${n}</small></span>`).join("")}</div>${note ? `<p class="ly-cap">${note}</p>` : ""}</figure>`;
+  return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
+})();
+
 window.FAM = (() => {
   // ===== Articulation and phrasing: articulation marks, slurs and phrase marks, shaping a phrase, and text setting
   // (where a songwriter puts the stressed syllables: strong beats, long notes, syncopations). Every lyric here is original. =====
@@ -253,14 +342,15 @@ window.FAM = (() => {
   };
   const ST = [["tomorrow", 2, 3], ["remember", 2, 3], ["morning", 1, 2], ["believe", 2, 2], ["river", 1, 2], ["together", 2, 3], ["yesterday", 1, 3], ["forever", 2, 3], ["afraid", 2, 2], ["window", 1, 2], ["beautiful", 1, 3], ["December", 2, 3], ["melody", 1, 3], ["away", 2, 2], ["carry", 1, 2], ["nobody", 1, 3], ["photograph", 1, 3], ["guitar", 2, 2], ["imagine", 2, 3], ["everybody", 1, 4]];
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "Same notes, different music", html: "<p>Two performers can play exactly the same notes and sound completely different. The difference is in how each note starts and ends, how loud it is, and how the notes group into phrases that rise and relax, like a sentence spoken aloud.</p><p>This lesson covers the marks composers use to show these things (articulation marks, dynamics, slurs and phrase marks), then how phrasing works in songs, where the stresses of the words have to fit the beat.</p>" }, steps: [
-    { title: "Articulation marks", kick: "How each note starts and ends", render: (H, k, U) => `<p><b>Articulation</b> is how a note begins, how long it lasts and how it ends. The same four notes sound different depending on the marks over them.</p>
+    { title: "Articulation marks", kick: "How each note starts and ends", render: (H, k, U) => `${BIG("note", `<b>Articulation</b> is how a note begins, how long it lasts and how it ends.`)}<p>The same four notes sound different depending on the marks over them.</p>
       ${tbl("Articulation marks", ["Mark", "What it looks like", "How it sounds"], ARTS.map(([, nm, look, how]) => [nm[0].toUpperCase() + nm.slice(1), look, how]).concat([["Legato (slur)", "a curve over notes of different pitches", "smooth and connected, no gaps"]]))}
       <h3>Hear them</h3>
       ${U.fig(artFig("a."), "Staccato.", { small: true })}${U.fig(artFig("a-"), "Tenuto.", { small: true })}${U.fig(artFig("a>"), "Accents.", { small: true })}${U.fig(legato, "Legato, with slurs.", { small: true })}
       <p>Marks are instructions about weight and length, not exact measurements. A staccato note in a slow ballad is longer than one in a fast march.</p>`
       + H.check("Which mark asks for a short, detached note?", "staccato (a dot)", ["tenuto (a line)", "fermata (an arc over a dot)", "a slur"], "The dot shortens the note.") },
-    { title: "Dynamics", kick: "How loud, and how it changes", render: (H, k, U) => `<p><b>Dynamics</b> are markings for loudness. They're written under the staff (above it in vocal music when the words are below) in Italian words or their abbreviations.</p>
+    { title: "Dynamics", kick: "How loud, and how it changes", render: (H, k, U) => `${BIG("wave", `<b>Dynamics</b> are markings for loudness.`)}<p>They're written under the staff (above it in vocal music when the words are below) in Italian words or their abbreviations.</p>
       ${tbl("Dynamic markings", ["Marking", "Italian", "Meaning"], DYNS.map(([m, it, me]) => [`<i class="dynm">${m}</i>`, it, me]).concat([["<i class=\"dynm\">cresc.</i> or a widening wedge (&lt;)", "crescendo", "gradually louder"], ["<i class=\"dynm\">dim.</i> or a narrowing wedge (&gt;)", "diminuendo, decrescendo", "gradually softer"], ["<i class=\"dynm\">sfz</i>", "sforzando", "one note suddenly strong, then back to the level around it"], ["<i class=\"dynm\">fp</i>", "forte-piano", "loud attack, then at once soft"], ["<i class=\"dynm\">subito p</i>", "subito piano", "suddenly soft, with no diminuendo"]]))}
       <h3>Hear them</h3>
       ${U.fig(terraced, "Contrast: two bars piano, then two bars forte.", { small: true })}${U.fig(swell, "A swell: a crescendo from piano to forte at the high point, then a diminuendo back to piano. The wedges are called hairpins.", { small: true })}${U.fig(sfz, "Mezzo-piano with one sforzando note.", { small: true })}
@@ -268,31 +358,28 @@ window.FAM = (() => {
       <p>In songs, dynamics usually follow the form: verses lower, the chorus higher, a drop before the last chorus so it can grow again. Inside a phrase, a slight crescendo toward the goal and a diminuendo after it shape the line, and the word at the goal gets the most weight.</p>`
       + H.check("Which marking is the softer of these two: mp or mf?", "mp (mezzo-piano)", ["mf (mezzo-forte)", "they're the same level", "it depends on the tempo"], "Piano is soft; forte is loud; mezzo means moderately.")
       + H.check("A widening wedge (<) under a group of notes asks for…", "a gradual crescendo", ["a sudden accent", "a slower tempo", "a shorter note"], "It opens out as the sound grows.") },
-    { title: "Slurs, ties and phrase marks", kick: "Curves that look alike", render: (H, k, U) => `<p>Three curved lines do three different jobs.</p>
+    { title: "Slurs, ties and phrase marks", kick: "Curves that look alike", render: (H, k, U) => `${BIG("spark", `Three curved lines do three different jobs.`)}
       <ul><li>A <b>tie</b> joins two notes of the <i>same</i> pitch into one longer sound. The second note isn't played again.</li>
       <li>A <b>slur</b> joins notes of <i>different</i> pitches: play them smoothly. For strings it often means one bow; for winds, one breath and no tonguing; for singers, one syllable (a <b>melisma</b>).</li>
       <li>A <b>phrase mark</b> is a long slur over a whole phrase. It shows grouping and shape, the way a sentence groups words.</li></ul>
       <p>A <b>breath mark</b> (a comma above the staff) shows where to breathe. Singers breathe between phrases or between words, never in the middle of a word.</p>
       ${U.fig(melis, "A melisma: one syllable (LIGHT) slurred across four notes.", {})}`
       + H.check("Two notes of the same pitch joined by a curve are…", "tied: one longer sound", ["slurred: played smoothly", "a melisma", "a phrase mark"], "Same pitch: tie.") },
-    { title: "Shaping a phrase", kick: "Where the weight goes", render: (H) => `<p>A phrase is a musical sentence. Played with every note the same, it sounds mechanical. Performers give it shape by leaning toward a <b>goal</b>, usually the high point or the cadence, and relaxing after it.</p>
-      <ul><li><b>Weight</b>: notes on strong beats and long notes get a little more; pickups and passing notes get less.</li>
-      <li><b>Dynamics</b>: a slight crescendo toward the goal, a diminuendo after it.</li>
-      <li><b>Time</b>: a little extra space at the goal, or a breath before the next phrase.</li>
-      <li><b>Articulation</b>: legato inside the phrase, a clear release at the end.</li></ul>
+    { title: "Shaping a phrase", kick: "Where the weight goes", render: (H) => `${BIG("route", `A phrase is a musical sentence.`)}<p>Played with every note the same, it sounds mechanical. Performers give it shape by leaning toward a <b>goal</b>, usually the high point or the cadence, and relaxing after it.</p>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("pulse")}</span><div><b>Weight</b><p>Notes on strong beats and long notes get a little more; pickups and passing notes get less.</p></div></li><li><span class="pp-cic">${icon("wave")}</span><div><b>Dynamics</b><p>A slight crescendo toward the goal, a diminuendo after it.</p></div></li><li><span class="pp-cic">${icon("layers")}</span><div><b>Time</b><p>A little extra space at the goal, or a breath before the next phrase.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Articulation</b><p>Legato inside the phrase, a clear release at the end.</p></div></li></ul>
       <p>Songwriters build the same shape into the words. The most important word of a line usually sits at the melody's goal: on a strong beat, on a long note, often on the highest note.</p>`
       + H.check("Where does a phrase usually carry the most weight?", "at its goal, near the end", ["on the first note", "equally on every note", "on the rests"], "It grows toward the goal, then relaxes.") },
-    { title: "Word stress and the beat", kick: "to-MOR-row, not TO-mor-row", render: (H, k, U) => `<p>Every word of more than one syllable has a stressed syllable: re-<b>MEM</b>-ber, <b>MOR</b>-ning. In a sentence some whole words are stressed and others (the, a, to, we) are light. A natural setting puts the stressed syllables where the music has weight.</p>
+    { title: "Word stress and the beat", kick: "to-MOR-row, not TO-mor-row", render: (H, k, U) => `${BIG("quote", `Every word of more than one syllable has a stressed syllable: re-<b>MEM</b>-ber, <b>MOR</b>-ning.`)}<p>In a sentence some whole words are stressed and others (the, a, to, we) are light. A natural setting puts the stressed syllables where the music has weight.</p>
       <p>The strongest beats in 4/4 are 1 and 3, then 2 and 4, then the offbeats (the “ands”). In the first setting the stressed syllables land on beats. In the second, “I” and “the” get the strong beats while MEM- and MOR- are squeezed onto short notes, and the line sounds mispronounced.</p>
       ${U.fig(good, "Natural: re-MEM-ber and MOR-ning stressed on the beat, LEFT held to the end.", { play: H.withClick(good) })}
       ${U.fig(bad, "Awkward: the weak syllables are on the strong beats.", { play: H.withClick(bad) })}`
       + H.check("Which word should get the strong beat in “the MOR-ning”?", "the stressed syllable MOR-", ["“the”", "-ning", "none of them"], "Weak words like “the” go before the beat.") },
-    { title: "Long notes on stressed syllables", kick: "Emphasis from length", render: (H, k, U) => `<p>A note can stand out because it's long. Music theorists call this an <b>agogic accent</b>. Songwriters use it all the time: the stressed syllable gets the long note, and the light syllables move quickly around it.</p>
+    { title: "Long notes on stressed syllables", kick: "Emphasis from length", render: (H, k, U) => `${BIG("note", `A note can stand out because it's long.`)}<p>Music theorists call this an <b>agogic accent</b>. Songwriters use it all the time: the stressed syllable gets the long note, and the light syllables move quickly around it.</p>
       ${U.fig(longs, "HOLD and LIGHT get the long notes; “on to the” moves in eighths.", { play: H.withClick(longs) })}
       <p>A long note can also become a <b>melisma</b>, one syllable sung across several pitches. Melismas almost always go on stressed syllables and open vowels (ah, oh), which are easy to sustain.</p>
       ${U.fig(melis, "The same line with a melisma on LIGHT.", { play: H.withClick(melis) })}`
       + H.check("Holding a stressed syllable longer than the syllables around it is…", "an agogic accent", ["a staccato", "a hemiola", "a misaccent"], "Emphasis from length.") },
-    { title: "Stresses that push: syncopation", kick: "Ahead of the beat", render: (H, k, U) => `<p>In much popular music the stressed syllable arrives <i>just before</i> the beat and holds through it. The stress is still strong, because the note is long, but it lands early, so the line pushes forward. That's a syncopation in the vocal line, sometimes called an anticipation or a push.</p>
+    { title: "Stresses that push: syncopation", kick: "Ahead of the beat", render: (H, k, U) => `${BIG("pulse", `In much popular music the stressed syllable arrives <i>just before</i> the beat and holds through it.`)}<p>The stress is still strong, because the note is long, but it lands early, so the line pushes forward. That's a syncopation in the vocal line, sometimes called an anticipation or a push.</p>
       ${U.fig(straight, "Straight: MOR-, CAR- and HOME each land on a beat.", { play: H.withClick(straight) })}
       ${U.fig(pushed, "Pushed: the same stresses come an eighth note early and are held across the beat.", { play: H.withClick(pushed) })}
       <p>A push works when the stressed syllable is held across the beat. A stressed syllable on a short offbeat note, with a weak syllable on the next beat, sounds like a mistake instead. Conversational styles (R&B, rap, country storytelling) use pushes and speech rhythms constantly; hymns and marches mostly keep stresses on the beat.</p>`
@@ -300,11 +387,7 @@ window.FAM = (() => {
     { title: "Try it: place the syllables", kick: "Hear the difference", render: () => `<p>Choose a line, then click the eighth note where each syllable starts, in order. Each syllable lasts until the next one starts. Stressed syllables are in capitals. Play it with the drums (kick on 1 and 3, snare on 2 and 4) and read what each stress lands on. Every syllable is sung at the same loudness, so only its placement can give it weight.</p>
       ${prToy()}
       <p class="lnote">The presets show five ways to set the same words. Try “Weak syllables on the strong beats” and then fix it one syllable at a time.</p>` },
-    { title: "Articulation in singing", kick: "Consonants, vowels and releases", render: (H) => `<ul><li><b>Vowels carry the pitch.</b> Singers place the vowel on the beat and put the consonant just before it: in “stop” on beat 1, the s and t come early.</li>
-      <li><b>Final consonants</b> mark where a note ends. A clean t or d at the release is the singer's version of a staccato or a cutoff.</li>
-      <li><b>Diphthongs</b> (two vowels in one syllable, like the “ai” in “light”) are sung on the first vowel, with the second added at the very end.</li>
-      <li><b>Legato singing</b> connects vowel to vowel; consonants are quick so the line doesn't break.</li>
-      <li><b>Speech-like delivery</b> (rap, patter songs, recitative) uses many syllables per beat and lets word stress set the rhythm.</li></ul>`
+    { title: "Articulation in singing", kick: "Consonants, vowels and releases", render: (H) => `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Vowels carry the pitch</b><p>Singers place the vowel on the beat and put the consonant just before it: in “stop” on beat 1, the s and t come early.</p></div></li><li><span class="pp-cic">${icon("note")}</span><div><b>Final consonants</b><p>Mark where a note ends. A clean t or d at the release is the singer's version of a staccato or a cutoff.</p></div></li><li><span class="pp-cic">${icon("flag")}</span><div><b>Diphthongs</b><p>(two vowels in one syllable, like the “ai” in “light”) are sung on the first vowel, with the second added at the very end.</p></div></li><li><span class="pp-cic">${icon("mic")}</span><div><b>Legato singing</b><p>Connects vowel to vowel; consonants are quick so the line doesn't break.</p></div></li><li><span class="pp-cic">${icon("pulse")}</span><div><b>Speech-like delivery</b><p>(rap, patter songs, recitative) uses many syllables per beat and lets word stress set the rhythm.</p></div></li></ul>`
       + H.check("Why do singers put the consonant slightly before the beat?", "so the vowel lands on the beat", ["to sing louder", "to make the note shorter", "to change key"], "The vowel holds the pitch.") },
     { title: "Quick check", kick: "Before the drills", render: H => Object.keys(F).map(m => { const [q, a, w, y] = F[m][0]; return H.check(q, a, w, y); }).join("") },
   ] };

@@ -57,6 +57,7 @@ window.FAM = (() => {
     <div class="toy-row"><button type="button" class="play" id="i2InvLo"></button><button type="button" class="play" id="i2InvHi"></button><button type="button" class="play" id="i2InvReset">Start over</button></div>
     <p id="i2InvSay" aria-live="polite" style="margin:0"></p></div>`;
 
+  const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
     { title: "Consonant and dissonant", kick: "How an interval sounds", render: (H, k, U) => `<p>Play C and G together and the sound sits still. Play C and D♭ together and it rubs. That difference has a name: <b>consonance</b> (stable, at rest) and <b>dissonance</b> (tense, wanting to move).</p>
       <p>The <b>perfect consonances</b> are the unison, the octave and the 5th. They blend so completely that they can sound almost like one note. The <b>imperfect consonances</b>, 3rds and 6ths, are stable too, but sweeter and fuller, which is why so much harmony is built from them. Everything else is <b>dissonant</b>: 2nds, 7ths, and the tritone (the augmented 4th or diminished 5th).</p>`
@@ -66,18 +67,18 @@ window.FAM = (() => {
       + H.check("Which of these is a dissonance?", "a major 7th", ["a perfect 5th", "a minor 6th", "a major 3rd"], "2nds, 7ths and the tritone are dissonant; 3rds and 6ths are imperfect consonances.")
       + H.check("Which pair are both imperfect consonances?", "a minor 3rd and a major 6th", ["a perfect 5th and an octave", "a major 2nd and a minor 7th", "a perfect 4th and a tritone"], "3rds and 6ths, major or minor.") },
 
-    { title: "Melodic and harmonic", kick: "One after the other, or together", render: (H, k, U) => `<p>The same two notes can be heard two ways. Sung one after the other, C then E is a <b>melodic</b> interval. Played at once, it's a <b>harmonic</b> interval. The name doesn't change: it's a major 3rd either way.</p>`
+    { title: "Melodic and harmonic", kick: "One after the other, or together", render: (H, k, U) => `${BIG("note", `The same two notes can be heard two ways.`)}<p>Sung one after the other, C then E is a <b>melodic</b> interval. Played at once, it's a <b>harmonic</b> interval. The name doesn't change: it's a major 3rd either way.</p>`
       + U.fig(score([[N("C4", "h", { ly: "melodic" }), N("E4", "h")], [N(["C4", "E4"], "w", { ly: "harmonic" })]], { minBar: 90 }), "A major 3rd, melodic (one note at a time), then harmonic (together).", { play: { chords: [[60], [64], [60, 64]], gap: .8 } })
       + `<p>What changes is how strongly you feel consonance and dissonance. A melodic 2nd is just a step, the most ordinary move a tune can make. A harmonic 2nd is a clash. Melody uses intervals as motion; harmony uses them as color.</p>`
       + H.check("A singer moves from G up to B. That's…", "a melodic interval", ["a harmonic interval", "a compound interval", "an inversion"], "One note after the other.") },
 
-    { title: "Half steps, whole steps and 2nds", kick: "Two ways of naming a step", render: (H, k, U) => `<p>“Half step” and “whole step” measure distance on the keyboard: 1 key and 2 keys. “Minor 2nd” and “major 2nd” name spelled intervals, so they also count letters.</p>
+    { title: "Half steps, whole steps and 2nds", kick: "Two ways of naming a step", render: (H, k, U) => `${BIG("stairs", `“Half step” and “whole step” measure distance on the keyboard: 1 key and 2 keys.`)}<p>“Minor 2nd” and “major 2nd” name spelled intervals, so they also count letters.</p>
       <p>Most of the time they match. E up to F is a half step and a minor 2nd; C up to D is a whole step and a major 2nd. But a half step can also be spelled with one letter: C to C♯ is an <b>augmented unison</b>.</p>`
       + U.fig(score([[N("E4", "h", { ly: "m2" }), N("F4", "h")], [N("C4", "h", { ly: "A1" }), N("C♯4", "h")], [N("C4", "h", { ly: "M2" }), N("D4", "h")]], { minBar: 80 }), "Two half steps, a minor 2nd and an augmented unison, then a whole step, a major 2nd.", { play: { chords: [[64], [65], [60], [61], [60], [62]], gap: .55 } })
       + `<p>So every minor 2nd is a half step, but not every half step is a minor 2nd. In a scale, where each letter is used once, the steps are always 2nds, so “half step” and “minor 2nd” can be used interchangeably there.</p>`
       + H.check("C up to C♯ is a half step. What is the interval called?", "an augmented unison", ["a minor 2nd", "a diminished 2nd", "a major 2nd"], "Same letter, one half step apart: an augmented unison. A minor 2nd needs two letters (C–D♭).") },
 
-    { title: "Intervals across a melody", kick: "Notes that aren't next to each other", render: (H, k, U) => `<p>“Somewhere over the rainbow” opens with an octave leap, from C up to C (shown here in C). Then the tune drifts down to G and climbs back up to C before leaping from the same low C to A.</p>`
+    { title: "Intervals across a melody", kick: "Notes that aren't next to each other", render: (H, k, U) => `${BIG("spark", `“Somewhere over the rainbow” opens with an octave leap, from C up to C (shown here in C).`)}<p>Then the tune drifts down to G and climbs back up to C before leaping from the same low C to A.</p>`
       + U.fig(rainSpec(), "Harold Arlen and E. Y. Harburg, “Over the Rainbow” (1939), the opening phrase, shown in C. Circled: the notes that make a hidden stepwise line.")
       + `<figure class="lfig"><audio controls preload="none" src="assets/audio/over-the-rainbow-garland.mp3" style="width:100%"></audio><figcaption>Judy Garland, “Over the Rainbow,” from <i>The Wizard of Oz</i> (1939), the first phrase. The recording is in A♭ major; the example above is shown in C.<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>`
       + `<p>The ear doesn't only connect notes that sit side by side. It hears intervals across a gap, too.</p>
@@ -85,7 +86,7 @@ window.FAM = (() => {
       <p>Now follow the high points: C, then B, then A, then G at the end. Spread across four bars, the peaks walk down a scale, step by step. Nobody sings that line as a line, but you hear it. It gives the phrase its direction under all the leaping.</p>`
       + FU },
 
-    { title: "Simple and compound intervals", kick: "Bigger than an octave", render: (H, k, U) => `<p>An interval an octave or smaller is <b>simple</b>. Anything larger is <b>compound</b>: a 9th is a 2nd plus an octave, a 10th a 3rd plus an octave. To find the simple interval inside a compound one, subtract 7. Not 8: the octave's two notes share one count.</p>`
+    { title: "Simple and compound intervals", kick: "Bigger than an octave", render: (H, k, U) => `${BIG("ruler", `An interval an octave or smaller is <b>simple</b>.`)}<p>Anything larger is <b>compound</b>: a 9th is a 2nd plus an octave, a 10th a 3rd plus an octave. To find the simple interval inside a compound one, subtract 7. Not 8: the octave's two notes share one count.</p>`
       + U.fig(compSpec(), "A major 2nd, then the same notes an octave apart (a major 9th); a major 10th; a perfect 12th.", { play: { chords: [[60, 62], [60, 74], [60, 76], [60, 79]], gap: 1.1 } })
       + tbl("Compound intervals and their simple equivalents", ["Compound", "Simple", "In chord symbols"], [["9th", "2nd", "9 (C9, Cadd9)"], ["10th", "3rd", "(the 3rd itself)"], ["11th", "4th", "11 (C11, Cm11)"], ["12th", "5th", "(the 5th itself)"], ["13th", "6th", "13 (C13)"]])
       + `<p>Chord extensions are named this way. Stack 3rds above a 7th chord and the next notes are the 9th, 11th and 13th. In a C9 chord the D is the 9th, and it stays the 9th wherever the pianist puts it. Played right next to the C, it's a 2nd on the page and still a 9th in the chord.</p>`
@@ -93,7 +94,7 @@ window.FAM = (() => {
       + H.check("What is the simple form of a compound 11th?", "a 4th", ["a 3rd", "a 5th", "a 2nd"], "11 − 7 = 4.")
       + H.check("In a C9 chord the D is played just above the C. What is it called in the chord?", "the 9th", ["the 2nd", "the 11th", "an added tone"], "Extensions keep their names in any octave.") },
 
-    { title: "Intervals in scales", kick: "Measured from the tonic", render: () => `<p>A major or minor scale has seven notes, one on each letter, starting from the tonic. Measure each note against the tonic and a pattern shows up. Three intervals never change: every major and minor scale has a <b>major 2nd</b>, a <b>perfect 4th</b> and a <b>perfect 5th</b> above the tonic (green below). The 3rd, 6th and 7th (red) are where the scales differ.</p>
+    { title: "Intervals in scales", kick: "Measured from the tonic", render: () => `${BIG("stairs", `A major or minor scale has seven notes, one on each letter, starting from the tonic.`)}<p>Measure each note against the tonic and a pattern shows up. Three intervals never change: every major and minor scale has a <b>major 2nd</b>, a <b>perfect 4th</b> and a <b>perfect 5th</b> above the tonic (green below). The 3rd, 6th and 7th (red) are where the scales differ.</p>
       ${scHTML()}
       ${tbl("Intervals above the tonic", ["Scale", "3rd", "6th", "7th"], [["Major", "M3", "M6", "M7"], ["Natural minor", "m3", "m6", "m7"], ["Harmonic minor", "m3", "m6", "M7"], ["Melodic minor, ascending", "m3", "M6", "M7"]])}
       <p>The 3rd decides major or minor. The 6th and 7th move around inside minor, depending on which form is used. Scales get a unit of their own later, where the <a href="major-and-minor-scales-lesson.html">Major and Minor Scales</a> lesson builds each one step by step.</p>`,
