@@ -51,7 +51,11 @@ Designed to meet WCAG 2.1 AA, and to work on phones, tablets and computers.
 | **Chord Progressions in Real Songs** | Songs for in-class study of chord progressions. | [Lesson](https://adambsilverman.github.io/SilverApps/chord-progressions-in-real-songs.html) |
 | **Secondary Function Chords** | Reading secondary chords: secondary dominants and secondary leading-tone chords. | [Lesson](https://adambsilverman.github.io/SilverApps/secondary-function-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/secondary-function-chords.html) |
 | **Advanced Tonicization** | Common-tone diminished 7ths, ii–V of another chord, chains, and tonicizing chromatic chords like ♭VI and ♭II. | [Lesson](https://adambsilverman.github.io/SilverApps/advanced-tonicization-lesson.html) |
-| **Chromatic Chords** | Mode mixture, the Neapolitan, augmented sixths and chromatic mediants. | [Lesson](https://adambsilverman.github.io/SilverApps/chromatic-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/chromatic-chords.html) |
+| **Chromatic Chords** | Part 1: mode mixture, borrowed chords, and the Picardy and Mercury thirds. | [Lesson](https://adambsilverman.github.io/SilverApps/chromatic-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/chromatic-chords.html) |
+| **Neapolitan Chord** | Part 2: the Neapolitan ♭II: spelling, voicing and where it goes. | [Lesson](https://adambsilverman.github.io/SilverApps/neapolitan-chord-lesson.html) |
+| **Augmented Sixth Chords** | Part 3: Italian, French and German sixths and how they resolve. | [Lesson](https://adambsilverman.github.io/SilverApps/augmented-sixth-chords-lesson.html) |
+| **Chromatic Mediants** | Part 4: chords a 3rd apart that share a tone but not a key. | [Lesson](https://adambsilverman.github.io/SilverApps/chromatic-mediants-lesson.html) |
+| **Polychords and Slash Chords** | Part 5: polychords, “improper” slash chords and chords over a pedal. | [Lesson](https://adambsilverman.github.io/SilverApps/polychords-and-slash-chords-lesson.html) |
 | **Extended and Altered Chords** | 9ths, 11ths, 13ths, altered tones and how to write chord symbols. | [Lesson](https://adambsilverman.github.io/SilverApps/extended-and-altered-chords-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/chord-extension-practicer.html) |
 | **Modulation** | Tonicization, pivot chords and every other way to change key. | [Lesson](https://adambsilverman.github.io/SilverApps/modulation-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/modulation-trainer.html) |
 | **Pitch Sets** | Pitch-class numbers, transposing and inverting sets, the twelve trichords, and building melodies and chords from a set, with Bartók as a model. | [Lesson](https://adambsilverman.github.io/SilverApps/pitch-sets-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/pitch-sets.html) |
@@ -149,7 +153,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Gradebook Sync** | Download a SCORM package for any Test Yourself quiz so scores go straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook. | [Open](https://adambsilverman.github.io/SilverApps/gradebook-sync.html) |
 | **Connecting to Your LMS** | Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported. | [Open](https://adambsilverman.github.io/SilverApps/about-this-site.html#lms) |
 
-76 apps in all.
+80 apps in all.
 
 ## For developers
 
