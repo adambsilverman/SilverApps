@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Understanding Chromatic Chords · SilverApps Interactive Music Training</title>
+<title>Understanding Borrowed Chords · SilverApps Interactive Music Training</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -19,8 +19,8 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><span class="h1-pre">Understanding</span> Chromatic Chords</h1>
-      <p>A step-by-step lesson, part 1 of 5 on chromatic chords: mode mixture (borrowed chords from the parallel key, how to label them, borrowed or secondary?) and the Picardy and Mercury thirds, with examples from real music and examples to play in any key.</p>
+      <h1><span class="h1-pre">Understanding</span> Borrowed Chords</h1>
+      <p>A step-by-step lesson, part 1 of 5 on chromatic chords: borrowed chords, also called mode mixture: chords from the parallel key, how to label them, how to tell them from secondary chords, and the Picardy and Mercury thirds, with examples from real music and examples to play in any key.</p>
     </div>
     <div class="score" style="display:none">
       <div aria-hidden="true"><b><span id="scRight">0</span><span style="opacity:.45">/</span><span id="scTotal">0</span></b><small>correct / answered</small></div>
@@ -29,17 +29,14 @@
       <button class="score-reset" id="scoreReset">Reset<span class="sr"> score</span></button>
     </div>
   </header>
-  <p class="other-page" id="views"><a href="chromatic-chords-quiz.html">Test Yourself: open-note quiz →</a><span class="sep" aria-hidden="true"> · </span><a href="chromatic-chords.html">Practice: Chromatic Chords drills →</a></p>
+  <p class="other-page" id="views"><a href="chromatic-chords-quiz.html">Test Yourself: open-note quiz →</a><span class="sep" aria-hidden="true"> · </span><a href="chromatic-chords.html">Practice: Borrowed Chords drills →</a></p>
   <section class="lesson-view" id="lessonView" aria-label="Lesson"></section>
   <div id="drillView" hidden>
-  <nav class="modes m7" aria-label="Practice mode">
-    <button data-mode="label" aria-pressed="true"><b>Label it</b><small><span aria-hidden="true">chord → Roman numeral</span><span class="sr">: label borrowed, Neapolitan and augmented sixth chords</span></small></button>
-    <button data-mode="spell" aria-pressed="false"><b>Spell it</b><small><span aria-hidden="true">Roman numeral → chord</span><span class="sr">: spell a chromatic chord in a key</span></small></button>
+  <nav class="modes m4" aria-label="Practice mode">
+    <button data-mode="label" aria-pressed="true"><b>Label it</b><small><span aria-hidden="true">chord → Roman numeral</span><span class="sr">: label borrowed chords</span></small></button>
+    <button data-mode="spell" aria-pressed="false"><b>Spell it</b><small><span aria-hidden="true">Roman numeral → chord</span><span class="sr">: spell a borrowed chord in a key</span></small></button>
     <button data-mode="staff" aria-pressed="false"><b>On the staff</b><small><span aria-hidden="true">progressions</span><span class="sr">: label the highlighted chord in a progression</span></small></button>
-    <button data-mode="type" aria-pressed="false"><b>Which +6?</b><small><span aria-hidden="true">It · Fr · Ger</span><span class="sr">: tell the Italian, French and German sixths apart</span></small></button>
     <button data-mode="kind" aria-pressed="false"><b>Borrowed or secondary?</b><small><span aria-hidden="true">sort chromatic chords</span><span class="sr">: decide whether a chromatic chord is borrowed, secondary or diatonic</span></small></button>
-    <button data-mode="use" aria-pressed="false"><b>How they work</b><small><span aria-hidden="true">voice leading · Ger+6 vs V⁷</span><span class="sr">: doubling, resolution, and the German sixth&#x27;s dominant-seventh twin</span></small></button>
-    <button data-mode="med" aria-pressed="false"><b>Mediants</b><small><span aria-hidden="true">chromatic 3rd relations</span><span class="sr">: chromatic mediant chords</span></small></button>
   </nav>
   <main class="card" id="practice" tabindex="-1">
     <div class="prompt" id="prompt"></div>
@@ -73,7 +70,7 @@
   </details>
   <details class="panel">
     <summary>Key ideas</summary>
-    <div class="panel-body"><ol class="rules"><li><b>Borrowed chords</b> come from the parallel minor: i, ii°, iiø⁷, iv, v, ♭III, ♭VI, ♭VII (and vii°⁷) in a major key. A major chord made minor → mixture; a minor chord made major → secondary dominant. <b>Picardy third:</b> I at the end of a minor-key passage.</li><li><b>Neapolitan:</b> a major triad on ♭2̂, usually ♭II⁶ (its 3rd, 4̂, in the bass; root and 5th above, one doubled). It moves to V, often through i⁶₄ or vii°⁷/V.</li><li><b>Augmented sixths:</b> le (♭6̂) in the bass, fi (♯4̂) above, both resolving out to sol. Italian adds do; French adds do and re; German adds do and me.</li><li><b>German sixth vs. V⁷:</b> same sound; fi (raised 4̂) goes up to V, sol♭ (a 7th) goes down to ♭II.</li><li><b>Chromatic mediants:</b> same quality, roots a M3 or m3 apart, not in one key, sharing a common tone.</li></ol></div>
+    <div class="panel-body"><ol class="rules"><li><b>Borrowed chords</b> come from the parallel minor: i, ii°, iiø⁷, iv, v, ♭III, ♭VI, ♭VII (and vii°⁷) in a major key. A major chord made minor → mixture; a minor chord made major → secondary dominant.</li><li><b>Picardy third:</b> a major I at the end of a minor-key piece.</li></ol></div>
   </details>
   </aside>
   </div>
@@ -88,8 +85,8 @@
   <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
 </dialog>
 <script src="assets/shared/vexflow.b24b3b9880.js"></script>
-<script>window.SA_PAGE = { view: "lesson", other: "chromatic-chords.html", otherName: "Chromatic Chords drills", cls: true, lesson: "chromatic-chords-lesson.html", drills: "chromatic-chords.html", drillsName: "Chromatic Chords drills", quiz: "chromatic-chords-quiz.html" };</script>
-<script src="assets/shared/data-chromatic-chords.797bb65441.js"></script>
+<script>window.SA_PAGE = { view: "lesson", other: "chromatic-chords.html", otherName: "Borrowed Chords drills", cls: true, lesson: "chromatic-chords-lesson.html", drills: "chromatic-chords.html", drillsName: "Borrowed Chords drills", quiz: "chromatic-chords-quiz.html" };</script>
+<script src="assets/shared/data-chromatic-chords.f2cd648b23.js"></script>
 <script src="assets/progress.js?v=28423873"></script>
 <script src="assets/sfx.js?v=b8f71476"></script>
 <script src="assets/mqtt.min.js?v=c6d89040"></script>
@@ -97,7 +94,7 @@
 <script src="assets/live.js?v=939195ec"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
 <script src="assets/skilltest.js?v=31e18051"></script>
-<script>var __SA_APP = {"id": "chromatic-lesson", "name": "Understanding Chromatic Chords"};</script>
+<script>var __SA_APP = {"id": "chromatic-lesson", "name": "Understanding Borrowed Chords"};</script>
 <script src="assets/shared/app-engine.6a872bf9c0.js"></script>
 
 <footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>

@@ -88,7 +88,7 @@ window.LV = (() => {
   return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
 })();
 
-window.CHR_ONLY = "poly";   // which part of the chromatic-chords material this lesson shows (read by chromatic.js)
+window.CHR_ONLY = "mix";   // which part of the chromatic-chords material this lesson shows (read by chromatic.js)
 
 (window.FAMS = window.FAMS || {}).mix = (() => {
   // examples from Dr. Silverman's course materials (assets/img|audio/chromatic); lyrics removed, excerpts used for educational purposes
@@ -737,7 +737,7 @@ window.CHR_ONLY = "poly";   // which part of the chromatic-chords material this 
 })();
 
 (window.FAMS = window.FAMS || {}).poly = (() => {
-  // ===== Polychords and "improper" slash chords (part of Chromatic Chords; lesson steps only, no drills). Engine: build/harmony/engine.js =====
+  // ===== Polychords and "improper" slash chords (part of Chromatic Chords; with its own drills). Engine: build/harmony/engine.js =====
   // examples from Dr. Silverman's course materials (assets/img|audio/chromatic), excerpts used for educational purposes
   const CX = (f, w, h, alt, cap, aud, max) => { if (aud && !Array.isArray(aud)) { max = aud; aud = null; } return `<figure class="lfig"${max ? ` style="max-width:${max}px;margin-inline:auto"` : ""}>${aud ? `<audio controls preload="none" src="assets/audio/chromatic/${aud[0]}.mp3" aria-label="${aud[1]}" style="width:100%">Your browser can't play this audio clip.</audio>` : ""}<img src="assets/img/chromatic/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`; };
   // a polychord symbol: upper chord over a horizontal line over the lower chord
@@ -762,7 +762,26 @@ window.CHR_ONLY = "poly";   // which part of the chromatic-chords material this 
       + H.check("F♯ over D (polychord): an F♯ triad over a D triad. Which chord is it?", "Dmaj7(♭13)", ["D9(♭13)", "F♯m7", "D7(♯9)"], "D–F♯–A plus F♯–A♯–C♯: C♯ is a major 7th and A♯, sitting above the A, is heard as a ♭13. There's no E, so no 9th.")
       + H.check("{sym:A♯°7/B}: an A♯ diminished 7th over B. What does B–A♯–C♯–E–G contain above the root?", "major 7th, 9th, 4th and ♭13", ["3rd, 5th and 7th", "minor 7th, ♭9 and ♯11", "only a 4th and 5th"], "A♯ = major 7th, C♯ = 9th, E = 4th (11th), G = ♭13. One way to write it: B sus△9(♭13).") },
   ] };
-  return { key: "silverapps-polychords-v1", lesson, make: () => null, reference: () => "", modes: [], topics: [] };
+  // ---------- drills: is it an inversion or an improper slash chord? and spell a polychord from the bottom up ----------
+  const ROOTS = ["C", "D", "E", "F", "G", "A", "B♭", "E♭"];
+  const notes = (H, c) => c.tones.map(H.nm).join("–");
+  function make(mode, H) {
+    const q = H.rnd(["M", "M", "m"]), root = H.parse(H.rnd(ROOTS)), X = H.chord(root, q);
+    if (mode === "slash") {
+      const inv = Math.random() < .4, bass = inv ? H.rnd(X.tones.slice(1)) : H.rnd([H.up(root, 1, 2), H.up(root, -1, q === "M" ? -2 : -2), H.up(root, 3, 5), H.up(root, 5, q === "M" ? 9 : 8)]);
+      const sym = X.sym + "/" + H.nm(bass);
+      return H.mc(`Is {sym:${sym}} an inversion or an “improper” slash chord?`, inv ? "an inversion: the bass note is in the chord" : "an improper slash chord: the bass note isn't in the chord",
+        [inv ? "an improper slash chord: the bass note isn't in the chord" : "an inversion: the bass note is in the chord", "a polychord: two complete chords stacked"],
+        `{sym:${X.sym}} is ${notes(H, X)}. ${inv ? `${H.nm(bass)} is one of its notes, so {sym:${sym}} is simply an inversion.` : `${H.nm(bass)} isn't one of its notes, so the bass adds a new sound under the chord: an improper slash chord.`}`, { kicker: "Slash chords" });
+    }
+    // polychord: upper triad over lower triad, a step or a 3rd away
+    const L = H.chord(root, "M"), U = H.chord(H.rnd([H.up(root, 1, 2), H.up(root, -1, -2), H.up(root, 2, 4), H.up(root, 5, 9)]), H.rnd(["M", "m"]));
+    const right = notes(H, L) + " / " + notes(H, U);
+    return H.mc(`From the bottom up, which notes make the polychord {sym:${U.sym}} over {sym:${L.sym}}?`, right,
+      [notes(H, U) + " / " + notes(H, L), notes(H, L) + " / " + H.nm(U.tones[0]), H.nm(L.tones[0]) + " / " + notes(H, U)],
+      `The chord under the line goes on the bottom: {sym:${L.sym}} (${notes(H, L)}), with all of {sym:${U.sym}} (${notes(H, U)}) above it. (A slash chord, {sym:${U.sym}/${H.nm(L.tones[0])}}, would put only the single note ${H.nm(L.tones[0])} in the bass.)`, { kicker: "Polychords" });
+  }
+  return { key: "silverapps-polychords-v1", lesson, make, reference: () => "", modes: [{ id: "slash", kicker: "Slash chords" }, { id: "poly", kicker: "Polychords" }], topics: [] };
 })();
 
 window.FAM = (() => {
@@ -845,18 +864,24 @@ window.FAM.quiz = [{"s": 1, "q": "Mode mixture borrows chords from…", "a": "th
 // window.CHR_ONLY; this keeps only that part's steps and quiz questions (renumbered) and gives the lesson its own introduction. =====
 (() => {
   const k = window.CHR_ONLY; if (!k || !window.FAM || !window.FAM.lesson) return;
-  const F = window.FAMS, ORDER = ["mix", "nea", "aug", "med", "poly"], SERIES = [["mix", "chromatic-chords-lesson.html", "Understanding Chromatic Chords", "Mode mixture"], ["nea", "neapolitan-chord-lesson.html", "Understanding the Neapolitan Chord", "The Neapolitan"], ["aug", "augmented-sixth-chords-lesson.html", "Understanding Augmented Sixth Chords", "Augmented sixths"], ["med", "chromatic-mediants-lesson.html", "Understanding Chromatic Mediants", "Chromatic mediants"], ["poly", "polychords-and-slash-chords-lesson.html", "Understanding Polychords and Slash Chords", "Polychords and slash chords"]];
+  const F = window.FAMS, ORDER = ["mix", "nea", "aug", "med", "poly"], SERIES = [["mix", "chromatic-chords-lesson.html", "Understanding Borrowed Chords", "Borrowed chords"], ["nea", "neapolitan-chord-lesson.html", "Understanding the Neapolitan Chord", "The Neapolitan"], ["aug", "augmented-sixth-chords-lesson.html", "Understanding Augmented Sixth Chords", "Augmented sixths"], ["med", "chromatic-mediants-lesson.html", "Understanding Chromatic Mediants", "Chromatic mediants"], ["poly", "polychords-and-slash-chords-lesson.html", "Understanding Polychords and Slash Chords", "Polychords and slash chords"]];
   let off = 0; for (const x of ORDER) { if (x === k) break; off += F[x].lesson.steps.length; }
   const n = F[k].lesson.steps.length, L = window.FAM.lesson, i = ORDER.indexOf(k);
   L.steps = L.steps.slice(off, off + n);
   window.FAM.quiz = (window.FAM.quiz || []).filter(q => q.s > off && q.s <= off + n).map(q => Object.assign({}, q, { s: q.s - off }));
   const nav = `<p class="lnote"><b>Chromatic chords, part ${i + 1} of 5.</b> ${SERIES.map(([, f, t, nm], j) => j === i ? `<b>${j + 1}. ${nm}</b>` : `<a href="${f}">${j + 1}. ${nm}</a>`).join(" · ")}</p>`;
   const INTRO = {
-    mix: ["Color from outside the key", "<p>Chromatic chords use notes from outside the key to add color and drama: a sudden dark chord in a happy song, an intense chord just before a cadence, a surprising lurch to a distant key. Film composers, pop songwriters and Romantic composers all rely on them.</p><p>This lesson starts with the most common kind: <b>mode mixture</b>, chords borrowed from the parallel key, plus the Picardy and Mercury thirds. The other families each have their own lesson.</p>"],
-    nea: ["A major chord on ♭2̂", "<p>The <b>Neapolitan</b> is a major chord built on the lowered 2nd scale degree (♭II), usually in first inversion. It's an intense pre-dominant that pushes toward V, heard in Baroque and Classical minor-key music and in film scores.</p><p>This lesson shows how to spell it in any key, how it's voiced and where it goes. It builds on <a href=\"chromatic-chords-lesson.html\">mode mixture</a>.</p>"],
+    mix: ["Color from outside the key", "<p>Chromatic chords use notes from outside the key to add color and drama: a sudden dark chord in a happy song, an intense chord just before a cadence, a surprising lurch to a distant key. Film composers, pop songwriters and Romantic composers all rely on them.</p><p>This lesson starts with the most common kind: <b>borrowed chords</b> (also called <b>mode mixture</b>), chords taken from the parallel key, plus the Picardy and Mercury thirds. The other families each have their own lesson.</p>"],
+    nea: ["A major chord on ♭2̂", "<p>The <b>Neapolitan</b> is a major chord built on the lowered 2nd scale degree (♭II), usually in first inversion. It's an intense pre-dominant that pushes toward V, heard in Baroque and Classical minor-key music and in film scores.</p><p>This lesson shows how to spell it in any key, how it's voiced and where it goes. It builds on <a href=\"chromatic-chords-lesson.html\">borrowed chords</a>.</p>"],
     aug: ["Two notes pulling outward", "<p><b>Augmented sixth chords</b> (Italian, French and German) put ♭6̂ in the bass and ♯4̂ above, an augmented sixth apart, so both notes pull outward to the dominant. They're among the most dramatic pre-dominants.</p><p>This lesson builds all three, shows how they resolve, and explains the German sixth's double identity with a dominant 7th.</p>"],
     med: ["Shared tones, surprising roots", "<p><b>Chromatic mediants</b> are chords of the same quality whose roots are a 3rd apart but that don't share a key, like C major to E major. They keep a common tone while everything else shifts, a favorite sound in film and Romantic music.</p><p>This lesson shows how to find them and how they're used.</p>"],
     poly: ["Chords on top of chords", "<p><b>Polychords</b> stack one chord over another, and <b>“improper” slash chords</b> put a chord over a bass note that isn't in it. Both are everyday sounds in jazz, pop and film music.</p><p>This lesson shows how they're written, how they're built and how to hear them.</p>"] };
   L.intro = { kick: INTRO[k][0], html: nav + INTRO[k][1] };
   window.FAM.key += k === "mix" ? "" : "-" + k;   // each lesson keeps its own progress
+  // drills: only this part's chord family
+  const FM = { mix: ["label", "spell", "staff", "kind"], nea: ["label", "spell", "staff", "use"], aug: ["label", "spell", "staff", "type", "use"], med: ["med"], poly: [] }[k];
+  const make0 = window.FAM.make;
+  if (FM.length) { window.FAM.make = (mode, H) => make0(mode, Object.assign({}, H, { topicsOn: () => [k] })); window.FAM.modes = window.FAM.modes.filter(m => FM.includes(m.id)); }
+  else { window.FAM.make = F[k].make; window.FAM.modes = F[k].modes; }
+  window.FAM.topics = [];
 })();

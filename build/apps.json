@@ -264,7 +264,7 @@
           "class": true
         },
         {
-          "name": "Chromatic Chords",
+          "name": "Borrowed Chords",
           "topic": "Chromatic harmony",
           "blurb": "Part 1: mode mixture, borrowed chords, and the Picardy and Mercury thirds.",
           "lesson": "chromatic-chords-lesson.html",
@@ -276,6 +276,7 @@
           "topic": "Chromatic harmony",
           "blurb": "Part 2: the Neapolitan ♭II: spelling, voicing and where it goes.",
           "lesson": "neapolitan-chord-lesson.html",
+          "drills": "neapolitan-chord.html",
           "class": true
         },
         {
@@ -283,6 +284,7 @@
           "topic": "Chromatic harmony",
           "blurb": "Part 3: Italian, French and German sixths and how they resolve.",
           "lesson": "augmented-sixth-chords-lesson.html",
+          "drills": "augmented-sixth-chords.html",
           "class": true
         },
         {
@@ -290,6 +292,7 @@
           "topic": "Chromatic harmony",
           "blurb": "Part 4: chords a 3rd apart that share a tone but not a key.",
           "lesson": "chromatic-mediants-lesson.html",
+          "drills": "chromatic-mediants.html",
           "class": true
         },
         {
@@ -297,6 +300,7 @@
           "topic": "Chromatic harmony",
           "blurb": "Part 5: polychords, “improper” slash chords and chords over a pedal.",
           "lesson": "polychords-and-slash-chords-lesson.html",
+          "drills": "polychords-and-slash-chords.html",
           "class": true
         },
         {

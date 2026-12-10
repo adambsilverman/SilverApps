@@ -1,5 +1,5 @@
 (window.FAMS = window.FAMS || {}).poly = (() => {
-  // ===== Polychords and "improper" slash chords (part of Chromatic Chords; lesson steps only, no drills). Engine: build/harmony/engine.js =====
+  // ===== Polychords and "improper" slash chords (part of Chromatic Chords; with its own drills). Engine: build/harmony/engine.js =====
   // examples from Dr. Silverman's course materials (assets/img|audio/chromatic), excerpts used for educational purposes
   const CX = (f, w, h, alt, cap, aud, max) => { if (aud && !Array.isArray(aud)) { max = aud; aud = null; } return `<figure class="lfig"${max ? ` style="max-width:${max}px;margin-inline:auto"` : ""}>${aud ? `<audio controls preload="none" src="assets/audio/chromatic/${aud[0]}.mp3" aria-label="${aud[1]}" style="width:100%">Your browser can't play this audio clip.</audio>` : ""}<img src="assets/img/chromatic/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`; };
   // a polychord symbol: upper chord over a horizontal line over the lower chord
@@ -24,5 +24,24 @@
       + H.check("F♯ over D (polychord): an F♯ triad over a D triad. Which chord is it?", "Dmaj7(♭13)", ["D9(♭13)", "F♯m7", "D7(♯9)"], "D–F♯–A plus F♯–A♯–C♯: C♯ is a major 7th and A♯, sitting above the A, is heard as a ♭13. There's no E, so no 9th.")
       + H.check("{sym:A♯°7/B}: an A♯ diminished 7th over B. What does B–A♯–C♯–E–G contain above the root?", "major 7th, 9th, 4th and ♭13", ["3rd, 5th and 7th", "minor 7th, ♭9 and ♯11", "only a 4th and 5th"], "A♯ = major 7th, C♯ = 9th, E = 4th (11th), G = ♭13. One way to write it: B sus△9(♭13).") },
   ] };
-  return { key: "silverapps-polychords-v1", lesson, make: () => null, reference: () => "", modes: [], topics: [] };
+  // ---------- drills: is it an inversion or an improper slash chord? and spell a polychord from the bottom up ----------
+  const ROOTS = ["C", "D", "E", "F", "G", "A", "B♭", "E♭"];
+  const notes = (H, c) => c.tones.map(H.nm).join("–");
+  function make(mode, H) {
+    const q = H.rnd(["M", "M", "m"]), root = H.parse(H.rnd(ROOTS)), X = H.chord(root, q);
+    if (mode === "slash") {
+      const inv = Math.random() < .4, bass = inv ? H.rnd(X.tones.slice(1)) : H.rnd([H.up(root, 1, 2), H.up(root, -1, q === "M" ? -2 : -2), H.up(root, 3, 5), H.up(root, 5, q === "M" ? 9 : 8)]);
+      const sym = X.sym + "/" + H.nm(bass);
+      return H.mc(`Is {sym:${sym}} an inversion or an “improper” slash chord?`, inv ? "an inversion: the bass note is in the chord" : "an improper slash chord: the bass note isn't in the chord",
+        [inv ? "an improper slash chord: the bass note isn't in the chord" : "an inversion: the bass note is in the chord", "a polychord: two complete chords stacked"],
+        `{sym:${X.sym}} is ${notes(H, X)}. ${inv ? `${H.nm(bass)} is one of its notes, so {sym:${sym}} is simply an inversion.` : `${H.nm(bass)} isn't one of its notes, so the bass adds a new sound under the chord: an improper slash chord.`}`, { kicker: "Slash chords" });
+    }
+    // polychord: upper triad over lower triad, a step or a 3rd away
+    const L = H.chord(root, "M"), U = H.chord(H.rnd([H.up(root, 1, 2), H.up(root, -1, -2), H.up(root, 2, 4), H.up(root, 5, 9)]), H.rnd(["M", "m"]));
+    const right = notes(H, L) + " / " + notes(H, U);
+    return H.mc(`From the bottom up, which notes make the polychord {sym:${U.sym}} over {sym:${L.sym}}?`, right,
+      [notes(H, U) + " / " + notes(H, L), notes(H, L) + " / " + H.nm(U.tones[0]), H.nm(L.tones[0]) + " / " + notes(H, U)],
+      `The chord under the line goes on the bottom: {sym:${L.sym}} (${notes(H, L)}), with all of {sym:${U.sym}} (${notes(H, U)}) above it. (A slash chord, {sym:${U.sym}/${H.nm(L.tones[0])}}, would put only the single note ${H.nm(L.tones[0])} in the bass.)`, { kicker: "Polychords" });
+  }
+  return { key: "silverapps-polychords-v1", lesson, make, reference: () => "", modes: [{ id: "slash", kicker: "Slash chords" }, { id: "poly", kicker: "Polychords" }], topics: [] };
 })();
