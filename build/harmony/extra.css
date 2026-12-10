@@ -1526,6 +1526,10 @@ ul.ly-cards { padding-left: 0 !important; }
 .ly-syl b { font-size: 20px; }
 .ly-syl.on { background: #B8362F; border-color: #B8362F; color: #fff; padding: 16px 18px; }
 .ly-syl.on b { font-size: 28px; }
+.ly-pick .ly-syl { cursor: pointer; font: inherit; color: inherit; min-height: 44px; }
+.ly-pick .ly-syl:hover { border-color: #B8362F; }
+.ly-pick .ly-syl.on { color: #fff; }
+.ly-pick .ly-cap { text-align: center; }
 .ly-syl small { font: 700 12px var(--mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; }
 ol.ly-vow { list-style: none; margin: 0; padding: 0 !important; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: end; }
 .ly-vow li { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 0; }
