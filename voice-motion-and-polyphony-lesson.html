@@ -7,98 +7,119 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link rel="stylesheet" href="assets/shared/styles-apps.f52f513003.css">
-<link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
-<script src="assets/audio-unlock.js?v=216dcd36"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
-<link rel="stylesheet" href="assets/trainer-skin.css?v=9e38aecf">
-</head>
-<body>
-<header class="site-strip" role="banner"><a class="site-home" href="index.html" aria-label="SilverApps Interactive Music Training — all SilverApps"><img class="site-logo" src="assets/silverapps-logo-light.png?v=3" alt="" width="118" height="30"><span class="lbl-long site-sub">Interactive Music Training</span></a><span class="spacer"></span><span id="saJumpSlot" data-cls="site-btn" hidden></span><button class="site-btn" data-sfx aria-pressed="true" type="button" aria-label="Answer sounds on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span class="lbl">Sound on</span></button><button class="site-btn" data-fs aria-pressed="false" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Full screen</span></button></header>
+<style>
+/* Layout: one practice card under a slim header (prompt → answer controls → feedback); settings and reference fold away below it. */
+:root {
+  --bg: #E8ECF1;
+  --surface: #FBFCFD;
+  --field: #F1F4F8;
+  --ink: #141A24;
+  --muted: #586376;
+  --line: #C9D1DC;
+  --brass: #9C6110;
+  --brass-soft: #F4E6CC;
+  --on-brass: #FFFFFF;
+  --good: #176845;
+  --good-soft: #D5EEE1;
+  --bad: #B3352E;
+  --bad-soft: #F7DCD9;
+  --warn: #8A5B00;
+  --warn-soft: #F6EBCB;
+  --display: "Big Shoulders Display", "Noto Music", "Arial Narrow", Impact, sans-serif;
+  --body: "Atkinson Hyperlegible", "Noto Music", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "Noto Music", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1219; --surface: #161C26; --field: #10151D; --ink: #E6E9EF; --muted: #95A0B2; --line: #2B3443;
+    --brass: #E3AA4F; --brass-soft: #392D18; --on-brass: #1A1206;
+    --good: #5DC995; --good-soft: #15332A; --bad: #F2796E; --bad-soft: #3D1C1B; --warn: #E6C15E; --warn-soft: #383017;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1219; --surface: #161C26; --field: #10151D; --ink: #E6E9EF; --muted: #95A0B2; --line: #2B3443;
+  --brass: #E3AA4F; --brass-soft: #392D18; --on-brass: #1A1206;
+  --good: #5DC995; --good-soft: #15332A; --bad: #F2796E; --bad-soft: #3D1C1B; --warn: #E6C15E; --warn-soft: #383017;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.skip { position: absolute; left: 8px; top: -60px; background: var(--brass); color: var(--on-brass); padding: 10px 14px; border-radius: 8px; font-weight: 700; z-index: 10; }
+.skip:focus { top: 8px; }
 
-<a class="skip" href="#lessonView">Skip to the lesson</a>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <h1><span class="h1-pre">Understanding</span> Voice Motion and Polyphony</h1>
-      <p>A step-by-step lesson: voice ranges, the four kinds of motion, smooth voice leading and forbidden parallels, spacing and crossing, and the textures of polyphony from drone and organum to canon, hocket and heterophony, with sound examples.</p>
-    </div>
-    <div class="score" style="display:none">
-      <div aria-hidden="true"><b><span id="scRight">0</span><span style="opacity:.45">/</span><span id="scTotal">0</span></b><small>correct / answered</small></div>
-      <div aria-hidden="true"><b id="scStreak">0</b><small>streak</small></div>
-      <p class="sr" id="scoreText" aria-live="polite"></p>
-      <button class="score-reset" id="scoreReset">Reset<span class="sr"> score</span></button>
-    </div>
-  </header>
-  <p class="other-page" id="views"><a href="voice-motion-and-polyphony-quiz.html">Test Yourself: open-note quiz →</a><span class="sep" aria-hidden="true"> · </span><a href="voice-motion-and-polyphony.html">Practice: Voice Motion and Polyphony drills →</a></p>
-  <section class="lesson-view" id="lessonView" aria-label="Lesson"></section>
-  <div id="drillView" hidden>
-  <nav class="modes m6" aria-label="Practice mode">
-    <button data-mode="motion" aria-pressed="true"><b>Motion types</b><small><span aria-hidden="true">contrary · oblique · similar · parallel</span><span class="sr">: name the motion between two voices</span></small></button>
-    <button data-mode="parallels" aria-pressed="false"><b>Parallels</b><small><span aria-hidden="true">5ths and 8ves</span><span class="sr">: find forbidden parallel fifths and octaves</span></small></button>
-    <button data-mode="satb" aria-pressed="false"><b>Ranges & spacing</b><small><span aria-hidden="true">SATB check</span><span class="sr">: voice ranges, crossing and spacing in four parts</span></small></button>
-    <button data-mode="texture" aria-pressed="false"><b>Textures</b><small><span aria-hidden="true">hear it · name it</span><span class="sr">: monophony, homophony, polyphony, heterophony, organum, canon and more</span></small></button>
-    <button data-mode="harm" aria-pressed="false"><b>Harmonize the bass</b><small><span aria-hidden="true">choose the voicing</span><span class="sr">: choose upper voices for a given bass and Roman numeral</span></small></button>
-    <button data-mode="errs" aria-pressed="false"><b>Find the error</b><small><span aria-hidden="true">four-part check</span><span class="sr">: find the part-writing error in a harmonized bass</span></small></button>
-  </nav>
-  <main class="card" id="practice" tabindex="-1">
-    <div class="prompt" id="prompt"></div>
-    <div id="work"></div>
-    <div class="actions">
-      <button class="btn" id="refBtn" aria-haspopup="dialog">Reference</button>
-      <button class="btn ghost" id="nextBtn">Skip</button>
-    </div>
-    <div class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></div>
-    <div id="answerBox"></div>
-  </main>
-  <aside class="wrap-aside" aria-label="Settings and reference">
-  <details class="panel" id="settingsPanel">
-    <summary>Practice settings</summary>
-    <div class="panel-body">
-      <div class="set-row" role="group" aria-labelledby="grp1"><span id="grp1">Include</span>
-        <div class="toggles" id="topicToggles"></div>
-      </div>
-      <div class="set-row" role="group" aria-labelledby="grp3"><span id="grp3">Sound</span>
-        <div class="toggles" id="autoToggles">
-          <button class="tog" data-auto="1">Play the music after each answer</button>
-          <button class="tog" data-auto="0">Only when I tap Play</button>
-        </div>
-      </div>
-      <button class="reset" id="resetBtn">Clear the review list</button>
-    </div>
-  </details>
-  <details class="panel" id="refPanel">
-    <summary>Quick reference</summary>
-    <div class="panel-body"><div class="ref-slot"></div></div>
-  </details>
-  <details class="panel">
-    <summary>Key ideas</summary>
-    <div class="panel-body"><ol class="rules"><li><b>Contrary:</b> opposite directions. <b>Oblique:</b> one voice holds or repeats. <b>Similar:</b> same direction, different intervals. <b>Parallel:</b> same direction, same interval.</li><li><b>Avoid</b> parallel perfect unisons, fifths and octaves, even at the expense of normal doubling or spacing.</li><li><b>Ranges</b> (SATB): soprano C4–G5, alto G3–D5, tenor C3–G4, bass E2–C4. No more than an octave between adjacent upper voices; don't cross voices.</li><li><b>Textures:</b> monophony (one line), homophony (melody + chords), polyphony (independent lines), heterophony (one melody, varied at once).</li></ol></div>
-  </details>
-  </aside>
-  </div>
-  
-</div>
-<dialog class="ref-dialog" id="refDialog" aria-labelledby="refTitle">
-  <div class="dlg-head">
-    <h2 id="refTitle">Quick reference</h2>
-    <button class="btn" id="refClose">Close<span class="sr"> reference</span></button>
-  </div>
-  <div class="ref-slot"></div>
-  <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
-</dialog>
-<script src="assets/shared/vexflow.b24b3b9880.js"></script>
-<script>window.SA_PAGE = { view: "lesson", other: "voice-motion-and-polyphony.html", otherName: "Voice Motion and Polyphony drills", cls: true, lesson: "voice-motion-and-polyphony-lesson.html", drills: "voice-motion-and-polyphony.html", drillsName: "Voice Motion and Polyphony drills", quiz: "voice-motion-and-polyphony-quiz.html" };</script>
-<script src="assets/shared/data-voice-motion-and-polyphony.d89fac5bbd.js"></script>
-<script src="assets/progress.js?v=28423873"></script>
-<script src="assets/sfx.js?v=b8f71476"></script>
-<script src="assets/mqtt.min.js?v=c6d89040"></script>
-<script src="assets/qrcode.js?v=fbb6b69b"></script>
-<script src="assets/live.js?v=939195ec"></script>
-<script src="assets/site.js?v=1ab5d4a2"></script>
-<script src="assets/skilltest.js?v=31e18051"></script>
-<script>var __SA_APP = {"id": "voicemotion-lesson", "name": "Understanding Voice Motion and Polyphony"};</script>
-<script src="assets/shared/app-engine.6a872bf9c0.js"></script>
+.wrap-aside { display: grid; gap: 14px; }
+.credit { text-align: center; color: var(--muted); font-size: .8125rem; letter-spacing: .02em; padding-top: 6px; }
+.wrap { max-width: 720px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 56px; display: grid; gap: 14px; }
 
-<footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>
-</body>
-</html>
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.brand h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 2.5rem; line-height: .95; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; max-width: 46ch; }
+.score { display: flex; gap: 18px; font-variant-numeric: tabular-nums; }
+.score div { display: grid; justify-items: end; line-height: 1; }
+.score b { font-family: var(--display); font-weight: 800; font-size: 1.9rem; }
+.score small { font-family: var(--mono); font-size: .8125rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-top: 4px; }
+.score-reset { align-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; min-height: 44px; min-width: 44px; font-family: var(--mono); font-size: .8125rem; color: var(--muted); }
+.score-reset.armed { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+
+.play-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.play { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--brass); background: transparent; color: var(--brass); border-radius: 99px; padding: 8px 16px; min-height: 44px; font-weight: 700; font-size: .9rem; }
+.play svg { width: 12px; height: 12px; fill: currentColor; }
+.play:active { background: var(--brass-soft); }
+.answer .play-row { justify-content: flex-start; }
+
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 12px; }
+.modes button { border: 0; background: transparent; border-radius: 9px; padding: 9px 10px; display: grid; gap: 1px; text-align: center; min-height: 44px; }
+.modes button b { font-family: var(--display); font-weight: 800; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .02em; line-height: 1.1; }
+.modes button small { font-family: var(--mono); font-size: .8125rem; color: var(--muted); }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.modes button[aria-pressed="true"] small { color: inherit; opacity: .8; }
+
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 16px; }
+.kicker { margin: 0; font-family: var(--mono); font-weight: 500; font-size: .8125rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.kicker:focus { outline: none; }
+.kicker:focus-visible { outline: 3px solid var(--brass); outline-offset: 4px; }
+.prompt { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.big { font-family: var(--display); font-weight: 800; line-height: 1; font-size: clamp(2.6rem, 11vw, 4.4rem); text-wrap: balance; }
+.big .acc { font-family: "Noto Music", var(--body); font-weight: 400; font-size: .8em; }
+.q-text { font-size: 1.3rem; font-weight: 700; line-height: 1.6; max-width: 34ch; text-wrap: balance; margin: 0; }
+.sub { color: var(--muted); margin: 0; }
+
+.staff { width: min(100%, 470px); }
+.staff svg { display: block; width: 100%; height: auto; }
+.staff-msg { color: var(--muted); font-size: .9rem; padding: 40px 0; }
+
+.hint { background: var(--brass-soft); border-radius: 10px; padding: 10px 14px; font-size: .95rem; }
+.mono { font-family: var(--mono); font-size: .92em; }
+/* Scale-degree caret drawn in CSS: the combining circumflex renders unevenly across fonts. */
+.sd { position: relative; display: inline-block; }
+.sd::before { content: "^"; position: absolute; left: 50%; top: -.55em; transform: translateX(-50%); font-size: .8em; font-weight: 400; }
+
+.field label { display: block; font-family: var(--mono); font-size: .8125rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 6px; }
+.field input { width: 100%; background: var(--field); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; font-family: var(--mono); font-size: 1.2rem; }
+.field input:focus { border-color: var(--brass); outline: none; }
+.field input:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.field .help { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+
+.pad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.pad button { min-height: 44px; background: var(--field); border: 1px solid var(--line); border-radius: 8px; font-family: var(--display); font-weight: 800; font-size: 1.3rem; padding: 0 2px; }
+.pad button.accb { font-family: "Noto Music", var(--body); font-weight: 400; font-size: 1.25rem; }
+.pad button.util { font-family: var(--body); font-weight: 700; font-size: .85rem; color: var(--muted); }
+.pad button:active { background: var(--brass-soft); }
+
+.choices { display: grid; gap: 12px; }
+.choice-group { display: grid; gap: 6px; }
+.choice-group > span { font-family: var(--mono); font-size: .8125rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.choice-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.choice-row.wide { grid-template-columns: 1fr; }
+.choice-row.sig { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.choice { position: relative; min-height: 48px; background: var(--field); border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; font-weight: 700; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.choice-row.sig .choice { justify-content: center; text-align: center; padding: 6px 2px; font-family: var(--display); font-size: 1.25rem; }
+.choice-row.sig .choice .acc { font-family: "Noto Music", var(--body); font-weight: 400; font-size: 1.1rem; }
+.choice:hover:not(:disabled) { border-colo
