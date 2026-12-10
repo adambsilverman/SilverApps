@@ -227,9 +227,9 @@ details.panel[open] summary::after { content: "−"; }
   .choice.right, .choice.wrong, .tog[aria-pressed="true"], .modes button[aria-pressed="true"] { border: 3px solid CanvasText; }
 }
 </style>
-<link rel="stylesheet" href="assets/indie.css">
+<link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
 <script src="assets/audio-unlock.js?v=216dcd36"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
-<link rel="stylesheet" href="assets/trainer-skin.css">
+<link rel="stylesheet" href="assets/trainer-skin.css?v=9e38aecf">
 </head>
 <body>
 <header class="site-strip" role="banner"><a class="site-home" href="index.html" aria-label="SilverApps Interactive Music Training — all SilverApps"><img class="site-logo" src="assets/silverapps-logo-light.png?v=3" alt="" width="118" height="30"><span class="lbl-long site-sub">Interactive Music Training</span></a><span class="spacer"></span><span id="saJumpSlot" data-cls="site-btn" hidden></span><button class="site-btn" data-sfx aria-pressed="true" type="button" aria-label="Answer sounds on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span class="lbl">Sound on</span></button><button class="site-btn" data-fs aria-pressed="false" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Full screen</span></button></header>
@@ -354,10 +354,797 @@ details.panel[open] summary::after { content: "−"; }
   <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
 </dialog>
 
+<script src="assets/shared/vexflow.b24b3b9880.js"></script>
+<script src="assets/progress.js?v=28423873"></script>
+<script src="assets/sfx.js?v=b8f71476"></script>
+<script src="assets/mqtt.min.js?v=c6d89040"></script>
+<script src="assets/qrcode.js?v=fbb6b69b"></script>
+<script src="assets/live.js?v=939195ec"></script>
+<script src="assets/site.js?v=1ab5d4a2"></script>
+<script src="assets/skilltest.js?v=31e18051"></script>
+<script>var __SA_APP = {"id": "modes", "name": "Modes"};</script>
 <script>
-/*!
- * VexFlow 4.2.2   2023-07-03T19:56:22.952Z   7ad933bdf12b4137ce04d3f332a838887d08a595
- * Copyright (c) 2010 Mohit Muthanna Cheppudira <mohit@muthanna.com>
- * https://www.vexflow.com   https://github.com/0xfe/vexflow
- */
-!function(t,e){"object"==typeof exports&&"object"==typeof module?module.exports=e():"function"==typeof define&&define.amd?define([],e):"object"==typeof exports?exports.Vex=e():t.Vex=e()}("undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:this,(()=>(()=>{"use strict";var t={d:(e,i)=>{for(var b in i)t.o(i,b)&&!t.o(e,b)&&Object.defineProperty(e,b,{enumerable:!0,get:i[b]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,e)=>Object.prototype.hasOwnProperty.call(t,e),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var e={};t.d(e,{default:()=>i});var i={};function b(t,e,i=!0){if("object"!=typeof t||null===t)return!1;let b=t.constructor;if(i){for(;null!==t;){if(b=t.constructor,"CATEGORY"in b&&b.CATEGORY===e)return!0;t=Object.getPrototypeOf(t)}return!1}return"CATEGORY"in b&&b.CATEGORY===e}t.r(i),t.d(i,{Accidental:()=>bt,Annotation:()=>ct,AnnotationHorizontalJustify:()=>ht,AnnotationVerticalJustify:()=>mt,Articulation:()=>ut,BEAM_BOTH:()=>Oe,BEAM_LEFT:()=>Fe,BEAM_RIGHT:()=>Me,BarNote:()=>At,Barline:()=>kt,BarlineType:()=>zt,Beam:()=>Re,Bend:()=>Nt,BoundingBox:()=>D,BoundingBoxComputation:()=>C,Builder:()=>Ke,CanvasContext:()=>Zt,Category:()=>x,ChordSymbol:()=>Mt,ChordSymbolHorizontalJustify:()=>Bt,ChordSymbolVerticalJustify:()=>Dt,Clef:()=>_e,ClefNote:()=>Le,Crescendo:()=>We,Curve:()=>Ie,CurvePosition:()=>Ue,Dot:()=>Ot,EasyScore:()=>Qe,EasyScoreGrammar:()=>je,Element:()=>R,Factory:()=>vi,Flow:()=>ki,Font:()=>F,FontStyle:()=>P,FontWeight:()=>E,Formatter:()=>Pe,Fraction:()=>z,FretHandFinger:()=>Rt,GhostNote:()=>ti,Glyph:()=>Z,GlyphNote:()=>ei,GraceNote:()=>ii,GraceNoteGroup:()=>jt,GraceTabNote:()=>wi,KeyManager:()=>zi,KeySigNote:()=>bi,KeySignature:()=>xe,Modifier:()=>tt,ModifierContext:()=>de,ModifierPosition:()=>J,MultiMeasureRest:()=>ni,Music:()=>et,Note:()=>vt,NoteHead:()=>Lt,NoteSubGroup:()=>Vt,Ornament:()=>$t,OutlineCode:()=>$,Parenthesis:()=>Jt,Parser:()=>Ye,PedalMarking:()=>li,Piece:()=>Ve,Registry:()=>O,RenderContext:()=>ft,Renderer:()=>oe,RendererBackends:()=>ae,RendererLineEndType:()=>ne,RepeatNote:()=>ri,Repetition:()=>ge,RuntimeError:()=>g,SVGContext:()=>be,Stave:()=>Be,StaveConnector:()=>Ce,StaveHairpin:()=>Bi,StaveLine:()=>mi,StaveModifier:()=>Pt,StaveModifierPosition:()=>wt,StaveNote:()=>It,StaveSection:()=>ye,StaveTempo:()=>pe,StaveText:()=>fe,StaveTie:()=>Gt,Stem:()=>at,StemmableNote:()=>Wt,StringNumber:()=>re,Stroke:()=>he,SymbolModifiers:()=>Et,SymbolTypes:()=>Ct,System:()=>ci,TabNote:()=>di,TabSlide:()=>Di,TabStave:()=>_i,TabTie:()=>Ht,TextBracket:()=>yi,TextBracketPosition:()=>gi,TextDynamics:()=>ui,TextFormatter:()=>rt,TextJustification:()=>se,TextNote:()=>ue,TickContext:()=>Kt,Tickable:()=>Tt,TimeSigNote:()=>fi,TimeSignature:()=>ve,TimeSignatureGlyph:()=>Te,Tremolo:()=>Ci,Tuning:()=>Ei,Tuplet:()=>Ae,TupletLocation:()=>ke,Vex:()=>Yi,Vibrato:()=>me,VibratoBracket:()=>Si,Voice:()=>Xt,VoiceMode:()=>Yt,Volta:()=>Se,VoltaType:()=>le,defined:()=>p,drawDot:()=>St,globalObject:()=>y,isAccidental:()=>a,isAnnotation:()=>n,isBarline:()=>s,isCategory:()=>b,isDot:()=>l,isGraceNote:()=>o,isGraceNoteGroup:()=>r,isHTMLCanvas:()=>qt,isHTMLDiv:()=>Qt,isNote:()=>h,isRenderContext:()=>m,isStaveNote:()=>c,isStemmableNote:()=>d,isTabNote:()=>_,log:()=>u,midLine:()=>S,normalizeAngle:()=>v,prefix:()=>T,sumArray:()=>w,warn:()=>f});const a=t=>b(t,x.Accidental),n=t=>b(t,x.Annotation),s=t=>b(t,x.Barline),l=t=>b(t,x.Dot),o=t=>b(t,x.GraceNote),r=t=>b(t,x.GraceNoteGroup),h=t=>b(t,x.Note),m=t=>b(t,x.RenderContext),c=t=>b(t,x.StaveNote),d=t=>b(t,x.StemmableNote),_=t=>b(t,x.TabNote);var x;!function(t){t.Accidental="Accidental",t.Annotation="Annotation",t.Articulation="Articulation",t.Barline="Barline",t.BarNote="BarNote",t.Beam="Beam",t.Bend="Bend",t.ChordSymbol="ChordSymbol",t.Clef="Clef",t.ClefNote="ClefNote",t.Crescendo="Crescendo",t.Curve="Curve",t.Dot="Dot",t.Element="Element",t.Fraction="Fraction",t.FretHandFinger="FretHandFinger",t.GhostNote="GhostNote",t.Glyph="Glyph",t.GlyphNote="GlyphNote",t.GraceNote="GraceNote",t.GraceNoteGroup="GraceNoteGroup",t.GraceTabNote="GraceTabNote",t.KeySignature="KeySignature",t.KeySigNote="KeySigNote",t.Modifier="Modifier",t.MultiMeasureRest="MultiMeasureRest",t.Note="Note",t.NoteHead="NoteHead",t.NoteSubGroup="NoteSubGroup",t.Ornament="Ornament",t.Parenthesis="Parenthesis",t.PedalMarking="PedalMarking",t.RenderContext="RenderContext",t.RepeatNote="RepeatNote",t.Repetition="Repetition",t.Stave="Stave",t.StaveConnector="StaveConnector",t.StaveHairpin="StaveHairpin",t.StaveLine="StaveLine",t.StaveModifier="StaveModifier",t.StaveNote="StaveNote",t.StaveSection="StaveSection",t.StaveTempo="StaveTempo",t.StaveText="StaveText",t.StaveTie="StaveTie",t.Stem="Stem",t.StemmableNote="StemmableNote",t.StringNumber="StringNumber",t.Stroke="Stroke",t.System="System",t.TabNote="TabNote",t.TabSlide="TabSlide",t.TabStave="TabStave",t.TabTie="TabTie",t.TextBracket="TextBracket",t.TextDynamics="TextDynamics",t.TextNote="TextNote",t.Tickable="Tickable",t.TimeSignature="TimeSignature",t.TimeSigNote="TimeSigNote",t.Tremolo="Tremolo",t.Tuplet="Tuplet",t.Vibrato="Vibrato",t.VibratoBracket="VibratoBracket",t.Voice="Voice",t.Volta="Volta"}(x||(x={}));class g extends Error{constructor(t,e=""){super("[RuntimeError] "+t+": "+e),this.code=t}}function y(){return"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:"undefined"!=typeof window?window:void 0!==t.g?t.g:Function("return this")()}function p(t,e="undefined",i=""){if(void 0===t)throw new g(e,i);return t}function u(t,...e){if(!e)return;const i=Array.prototype.slice.call(e).join(" ");y().console.log(t+": "+i)}function f(...t){const e=t.join(" "),i=new Error;y().console.log("Warning: ",e,i.stack)}function S(t,e){let i=e+(t-e)/2;var b,a;return i%2>0&&(i=((b=10*i)%(a=5)>=a/2?parseInt(""+b/a,10)*a+a:parseInt(""+b/a,10)*a)/10),i}function T(t){return`vf-${t}`}function v(t){return(t%=2*Math.PI)<0&&(t+=2*Math.PI),t}function w(t){return t.reduce(((t,e)=>t+e),0)}class z{static get CATEGORY(){return x.Fraction}static GCD(t,e){if("number"!=typeof t||Number.isNaN(t)||"number"!=typeof e||Number.isNaN(e))throw new g("BadArgument",`Invalid numbers: ${t}, ${e}`);let i;for(;0!==e;)i=e,e=t%e,t=i;return t}static LCM(t,e){return t*e/z.GCD(t,e)}static LCMM(t){return 0===t.length?0:1===t.length?t[0]:2===t.length?z.LCM(t[0],t[1]):z.LCM(t.shift(),z.LCMM(t))}constructor(t,e){this.numerator=1,this.denominator=1,this.set(t,e)}set(t=1,e=1){return this.numerator=t,this.denominator=e,this}value(){return this.numerator/this.denominator}simplify(){let t=this.numerator,e=this.denominator;const i=z.GCD(t,e);return t/=i,e/=i,e<0&&(e=-e,t=-t),this.set(t,e)}add(t=0,e=1){const[i,b]=B(t,e),a=z.LCM(this.denominator,b),n=a/this.denominator,s=a/b,l=this.numerator*n+i*s;return this.set(l,a)}subtract(t=0,e=1){const[i,b]=B(t,e),a=z.LCM(this.denominator,b),n=a/this.denominator,s=a/b,l=this.numerator*n-i*s;return this.set(l,a)}multiply(t=1,e=1){const[i,b]=B(t,e);return this.set(this.numerator*i,this.denominator*b)}divide(t=1,e=1){const[i,b]=B(t,e);return this.set(this.numerator*b,this.denominator*i)}equals(t){const e=z.__staticFractionA.copy(t).simplify(),i=z.__staticFractionB.copy(this).simplify();return e.numerator===i.numerator&&e.denominator===i.denominator}greaterThan(t){const e=z.__staticFractionB.copy(this);return e.subtract(t),e.numerator>0}greaterThanEquals(t){const e=z.__staticFractionB.copy(this);return e.subtract(t),e.numerator>=0}lessThan(t){return!this.greaterThanEquals(t)}lessThanEquals(t){return!this.greaterThan(t)}clone(){return new z(this.numerator,this.denominator)}copy(t){return"number"==typeof t?this.set(t,1):this.set(t.numerator,t.denominator)}quotient(){return Math.floor(this.numerator/this.denominator)}remainder(){return this.numerator%this.denominator}makeAbs(){return this.denominator=Math.abs(this.denominator),this.numerator=Math.abs(this.numerator),this}toString(){return`${this.numerator}/${this.denominator}`}toSimplifiedString(){return z.__staticFractionTmp.copy(this).simplify().toString()}toMixedString(){let t="";const e=this.quotient(),i=z.__staticFractionTmp.copy(this);return e<0&&i.makeAbs(),0!==e?(t+=e,0!==i.numerator&&(t+=` ${i.toSimplifiedString()}`)):t=0===i.numerator?"0":i.toSimplifiedString(),t}parse(t){const e=t.split("/"),i=parseInt(e[0],10),b=e[1]?parseInt(e[1],10):1;return this.set(i,b)}}function B(t,e=1){return"number"==typeof t?[t,e]:[t.numerator,t.denominator]}z.__staticFractionA=new z,z.__staticFractionB=new z,z.__staticFractionTmp=new z;class D{static copy(t){return new D(t.x,t.y,t.w,t.h)}constructor(t,e,i,b){this.x=t,this.y=e,this.w=i,this.h=b}getX(){return this.x}getY(){return this.y}getW(){return this.w}getH(){return this.h}setX(t){return this.x=t,this}setY(t){return this.y=t,this}setW(t){return this.w=t,this}setH(t){return this.h=t,this}move(t,e){return this.x+=t,this.y+=e,this}clone(){return D.copy(this)}mergeWith(t){const e=t,i=this.x<e.x?this.x:e.x,b=this.y<e.y?this.y:e.y,a=Math.max(this.x+this.w,e.x+e.w)-i,n=Math.max(this.y+this.h,e.y+e.h)-b;return this.x=i,this.y=b,this.w=a,this.h=n,this}}class C{constructor(){this.x1=Number.NaN,this.y1=Number.NaN,this.x2=Number.NaN,this.y2=Number.NaN}getX1(){return this.x1}getY1(){return this.y1}width(){return this.x2-this.x1}height(){return this.y2-this.y1}addPoint(t,e){(isNaN(this.x1)||t<this.x1)&&(this.x1=t),(isNaN(this.x2)||t>this.x2)&&(this.x2=t),(isNaN(this.y1)||e<this.y1)&&(this.y1=e),(isNaN(this.y2)||e>this.y2)&&(this.y2=e)}addX(t){this.addPoint(t,this.y1)}addY(t){this.addPoint(this.x1,t)}addQuadraticCurve(t,e,i,b,a,n){this.addPoint(t,e),this.addPoint(a,n);const s=i-t;let l=s-(a-i);if(0!=l){const e=s/l;if(e>0&&e<1){const b=1-e;this.addX(b*b*t+2*b*e*i+e*e*a)}}const o=b-e;if(l=o-(n-b),0!=l){const t=o/l;if(t>0&&t<1){const i=1-t;this.addY(i*i*e+2*i*t*b+t*t*n)}}}addBezierCurve(t,e,i,b,a,n,s,l){const o=[t,e],r=[i,b],h=[a,n],m=[s,l];let c;this.addPoint(o[0],o[1]),this.addPoint(m[0],m[1]);const d=(t,e)=>Math.pow(1-t,3)*o[e]+3*Math.pow(1-t,2)*t*r[e]+3*(1-t)*Math.pow(t,2)*h[e]+Math.pow(t,3)*m[e];for(c=0;c<=1;c++){const t=6*o[c]-12*r[c]+6*h[c],e=-3*o[c]+9*r[c]-9*h[c]+3*m[c],i=3*r[c]-3*o[c];if(0===e){if(0===t)continue;const e=-i/t;0<e&&e<1&&(0===c&&this.addX(d(e,c)),1===c&&this.addY(d(e,c)));continue}const b=Math.pow(t,2)-4*i*e;if(b<0)continue;const a=(-t+Math.sqrt(b))/(2*e);0<a&&a<1&&(0===c&&this.addX(d(a,c)),1===c&&this.addY(d(a,c)));const n=(-t-Math.sqrt(b))/(2*e);0<n&&n<1&&(0===c&&this.addX(d(n,c)),1===c&&this.addY(d(n,c)))}}}var E,P,k=function(t,e,i,b){return new(i||(i=Promise))((function(a,n){function s(t){try{o(b.next(t))}catch(t){n(t)}}function l(t){try{o(b.throw(t))}catch(t){n(t)}}function o(t){var e;t.done?a(t.value):(e=t.value,e instanceof i?e:new i((function(t){t(e)}))).then(s,l)}o((b=b.apply(t,e||[])).next())}))};let A;!function(t){t.NORMAL="normal",t.BOLD="bold"}(E||(E={})),function(t){t.NORMAL="normal",t.ITALIC="italic"}(P||(P={}));const N={};class F{static convertSizeToPixelValue(t=F.SIZE){var e;if("number"==typeof t)return t*F.scaleToPxFrom.pt;{const i=parseFloat(t);if(isNaN(i))return 0;const b=t.replace(/[\d.\s]/g,"").toLowerCase();return i*(null!==(e=F.scaleToPxFrom[b])&&void 0!==e?e:1)}}static convertSizeToPointValue(t=F.SIZE){var e;if("number"==typeof t)return t;{const i=parseFloat(t);if(isNaN(i))return 0;const b=t.replace(/[\d.\s]/g,"").toLowerCase();return i*((null!==(e=F.scaleToPxFrom[b])&&void 0!==e?e:1)/F.scaleToPxFrom.pt)}}static validate(t,e,i,b){if("string"==typeof t&&void 0===e&&void 0===i&&void 0===b)return F.fromCSSString(t);let a;return"object"==typeof t?(a=t.family,e=t.size,i=t.weight,b=t.style):a=t,a=null!=a?a:F.SANS_SERIF,e=null!=e?e:F.SIZE+"pt",i=null!=i?i:E.NORMAL,b=null!=b?b:P.NORMAL,""===i&&(i=E.NORMAL),""===b&&(b=P.NORMAL),"number"==typeof e&&(e=`${e}pt`),"number"==typeof i&&(i=i.toString()),{family:a,size:e,weight:i,style:b}}static fromCSSString(t){A||(A=document.createElement("span")),A.style.font=t;const{fontFamily:e,fontSize:i,fontWeight:b,fontStyle:a}=A.style;return{family:e,size:i,weight:b,style:a}}static toCSSString(t){var e;if(!t)return"";let i;const b=t.style;let a;i=b===P.NORMAL||""===b||void 0===b?"":b.trim()+" ";const n=t.weight;let s;a=n===E.NORMAL||""===n||void 0===n?"":"number"==typeof n?n+" ":n.trim()+" ";const l=t.size;s=void 0===l?F.SIZE+"pt ":"number"==typeof l?l+"pt ":l.trim()+" ";return`${i}${a}${s}${null!==(e=t.family)&&void 0!==e?e:F.SANS_SERIF}`}static scaleSize(t,e){if("number"==typeof t)return t*e;return`${parseFloat(t)*e}${t.replace(/[\d.\s]/g,"")}`}static isBold(t){if(t){if("number"==typeof t)return t>=600;{const e=parseInt(t,10);return isNaN(e)?"bold"===t.toLowerCase():e>=600}}return!1}static isItalic(t){return!!t&&t.toLowerCase()===P.ITALIC}static loadWebFont(t,e,i=!0){return k(this,void 0,void 0,(function*(){const b=new FontFace(t,(i?`url(${e}2) format('woff2'), `:"")+`url(${e}) format('woff')`);return yield b.load(),document.fonts.add(b),b}))}static loadWebFonts(){return k(this,void 0,void 0,(function*(){const t=F.WEB_FONT_HOST,e=F.WEB_FONT_FILES;for(const i in e){const b=e[i];F.loadWebFont(i,t+b)}}))}static load(t,e,i){let b=N[t];return b||(b=new F(t),N[t]=b),e&&b.setData(e),i&&b.setMetrics(i),b}constructor(t){this.name=t}getName(){return this.name}getData(){return p(this.data,"FontError","Missing font data")}getMetrics(){return p(this.metrics,"FontError","Missing metrics")}setData(t){this.data=t}setMetrics(t){this.metrics=t}hasData(){return void 0!==this.data}getResolution(){return this.getData().resolution}getGlyphs(){return this.getData().glyphs}lookupMetric(t,e){const i=t.split(".");let b=this.getMetrics();for(let t=0;t<i.length;t++){const a=b[i[t]];if(void 0===a)return e;b=a}return b}toString(){return"["+this.name+" Font]"}}F.SANS_SERIF="Arial, sans-serif",F.SERIF="Times New Roman, serif",F.SIZE=10,F.scaleToPxFrom={pt:4/3,px:1,em:16,"%":.16,in:96,mm:96/25.4,cm:96/2.54},F.WEB_FONT_HOST="https://unpkg.com/vexflow-fonts@1.0.3/",F.WEB_FONT_FILES={"Roboto Slab":"robotoslab/RobotoSlab-Medium_2.001.woff",PetalumaScript:"petaluma/PetalumaScript_1.10_FS.woff"};class M{constructor(){this.id={},this.type={},this.class={}}}class O{static getDefaultRegistry(){return O.defaultRegistry}static enableDefaultRegistry(t){O.defaultRegistry=t}static disableDefaultRegistry(){O.defaultRegistry=void 0}constructor(){this.index=new M}clear(){return this.index=new M,this}setIndexValue(t,e,i,b){const a=this.index;a[t][e]||(a[t][e]={}),a[t][e][i]=b}updateIndex({id:t,name:e,value:i,oldValue:b}){const a=this.getElementById(t);void 0!==b&&this.index[e][b]&&delete this.index[e][b][t],i&&a&&this.setIndexValue(e,i,a.getAttribute("id"),a)}register(t,e){if(!(e=e||t.getAttribute("id")))throw new g("Can't add element without `id` attribute to registry");return t.setAttribute("id",e),this.setIndexValue("id",e,e,t),this.updateIndex({id:e,name:"type",value:t.getAttribute("type"),oldValue:void 0}),t.onRegister(this),this}getElementById(t){var e,i;return null===(i=null===(e=this.index.id)||void 0===e?void 0:e[t])||void 0===i?void 0:i[t]}getElementsByAttribute(t,e){const i=this.index[t];if(i){const t=i[e];if(t){return Object.keys(t).map((e=>t[e]))}}return[]}getElementsByType(t){return this.getElementsByAttribute("type",t)}getElementsByClass(t){return this.getElementsByAttribute("class",t)}onUpdate(t){return["id","type","class"].includes(t.name)&&this.updateIndex(t),this}}class R{static get CATEGORY(){return x.Element}static newID(){return"auto"+R.ID++}constructor(){var t;this.children=[],this.attrs={id:R.newID(),type:this.getCategory(),class:""},this.rendered=!1,null===(t=O.getDefaultRegistry())||void 0===t||t.register(this)}addChildElement(t){return this.children.push(t),this}getCategory(){return this.constructor.CATEGORY}setStyle(t){return this.style=t,this}setGroupStyle(t){return this.style=t,this.children.forEach((e=>e.setGroupStyle(t))),this}getStyle(){return this.style}applyStyle(t=this.context,e=this.getStyle()){return e&&t?(t.save(),e.shadowColor&&t.setShadowColor(e.shadowColor),e.shadowBlur&&t.setShadowBlur(e.shadowBlur),e.fillStyle&&t.setFillStyle(e.fillStyle),e.strokeStyle&&t.setStrokeStyle(e.strokeStyle),e.lineWidth&&t.setLineWidth(e.lineWidth),this):this}restoreStyle(t=this.context,e=this.getStyle()){return e&&t?(t.restore(),this):this}drawWithStyle(){this.checkContext(),this.applyStyle(),this.draw(),this.restoreStyle()}hasClass(t){var e;return!!this.attrs.class&&-1!=(null===(e=this.attrs.class)||void 0===e?void 0:e.split(" ").indexOf(t))}addClass(t){var e;return this.hasClass(t)||(this.attrs.class?this.attrs.class=`${this.attrs.class} ${t}`:this.attrs.class=`${t}`,null===(e=this.registry)||void 0===e||e.onUpdate({id:this.attrs.id,name:"class",value:t,oldValue:void 0})),this}removeClass(t){var e,i;if(!this.hasClass(t))return this;const b=null===(e=this.attrs.class)||void 0===e?void 0:e.split(" ");return b&&(b.splice(b.indexOf(t)),this.attrs.class=b.join(" ")),null===(i=this.registry)||void 0===i||i.onUpdate({id:this.attrs.id,name:"class",value:void 0,oldValue:t}),this}onRegister(t){return this.registry=t,this}isRendered(){return this.rendered}setRendered(t=!0){return this.rendered=t,this}getAttributes(){return this.attrs}getAttribute(t){return this.attrs[t]}getSVGElement(t=""){const e=T(this.attrs.id+t),i=document.getElementById(e);if(i)return i}setAttribute(t,e){var i;const b=this.attrs.id,a=this.attrs[t];return this.attrs[t]=e,null===(i=this.registry)||void 0===i||i.onUpdate({id:b,name:t,value:e,oldValue:a}),this}getBoundingBox(){return this.boundingBox}getContext(){return this.context}setContext(t){return this.context=t,this}checkContext(){return p(this.context,"NoContext","No rendering context attached to instance.")}set font(t){this.setFont(t)}get font(){return F.toCSSString(this.textFont)}setFont(t,e,i,b){const a=this.constructor.TEXT_FONT,n="object"==typeof t,s="string"==typeof t,l=void 0===t,o=void 0===e&&void 0===i&&void 0===b;return this.textFont=n?Object.assign(Object.assign({},a),t):s&&o?F.fromCSSString(t):l&&o?Object.assign({},a):F.validate(null!=t?t:a.family,null!=e?e:a.size,null!=i?i:a.weight,null!=b?b:a.style),this}getFont(){return this.textFont||this.resetFont(),F.toCSSString(this.textFont)}resetFont(){this.setFont()}get fontInfo(){return this.textFont||this.resetFont(),Object.assign({},this.textFont)}set fontInfo(t){this.setFont(t)}setFontSize(t){const e=this.fontInfo;return this.setFont(e.family,t,e.weight,e.style),this}getFontSize(){return this.fontSize}set fontSize(t){this.setFontSize(t)}get fontSize(){let t=this.fontInfo.size;return"number"==typeof t&&(t=`${t}pt`),t}get fontSizeInPoints(){return F.convertSizeToPointValue(this.fontSize)}get fontSizeInPixels(){return F.convertSizeToPixelValue(this.fontSize)}get fontStyle(){return this.fontInfo.style}set fontStyle(t){const e=this.fontInfo;this.setFont(e.family,e.size,e.weight,t)}get fontWeight(){return this.fontInfo.weight+""}set fontWeight(t){const e=this.fontInfo;this.setFont(e.family,e.size,t,e.style)}}R.ID=1e3,R.TEXT_FONT={family:F.SANS_SERIF,size:F.SIZE,weight:E.NORMAL,style:P.NORMAL};const L=16384,W={"1/2":32768,1:16384,2:8192,4:4096,8:2048,16:1024,32:512,64:256,128:128,256:64},U={w:"1",h:"2",q:"4",b:"256"},I={C:{num:0},Am:{num:0},F:{acc:"b",num:1},Dm:{acc:"b",num:1},Bb:{acc:"b",num:2},Gm:{acc:"b",num:2},Eb:{acc:"b",num:3},Cm:{acc:"b",num:3},Ab:{acc:"b",num:4},Fm:{acc:"b",num:4},Db:{acc:"b",num:5},Bbm:{acc:"b",num:5},Gb:{acc:"b",num:6},Ebm:{acc:"b",num:6},Cb:{acc:"b",num:7},Abm:{acc:"b",num:7},G:{acc:"#",num:1},Em:{acc:"#",num:1},D:{acc:"#",num:2},Bm:{acc:"#",num:2},A:{acc:"#",num:3},"F#m":{acc:"#",num:3},E:{acc:"#",num:4},"C#m":{acc:"#",num:4},B:{acc:"#",num:5},"G#m":{acc:"#",num:5},"F#":{acc:"#",num:6},"D#m":{acc:"#",num:6},"C#":{acc:"#",num:7},"A#m":{acc:"#",num:7}},G={treble:{line_shift:0},bass:{line_shift:6},tenor:{line_shift:4},alto:{line_shift:3},soprano:{line_shift:1},percussion:{line_shift:0},"mezzo-soprano":{line_shift:2},"baritone-c":{line_shift:5},"baritone-f":{line_shift:5},subbass:{line_shift:7},french:{line_shift:-1}},H={C:{index:0,int_val:0},CN:{index:0,int_val:0,accidental:"n"},"C#":{index:0,int_val:1,accidental:"#"},"C##":{index:0,int_val:2,accidental:"##"},CB:{index:0,int_val:11,accidental:"b"},CBB:{index:0,int_val:10,accidental:"bb"},D:{index:1,int_val:2},DN:{index:1,int_val:2,accidental:"n"},"D#":{index:1,int_val:3,accidental:"#"},"D##":{index:1,int_val:4,accidental:"##"},DB:{index:1,int_val:1,accidental:"b"},DBB:{index:1,int_val:0,accidental:"bb"},E:{index:2,int_val:4},EN:{index:2,int_val:4,accidental:"n"},"E#":{index:2,int_val:5,accidental:"#"},"E##":{index:2,int_val:6,accidental:"##"},EB:{index:2,int_val:3,accidental:"b"},EBB:{index:2,int_val:2,accidental:"bb"},F:{index:3,int_val:5},FN:{index:3,int_val:5,accidental:"n"},"F#":{index:3,int_val:6,accidental:"#"},"F##":{index:3,int_val:7,accidental:"##"},FB:{index:3,int_val:4,accidental:"b"},FBB:{index:3,int_val:3,accidental:"bb"},G:{index:4,int_val:7},GN:{index:4,int_val:7,accidental:"n"},"G#":{index:4,int_val:8,accidental:"#"},"G##":{index:4,int_val:9,accidental:"##"},GB:{index:4,int_val:6,accidental:"b"},GBB:{index:4,int_val:5,accidental:"bb"},A:{index:5,int_val:9},AN:{index:5,int_val:9,accidental:"n"},"A#":{index:5,int_val:10,accidental:"#"},"A##":{index:5,int_val:11,accidental:"##"},AB:{index:5,int_val:8,accidental:"b"},ABB:{index:5,int_val:7,accidental:"bb"},B:{index:6,int_val:11},BN:{index:6,int_val:11,accidental:"n"},"B#":{index:6,int_val:12,accidental:"#"},"B##":{index:6,int_val:13,accidental:"##"},BB:{index:6,int_val:10,accidental:"b"},BBB:{index:6,int_val:9,accidental:"bb"},R:{index:6,rest:!0},X:{index:6,accidental:"",octave:4,code:"noteheadXBlack",shift_right:5.5}},Y={"#":{code:"accidentalSharp",parenRightPaddingAdjustment:-1},"##":{code:"accidentalDoubleSharp",parenRightPaddingAdjustment:-1},b:{code:"accidentalFlat",parenRightPaddingAdjustment:-2},bb:{code:"accidentalDoubleFlat",parenRightPaddingAdjustment:-2},n:{code:"accidentalNatural",parenRightPaddingAdjustment:-1},"{":{code:"accidentalParensLeft",parenRightPaddingAdjustment:-1},"}":{code:"accidentalParensRight",parenRightPaddingAdjustment:-1},db:{code:"accidentalThreeQuarterTonesFlatZimmermann",parenRightPaddingAdjustment:-1},d:{code:"accidentalQuarterToneFlatStein",parenRightPaddingAdjustment:0},"++":{code:"accidentalThreeQuarterTonesSharpStein",parenRightPaddingAdjustment:-1},"+":{code:"accidentalQuarterToneSharpStein",parenRightPaddingAdjustment:-1},"+-":{code:"accidentalKucukMucennebSharp",parenRightPaddingAdjustment:-1},bs:{code:"accidentalBakiyeFlat",parenRightPaddingAdjustment:-1},bss:{code:"accidentalBuyukMucennebFlat",parenRightPaddingAdjustment:-1},o:{code:"accidentalSori",parenRightPaddingAdjustment:-1},k:{code:"accidentalKoron",parenRightPaddingAdjustment:-1},bbs:{code:"vexAccidentalMicrotonal1",parenRightPaddingAdjustment:-1},"++-":{code:"accidentalBuyukMucennebSharp",parenRightPaddingAdjustment:-1},ashs:{code:"vexAccidentalMicrotonal3",parenRightPaddingAdjustment:-1},afhf:{code:"vexAccidentalMicrotonal4",parenRightPaddingAdjustment:-1},accSagittal5v7KleismaUp:{code:"accSagittal5v7KleismaUp",parenRightPaddingAdjustment:-1},accSagittal5v7KleismaDown:{code:"accSagittal5v7KleismaDown",parenRightPaddingAdjustment:-1},accSagittal5CommaUp:{code:"accSagittal5CommaUp",parenRightPaddingAdjustment:-1},accSagittal5CommaDown:{code:"accSagittal5CommaDown",parenRightPaddingAdjustment:-1},accSagittal7CommaUp:{code:"accSagittal7CommaUp",parenRightPaddingAdjustment:-1},accSagittal7CommaDown:{code:"accSagittal7CommaDown",parenRightPaddingAdjustment:-1},accSagittal25SmallDiesisUp:{code:"accSagittal25SmallDiesisUp",parenRightPaddingAdjustment:-1},accSagittal25SmallDiesisDown:{code:"accSagittal25SmallDiesisDown",parenRightPaddingAdjustment:-1},accSagittal35MediumDiesisUp:{code:"accSagittal35MediumDiesisUp",parenRightPaddingAdjustment:-1},accSagittal35MediumDiesisDown:{code:"accSagittal35MediumDiesisDown",parenRightPaddingAdjustment:-1},accSagittal11MediumDiesisUp:{code:"accSagittal11MediumDiesisUp",parenRightPaddingAdjustment:-1},accSagittal11MediumDiesisDown:{code:"accSagittal11MediumDiesisDown",parenRightPaddingAdjustment:-1},accSagittal11LargeDiesisUp:{code:"accSagittal11LargeDiesisUp",parenRightPaddingAdjustment:-1},accSagittal11LargeDiesisDown:{code:"accSagittal11LargeDiesisDown",parenRightPaddingAdjustment:-1},accSagittal35LargeDiesisUp:{code:"accSagittal35LargeDiesisUp",parenRightPaddingAdjustment:-1},accSagittal35LargeDiesisDown:{code:"accSagittal35LargeDiesisDown",parenRightPaddingAdjustment:-1},accSagittalSharp25SDown:{code:"accSagittalSharp25SDown",parenRightPaddingAdjustment:-1},accSagittalFlat25SUp:{code:"accSagittalFlat25SUp",parenRightPaddingAdjustment:-1},accSagittalSharp7CDown:{code:"accSagittalSharp7CDown",parenRightPaddingAdjustment:-1},accSagittalFlat7CUp:{code:"accSagittalFlat7CUp",parenRightPaddingAdjustment:-1},accSagittalSharp5CDown:{code:"accSagittalSharp5CDown",parenRightPaddingAdjustment:-1},accSagittalFlat5CUp:{code:"accSagittalFlat5CUp",parenRightPaddingAdjustment:-1},accSagittalSharp5v7kDown:{code:"accSagittalSharp5v7kDown",parenRightPaddingAdjustment:-1},accSagittalFlat5v7kUp:{code:"accSagittalFlat5v7kUp",parenRightPaddingAdjustment:-1},accSagittalSharp:{code:"accSagittalSharp",parenRightPaddingAdjustment:-1},accSagittalFlat:{code:"accSagittalFlat",parenRightPaddingAdjustment:-1},accSagittalSharp5v7kUp:{code:"accSagittalSharp5v7kUp",parenRightPaddingAdjustment:-1},accSagittalFlat5v7kDown:{code:"accSagittalFlat5v7kDown",parenRightPaddingAdjustment:-1},accSagittalSharp5CUp:{code:"accSagittalSharp5CUp",parenRightPaddingAdjustment:-1},accSagittalFlat5CDown:{code:"accSagittalFlat5CDown",parenRightPaddingAdjustment:-1},accSagittalSharp7CUp:{code:"accSagittalSharp7CUp",parenRightPaddingAdjustment:-1},accSagittalFlat7CDown:{code:"accSagittalFlat7CDown",parenRightPaddingAdjustment:-1},accSagittalSharp25SUp:{code:"accSagittalSharp25SUp",parenRightPaddingAdjustment:-1},accSagittalFlat25SDown:{code:"accSagittalFlat25SDown",parenRightPaddingAdjustment:-1},accSagittalSharp35MUp:{code:"accSagittalSharp35MUp",parenRightPaddingAdjustment:-1},accSagittalFlat35MDown:{code:"accSagittalFlat35MDown",parenRightPaddingAdjustment:-1},accSagittalSharp11MUp:{code:"accSagittalSharp11MUp",parenRightPaddingAdjustment:-1},accSagittalFlat11MDown:{code:"accSagittalFlat11MDown",parenRightPaddingAdjustment:-1},accSagittalSharp11LUp:{code:"accSagittalSharp11LUp",parenRightPaddingAdjustment:-1},accSagittalFlat11LDown:{code:"accSagittalFlat11LDown",parenRightPaddingAdjustment:-1},accSagittalSharp35LUp:{code:"accSagittalSharp35LUp",parenRightPaddingAdjustment:-1},accSagittalFlat35LDown:{code:"accSagittalFlat35LDown",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp25SDown:{code:"accSagittalDoubleSharp25SDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat25SUp:{code:"accSagittalDoubleFlat25SUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp7CDown:{code:"accSagittalDoubleSharp7CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat7CUp:{code:"accSagittalDoubleFlat7CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp5CDown:{code:"accSagittalDoubleSharp5CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat5CUp:{code:"accSagittalDoubleFlat5CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp5v7kDown:{code:"accSagittalDoubleSharp5v7kDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat5v7kUp:{code:"accSagittalDoubleFlat5v7kUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp:{code:"accSagittalDoubleSharp",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat:{code:"accSagittalDoubleFlat",parenRightPaddingAdjustment:-1},accSagittal7v11KleismaUp:{code:"accSagittal7v11KleismaUp",parenRightPaddingAdjustment:-1},accSagittal7v11KleismaDown:{code:"accSagittal7v11KleismaDown",parenRightPaddingAdjustment:-1},accSagittal17CommaUp:{code:"accSagittal17CommaUp",parenRightPaddingAdjustment:-1},accSagittal17CommaDown:{code:"accSagittal17CommaDown",parenRightPaddingAdjustment:-1},accSagittal55CommaUp:{code:"accSagittal55CommaUp",parenRightPaddingAdjustment:-1},accSagittal55CommaDown:{code:"accSagittal55CommaDown",parenRightPaddingAdjustment:-1},accSagittal7v11CommaUp:{code:"accSagittal7v11CommaUp",parenRightPaddingAdjustment:-1},accSagittal7v11CommaDown:{code:"accSagittal7v11CommaDown",parenRightPaddingAdjustment:-1},accSagittal5v11SmallDiesisUp:{code:"accSagittal5v11SmallDiesisUp",parenRightPaddingAdjustment:-1},accSagittal5v11SmallDiesisDown:{code:"accSagittal5v11SmallDiesisDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v11SDown:{code:"accSagittalSharp5v11SDown",parenRightPaddingAdjustment:-1},accSagittalFlat5v11SUp:{code:"accSagittalFlat5v11SUp",parenRightPaddingAdjustment:-1},accSagittalSharp7v11CDown:{code:"accSagittalSharp7v11CDown",parenRightPaddingAdjustment:-1},accSagittalFlat7v11CUp:{code:"accSagittalFlat7v11CUp",parenRightPaddingAdjustment:-1},accSagittalSharp55CDown:{code:"accSagittalSharp55CDown",parenRightPaddingAdjustment:-1},accSagittalFlat55CUp:{code:"accSagittalFlat55CUp",parenRightPaddingAdjustment:-1},accSagittalSharp17CDown:{code:"accSagittalSharp17CDown",parenRightPaddingAdjustment:-1},accSagittalFlat17CUp:{code:"accSagittalFlat17CUp",parenRightPaddingAdjustment:-1},accSagittalSharp7v11kDown:{code:"accSagittalSharp7v11kDown",parenRightPaddingAdjustment:-1},accSagittalFlat7v11kUp:{code:"accSagittalFlat7v11kUp",parenRightPaddingAdjustment:-1},accSagittalSharp7v11kUp:{code:"accSagittalSharp7v11kUp",parenRightPaddingAdjustment:-1},accSagittalFlat7v11kDown:{code:"accSagittalFlat7v11kDown",parenRightPaddingAdjustment:-1},accSagittalSharp17CUp:{code:"accSagittalSharp17CUp",parenRightPaddingAdjustment:-1},accSagittalFlat17CDown:{code:"accSagittalFlat17CDown",parenRightPaddingAdjustment:-1},accSagittalSharp55CUp:{code:"accSagittalSharp55CUp",parenRightPaddingAdjustment:-1},accSagittalFlat55CDown:{code:"accSagittalFlat55CDown",parenRightPaddingAdjustment:-1},accSagittalSharp7v11CUp:{code:"accSagittalSharp7v11CUp",parenRightPaddingAdjustment:-1},accSagittalFlat7v11CDown:{code:"accSagittalFlat7v11CDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v11SUp:{code:"accSagittalSharp5v11SUp",parenRightPaddingAdjustment:-1},accSagittalFlat5v11SDown:{code:"accSagittalFlat5v11SDown",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp5v11SDown:{code:"accSagittalDoubleSharp5v11SDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat5v11SUp:{code:"accSagittalDoubleFlat5v11SUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp7v11CDown:{code:"accSagittalDoubleSharp7v11CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat7v11CUp:{code:"accSagittalDoubleFlat7v11CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp55CDown:{code:"accSagittalDoubleSharp55CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat55CUp:{code:"accSagittalDoubleFlat55CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp17CDown:{code:"accSagittalDoubleSharp17CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat17CUp:{code:"accSagittalDoubleFlat17CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp7v11kDown:{code:"accSagittalDoubleSharp7v11kDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat7v11kUp:{code:"accSagittalDoubleFlat7v11kUp",parenRightPaddingAdjustment:-1},accSagittal23CommaUp:{code:"accSagittal23CommaUp",parenRightPaddingAdjustment:-1},accSagittal23CommaDown:{code:"accSagittal23CommaDown",parenRightPaddingAdjustment:-1},accSagittal5v19CommaUp:{code:"accSagittal5v19CommaUp",parenRightPaddingAdjustment:-1},accSagittal5v19CommaDown:{code:"accSagittal5v19CommaDown",parenRightPaddingAdjustment:-1},accSagittal5v23SmallDiesisUp:{code:"accSagittal5v23SmallDiesisUp",parenRightPaddingAdjustment:-1},accSagittal5v23SmallDiesisDown:{code:"accSagittal5v23SmallDiesisDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v23SDown:{code:"accSagittalSharp5v23SDown",parenRightPaddingAdjustment:-1},accSagittalFlat5v23SUp:{code:"accSagittalFlat5v23SUp",parenRightPaddingAdjustment:-1},accSagittalSharp5v19CDown:{code:"accSagittalSharp5v19CDown",parenRightPaddingAdjustment:-1},accSagittalFlat5v19CUp:{code:"accSagittalFlat5v19CUp",parenRightPaddingAdjustment:-1},accSagittalSharp23CDown:{code:"accSagittalSharp23CDown",parenRightPaddingAdjustment:-1},accSagittalFlat23CUp:{code:"accSagittalFlat23CUp",parenRightPaddingAdjustment:-1},accSagittalSharp23CUp:{code:"accSagittalSharp23CUp",parenRightPaddingAdjustment:-1},accSagittalFlat23CDown:{code:"accSagittalFlat23CDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v19CUp:{code:"accSagittalSharp5v19CUp",parenRightPaddingAdjustment:-1},accSagittalFlat5v19CDown:{code:"accSagittalFlat5v19CDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v23SUp:{code:"accSagittalSharp5v23SUp",parenRightPaddingAdjustment:-1},accSagittalFlat5v23SDown:{code:"accSagittalFlat5v23SDown",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp5v23SDown:{code:"accSagittalDoubleSharp5v23SDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat5v23SUp:{code:"accSagittalDoubleFlat5v23SUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp5v19CDown:{code:"accSagittalDoubleSharp5v19CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat5v19CUp:{code:"accSagittalDoubleFlat5v19CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp23CDown:{code:"accSagittalDoubleSharp23CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat23CUp:{code:"accSagittalDoubleFlat23CUp",parenRightPaddingAdjustment:-1},accSagittal19SchismaUp:{code:"accSagittal19SchismaUp",parenRightPaddingAdjustment:-1},accSagittal19SchismaDown:{code:"accSagittal19SchismaDown",parenRightPaddingAdjustment:-1},accSagittal17KleismaUp:{code:"accSagittal17KleismaUp",parenRightPaddingAdjustment:-1},accSagittal17KleismaDown:{code:"accSagittal17KleismaDown",parenRightPaddingAdjustment:-1},accSagittal143CommaUp:{code:"accSagittal143CommaUp",parenRightPaddingAdjustment:-1},accSagittal143CommaDown:{code:"accSagittal143CommaDown",parenRightPaddingAdjustment:-1},accSagittal11v49CommaUp:{code:"accSagittal11v49CommaUp",parenRightPaddingAdjustment:-1},accSagittal11v49CommaDown:{code:"accSagittal11v49CommaDown",parenRightPaddingAdjustment:-1},accSagittal19CommaUp:{code:"accSagittal19CommaUp",parenRightPaddingAdjustment:-1},accSagittal19CommaDown:{code:"accSagittal19CommaDown",parenRightPaddingAdjustment:-1},accSagittal7v19CommaUp:{code:"accSagittal7v19CommaUp",parenRightPaddingAdjustment:-1},accSagittal7v19CommaDown:{code:"accSagittal7v19CommaDown",parenRightPaddingAdjustment:-1},accSagittal49SmallDiesisUp:{code:"accSagittal49SmallDiesisUp",parenRightPaddingAdjustment:-1},accSagittal49SmallDiesisDown:{code:"accSagittal49SmallDiesisDown",parenRightPaddingAdjustment:-1},accSagittal23SmallDiesisUp:{code:"accSagittal23SmallDiesisUp",parenRightPaddingAdjustment:-1},accSagittal23SmallDiesisDown:{code:"accSagittal23SmallDiesisDown",parenRightPaddingAdjustment:-1},accSagittal5v13MediumDiesisUp:{code:"accSagittal5v13MediumDiesisUp",parenRightPaddingAdjustment:-1},accSagittal5v13MediumDiesisDown:{code:"accSagittal5v13MediumDiesisDown",parenRightPaddingAdjustment:-1},accSagittal11v19MediumDiesisUp:{code:"accSagittal11v19MediumDiesisUp",parenRightPaddingAdjustment:-1},accSagittal11v19MediumDiesisDown:{code:"accSagittal11v19MediumDiesisDown",parenRightPaddingAdjustment:-1},accSagittal49MediumDiesisUp:{code:"accSagittal49MediumDiesisUp",parenRightPaddingAdjustment:-1},accSagittal49MediumDiesisDown:{code:"accSagittal49MediumDiesisDown",parenRightPaddingAdjustment:-1},accSagittal5v49MediumDiesisUp:{code:"accSagittal5v49MediumDiesisUp",parenRightPaddingAdjustment:-1},accSagittal5v49MediumDiesisDown:{code:"accSagittal5v49MediumDiesisDown",parenRightPaddingAdjustment:-1},accSagittal49LargeDiesisUp:{code:"accSagittal49LargeDiesisUp",parenRightPaddingAdjustment:-1},accSagittal49LargeDiesisDown:{code:"accSagittal49LargeDiesisDown",parenRightPaddingAdjustment:-1},accSagittal11v19LargeDiesisUp:{code:"accSagittal11v19LargeDiesisUp",parenRightPaddingAdjustment:-1},accSagittal11v19LargeDiesisDown:{code:"accSagittal11v19LargeDiesisDown",parenRightPaddingAdjustment:-1},accSagittal5v13LargeDiesisUp:{code:"accSagittal5v13LargeDiesisUp",parenRightPaddingAdjustment:-1},accSagittal5v13LargeDiesisDown:{code:"accSagittal5v13LargeDiesisDown",parenRightPaddingAdjustment:-1},accSagittalSharp23SDown:{code:"accSagittalSharp23SDown",parenRightPaddingAdjustment:-1},accSagittalFlat23SUp:{code:"accSagittalFlat23SUp",parenRightPaddingAdjustment:-1},accSagittalSharp49SDown:{code:"accSagittalSharp49SDown",parenRightPaddingAdjustment:-1},accSagittalFlat49SUp:{code:"accSagittalFlat49SUp",parenRightPaddingAdjustment:-1},accSagittalSharp7v19CDown:{code:"accSagittalSharp7v19CDown",parenRightPaddingAdjustment:-1},accSagittalFlat7v19CUp:{code:"accSagittalFlat7v19CUp",parenRightPaddingAdjustment:-1},accSagittalSharp19CDown:{code:"accSagittalSharp19CDown",parenRightPaddingAdjustment:-1},accSagittalFlat19CUp:{code:"accSagittalFlat19CUp",parenRightPaddingAdjustment:-1},accSagittalSharp11v49CDown:{code:"accSagittalSharp11v49CDown",parenRightPaddingAdjustment:-1},accSagittalFlat11v49CUp:{code:"accSagittalFlat11v49CUp",parenRightPaddingAdjustment:-1},accSagittalSharp143CDown:{code:"accSagittalSharp143CDown",parenRightPaddingAdjustment:-1},accSagittalFlat143CUp:{code:"accSagittalFlat143CUp",parenRightPaddingAdjustment:-1},accSagittalSharp17kDown:{code:"accSagittalSharp17kDown",parenRightPaddingAdjustment:-1},accSagittalFlat17kUp:{code:"accSagittalFlat17kUp",parenRightPaddingAdjustment:-1},accSagittalSharp19sDown:{code:"accSagittalSharp19sDown",parenRightPaddingAdjustment:-1},accSagittalFlat19sUp:{code:"accSagittalFlat19sUp",parenRightPaddingAdjustment:-1},accSagittalSharp19sUp:{code:"accSagittalSharp19sUp",parenRightPaddingAdjustment:-1},accSagittalFlat19sDown:{code:"accSagittalFlat19sDown",parenRightPaddingAdjustment:-1},accSagittalSharp17kUp:{code:"accSagittalSharp17kUp",parenRightPaddingAdjustment:-1},accSagittalFlat17kDown:{code:"accSagittalFlat17kDown",parenRightPaddingAdjustment:-1},accSagittalSharp143CUp:{code:"accSagittalSharp143CUp",parenRightPaddingAdjustment:-1},accSagittalFlat143CDown:{code:"accSagittalFlat143CDown",parenRightPaddingAdjustment:-1},accSagittalSharp11v49CUp:{code:"accSagittalSharp11v49CUp",parenRightPaddingAdjustment:-1},accSagittalFlat11v49CDown:{code:"accSagittalFlat11v49CDown",parenRightPaddingAdjustment:-1},accSagittalSharp19CUp:{code:"accSagittalSharp19CUp",parenRightPaddingAdjustment:-1},accSagittalFlat19CDown:{code:"accSagittalFlat19CDown",parenRightPaddingAdjustment:-1},accSagittalSharp7v19CUp:{code:"accSagittalSharp7v19CUp",parenRightPaddingAdjustment:-1},accSagittalFlat7v19CDown:{code:"accSagittalFlat7v19CDown",parenRightPaddingAdjustment:-1},accSagittalSharp49SUp:{code:"accSagittalSharp49SUp",parenRightPaddingAdjustment:-1},accSagittalFlat49SDown:{code:"accSagittalFlat49SDown",parenRightPaddingAdjustment:-1},accSagittalSharp23SUp:{code:"accSagittalSharp23SUp",parenRightPaddingAdjustment:-1},accSagittalFlat23SDown:{code:"accSagittalFlat23SDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v13MUp:{code:"accSagittalSharp5v13MUp",parenRightPaddingAdjustment:-1},accSagittalFlat5v13MDown:{code:"accSagittalFlat5v13MDown",parenRightPaddingAdjustment:-1},accSagittalSharp11v19MUp:{code:"accSagittalSharp11v19MUp",parenRightPaddingAdjustment:-1},accSagittalFlat11v19MDown:{code:"accSagittalFlat11v19MDown",parenRightPaddingAdjustment:-1},accSagittalSharp49MUp:{code:"accSagittalSharp49MUp",parenRightPaddingAdjustment:-1},accSagittalFlat49MDown:{code:"accSagittalFlat49MDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v49MUp:{code:"accSagittalSharp5v49MUp",parenRightPaddingAdjustment:-1},accSagittalFlat5v49MDown:{code:"accSagittalFlat5v49MDown",parenRightPaddingAdjustment:-1},accSagittalSharp49LUp:{code:"accSagittalSharp49LUp",parenRightPaddingAdjustment:-1},accSagittalFlat49LDown:{code:"accSagittalFlat49LDown",parenRightPaddingAdjustment:-1},accSagittalSharp11v19LUp:{code:"accSagittalSharp11v19LUp",parenRightPaddingAdjustment:-1},accSagittalFlat11v19LDown:{code:"accSagittalFlat11v19LDown",parenRightPaddingAdjustment:-1},accSagittalSharp5v13LUp:{code:"accSagittalSharp5v13LUp",parenRightPaddingAdjustment:-1},accSagittalFlat5v13LDown:{code:"accSagittalFlat5v13LDown",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp23SDown:{code:"accSagittalDoubleSharp23SDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat23SUp:{code:"accSagittalDoubleFlat23SUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp49SDown:{code:"accSagittalDoubleSharp49SDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat49SUp:{code:"accSagittalDoubleFlat49SUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp7v19CDown:{code:"accSagittalDoubleSharp7v19CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat7v19CUp:{code:"accSagittalDoubleFlat7v19CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp19CDown:{code:"accSagittalDoubleSharp19CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat19CUp:{code:"accSagittalDoubleFlat19CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp11v49CDown:{code:"accSagittalDoubleSharp11v49CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat11v49CUp:{code:"accSagittalDoubleFlat11v49CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp143CDown:{code:"accSagittalDoubleSharp143CDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat143CUp:{code:"accSagittalDoubleFlat143CUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp17kDown:{code:"accSagittalDoubleSharp17kDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat17kUp:{code:"accSagittalDoubleFlat17kUp",parenRightPaddingAdjustment:-1},accSagittalDoubleSharp19sDown:{code:"accSagittalDoubleSharp19sDown",parenRightPaddingAdjustment:-1},accSagittalDoubleFlat19sUp:{code:"accSagittalDoubleFlat19sUp",parenRightPaddingAdjustment:-1},accSagittalShaftUp:{code:"accSagittalShaftUp",parenRightPaddingAdjustment:-1},accSagittalShaftDown:{code:"accSagittalShaftDown",parenRightPaddingAdjustment:-1},accSagittalAcute:{code:"accSagittalAcute",parenRightPaddingAdjustment:-1},accSagittalGrave:{code:"accSagittalGrave",parenRightPaddingAdjustment:-1},accSagittal1MinaUp:{code:"accSagittal1MinaUp",parenRightPaddingAdjustment:-1},accSagittal1MinaDown:{code:"accSagittal1MinaDown",parenRightPaddingAdjustment:-1},accSagittal2MinasUp:{code:"accSagittal2MinasUp",parenRightPaddingAdjustment:-1},accSagittal2MinasDown:{code:"accSagittal2MinasDown",parenRightPaddingAdjustment:-1},accSagittal1TinaUp:{code:"accSagittal1TinaUp",parenRightPaddingAdjustment:-1},accSagittal1TinaDown:{code:"accSagittal1TinaDown",parenRightPaddingAdjustment:-1},accSagittal2TinasUp:{code:"accSagittal2TinasUp",parenRightPaddingAdjustment:-1},accSagittal2TinasDown:{code:"accSagittal2TinasDown",parenRightPaddingAdjustment:-1},accSagittal3TinasUp:{code:"accSagittal3TinasUp",parenRightPaddingAdjustment:-1},accSagittal3TinasDown:{code:"accSagittal3TinasDown",parenRightPaddingAdjustment:-1},accSagittal4TinasUp:{code:"accSagittal4TinasUp",parenRightPaddingAdjustment:-1},accSagittal4TinasDown:{code:"accSagittal4TinasDown",parenRightPaddingAdjustment:-1},accSagittal5TinasUp:{code:"accSagittal5TinasUp",parenRightPaddingAdjustment:-1},accSagittal5TinasDown:{code:"accSagittal5TinasDown",parenRightPaddingAdjustment:-1},accSagittal6TinasUp:{code:"accSagittal6TinasUp",parenRightPaddingAdjustment:-1},accSagittal6TinasDown:{code:"accSagittal6TinasDown",parenRightPaddingAdjustment:-1},accSagittal7TinasUp:{code:"accSagittal7TinasUp",parenRightPaddingAdjustment:-1},accSagittal7TinasDown:{code:"accSagittal7TinasDown",parenRightPaddingAdjustment:-1},accSagittal8TinasUp:{code:"accSagittal8TinasUp",parenRightPaddingAdjustment:-1},accSagittal8TinasDown:{code:"accSagittal8TinasDown",parenRightPaddingAdjustment:-1},accSagittal9TinasUp:{code:"accSagittal9TinasUp",parenRightPaddingAdjustment:-1},accSagittal9TinasDown:{code:"accSagittal9TinasDown",parenRightPaddingAdjustment:-1},accSagittalFractionalTinaUp:{code:"accSagittalFractionalTinaUp",parenRightPaddingAdjustment:-1},accSagittalFractionalTinaDown:{code:"accSagittalFractionalTinaDown",parenRightPaddingAdjustment:-1},accidentalNarrowReversedFlat:{code:"accidentalNarrowReversedFlat",parenRightPaddingAdjustment:-1},accidentalNarrowReversedFlatAndFlat:{code:"accidentalNarrowReversedFlatAndFlat",parenRightPaddingAdjustment:-1},accidentalWilsonPlus:{code:"accidentalWilsonPlus",parenRightPaddingAdjustment:-1},accidentalWilsonMinus:{code:"accidentalWilsonMinus",parenRightPaddingAdjustment:-1}},X={"a.":{code:"augmentationDot",between_lines:!0},av:{aboveCode:"articStaccatissimoAbove",belowCode:"articStaccatissimoBelow",between_lines:!0},"a>":{aboveCode:"articAccentAbove",belowCode:"articAccentBelow",between_lines:!0},"a-":{aboveCode:"articTenutoAbove",belowCode:"articTenutoBelow",between_lines:!0},"a^":{aboveCode:"articMarcatoAbove",belowCode:"articMarcatoBelow",between_lines:!1},"a+":{code:"pluckedLeftHandPizzicato",between_lines:!1},ao:{aboveCode:"pluckedSnapPizzicatoAbove",belowCode:"pluckedSnapPizzicatoBelow",between_lines:!1},ah:{code:"stringsHarmonic",between_lines:!1},"a@":{aboveCode:"fermataAbove",belowCode:"fermataBelow",between_lines:!1},"a@a":{code:"fermataAbove",between_lines:!1},"a@u":{code:"fermataBelow",between_lines:!1},"a@s":{aboveCode:"fermataShortAbove",belowCode:"fermataShortBelow",between_lines:!1},"a@as":{code:"fermataShortAbove",between_lines:!1},"a@us":{code:"fermataShortBelow",between_lines:!1},"a@l":{aboveCode:"fermataLongAbove",belowCode:"fermataLongBelow",between_lines:!1},"a@al":{code:"fermataLongAbove",between_lines:!1},"a@ul":{code:"fermataLongBelow",between_lines:!1},"a@vl":{aboveCode:"fermataVeryLongAbove",belowCode:"fermataVeryLongBelow",between_lines:!1},"a@avl":{code:"fermataVeryLongAbove",between_lines:!1},"a@uvl":{code:"fermataVeryLongBelow",between_lines:!1},"a|":{code:"stringsUpBow",between_lines:!1},am:{code:"stringsDownBow",between_lines:!1},"a,":{code:"pictChokeCymbal",between_lines:!1}},j={mordent:{code:"ornamentShortTrill"},mordent_inverted:{code:"ornamentMordent"},turn:{code:"ornamentTurn"},turn_inverted:{code:"ornamentTurnSlash"},tr:{code:"ornamentTrill"},upprall:{code:"ornamentPrecompSlideTrillDAnglebert"},downprall:{code:"ornamentPrecompDoubleCadenceUpperPrefix"},prallup:{code:"ornamentPrecompTrillSuffixDandrieu"},pralldown:{code:"ornamentPrecompTrillLowerSuffix"},upmordent:{code:"ornamentPrecompSlideTrillBach"},downmordent:{code:"ornamentPrecompDoubleCadenceUpperPrefixTurn"},lineprall:{code:"ornamentPrecompAppoggTrill"},prallprall:{code:"ornamentTremblement"},scoop:{code:"brassScoop"},doit:{code:"brassDoitMedium"},fall:{code:"brassFallLipShort"},doitLong:{code:"brassLiftMedium"},fallLong:{code:"brassFallRoughMedium"},bend:{code:"brassBend"},plungerClosed:{code:"brassMuteClosed"},plungerOpen:{code:"brassMuteOpen"},flip:{code:"brassFlip"},jazzTurn:{code:"brassJazzTurn"},smear:{code:"brassSmear"}};class V{static currentMusicFont(){if(0===V.MUSIC_FONT_STACK.length)throw new g("NoFonts","The font stack is empty. See: await Flow.fetchMusicFont(...); Flow.setMusicFont(...).");return V.MUSIC_FONT_STACK[0]}static clefProperties(t){if(!t||!(t in G))throw new g("BadArgument","Invalid clef: "+t);return G[t]}static keyProperties(t,e="treble",i){let b={octave_shift:0,duration:"4"};"object"==typeof i&&(b=Object.assign(Object.assign({},b),i));const a=V.sanitizeDuration(b.duration),n=t.split("/");if(n.length<2)throw new g("BadArguments",`First argument must be note/octave or note/octave/glyph-code: ${t}`);const s=n[0].toUpperCase(),l=H[s];if(!l)throw new g("BadArguments","Invalid key name: "+s);l.octave&&(n[1]=l.octave.toString());let o=parseInt(n[1],10);o+=-1*b.octave_shift;let r=(7*o-28+l.index)/2;r+=V.clefProperties(e).line_shift;let h=0;r<=0&&2*r%2==0&&(h=1),r>=6&&2*r%2==0&&(h=-1);const m=void 0!==l.int_val?12*o+l.int_val:void 0,c=l.code,d=l.shift_right;let _={};if(n.length>2&&n[2]){const t=n[2].toUpperCase();_={code:this.codeNoteHead(t,a)}||{}}return Object.assign({key:s,octave:o,line:r,int_value:m,accidental:l.accidental,code:c,stroke:h,shift_right:d,displaced:!1},_)}static integerToNote(t){if(void 0===t||t<0||t>11)throw new g("BadArguments",`integerToNote() requires an integer in the range [0, 11]: ${t}`);const e={0:"C",1:"C#",2:"D",3:"D#",4:"E",5:"F",6:"F#",7:"G",8:"G#",9:"A",10:"A#",11:"B"}[t];if(!e)throw new g("BadArguments",`Unknown note value for integer: ${t}`);return e}static tabToGlyphProps(t,e=1){let i,b=0,a=0;if("X"===t.toUpperCase()){const t=new Z("accidentalDoubleSharp",V.TABLATURE_FONT_SCALE).getMetrics();if(i="accidentalDoubleSharp",null==t.width||null==t.height)throw new g("InvalidMetrics","Width and height required");b=t.width,a=-t.height/2}else b=V.textWidth(t);return{text:t,code:i,getWidth:()=>b*e,shift_y:a}}static textWidth(t){return 7*t.toString().length}static articulationCodes(t){return X[t]}static accidentalCodes(t){return Y[t]}static ornamentCodes(t){return j[t]}static keySignature(t){const e=I[t];if(!e)throw new g("BadKeySignature",`Bad key signature spec: '${t}'`);if(!e.acc)return[];const i={b:[2,.5,2.5,1,3,1.5,3.5],"#":[0,1.5,-.5,1,2.5,.5,2]}[e.acc],b=[];for(let t=0;t<e.num;++t){const a=i[t];b.push({type:e.acc,line:a})}return b}static getKeySignatures(){return I}static hasKeySignature(t){return t in I}static sanitizeDuration(t){const e=U[t];if(void 0!==e&&(t=e),void 0===W[t])throw new g("BadArguments",`The provided duration is not valid: ${t}`);return t}static durationToFraction(t){return(new z).parse(V.sanitizeDuration(t))}static durationToNumber(t){return V.durationToFraction(t).value()}static durationToTicks(t){t=V.sanitizeDuration(t);const e=W[t];if(void 0===e)throw new g("InvalidDuration");return e}static codeNoteHead(t,e){let i="";switch(t){case"D0":i="noteheadDiamondWhole";break;case"D1":i="noteheadDiamondHalf";break;case"D2":case"D3":case"MI":i="noteheadDiamondBlack";break;case"T0":i="noteheadTriangleUpWhole";break;case"T1":i="noteheadTriangleUpHalf";break;case"T2":case"T3":case"DO":i="noteheadTriangleUpBlack";break;case"X0":i="noteheadXWhole";break;case"X1":i="noteheadXHalf";break;case"X2":i="noteheadXBlack";break;case"X3":i="noteheadCircleX";break;case"S1":i="noteheadSquareWhite";break;case"S2":case"LA":i="noteheadSquareBlack";break;case"R1":i="vexNoteHeadRectWhite";break;case"R2":i="vexNoteHeadRectBlack";break;case"RE":i="noteheadMoonBlack";break;case"FA":i="noteheadTriangleLeftBlack";break;case"FAUP":i="noteheadTriangleRightBlack";break;case"SO":i="noteheadBlack";break;case"TI":i="noteheadTriangleRoundDownBlack";break;case"D":case"H":switch(e){case"1/2":i="noteheadDiamondDoubleWhole";break;case"1":i="noteheadDiamondWhole";break;case"2":i="noteheadDiamondHalf";break;default:i="noteheadDiamondBlack"}break;case"N":case"G":switch(e){case"1/2":i="noteheadDoubleWhole";break;case"1":i="noteheadWhole";break;case"2":i="noteheadHalf";break;default:i="noteheadBlack"}break;case"M":case"X":switch(e){case"1/2":i="noteheadXDoubleWhole";break;case"1":i="noteheadXWhole";break;case"2":i="noteheadXHalf";break;default:i="noteheadXBlack"}break;case"CX":switch(e){case"1/2":i="noteheadCircleXDoubleWhole";break;case"1":i="noteheadCircleXWhole";break;case"2":i="noteheadCircleXHalf";break;default:i="noteheadCircleX"}break;case"CI":switch(e){case"1/2":i="noteheadCircledDoubleWhole";break;case"1":i="noteheadCircledWhole";break;case"2":i="noteheadCircledHalf";break;default:i="noteheadCircledBlack"}break;case"SQ":switch(e){case"1/2":i="noteheadDoubleWholeSquare";break;case"1":case"2":i="noteheadSquareWhite";break;default:i="noteheadSquareBlack"}break;case"TU":switch(e){case"1/2":i="noteheadTriangleUpDoubleWhole";break;case"1":i="noteheadTriangleUpWhole";break;case"2":i="noteheadTriangleUpHalf";break;default:i="noteheadTriangleUpBlack"}break;case"TD":switch(e){case"1/2":i="noteheadTriangleDownDoubleWhole";break;case"1":i="noteheadTriangleDownWhole";break;case"2":i="noteheadTriangleDownHalf";break;default:i="noteheadTriangleDownBlack"}break;case"SF":switch(e){case"1/2":i="noteheadSlashedDoubleWhole1";break;case"1":i="noteheadSlashedWhole1";break;case"2":i="noteheadSlashedHalf1";break;default:i="noteheadSlashedBlack1"}break;case"SB":switch(e){case"1/2":i="noteheadSlashedDoubleWhole2";break;case"1":i="noteheadSlashedWhole2";break;case"2":i="noteheadSlashedHalf2";break;default:i="noteheadSlashedBlack2"}}return i}static getGlyphProps(t,e="n"){t=V.sanitizeDuration(t);let i=K[t];void 0===i&&(i=K[4]);let b=i[e];const a=V.codeNoteHead(e.toUpperCase(),t);""!=a&&(b=Object.assign(Object.assign({},b),{code_head:a,code:a}));const n=b.code_head;return Object.assign(Object.assign(Object.assign({},i.common),{getWidth:(t=V.NOTATION_FONT_SCALE)=>Z.getWidth(n,t)}),b)}}V.UNISON=!0,V.SOFTMAX_FACTOR=10,V.STEM_WIDTH=1.5,V.STEM_HEIGHT=35,V.STAVE_LINE_THICKNESS=1,V.RENDER_PRECISION_PLACES=3,V.RESOLUTION=L,V.MUSIC_FONT_STACK=[],V.NOTATION_FONT_SCALE=39,V.TABLATURE_FONT_SCALE=39,V.SLASH_NOTEHEAD_WIDTH=15,V.STAVE_LINE_DISTANCE=10,V.TEXT_HEIGHT_OFFSET_HACK=1,V.accidentalMap=Y,V.accidentalColumnsTable={1:{a:[1],b:[1]},2:{a:[1,2]},3:{a:[1,3,2],b:[1,2,1],second_on_bottom:[1,2,3]},4:{a:[1,3,4,2],b:[1,2,3,1],spaced_out_tetrachord:[1,2,1,2]},5:{a:[1,3,5,4,2],b:[1,2,4,3,1],spaced_out_pentachord:[1,2,3,2,1],very_spaced_out_pentachord:[1,2,1,2,1]},6:{a:[1,3,5,6,4,2],b:[1,2,4,5,3,1],spaced_out_hexachord:[1,3,2,1,3,2],very_spaced_out_hexachord:[1,2,1,2,1,2]}},V.unicode={sharp:String.fromCharCode(9839),flat:String.fromCharCode(9837),natural:String.fromCharCode(9838),triangle:String.fromCharCode(9651),"o-with-slash":String.fromCharCode(248),degrees:String.fromCharCode(176),circle:String.fromCharCode(9675)},V.validTypes={n:{name:"note"},r:{name:"rest"},h:{name:"harmonic"},m:{name:"muted"},s:{name:"slash"},g:{name:"ghost"},d:{name:"diamond"},x:{name:"x"},ci:{name:"circled"},cx:{name:"circle x"},sf:{name:"slashed"},sb:{name:"slashed backward"},sq:{name:"square"},tu:{name:"triangle up"},td:{name:"triangle down"}},V.TIME4_4={num_beats:4,beat_value:4,resolution:L};const K={"1/2":{common:{code_head:"",stem:!1,flag:!1,stem_up_extension:-V.STEM_HEIGHT,stem_down_extension:-V.STEM_HEIGHT,tabnote_stem_up_extension:-V.STEM_HEIGHT,tabnote_stem_down_extension:-V.STEM_HEIGHT,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"restDoubleWhole",rest:!0,position:"B/5",dot_shiftY:.5},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},1:{common:{code_head:"",stem:!1,flag:!1,stem_up_extension:-V.STEM_HEIGHT,stem_down_extension:-V.STEM_HEIGHT,tabnote_stem_up_extension:-V.STEM_HEIGHT,tabnote_stem_down_extension:-V.STEM_HEIGHT,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"restWhole",ledger_code_head:"restWholeLegerLine",rest:!0,position:"D/5",dot_shiftY:.5},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},2:{common:{code_head:"",stem:!0,flag:!1,stem_up_extension:0,stem_down_extension:0,tabnote_stem_up_extension:0,tabnote_stem_down_extension:0,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"restHalf",ledger_code_head:"restHalfLegerLine",stem:!1,rest:!0,position:"B/4",dot_shiftY:-.5},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},4:{common:{code_head:"",stem:!0,flag:!1,stem_up_extension:0,stem_down_extension:0,tabnote_stem_up_extension:0,tabnote_stem_down_extension:0,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"restQuarter",stem:!1,rest:!0,position:"B/4",dot_shiftY:-.5,line_above:1.5,line_below:1.5},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},8:{common:{code_head:"",stem:!0,flag:!0,beam_count:1,stem_beam_extension:0,code_flag_upstem:"flag8thUp",code_flag_downstem:"flag8thDown",stem_up_extension:0,stem_down_extension:0,tabnote_stem_up_extension:0,tabnote_stem_down_extension:0,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"rest8th",stem:!1,flag:!1,rest:!0,position:"B/4",dot_shiftY:-.5,line_above:1,line_below:1},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},16:{common:{code_head:"",beam_count:2,stem_beam_extension:0,stem:!0,flag:!0,code_flag_upstem:"flag16thUp",code_flag_downstem:"flag16thDown",stem_up_extension:0,stem_down_extension:0,tabnote_stem_up_extension:0,tabnote_stem_down_extension:0,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"rest16th",stem:!1,flag:!1,rest:!0,position:"B/4",dot_shiftY:-.5,line_above:1,line_below:2},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},32:{common:{code_head:"",beam_count:3,stem_beam_extension:7.5,stem:!0,flag:!0,code_flag_upstem:"flag32ndUp",code_flag_downstem:"flag32ndDown",stem_up_extension:9,stem_down_extension:9,tabnote_stem_up_extension:9,tabnote_stem_down_extension:9,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"rest32nd",stem:!1,flag:!1,rest:!0,position:"B/4",dot_shiftY:-1.5,line_above:2,line_below:2},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},64:{common:{code_head:"",beam_count:4,stem_beam_extension:15,stem:!0,flag:!0,code_flag_upstem:"flag64thUp",code_flag_downstem:"flag64thDown",stem_up_extension:13,stem_down_extension:13,tabnote_stem_up_extension:13,tabnote_stem_down_extension:13,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"rest64th",stem:!1,flag:!1,rest:!0,position:"B/4",dot_shiftY:-1.5,line_above:2,line_below:3},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}},128:{common:{code_head:"",beam_count:5,stem_beam_extension:22.5,stem:!0,flag:!0,code_flag_upstem:"flag128thUp",code_flag_downstem:"flag128thDown",stem_up_extension:22,stem_down_extension:22,tabnote_stem_up_extension:22,tabnote_stem_down_extension:22,dot_shiftY:0,line_above:0,line_below:0},r:{code_head:"rest128th",stem:!1,flag:!1,rest:!0,position:"B/4",dot_shiftY:-2.5,line_above:3,line_below:3},s:{getWidth:()=>V.SLASH_NOTEHEAD_WIDTH,position:"B/4"}}};var $,J;!function(t){t[t.MOVE=0]="MOVE",t[t.LINE=1]="LINE",t[t.QUADRATIC=2]="QUADRATIC",t[t.BEZIER=3]="BEZIER"}($||($={}));class q{constructor(t,e,i){this.point=-1,this.metrics=Z.loadMetrics(t,e,i),this.bbox=Z.getOutlineBoundingBox(this.metrics.outline,this.metrics.scale,this.metrics.x_shift,this.metrics.y_shift),i&&
+(() => {
+  // ---------- Theory engine ----------
+  const LET = "CDEFGAB";
+  const NAT = [0, 2, 4, 5, 7, 9, 11];
+  const MAJ = NAT, MIN = [0, 2, 3, 5, 7, 8, 10];
+  const ACC = { "-2": "𝄫", "-1": "♭", "0": "", "1": "♯", "2": "𝄪" };
+  const SPOKEN_ACC = { "-2": " double flat", "-1": " flat", "0": "", "1": " sharp", "2": " double sharp" };
+  const ACCVAL = { "𝄫": -2, "♭♭": -2, "bb": -2, "♭": -1, "b": -1, "♮": 0, "n": 0, "♯": 1, "#": 1, "𝄪": 2, "♯♯": 2, "##": 2, "x": 2 };
+  const pc = n => (((NAT[n.l] + n.a) % 12) + 12) % 12;
+  const nName = n => LET[n.l] + ACC[n.a];
+  const nSpoken = n => LET[n.l] + SPOKEN_ACC[n.a];
+  const key = n => n.l + ":" + n.a;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // Accidental glyphs in the display font render poorly, so wrap them for Noto Music.
+  const accHTML = s => esc(s).replace(/([♭♯♮]|𝄫|𝄪)/g, '<span class="acc">$1</span>').replace(/(\d)\u0302/g, '<span class="sd">$1</span>');
+  const speak = s => s.replace(/𝄫/g, " double flat").replace(/𝄪/g, " double sharp").replace(/♭/g, " flat").replace(/♯/g, " sharp").replace(/♮/g, " natural");
+
+  function spell(root, deg, semi) {
+    const l = (root.l + deg - 1) % 7;
+    let d = (((pc(root) + semi - NAT[l]) % 12) + 12) % 12;
+    if (d > 6) d -= 12;
+    return { l, a: d };
+  }
+  function degLabel(deg, semi) {
+    let d = semi - MAJ[deg - 1];
+    if (d > 6) d -= 12; if (d < -6) d += 12;
+    return (ACC[d] ?? "") + deg;
+  }
+  const D = (...s) => s.map((v, i) => [i + 1, v]);
+
+  // ---------- Scales (from the Diatonic Modes and More Modes pages) ----------
+  const SCALES = [
+    { id: "lydian", name: "Lydian", fam: "dia", parent: "major", tag: "major ♯4", deg: D(0, 2, 4, 6, 7, 9, 11), solf: "FI instead of FA", ks: 1, rel: 4 },
+    { id: "ionian", name: "Ionian", aka: "major", fam: "dia", parent: "major", tag: "major (the major scale)", deg: D(0, 2, 4, 5, 7, 9, 11), ks: 0, rel: 1 },
+    { id: "mixolydian", name: "Mixolydian", fam: "dia", parent: "major", tag: "major ♭7", deg: D(0, 2, 4, 5, 7, 9, 10), solf: "TE instead of TI", ks: -1, rel: 5 },
+    { id: "dorian", name: "Dorian", fam: "dia", parent: "minor", tag: "minor ♯6", deg: D(0, 2, 3, 5, 7, 9, 10), solf: "LA instead of LE", ks: -2, rel: 2 },
+    { id: "aeolian", name: "Aeolian", aka: "natural minor", fam: "dia", parent: "minor", tag: "minor (natural minor)", deg: D(0, 2, 3, 5, 7, 8, 10), ks: -3, rel: 6 },
+    { id: "phrygian", name: "Phrygian", fam: "dia", parent: "minor", tag: "minor ♭2", deg: D(0, 1, 3, 5, 7, 8, 10), solf: "RA instead of RE", ks: -4, rel: 3 },
+    { id: "locrian", name: "Locrian", fam: "loc", parent: "minor", tag: "minor ♭2 ♭5", deg: D(0, 1, 3, 5, 6, 8, 10), solf: "RA and SE instead of RE and SOL", ks: -5, rel: 7 },
+    { id: "harmonic", name: "Harmonic minor", fam: "aug2", parent: "minor", tag: "minor ♯7", deg: D(0, 2, 3, 5, 7, 8, 11) },
+    { id: "hungarian", name: "Hungarian minor", fam: "aug2", parent: "minor", tag: "minor ♯4 ♯7", deg: D(0, 2, 3, 6, 7, 8, 11) },
+    { id: "phrygdom", name: "Phrygian dominant", aka: "Freygish", fam: "aug2", parent: "major", tag: "major ♭2 ♭6 ♭7", deg: D(0, 1, 4, 5, 7, 8, 10) },
+    { id: "byzantine", name: "Byzantine", fam: "aug2", parent: "major", tag: "major ♭2 ♭6", deg: D(0, 1, 4, 5, 7, 8, 11) },
+    { id: "majpent", name: "Major pentatonic", fam: "pent", tag: "major without 4 and 7", deg: [[1, 0], [2, 2], [3, 4], [5, 7], [6, 9]] },
+    { id: "minpent", name: "Minor pentatonic", fam: "pent", tag: "natural minor without 2 and ♭6", deg: [[1, 0], [3, 3], [4, 5], [5, 7], [7, 10]] },
+    { id: "blues", name: "Blues scale", fam: "pent", tag: "minor pentatonic + ♯4/♭5", deg: [[1, 0], [3, 3], [4, 5], [4, 6], [5, 7], [7, 10]], alt: [[1, 0], [3, 3], [4, 5], [5, 6], [5, 7], [7, 10]] },
+    { id: "wholetone", name: "Whole-tone", fam: "sym", tag: "all whole steps", deg: D(0, 2, 4, 6, 8, 10), pcOnly: true },
+    { id: "oct1", name: "Octatonic (W\u2060–\u2060H)", fam: "sym", tag: "whole, half, whole, half… (mode 1)", deg: [[1, 0], [2, 2], [3, 3], [4, 5], [5, 6], [6, 8], [6, 9], [7, 11]], pcOnly: true },
+    { id: "oct2", name: "Octatonic (H\u2060–\u2060W)", fam: "sym", tag: "half, whole, half, whole… (mode 2)", deg: [[1, 0], [2, 1], [3, 3], [3, 4], [4, 6], [5, 7], [6, 9], [7, 10]], pcOnly: true },
+  ];
+  const BY = Object.fromEntries(SCALES.map(s => [s.id, s]));
+  const FAMS = { dia: "Diatonic (PADMIL)", loc: "Locrian", pent: "Pentatonic & blues", aug2: "Augmented-second modes", sym: "Symmetrical" };
+  const PADMIL = ["phrygian", "aeolian", "dorian", "mixolydian", "ionian", "lydian"];
+  const RAISES = ["2̂ (RA → RE)", "6̂ (LE → LA)", "3̂ (ME → MI)", "7̂ (TE → TI)", "4̂ (FA → FI)"];
+  SCALES.forEach(s => {
+    s.formula = s.deg.map(([d, v]) => degLabel(d, v)).join(" ");
+    const semis = s.deg.map(x => x[1]).concat(12);
+    s.pattern = semis.slice(1).map((v, i) => {
+      const st = v - semis[i];
+      return st === 1 ? "H" : st === 2 ? "W" : st === 3 ? (s.deg.length === 7 ? "+2" : "m3") : st + "";
+    }).join("–");
+    s.full = s.aka ? `${s.name} (${s.aka})` : s.name;
+  });
+
+  const LETFIFTHS = [0, 2, 4, -1, 1, 3, 5];
+  const majorSig = t => LETFIFTHS[t.l] + 7 * t.a;
+  const sigText = n => n === 0 ? "no sharps or flats" : `${Math.abs(n)} ${n > 0 ? "sharp" : "flat"}${Math.abs(n) > 1 ? "s" : ""}`;
+  const sigShort = n => n === 0 ? "0" : `${Math.abs(n)}${n > 0 ? "♯" : "♭"}`;
+  const OFFSET = { 1: "one sharp more than major (one flat fewer)", 0: "the same as major", "-1": "one flat more than major (one sharp fewer)", "-2": "two flats more than major", "-3": "three flats more than major", "-4": "four flats more than major", "-5": "five flats more than major" };
+  const KS_NAME = { "-7": "Cb", "-6": "Gb", "-5": "Db", "-4": "Ab", "-3": "Eb", "-2": "Bb", "-1": "F", "0": "C", "1": "G", "2": "D", "3": "A", "4": "E", "5": "B", "6": "F#", "7": "C#" };
+  const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6], FLAT_ORDER = [6, 2, 5, 1, 4, 0, 3];
+  function sigAccs(n) {
+    const a = [0, 0, 0, 0, 0, 0, 0];
+    if (n > 0) SHARP_ORDER.slice(0, n).forEach(l => a[l] = 1);
+    if (n < 0) FLAT_ORDER.slice(0, -n).forEach(l => a[l] = -1);
+    return a;
+  }
+
+  const TONICS = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B", "Cb"];
+  const rootOf = s => ({ l: LET.indexOf(s[0]), a: s[1] === "#" ? 1 : s[1] === "b" ? -1 : 0 });
+  const scaleNotes = (t, sc, degs = sc.deg) => degs.map(([d, s]) => Object.assign(spell(t, d, s), { deg: d, semi: s }));
+
+  function parseNotes(text) {
+    const re = /([A-Ga-g])(𝄫|𝄪|♭♭|♯♯|bb|##|x|♭|♯|♮|b|#|n)?/g;
+    const notes = []; let m;
+    while ((m = re.exec(text))) notes.push({ l: LET.indexOf(m[1].toUpperCase()), a: m[2] ? ACCVAL[m[2]] : 0 });
+    const left = text.replace(re, "").replace(/[\s,;\-–—\/|]+/g, "");
+    return { notes, junk: left };
+  }
+
+  // Staff placement: the tonic sits between C4 and B4; each later degree goes up a letter.
+  // Steps are diatonic: octave*7 + letter. The upper tonic closes the scale.
+  function placeScale(q) {
+    const start = 28 + q.tonic.l;
+    const out = q.notes.map(n => ({ l: n.l, a: n.a, step: start + n.deg - 1 }));
+    out.push({ l: q.tonic.l, a: q.tonic.a, step: start + 7 });
+    return out;
+  }
+
+  // ---------- Staff (VexFlow) ----------
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  const GLYPH = { "-2": "bb", "-1": "b", "0": "n", "1": "#", "2": "##" };
+  function drawScale(el, q, opts = {}) {
+    el._args = [q, opts];
+    el.innerHTML = "";
+    if (!window.Vex || !Vex.Flow) { el.innerHTML = '<p class="staff-msg">The notation engine didn\'t load. Reload the page.</p>'; return; }
+    const VF = Vex.Flow, ink = cssVar("--ink");
+    const notes = placeScale(q);
+    const ks = opts.keySig ?? null;
+    const r = new VF.Renderer(el, VF.Renderer.Backends.SVG);
+    const stave = new VF.Stave(4, 20, 1000);
+    stave.addClef("treble");
+    if (ks !== null) stave.addKeySignature(KS_NAME[ks]);
+    const sx = stave.getNoteStartX();
+    const W = Math.round(sx + notes.length * 46 + 24), H = 150;
+    stave.setWidth(W - 8);
+    r.resize(W, H);
+    const ctx = r.getContext();
+    ctx.setFillStyle(ink); ctx.setStrokeStyle(ink);
+    stave.setStyle({ fillStyle: ink, strokeStyle: ink });
+    stave.setContext(ctx).draw();
+    // Accidentals: shown whenever a note differs from what the key signature (or an earlier note on the same line) implies.
+    const base = sigAccs(ks ?? 0), cur = {};
+    const sns = notes.map((n, i) => {
+      const sn = new VF.StaveNote({ clef: "treble", keys: [LET[n.l].toLowerCase() + "/" + Math.floor(n.step / 7)], duration: "w" });
+      const implied = n.step in cur ? cur[n.step] : base[n.l];
+      const c = opts.colors && opts.colors[i] ? cssVar(opts.colors[i]) : ink;
+      sn.setStyle({ fillStyle: c, strokeStyle: c });
+      if (sn.setLedgerLineStyle) sn.setLedgerLineStyle({ strokeStyle: ink, fillStyle: ink });
+      if (n.a !== implied) {
+        const acc = new VF.Accidental(GLYPH[n.a]);
+        acc.setStyle({ fillStyle: c, strokeStyle: c });
+        sn.addModifier(acc, 0);
+      }
+      cur[n.step] = n.a;
+      return sn;
+    });
+    const voice = new VF.Voice({ num_beats: 4 * sns.length, beat_value: 4 }).addTickables(sns);
+    new VF.Formatter().joinVoices([voice]).format([voice], stave.getNoteEndX() - stave.getNoteStartX() - 16);
+    voice.draw(ctx, stave);
+    const svg = el.querySelector("svg");
+    if (svg) {
+      let vb = `0 0 ${W} ${H}`;
+      try { const bb = svg.getBBox(); if (bb.width) vb = `${bb.x - 4} ${bb.y - 8} ${bb.width + 8} ${bb.height + 16}`; } catch (e) {}
+      svg.setAttribute("viewBox", vb);
+      svg.removeAttribute("width"); svg.removeAttribute("height");
+      svg.style.width = "100%"; svg.style.height = "auto";
+      svg.setAttribute("role", "img");
+      svg.setAttribute("focusable", "false");
+      const label = opts.label || (ks !== null
+        ? `Treble staff with a key signature of ${sigText(ks)}. Whole notes ascending, with no added accidentals: ${notes.map(n => LET[n.l]).join(", ")}.`
+        : `Treble staff, whole notes ascending: ${notes.map(n => nSpoken(n) + " " + Math.floor(n.step / 7)).join(", ")}.`);
+      svg.setAttribute("aria-label", label);
+    }
+  }
+  function redrawStaves() { document.querySelectorAll(".staff").forEach(el => el._args && drawScale(el, ...el._args)); }
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawStaves); } catch (e) {}
+  new MutationObserver(redrawStaves).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+
+  // ---------- Piano (synthesized with Web Audio, no sample files) ----------
+  let AC = null, bus = null, verb = null;
+  function audio() {
+    if (AC) { if (AC.state === "suspended") AC.resume(); return AC; }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    AC = new Ctx();
+    const comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 3;
+    comp.connect(AC.destination);
+    verb = AC.createConvolver();
+    const len = Math.floor(AC.sampleRate * 1.6), ir = AC.createBuffer(2, len, AC.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    verb.buffer = ir;
+    const wet = AC.createGain(); wet.gain.value = 0.16;
+    verb.connect(wet); wet.connect(comp);
+    AC._out = comp;
+    return AC;
+  }
+  function newBus() {
+    if (bus) { const old = bus; old.gain.setTargetAtTime(0, AC.currentTime, 0.04); setTimeout(() => old.disconnect(), 400); }
+    bus = AC.createGain(); bus.connect(AC._out); bus.connect(verb);
+    return bus;
+  }
+  function pianoNote(out, midi, t0, dur, vel) {
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const B = 0.00035, decayBase = 3.2 * Math.pow(261.6 / f, 0.55);
+    const filt = AC.createBiquadFilter();
+    filt.type = "lowpass"; filt.Q.value = 0.4;
+    filt.frequency.setValueAtTime(Math.min(f * 9, 9000), t0);
+    filt.frequency.exponentialRampToValueAtTime(Math.max(f * 2.2, 300), t0 + 1.2);
+    const ng = AC.createGain(); ng.gain.value = vel;
+    filt.connect(ng); ng.connect(out);
+    const end = t0 + dur;
+    for (let n = 1; n <= 9; n++) {
+      const fn = n * f * Math.sqrt(1 + B * n * n);
+      if (fn > 12000) break;
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.frequency.value = fn;
+      const amp = (n === 1 ? 1 : 0.55 / Math.pow(n, 1.25)) * (n === 2 ? 1.25 : 1);
+      const tau = Math.max(0.15, decayBase / Math.pow(n, 0.7));
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(amp, t0 + 0.004);
+      g.gain.setTargetAtTime(amp * 0.35, t0 + 0.004, 0.08 + tau * 0.05);
+      g.gain.setTargetAtTime(0, t0 + 0.2, tau);
+      g.gain.setTargetAtTime(0, end, 0.12);
+      o.connect(g); g.connect(filt);
+      o.start(t0); o.stop(end + 1);
+    }
+    const nb = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.03), AC.sampleRate), d = nb.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), hg = AC.createGain();
+    src.buffer = nb; bp.type = "bandpass"; bp.frequency.value = Math.min(f * 5, 6000); bp.Q.value = 1.2; hg.gain.value = 0.18;
+    src.connect(bp); bp.connect(hg); hg.connect(ng); src.start(t0);
+  }
+  const midiOf = n => 12 * (Math.floor(n.step / 7) + 1) + NAT[n.step % 7] + n.a;
+  function playScale(q, how) {
+    if (!q || !q.notes || !audio()) return;
+    const up = placeScale(q).map(midiOf);
+    const seq = how === "updown" ? up.concat(up.slice(0, -1).reverse()) : up;
+    const out = newBus(), t = AC.currentTime + 0.05, gap = 0.3;
+    seq.forEach((m, i) => pianoNote(out, m, t + i * gap, i === seq.length - 1 ? 1.6 : 0.55, 0.3));
+  }
+  function autoPlay(q) { if (S.settings.auto !== false && q.notes) playScale(q, "up"); }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-play]"); if (!b) return;
+    playScale(Q[S.mode], b.dataset.play);
+  });
+  const PLAY_BTNS = `<div class="play-row"><button class="play" data-play="up"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 1l9 5-9 5z"/></svg>Play scale</button><button class="play" data-play="updown"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 11h2V8H1zM5 11h2V5H5zM9 11h2V1H9z"/></svg>Up and down</button></div>`;
+
+  // ---------- State ----------
+  const DEFAULTS = { fam: { dia: true, loc: true, pent: true, aug2: true, sym: true }, tonics: "all", dbl: false, auto: true };
+  let S = { mode: "pitch", settings: JSON.parse(JSON.stringify(DEFAULTS)), right: 0, total: 0, streak: 0, misses: [] };
+  try { const saved = JSON.parse(localStorage.getItem("modes-trainer") || "null"); if (saved) S = Object.assign(S, saved, { settings: Object.assign({}, S.settings, saved.settings, { fam: Object.assign({}, DEFAULTS.fam, (saved.settings || {}).fam) }) }); } catch (e) {}
+  if (!["spell", "name", "keysig", "concept", "pitch"].includes(S.mode)) S.mode = "spell";
+  const save = () => { try { localStorage.setItem("modes-trainer", JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-40) })); } catch (e) {} };
+  const Q = { spell: null, name: null, keysig: null, concept: null, pitch: null };
+  const isMC = m => m === "concept" || m === "pitch";
+
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const enabled = () => SCALES.filter(s => S.settings.fam[s.fam]);
+  const diatonicPool = () => SCALES.filter(s => s.fam === "dia" || (s.fam === "loc" && S.settings.fam.loc));
+  const tonicPool = () => S.settings.tonics === "nat" ? TONICS.filter(t => t.length === 1) : TONICS;
+  const okNotes = notes => notes.every(n => Math.abs(n.a) <= (S.settings.dbl ? 2 : 1));
+
+  function makeScaleQ(mode, tonicStr, sc, extra = {}) {
+    const tonic = rootOf(tonicStr);
+    return Object.assign({ mode, tonicStr, tonic, sc, notes: scaleNotes(tonic, sc), tries: 0, done: false, revealed: false, hinted: false }, extra);
+  }
+  const qTitle = q => `${nName(q.tonic)} ${q.sc.name}`;
+  const qSpoken = q => `${nSpoken(q.tonic)} ${q.sc.name}`;
+  const specOf = q => isMC(q.mode) ? { mode: q.mode, c: q.c } : { mode: q.mode, t: q.tonicStr, s: q.sc.id, ty: q.type };
+  const sameSpec = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  function fromSpec(sp) {
+    if (isMC(sp.mode)) return { mode: sp.mode, c: sp.c, tries: 0, done: false };
+    const sc = BY[sp.s]; if (!sc) return null;
+    if (sp.mode === "keysig") return makeKeyQ(sp.t, sc, sp.ty);
+    return makeScaleQ(sp.mode, sp.t, sc);
+  }
+  function makeKeyQ(tonicStr, sc, type) {
+    const q = makeScaleQ("keysig", tonicStr, sc, { type });
+    q.major = majorSig(q.tonic); q.sig = q.major + sc.ks;
+    return q;
+  }
+  function validQ(q) {
+    if (!q) return false;
+    if (isMC(q.mode)) return true;
+    if (!okNotes(q.notes)) return false;
+    if (q.mode === "keysig") return Math.abs(q.sig) <= 7 && Math.abs(q.major) <= 7 && (q.sc.fam === "dia" || S.settings.fam.loc);
+    return !!S.settings.fam[q.sc.fam];
+  }
+
+  function newQuestion(mode) {
+    const prev = Q[mode];
+    const review = S.misses.filter(m => m.mode === mode && (!prev || !sameSpec(m, specOf(prev))));
+    if (review.length && Math.random() < .3) {
+      const q = fromSpec(rnd(review));
+      if (validQ(q)) { q.review = true; return q; }
+    }
+    if (isMC(mode)) {
+      const make = mode === "pitch" ? makePitchQ : makeConcept;
+      for (let i = 0; i < 50; i++) {
+        const c = make();
+        if (c && (!prev || prev.c.text !== c.text)) return { mode, c, tries: 0, done: false };
+      }
+      return { mode, c: make(), tries: 0, done: false };
+    }
+    const pool = mode === "keysig" ? diatonicPool() : enabled();
+    const tonics = tonicPool();
+    for (let i = 0; i < 300; i++) {
+      const sc = rnd(pool), t = rnd(tonics);
+      if (prev && prev.sc === sc && prev.tonicStr === t) continue;
+      const q = mode === "keysig" ? makeKeyQ(t, sc, Math.random() < .5 ? "sig" : "mode") : makeScaleQ(mode, t, sc);
+      if (validQ(q)) return q;
+    }
+    return mode === "keysig" ? makeKeyQ("D", BY.dorian, "sig") : makeScaleQ(mode, "D", BY.dorian);
+  }
+
+  // ---------- Concept questions ----------
+  const mc = (text, answer, wrong, explain) => {
+    const w = shuffle(wrong.filter(x => x !== answer)).slice(0, 3);
+    return { text, choices: shuffle([answer, ...w]), answer, explain };
+  };
+  const names = list => list.map(s => s.name);
+  const FACTS = [
+    { fam: "dia", text: "Which mode is left out of the PADMIL acronym because it is so rarely used?", ans: "Locrian", wrong: ["Lydian", "Phrygian", "Mixolydian"], why: "Locrian fits on the far left: lowering 5̂ of Phrygian produces Locrian." },
+    { fam: "dia", text: "Lowering 5̂ of C Phrygian (G → G♭) produces which mode?", ans: "C Locrian", wrong: ["C Aeolian", "C Dorian", "C Lydian"], why: "Locrian is Phrygian with SE instead of SOL, with five flats on C." },
+    { fam: "dia", text: "PADMIL is ___ in disguise.", ans: "the circle of fifths", wrong: ["the chromatic scale", "the harmonic series", "the whole-tone scale"], why: "Moving right, the flats disappear in reverse order (D♭, A♭, E♭, B♭), then the sharps begin (F♯)." },
+    { fam: "dia", text: "Which three PADMIL modes have a minor third above the tonic?", ans: "Phrygian, Aeolian, Dorian", wrong: ["Mixolydian, Ionian, Lydian", "Phrygian, Dorian, Lydian", "Aeolian, Mixolydian, Ionian"], why: "The three on the left are minor; the three on the right are major." },
+    { fam: "dia", text: "Viewed as relative modes, the diatonic modes share the same tones but…", ans: "each starts on a different tonic", wrong: ["each changes one note of the key", "each uses only five pitches", "each needs chromatic accidentals"], why: "Shifting which degree of C major is the tonic gives all seven modes with no sharps or flats." },
+    { fam: "dia", text: "In real modal music, the key signature…", ans: "is often the tonic's ordinary major or minor signature, with accidentals for the modal degree", wrong: ["always shows the modal key signature", "never needs accidentals", "always has no sharps or flats"], why: "A piece in F♯ Dorian might use the F♯ minor signature with added D♯s for the raised 6th instead of a modal signature." },
+    { fam: "dia", text: "When identifying a mode by ear, what is the first step?", ans: "Find the tonic", wrong: ["Count the sharps", "Find the highest note", "Name the first chord"], why: "Find the tonic, decide whether the third is major or minor, then find the degree that differs from major or natural minor." },
+    { fam: "dia", text: "Which step in PADMIL order changes the key signature by one accidental?", ans: "Every step", wrong: ["Only the steps between major modes", "Only Dorian → Mixolydian", "None of them"], why: "Each step right raises one degree a half step: one more sharp or one fewer flat." },
+    { fam: "pent", text: "Pentatonic modes are typically made entirely of intervals that are…", ans: "larger than half steps", wrong: ["half steps", "augmented seconds", "tritones"], why: "Whole steps and minor thirds, with no half steps." },
+    { fam: "pent", text: "Major and minor pentatonic relate to each other like…", ans: "relative major and minor: same notes, different tonic", wrong: ["parallel keys: same tonic, different notes", "a scale and its inversion", "two whole-tone scales"], why: "The black keys of a piano give both, depending on which one is tonic." },
+    { fam: "pent", text: "Which keys on a piano form a pentatonic scale?", ans: "the black keys", wrong: ["the white keys from C to G", "every other white key", "the keys of a C major triad"], why: "The five black keys make a pentatonic collection." },
+    { fam: "pent", text: "The blues scale is a minor pentatonic scale with which added tone?", ans: "♯4 / ♭5", wrong: ["♭2", "6", "♮7"], why: "In C: C E♭ F F♯ (or G♭) G B♭." },
+    { fam: "pent", text: "Outside of strictly pentatonic folk music, a pentatonic melody is usually…", ans: "harmonized with chords that include notes outside the pentatonic set", wrong: ["left unaccompanied", "harmonized only with pentatonic notes", "played only on harps or percussion"], why: "The melody stays pentatonic while the accompanying harmonies add other pitches." },
+    { fam: "aug2", text: "In Western common-practice music, which scale is the only one with an augmented second?", ans: "Harmonic minor", wrong: ["Natural minor", "Dorian", "Major"], why: "The +2 falls between 6̂ and 7̂ (LE and TI)." },
+    { fam: "aug2", text: "Where is the augmented second in the harmonic minor scale?", ans: "between 6̂ and 7̂ (LE and TI)", wrong: ["between 2̂ and 3̂ (RE and ME)", "between 3̂ and 4̂ (ME and FA)", "between 5̂ and 6̂ (SOL and LE)"], why: "W–H–W–W–H–+2–H." },
+    { fam: "aug2", text: "“Freygish” is another name for which scale?", ans: "Phrygian dominant", wrong: ["Byzantine", "Hungarian minor", "Harmonic minor"], why: "Phrygian dominant is major ♭2 ♭6 ♭7." },
+    { fam: "aug2", text: "What separates the Byzantine scale from Phrygian dominant?", ans: "Byzantine has ♮7; Phrygian dominant has ♭7", wrong: ["Byzantine has ♭3", "Byzantine has ♯4", "Byzantine has no 5th"], why: "Byzantine is major ♭2 ♭6; Phrygian dominant adds ♭7." },
+    { fam: "aug2", text: "How many augmented seconds does the Hungarian minor scale contain?", ans: "2", wrong: ["0", "1", "3"], why: "W–H–+2–H–H–+2–H: one between 3̂ and ♯4̂, one between 6̂ and 7̂." },
+    { fam: "sym", text: "How many pitches per octave does the whole-tone scale have?", ans: "6", wrong: ["5", "7", "8"], why: "W–W–W–W–W–W divides the octave into six equal steps." },
+    { fam: "sym", text: "How many pitches per octave does the octatonic scale have?", ans: "8", wrong: ["6", "7", "9"], why: "Alternating half and whole steps gives eight pitches." },
+    { fam: "sym", text: "How many different whole-tone collections exist before the pitches repeat?", ans: "2", wrong: ["3", "4", "12"], why: "Up a half step gives the other six pitches; up another half step duplicates the first." },
+    { fam: "sym", text: "How many different octatonic collections exist before the pitches repeat?", ans: "3", wrong: ["2", "4", "6"], why: "Transposing up three semitones duplicates the original collection." },
+    { fam: "sym", text: "Which symmetrical scale has to repeat a letter name?", ans: "Octatonic", wrong: ["Whole-tone", "Major pentatonic", "Hungarian minor"], why: "Eight pitches need eight note names but there are only seven letters." },
+    { fam: "sym", text: "Writing a whole-tone scale always leaves…", ans: "a gap: one letter name is skipped", wrong: ["a repeated letter name", "two augmented seconds", "a half step at the top"], why: "Six pitches use only six of the seven letters." },
+    { fam: "sym", text: "Octatonic “mode 1” begins with…", ans: "a whole step (W–H–W–H…)", wrong: ["a half step (H–W–H–W…)", "an augmented second", "a minor third"], why: "Mode 2 begins with a half step." },
+    { fam: "sym", text: "Because of their symmetry, these scales often have…", ans: "an ambiguous tonal center", wrong: ["a strong leading tone", "exactly seven tones", "a fixed key signature"], why: "Every note has the same surroundings, so none stands out as tonic." },
+  ];
+
+  // ---------- Modal pitch questions ----------
+  // Degrees and solfège for each scale's alterations against its parent (major or natural minor).
+  const SOLF = { 2: { 1: "RA", 2: "RE", 3: "RI" }, 3: { 3: "ME", 4: "MI" }, 4: { 5: "FA", 6: "FI" }, 5: { 6: "SE", 7: "SOL", 8: "SI" }, 6: { 8: "LE", 9: "LA", 10: "LI" }, 7: { 10: "TE", 11: "TI" } };
+  const HAT = "\u0302";
+  const listAnd = a => a.length === 1 ? a[0] : a.length === 2 ? `${a[0]} and ${a[1]}` : `${a.slice(0, -1).join(", ")}, and ${a[a.length - 1]}`;
+  function alterations(s) {
+    if (!s.parent || s.pcOnly) return [];
+    const par = s.parent === "major" ? MAJ : MIN;
+    return s.deg.filter(([d, v]) => par[d - 1] !== v).map(([d, v]) => ({ d, from: par[d - 1], to: v, dir: v > par[d - 1] ? "raised" : "lowered" }));
+  }
+  function makePitchQ() {
+    let pool = SCALES.filter(s => S.settings.fam[s.fam] && alterations(s).length);
+    if (!pool.length) pool = SCALES.filter(s => s.fam === "dia" && alterations(s).length);
+    const s = rnd(pool), alts = alterations(s), dir = alts[0].dir, same = alts.filter(a => a.dir === dir);
+    const other = alts.filter(a => a.dir !== dir);
+    const parentName = s.parent === "major" ? "major" : "natural minor";
+    const solfLine = alts.map(a => `${a.d}${HAT} ${a.dir} (${SOLF[a.d][a.from]} → ${SOLF[a.d][a.to]})`);
+    const explain = `${s.full} is ${s.tag}: compared with ${parentName}, ${listAnd(solfLine)}.`;
+    const plural = same.length > 1;
+    const combos = size => {
+      const out = [], degs = [2, 3, 4, 5, 6, 7];
+      const rec = (start, acc) => { if (acc.length === size) { out.push(acc.slice()); return; } for (let i = start; i < degs.length; i++) { acc.push(degs[i]); rec(i + 1, acc); acc.pop(); } };
+      rec(0, []); return out;
+    };
+    const kind = Math.random();
+    if (kind < .4) {
+      // Which scale degree(s)?
+      const fmt = ds => listAnd(ds.map(d => d + HAT));
+      const answer = fmt(same.map(a => a.d));
+      const wrong = combos(same.length).map(fmt).filter(x => x !== answer);
+      return Object.assign(mc(`Compared to a ${parentName} scale, which scale degree${plural ? "s" : ""} of ${s.full} ${plural ? "are" : "is"} ${dir}${other.length ? " (ignore any degrees that move the other way)" : ""}?`, answer, wrong, explain), { show: { t: "C", s: s.id } });
+    }
+    if (kind < .75) {
+      // Which pitch(es), on a real tonic?
+      for (let i = 0; i < 60; i++) {
+        const t = rnd(tonicPool()), tonic = rootOf(t);
+        const scaleN = scaleNotes(tonic, s), parentN = scaleNotes(tonic, { deg: D(...(s.parent === "major" ? MAJ : MIN)) });
+        if (!okNotes(scaleN) || !okNotes(parentN)) continue;
+        const par = s.parent === "major" ? MAJ : MIN;
+        // Options are (degree, direction) pairs: the right ones plus moves of other degrees, either way.
+        const opt = (d, dr) => { const n = spell(tonic, d, par[d - 1] + (dr === "raised" ? 1 : -1)); return { d, dr, n, text: `${nName(n)} (not ${nName(parentN[d - 1])})` }; };
+        const right = alts.map(a => opt(a.d, a.dir));
+        const singles = [];
+        [2, 3, 4, 5, 6, 7].forEach(d => ["raised", "lowered"].forEach(dr => { const o = opt(d, dr); if (!right.some(r => r.d === d) && okNotes([o.n])) singles.push(o); }));
+        const fmt = os => listAnd(os.slice().sort((x, y) => x.d - y.d).map(o => o.text));
+        const answer = fmt(right);
+        const wrong = new Set();
+        for (let k = 0; k < 200 && wrong.size < 6; k++) {
+          // Swap one or more of the right options for wrong ones, keeping the same count.
+          const pick = right.map(r => Math.random() < .5 ? r : rnd(singles));
+          if (pick.every((o, i) => o === right[i])) pick[Math.floor(Math.random() * pick.length)] = rnd(singles);
+          if (new Set(pick.map(o => o.d)).size !== pick.length) continue;
+          const f = fmt(pick); if (f !== answer) wrong.add(f);
+        }
+        if (wrong.size < 3) continue;
+        const tn = nName(tonic);
+        return Object.assign(mc(`Compared to ${tn} ${parentName}, which pitch${alts.length > 1 ? "es" : ""} of ${tn} ${s.name} ${alts.length > 1 ? "are" : "is"} changed?`, answer, [...wrong], explain), { show: { t, s: s.id } });
+      }
+    }
+    // Which mode has this alteration?
+    const sig = alts.map(a => `${a.dir} ${a.d}${HAT}`);
+    const desc = listAnd(sig);
+    const rivals = SCALES.filter(x => x !== s && x.parent && !x.pcOnly && alterations(x).map(a => a.dir + a.d).join() !== alts.map(a => a.dir + a.d).join());
+    const sameParent = rivals.filter(x => x.parent === s.parent);
+    return Object.assign(mc(`Which mode is the ${parentName} scale with a ${desc}?`, s.name, names(sameParent.length >= 3 ? sameParent : rivals), explain), { show: { t: "C", s: s.id } });
+  }
+
+  function makeConcept() {
+    const fam = S.settings.fam, ES = enabled(), pool = ES.length >= 4 ? ES : SCALES;
+    const gens = [];
+    const add = (w, f) => { for (let i = 0; i < w; i++) gens.push(f); };
+    add(3, () => { const s = rnd(ES); return mc(`Which description fits the ${s.full} scale?`, s.tag, pool.filter(x => x !== s).map(x => x.tag), `${s.name}: ${s.tag}. Degrees ${s.formula}.`); });
+    add(3, () => { const s = rnd(ES.filter(x => x.id !== "ionian" && x.id !== "aeolian")); if (!s) return null; return mc(`Which scale is ${s.tag}?`, s.name, names(pool.filter(x => x !== s)), `${s.name}: ${s.formula}.`); });
+    add(2, () => { const s = rnd(ES); return mc(`Which degrees make up ${s.full}, measured against the major scale?`, s.formula, pool.filter(x => x !== s && x.formula !== s.formula).map(x => x.formula), `${s.name}: ${s.tag}.`); });
+    add(2, () => { const s = rnd(ES); return mc(`Which scale has the step pattern ${s.pattern}?`, s.name, names(pool.filter(x => x !== s && x.pattern !== s.pattern)), `${s.name}: ${s.pattern}.`); });
+    const solfPool = SCALES.filter(s => s.solf && fam[s.fam]);
+    if (solfPool.length) add(2, () => { const s = rnd(solfPool); return mc(`${s.name} sounds like the ${s.parent} scale, but with…`, s.solf, SCALES.filter(x => x.solf && x !== s).map(x => x.solf), `${s.name} is ${s.tag}.`); });
+    if (fam.dia) {
+      add(2, () => { const i = Math.floor(Math.random() * 5); const a = BY[PADMIL[i]], b = BY[PADMIL[i + 1]]; return mc(`In PADMIL order, which mode comes right after ${a.name}?`, b.name, names(PADMIL.map(id => BY[id]).filter(x => x !== b && x !== a)), `Phrygian → Aeolian → Dorian → Mixolydian → Ionian → Lydian. ${a.name} → ${b.name} raises ${RAISES[i]}.`); });
+      add(2, () => { const i = Math.floor(Math.random() * 5); const a = BY[PADMIL[i]], b = BY[PADMIL[i + 1]]; return mc(`Moving from ${a.name} to ${b.name} while keeping the same tonic pitch raises which scale degree?`, RAISES[i], RAISES.concat(["5̂ (SE → SOL)"]), `Each step to the right raises exactly one degree by a half step, which adds one sharp or removes one flat.`); });
+      add(2, () => { const s = rnd(diatonicPool()); return mc(`Compared with the major key signature on the same tonic, ${s.name}'s key signature has…`, OFFSET[s.ks], Object.values(OFFSET), `Count along PADMIL from Ionian. ${s.name} is ${s.tag}.`); });
+      add(2, () => { const s = rnd(diatonicPool()); const L = LET[s.rel - 1]; return mc(`Play only the white keys from ${L} up to the next ${L}. Which mode is that?`, `${L} ${s.name}`, diatonicPool().filter(x => x !== s).map(x => `${L} ${x.name}`), `${L} is scale degree ${s.rel} of C major, so the C major notes starting on ${L} make ${L} ${s.name}.`); });
+      add(1, () => { const maj = Math.random() < .5; const right = diatonicPool().filter(x => (x.parent === "major") === maj); const wrongs = diatonicPool().filter(x => (x.parent === "major") !== maj); const s = rnd(right); return mc(`Which of these modes has a ${maj ? "major" : "minor"} third above its tonic?`, s.name, names(wrongs), `Major-third modes: Lydian, Ionian, Mixolydian. Minor-third modes: Dorian, Aeolian, Phrygian, Locrian.`); });
+    }
+    const facts = FACTS.filter(f => fam[f.fam]);
+    if (facts.length) add(3, () => { const f = rnd(facts); return mc(f.text, f.ans, f.wrong, f.why); });
+    for (let i = 0; i < 20; i++) { const c = rnd(gens)(); if (c && c.choices.length >= 2) return c; }
+    return mc("Which mode is major ♭7?", "Mixolydian", ["Lydian", "Dorian", "Phrygian"], "Mixolydian: TE instead of TI.");
+  }
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  const promptEl = $("prompt"), hintBox = $("hintBox"), fb = $("feedback"), ansBox = $("answerBox"), work = $("work");
+  const notesInput = $("notesInput");
+  const checkBtn = $("checkBtn"), hintBtn = $("hintBtn"), showBtn = $("showBtn"), nextBtn = $("nextBtn");
+
+  function renderScore() { $("scRight").textContent = S.right; $("scTotal").textContent = S.total; $("scStreak").textContent = S.streak; $("scoreText").textContent = `Score: ${S.right} correct out of ${S.total} answered. Streak: ${S.streak}.`; }
+  function msg(cls, label, text) { return `<div class="verdict"><span class="pill ${cls}">${label}</span><span>${text}</span></div>`; }
+
+  // Prompt: rebuilt only when the question or mode changes.
+  function renderPrompt() {
+    const q = Q[S.mode];
+    const tag = q.review ? ' <span class="pill warn">review</span>' : "";
+    let h = "";
+    if (S.mode === "spell") {
+      h = `<h2 class="kicker" id="qHead" tabindex="-1">Spell this scale${tag}<span class="sr">: ${esc(qSpoken(q))}</span></h2><div class="big" aria-hidden="true">${accHTML(qTitle(q))}</div><p class="sub">${q.notes.length} different notes</p>`;
+    } else if (S.mode === "name") {
+      h = `<h2 class="kicker" id="qHead" tabindex="-1">Which scale is this?${tag}</h2><div class="staff" id="promptStaff"></div>${PLAY_BTNS}`;
+    } else if (S.mode === "keysig") {
+      if (q.type === "sig") h = `<h2 class="kicker" id="qHead" tabindex="-1">Which key signature does this mode use?${tag}<span class="sr"> ${esc(qSpoken(q))}</span></h2><div class="big" aria-hidden="true">${accHTML(qTitle(q))}</div>`;
+      else h = `<h2 class="kicker" id="qHead" tabindex="-1">The tonic is ${esc(nSpoken(q.tonic))} and the key signature has ${sigText(q.sig)}. Which mode?${tag}</h2><div class="staff" id="promptStaff"></div>${PLAY_BTNS}`;
+    } else {
+      h = `<h2 class="kicker" id="qHead" tabindex="-1">${S.mode === "pitch" ? "Modal pitches" : "Concept check"}${tag}</h2><p class="q-text" id="qText">${accHTML(q.c.text)}</p>`;
+    }
+    promptEl.innerHTML = h;
+    if ($("promptStaff")) drawScale($("promptStaff"), q, S.mode === "keysig" ? { keySig: q.sig } : {});
+    renderWork();
+  }
+
+  // Answer controls for the choice-based modes.
+  function choiceBtn(value, inner, q) {
+    let cls = "choice", mark = "";
+    if (q.done) {
+      if (value === q.correctValue) { cls += " right"; mark = `<span class="mark"><span aria-hidden="true">✓</span><span class="sr">correct answer</span></span>`; }
+      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">your answer, incorrect</span></span>`; }
+    }
+    return `<button class="${cls}" data-v="${esc(value)}"${q.done ? " disabled" : ""}><span>${inner}</span>${mark}</button>`;
+  }
+  function renderWork() {
+    const q = Q[S.mode];
+    $("spellIn").hidden = S.mode !== "spell";
+    if (S.mode === "spell") { work.innerHTML = ""; return; }
+    let h = "";
+    if (S.mode === "name") {
+      q.correctValue = q.sc.id;
+      const groups = Object.keys(FAMS).filter(f => S.settings.fam[f]);
+      h = `<div class="choices" role="group" aria-labelledby="qHead">` + groups.map(f =>
+        `<div class="choice-group"><span aria-hidden="true">${FAMS[f]}</span><div class="choice-row">${SCALES.filter(s => s.fam === f).map(s => choiceBtn(s.id, esc(s.name), q)).join("")}</div></div>`).join("") + `</div>`;
+    } else if (S.mode === "keysig" && q.type === "sig") {
+      q.correctValue = String(q.sig);
+      const vals = [-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7];
+      h = `<div class="choice-row sig" role="group" aria-labelledby="qHead">${vals.map(v => choiceBtn(String(v), `<span aria-hidden="true">${accHTML(sigShort(v))}</span><span class="sr">${sigText(v)}</span>`, q)).join("")}</div>`;
+    } else if (S.mode === "keysig") {
+      q.correctValue = q.sc.id;
+      h = `<div class="choice-row" role="group" aria-labelledby="qHead">${diatonicPool().map(s => choiceBtn(s.id, esc(s.name), q)).join("")}</div>`;
+    } else {
+      q.correctValue = q.c.answer;
+      h = `<div class="choice-row wide" role="group" aria-labelledby="qText">${q.c.choices.map(c => choiceBtn(c, accHTML(c), q)).join("")}</div>`;
+    }
+    work.innerHTML = h;
+  }
+
+  function renderControls() {
+    const q = Q[S.mode];
+    document.querySelectorAll(".modes [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
+    const finished = q.done || q.revealed;
+    hintBox.hidden = !q.hinted;
+    if (q.hinted) hintBox.innerHTML = hintHTML(q);
+    checkBtn.hidden = S.mode !== "spell" || finished;
+    hintBtn.hidden = isMC(S.mode) || finished || q.hinted;
+    showBtn.hidden = !(S.mode === "spell" && q.tries > 0 && !finished);
+    nextBtn.textContent = finished ? "Next question" : "Skip";
+    nextBtn.classList.toggle("primary", !!finished);
+  }
+
+  function hintHTML(q) {
+    const s = q.sc;
+    if (S.mode === "spell") {
+      if (s.pcOnly) return `Step pattern <span class="mono">${s.pattern}</span>, starting on ${nName(q.tonic)}. Any enharmonic spelling is accepted.`;
+      const letters = s.deg.length === 7 ? `One letter per degree, counting up from ${nName(q.tonic)}.` : `Use the letters for degrees ${s.deg.map(d => d[0]).join(", ")} above ${nName(q.tonic)}.`;
+      return `Formula <span class="mono">${accHTML(s.formula)}</span> (${accHTML(s.tag)}). ${letters}`;
+    }
+    if (S.mode === "name") {
+      const third = q.notes.find(n => n.deg === 3);
+      const t = third ? (third.semi === 4 ? "major" : "minor") : null;
+      return `This scale has ${q.notes.length} different notes${t ? ` and a ${t} third above the tonic` : ""}. Find the degree that differs from major or natural minor.`;
+    }
+    if (q.type === "sig") return `Start from ${nName(q.tonic)} major: ${sigText(q.major)}. Then count along PADMIL: ${s.name} is ${OFFSET[s.ks]}.`;
+    const diff = q.sig - q.major;
+    return `${nName(q.tonic)} major has ${sigText(q.major)}. This signature has ${diff === 0 ? "the same" : `${Math.abs(diff)} ${diff > 0 ? "more sharp" : "more flat"}${Math.abs(diff) > 1 ? "s" : ""} (or ${diff > 0 ? "fewer flats" : "fewer sharps"})`}. Count along PADMIL from Ionian.`;
+  }
+
+  // The scale shown in full: staff, playback, and each degree.
+  function answerHTML(q, status, extra = "") {
+    const s = q.sc;
+    const par = s.parent === "major" ? MAJ : s.parent === "minor" ? MIN : null;
+    const cols = q.notes.map((n, i) => {
+      const st = status ? status[i] : null;
+      const ch = par && !s.pcOnly && par[n.deg - 1] !== n.semi;
+      const em = st && st.text ? `<em>${esc(st.text)}</em>` : st && st.cls === "ok" ? `<span class="sr">correct</span>` : "";
+      return `<div class="deg ${st ? st.cls : ""}${ch ? " char" : ""}"><i>${accHTML(degLabel(n.deg, n.semi))}${ch ? `<span class="sr">, differs from ${s.parent}</span>` : ""}</i><b>${accHTML(nName(n))}</b>${em}</div>`;
+    }).join("");
+    const hasChar = par && !s.pcOnly && q.notes.some(n => par[n.deg - 1] !== n.semi);
+    const sound = s.solf ? ` Sounds like ${s.parent} with ${s.solf}.` : "";
+    return `<div class="answer"><div class="answer-head"><h3>${accHTML(qTitle(q))}</h3><span class="legend">${accHTML(s.tag)}</span></div>${PLAY_BTNS}
+      <div class="staff" id="ansStaff"></div><div class="degs" style="--n:${q.notes.length}">${cols}</div>
+      <p class="legend">Steps: <span class="mono">${s.pattern}</span>.${sound}${hasChar ? ` <span aria-hidden="true">* marks the degrees that differ from ${s.parent}.</span>` : ""}</p>${extra}</div>`;
+  }
+
+  function score(q, correct) {
+    if (!(window.LiveClass && LiveClass.active)) { if (window.SFX) SFX.play(correct); if (window.SAprogress && q.tries === 0 && !q.revealed) SAprogress.record(__saLabel(S.mode), correct); }
+    if (window.LiveClass && LiveClass.active && LiveClass.answered(correct)) return;
+    if (q.tries > 0) return;
+    S.total++;
+    const sp = specOf(q);
+    if (correct) { S.right++; S.streak++; S.misses = S.misses.filter(m => !sameSpec(m, sp)); }
+    else { S.streak = 0; if (!S.misses.some(m => sameSpec(m, sp))) S.misses.push(sp); }
+    save(); renderScore();
+  }
+
+  const CHIP_SR = { ok: "correct", enh: "right pitch, wrong letter", no: "not in the scale" };
+  const CHIP_MARK = { ok: "✓", enh: "≈", no: "✗" };
+  const chip = (cls, text) => `<span class="chip ${cls}"><span aria-hidden="true">${CHIP_MARK[cls]} </span>${accHTML(text)}<span class="sr"> (${CHIP_SR[cls]})</span></span>`;
+
+  // --- Spell it grading ---
+  function gradeStrict(target, user) {
+    const used = user.map(() => false);
+    const status = target.map(t => {
+      const i = user.findIndex((u, j) => !used[j] && key(u) === key(t));
+      if (i >= 0) { used[i] = true; return { cls: "ok", user: i }; }
+      return null;
+    });
+    target.forEach((t, k) => {
+      if (status[k]) return;
+      const i = user.findIndex((u, j) => !used[j] && pc(u) === pc(t));
+      if (i >= 0) { used[i] = true; status[k] = { cls: "enh", user: i, text: "you: " + nName(user[i]) }; }
+      else status[k] = { cls: "miss", text: "missing" };
+    });
+    const userCls = user.map((u, j) => { const k = status.findIndex(s => s.user === j); return k < 0 ? "no" : status[k].cls; });
+    const correct = status.every(s => s.cls === "ok") && user.length === target.length;
+    return { status, userCls, correct };
+  }
+  function gradePc(target, user) {
+    const status = target.map(t => { const i = user.findIndex(u => pc(u) === pc(t)); return i >= 0 ? { cls: "ok", user: i } : { cls: "miss", text: "missing" }; });
+    const userCls = user.map((u, j) => target.some(t => pc(t) === pc(u)) && user.findIndex(v => pc(v) === pc(u)) === j ? "ok" : "no");
+    return { status, userCls, correct: user.length === target.length && userCls.every(c => c === "ok") };
+  }
+
+  function checkSpell() {
+    const q = Q.spell;
+    const { notes: user, junk } = parseNotes(notesInput.value);
+    if (junk) { fb.innerHTML = msg("warn", "Can't read", `“${esc(junk)}” isn't a note. Use letters A–G with ♭ ♯ 𝄫 𝄪 (or b # bb x).`); return; }
+    if (!user.length) { fb.innerHTML = msg("warn", "Empty", "Enter the notes first, from the tonic up."); return; }
+    if (user.length === q.notes.length + 1 && key(user[0]) === key(user[user.length - 1])) user.pop();
+    let g = q.sc.pcOnly ? gradePc(q.notes, user) : gradeStrict(q.notes, user), alt = false;
+    if (!g.correct && q.sc.alt) { const g2 = gradeStrict(scaleNotes(q.tonic, q.sc, q.sc.alt), user); if (g2.correct) { g = g2; alt = true; } }
+    score(q, g.correct); q.tries++;
+    if (g.correct) {
+      q.done = true; autoPlay(q);
+      let note = "Every note spelled right.";
+      if (alt) note = "Every note right, with the blue note spelled as ♭5. Both ♯4 and ♭5 are accepted.";
+      else if (q.sc.pcOnly) note = "All the right pitches. Symmetrical scales can be spelled more than one way; one spelling is below.";
+      fb.innerHTML = msg("good", "Correct", note);
+      ansBox.innerHTML = answerHTML(q, q.notes.map(() => ({ cls: "ok" })));
+      drawScale($("ansStaff"), q);
+    } else {
+      const chips = user.map((u, j) => chip(g.userCls[j], nName(u))).join("");
+      const missing = g.status.filter(s => s.cls === "miss").length;
+      const parts = [];
+      if (g.userCls.includes("enh")) parts.push("amber notes are the right pitch on the wrong letter");
+      if (g.userCls.includes("no")) parts.push(q.sc.pcOnly ? "red notes aren't in the scale or are repeated" : "red notes aren't in the scale");
+      if (missing > 0) parts.push(`${missing} scale tone${missing > 1 ? "s" : ""} missing`);
+      if (!parts.length && user.length > q.notes.length) parts.push("a note is doubled");
+      fb.innerHTML = msg("bad", "Not yet", parts.join("; ").replace(/^./, c => c.toUpperCase()) + ".") + `<div class="note-list" role="list" aria-label="Your notes">${chips.replace(/<span class="chip/g, '<span role="listitem" class="chip')}</div>`;
+      q.lastStatus = g.status;
+    }
+    renderControls();
+    if (q.done) nextBtn.focus();
+  }
+
+  function reveal() {
+    const q = Q.spell;
+    q.revealed = true;
+    const status = q.lastStatus || null;
+    fb.innerHTML = msg("warn", "Answer", "Study it, then try the next one. This scale will come back for review.");
+    ansBox.innerHTML = answerHTML(q, status);
+    const colors = status ? status.map(s => s.cls === "ok" ? "--good" : s.cls === "enh" ? "--warn" : "--bad").concat([status[0].cls === "ok" ? "--good" : status[0].cls === "enh" ? "--warn" : "--bad"]) : null;
+    drawScale($("ansStaff"), q, { colors });
+    autoPlay(q);
+    renderControls();
+    nextBtn.focus();
+  }
+
+  // --- Choice grading (Name it, Key sigs, Concepts) ---
+  function choose(value) {
+    const q = Q[S.mode];
+    if (q.done) return;
+    const correct = value === q.correctValue;
+    score(q, correct);
+    q.tries++; q.done = true; q.chosen = value;
+    renderWork();
+    let extra = "";
+    if (isMC(S.mode)) {
+      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? accHTML(q.c.answer) + "." : `The answer is ${accHTML(q.c.answer)}.`);
+      if (q.c.show && BY[q.c.show.s]) {
+        // Show the scale itself, with the altered degrees starred.
+        Object.assign(q, makeScaleQ("pitch", q.c.show.t, BY[q.c.show.s]), { mode: S.mode, c: q.c, done: true, tries: q.tries, chosen: q.chosen, correctValue: q.correctValue, review: q.review });
+        ansBox.innerHTML = answerHTML(q, null, `<p class="explain">${accHTML(q.c.explain)}</p>`);
+        drawScale($("ansStaff"), q);
+        autoPlay(q);
+      } else ansBox.innerHTML = `<div class="answer"><p class="explain">${accHTML(q.c.explain)}</p></div>`;
+    } else if (S.mode === "name") {
+      const picked = BY[value];
+      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `It's ${accHTML(qTitle(q))}.` : `You chose ${esc(picked.name)}; this is ${accHTML(qTitle(q))}.`);
+      if (!correct && picked) extra = `<p class="legend">${esc(picked.name)} would be ${accHTML(picked.tag)}: <span class="mono">${accHTML(picked.formula)}</span>.</p>`;
+      ansBox.innerHTML = answerHTML(q, null, extra);
+      drawScale($("ansStaff"), q);
+      autoPlay(q);
+    } else {
+      const line = `${accHTML(nName(q.tonic))} major has ${sigText(q.major)}; ${esc(q.sc.name)} is ${OFFSET[q.sc.ks]}, so ${accHTML(qTitle(q))} has ${sigText(q.sig)}.`;
+      if (q.type === "sig") fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${accHTML(qTitle(q))} has ${sigText(q.sig)}.` : `You chose ${sigText(+value)}. ${accHTML(qTitle(q))} has ${sigText(q.sig)}.`);
+      else fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `It's ${accHTML(qTitle(q))}.` : `You chose ${esc(BY[value].name)}; this is ${accHTML(qTitle(q))}.`);
+      ansBox.innerHTML = answerHTML(q, null, `<p class="legend">${line}</p>`);
+      drawScale($("ansStaff"), q, { keySig: q.sig });
+      autoPlay(q);
+    }
+    renderControls();
+    nextBtn.focus();
+  }
+  work.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && !b.disabled) choose(b.dataset.v); });
+
+  function clearAnswer() { fb.innerHTML = ""; ansBox.innerHTML = ""; notesInput.value = ""; }
+  function next(focus = true) {
+    Q[S.mode] = newQuestion(S.mode);
+    clearAnswer();
+    renderPrompt(); renderControls();
+    if (focus) { if (S.mode === "spell") notesInput.focus(); else { const h = $("qHead"); if (h) h.focus(); } }
+  }
+  function setMode(m) {
+    if (S.mode === m) return;
+    S.mode = m; save();
+    clearAnswer();
+    if (!Q[m]) Q[m] = newQuestion(m);
+    renderPrompt(); renderControls();
+    if (Q[m].done) restoreAnswer();
+  }
+  // When returning to a mode whose question is already answered, keep the controls but start fresh.
+  function restoreAnswer() { Q[S.mode] = newQuestion(S.mode); renderPrompt(); renderControls(); }
+
+  // ---------- Events ----------
+  document.querySelectorAll(".modes [data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  checkBtn.onclick = checkSpell;
+  hintBtn.onclick = () => { Q[S.mode].hinted = true; renderControls(); hintBox.setAttribute("tabindex", "-1"); hintBox.focus(); };
+  showBtn.onclick = reveal;
+  nextBtn.onclick = () => next(true);
+  notesInput.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const q = Q.spell;
+    if (q.done || q.revealed) next(true); else checkSpell();
+  });
+
+  $("spellPad").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const notes = parseNotes(notesInput.value).notes;
+    if (b.dataset.l) notes.push({ l: +b.dataset.l, a: 0 });
+    else if (b.dataset.a !== undefined && notes.length) notes[notes.length - 1].a = +b.dataset.a;
+    else if (b.dataset.cmd === "back") notes.pop();
+    else if (b.dataset.cmd === "clear") notes.length = 0;
+    notesInput.value = notes.map(nName).join(" ");
+  });
+
+  // Settings
+  function renderSettings() {
+    document.querySelectorAll("[data-fam]").forEach(b => b.setAttribute("aria-pressed", String(!!S.settings.fam[b.dataset.fam])));
+    document.querySelectorAll("[data-tonics]").forEach(b => b.setAttribute("aria-pressed", String(S.settings.tonics === b.dataset.tonics)));
+    document.querySelectorAll("[data-auto]").forEach(b => b.setAttribute("aria-pressed", String((S.settings.auto !== false) === (b.dataset.auto === "1"))));
+    document.querySelectorAll("[data-dbl]").forEach(b => b.setAttribute("aria-pressed", String(!!S.settings.dbl === (b.dataset.dbl === "1"))));
+  }
+  function settingsChanged() {
+    save(); renderSettings();
+    Object.keys(Q).forEach(m => Q[m] = newQuestion(m));
+    clearAnswer(); renderPrompt(); renderControls();
+  }
+  $("famToggles").onclick = e => {
+    const b = e.target.closest("[data-fam]"); if (!b) return;
+    const f = b.dataset.fam, on = !S.settings.fam[f];
+    if (!on && Object.values(S.settings.fam).filter(Boolean).length === 1) return;
+    S.settings.fam[f] = on; settingsChanged();
+  };
+  $("tonicToggles").onclick = e => { const b = e.target.closest("[data-tonics]"); if (b) { S.settings.tonics = b.dataset.tonics; settingsChanged(); } };
+  $("autoToggles").onclick = e => { const b = e.target.closest("[data-auto]"); if (b) { S.settings.auto = b.dataset.auto === "1"; save(); renderSettings(); } };
+  $("dblToggles").onclick = e => { const b = e.target.closest("[data-dbl]"); if (b) { S.settings.dbl = b.dataset.dbl === "1"; settingsChanged(); } };
+  $("resetBtn").onclick = () => { S.misses = []; save(); $("resetBtn").textContent = "Review list cleared"; };
+  let armTimer = null;
+  $("scoreReset").onclick = () => {
+    const b = $("scoreReset");
+    if (!b.classList.contains("armed")) {
+      b.classList.add("armed"); b.innerHTML = 'Tap again to reset<span class="sr"> the score</span>';
+      armTimer = setTimeout(() => { b.classList.remove("armed"); b.innerHTML = 'Reset<span class="sr"> score</span>'; }, 3000);
+      return;
+    }
+    clearTimeout(armTimer);
+    S.right = 0; S.total = 0; S.streak = 0; save(); renderScore();
+    b.classList.remove("armed"); b.innerHTML = 'Reset<span class="sr"> score</span>';
+  };
+
+  // Reference table: one in the fold-away panel, one in the pop-up.
+  const refRows = SCALES.map(s =>
+    `<tr><th scope="row">${esc(s.full)}</th><td data-label="Sounds like"><span>${accHTML(s.tag)}</span></td><td class="mono" data-label="Degrees"><span>${accHTML(s.formula)}</span></td><td class="mono" data-label="Steps"><span>${s.pattern}</span></td></tr>`).join("");
+  document.querySelectorAll(".ref-slot").forEach(el => el.innerHTML =
+    `<table class="ref"><caption class="sr">Formulas, measured against the major scale</caption><thead><tr><th scope="col">Scale</th><th scope="col">Sounds like</th><th scope="col">Degrees</th><th scope="col">Steps</th></tr></thead><tbody>${refRows}</tbody></table>`);
+  const dlg = $("formulaDialog");
+  let dlgReturn = null;
+  $("formulaBtn").onclick = () => {
+    dlgReturn = document.activeElement;
+    if (dlg.showModal) dlg.showModal(); else { $("formulaPanel").open = true; $("formulaPanel").scrollIntoView(); return; }
+    $("formulaClose").focus();
+  };
+  $("formulaClose").onclick = () => dlg.close();
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => { if (dlgReturn && dlgReturn.focus) dlgReturn.focus(); });
+
+  Object.keys(Q).forEach(m => Q[m] = newQuestion(m));
+  renderSettings(); renderScore(); renderPrompt(); renderControls();
+
+  // ===== SilverApps bridge (added by build/build_trainers.py) =====
+  // the app's name tops every question heading (pages built on the harmony engine add it themselves)
+  (function () { const tag = () => { const h = document.getElementById("qHead"); if (h && !h.querySelector(".kapp") && __SA_APP && __SA_APP.name) h.insertAdjacentHTML("afterbegin", '<span class="kapp">' + __SA_APP.name.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + '</span><span class="ksep" aria-hidden="true"> · </span>'); };
+    const w = document.getElementById("work") || document.body; tag(); new MutationObserver(tag).observe(w, { childList: true, subtree: true }); })();
+  function __saLabel(m) { const b = document.querySelector(`.modes [data-mode="${m}"] b`); return b ? b.textContent.trim() : m; }
+  if (window.SAprogress) SAprogress.init({ id: __SA_APP.id, name: __SA_APP.name, before: ".wrap-aside",
+    onReset: () => { S.right = 0; S.total = 0; S.streak = 0; S.misses = []; save(); renderScore(); } });
+  if (window.LiveClass) (function () {
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const relabel = () => { const p = document.querySelector("#feedback .verdict .pill"); if (p) { p.className = "pill warn"; p.textContent = "Answer"; } };
+    const tidy = () => document.querySelectorAll("#feedback .verdict span:last-child").forEach(n => { n.innerHTML = n.innerHTML.replace(/\s*(Study it, then try the next one\.\s*)?Th(is|ese) [\w-]+ will come back for review\./, "").trim() || "Here's the answer."; });
+    LiveClass.register({
+      id: __SA_APP.id, name: __SA_APP.name,
+      mount: document.querySelector("nav.modes"),
+      card: document.querySelector("main.card"),
+      getConfig: () => ({ mode: S.mode, settings: clone(S.settings) }),
+      label: cfg => __saLabel(cfg.mode),
+      load(cfg) {
+        
+        const keep = S.misses; S.misses = [];
+        S.settings = clone(cfg.settings);
+        if (LiveClass.role === "student" && "auto" in S.settings) S.settings.auto = false;
+        S.mode = cfg.mode; Q[cfg.mode] = null; Q[cfg.mode] = newQuestion(cfg.mode); S.misses = keep;
+        clearAnswer(); renderSettings(); renderPrompt(); renderControls();
+      },
+      showAnswer() { const q = Q[S.mode]; if (!q || q.done || q.revealed) return; if (S.mode === "spell") reveal(); else { q.tries = 1; choose(q.correctValue); relabel(); } tidy(); }
+    });
+  })();
+})();
+</script>
+
+<footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>
+</body>
+</html>
