@@ -394,6 +394,9 @@
             const notes = voice.map(n => {
               if (n.ghost) { const gn = new VF.GhostNote({ duration: n.d }); last[si + ":" + vi] = null; return gn; }   // invisible placeholder
               const isRest = !n.k.length;
+              const qOf = d => { const m = /^(w|h|q|8|16)(d*)$/.exec(d); if (!m) return 0; const b = { w: 4, h: 2, q: 1, 8: .5, 16: .25 }[m[1]]; return b * (2 - Math.pow(.5, m[2].length)); };
+              const [tn, td] = curT.split("/").map(Number), fullBar = isRest && voice.length === 1 && n.d !== "w" && n.bar !== false && Math.abs(qOf(n.d) - tn * 4 / td) < 1e-9;   // a rest that fills the whole bar is written as a bar rest
+              if (fullBar) n.barRest = true;
               const shown = n.barRest ? "w" : n.d;   // n.barRest: a whole-bar rest in any meter: drawn as a whole rest, timed as the bar (n.d = the bar's length, e.g. "hd" in 3/4 or 6/8)
               const keys = isRest ? [/^w/.test(shown) ? restW[c] : rest[c]] : n.k.map(s => { const p = parse(s); return { s: LET[p.l].toLowerCase() + "/" + p.o, p }; }).sort((a, b) => midi(a.p) - midi(b.p));
               const sn = new VF.StaveNote({ clef: c === "percussion" ? "percussion" : c, keys: isRest ? keys : keys.map(y => y.s), duration: shown + (isRest ? "r" : ""), stem_direction: stem || 1, auto_stem: !stem && !isRest, align_center: !!n.center || (isRest && /^w/.test(shown) && voice.length === 1) });   // n.center: a whole-bar rest centered in the bar
