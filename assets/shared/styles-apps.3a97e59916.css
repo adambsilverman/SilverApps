@@ -961,6 +961,7 @@ details.ikbd[open] > summary .kbs, details.ikbd:not([open]) > summary .kbh { dis
 /* Meter: add the bar lines */
 .blrow { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 18px; padding: 10px 6px; }
 .blrow .bln, .blrow .blgap { background: linear-gradient(to bottom, transparent calc(50% - 1px), var(--ink, #222) calc(50% - 1px), var(--ink, #222) calc(50% + 1px), transparent calc(50% + 1px)) !important; }
+.blu { display: flex; align-items: stretch; }
 .blts { display: grid; align-content: center; font: 700 22px/0.95 Literata, serif; margin-right: 10px; text-align: center; background: var(--surface, #fffdf8); padding: 0 2px; }
 .bln { display: inline-flex; align-items: center; justify-content: center; min-width: var(--w); height: 64px; font: 34px/1 "Noto Music", "Bravura Text", "Segoe UI Symbol", serif; color: var(--ink, #222); }
 .blgap { width: 22px; min-width: 22px !important; height: 64px; min-height: 64px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; cursor: pointer; display: flex; justify-content: center; border-radius: 4px !important; }

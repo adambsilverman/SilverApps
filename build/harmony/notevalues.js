@@ -571,10 +571,12 @@ window.FAM = (() => {
         const draw = (fi) => { const [ts, t, per] = TOYS.bars.MS[m];
           const beat = t === "qd" ? "a dotted quarter note gets the beat (three eighth notes)" : `a ${NM[t]} gets the beat`;
           let h = `<p class="blinfo"><b>${ts}</b>: ${per} beats per bar; ${beat}.</p><div class="blrow" role="group" aria-label="${N} beats in ${ts}, one ${NM[t]} each. Each gap is a button: press it to add or remove a bar line."><span class="blts" aria-hidden="true"><span>${ts.split("/")[0]}</span><span>${ts.split("/")[1]}</span></span>`;
-          for (let i = 1; i <= N; i++) { h += `<span class="bln" style="--w:${t === "q" ? 24 : 28}px" role="img" aria-label="Beat ${i}: ${NM[t]}">${GL[t]}</span>`;
+          for (let i = 1; i <= N; i++) { h += `<span class="blu"><span class="bln" style="--w:${t === "q" ? 24 : 28}px" role="img" aria-label="Beat ${i}: ${NM[t]}">${GL[t]}</span>`;
             if (i < N) { const sel = on.has(i), ok = i % per === 0, cls = !done ? "" : sel && ok ? " good" : sel ? " bad" : ok ? " miss" : "";
-              h += `<button type="button" class="blgap${sel ? " on" : ""}${cls}" data-g="${i}" aria-pressed="${sel}" aria-label="Bar line after beat ${i}"><i></i></button>`; } }
-          area.innerHTML = h + `<span class="blend" aria-hidden="true"></span></div>` + (done ? `<p class="bllegend"><span class="good">█</span> correct <span class="bad">█</span> not a bar line <span class="miss">┆</span> missed</p>` : "");
+              h += `<button type="button" class="blgap${sel ? " on" : ""}${cls}" data-g="${i}" aria-pressed="${sel}" aria-label="Bar line after beat ${i}"><i></i></button>`; }
+            else h += `<span class="blend" aria-hidden="true"></span>`;
+            h += `</span>`; }   // each beat and the gap after it wrap together, so the gap at the end of a line stays on that line
+          area.innerHTML = h + `</div>` + (done ? `<p class="bllegend"><span class="good">█</span> correct <span class="bad">█</span> not a bar line <span class="miss">┆</span> missed</p>` : "");
           if (fi != null) { const b = area.querySelector(`[data-g="${fi}"]`); if (b) b.focus(); } };
         area.addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (!b) return; const i = +b.dataset.g; done = false; on.has(i) ? on.delete(i) : on.add(i); say(msg, ""); draw(i); });
         box.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { m = +b.dataset.ms; on = new Set(); done = false; box.querySelectorAll("[data-ms]").forEach(x => x.setAttribute("aria-pressed", x === b)); say(msg, ""); draw(); });
