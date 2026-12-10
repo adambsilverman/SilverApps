@@ -130,7 +130,7 @@ window.FAM = (() => {
     document.addEventListener("click", e => { const b = e.target.closest("[data-tms]"); if (!b) return; const fig = b.closest(".ly-pick"), k = +b.dataset.tms, S = ["to", "mor", "row"];
       fig.querySelectorAll("[data-tms]").forEach((x, i) => { const on = i === k; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); x.querySelector("b").textContent = on ? S[i].toUpperCase() : S[i]; x.querySelector("small").textContent = on ? "strong" : "weak"; });
       fig.querySelector(".ly-tmv").innerHTML = S.map((x, i) => i === k ? `<b>${x.toUpperCase()}</b>` : x).join("-") + (k === 1 ? ": the natural stress. It sounds right." : ": the stress is on the wrong syllable, so it sounds odd.");
-      if (au) au.pause(); au = new Audio(`assets/audio/lyrics/tomorrow-${k + 1}.mp3`); au.play().catch(() => {}); }); }
+      if (au) au.pause(); au = new Audio(`assets/audio/lyrics/tomorrow-${k + 1}.mp3?v=4`); au.play().catch(() => {}); }); }
   if (!window.__prWired) { window.__prWired = true; document.addEventListener("click", e => { if (e.target.closest("[data-pros]")) playPros(); }); }
   // ===== rhyme as rhythm: play-along charts. Each box is a bar (or a two-bar unit), with the time it starts in the recording;
   // the box being heard lights up. Add ?tap=1 to the page address to record new bar times while listening (T or the Tap button). =====
