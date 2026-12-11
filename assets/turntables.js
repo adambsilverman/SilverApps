@@ -171,7 +171,7 @@ window.SATT = (() => {
       const C = AC(); if (!C) return; const base = await Promise.all(RECS.map(async r => ({ id: r.id, name: r.name, buf: await record(r, C.sampleRate), bpm: r.bpm })));
       let more = []; try { more = (opts.sources ? await opts.sources() : []) || []; } catch (e) {}
       T.list = base.concat(more.filter(s => s && s.buf), T.imports);
-      for (let i = 0; i < 2; i++) if (!T.src[i] || !T.list.some(s => s.id === T.src[i].s.id)) T.src[i] = { s: T.list[0], data: mono(T.list[0].buf), sr: T.list[0].buf.sampleRate };
+      for (let i = 0; i < 2; i++) if (!T.src[i] || !T.list.some(s => s.id === T.src[i].s.id)) { const w = T.list.find(s => s.id === (T.want && T.want[i])) || T.list[0]; T.src[i] = { s: w, data: mono(w.buf), sr: w.buf.sampleRate }; }
       host.querySelectorAll(".satt-src").forEach((sel, i) => { sel.innerHTML = T.list.map(s => `<option value="${esc(s.id)}"${T.src[i].s.id === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join(""); });
     }
     function setSrc(i, id) { const s = T.list.find(x => x.id === id); if (!s) return; T.src[i] = { s, data: mono(s.buf), sr: s.buf.sampleRate }; seek(i, 0); T.cue[i] = 0; status(); }
@@ -297,7 +297,7 @@ window.SATT = (() => {
     }
     const D = i => "AB"[i], ID = (k, i) => `${T.id}${k}${i}`;
     const deck = i => `<div class="satt-deck" data-i="${i}" role="group" aria-labelledby="${ID("n", i)}">
-      <div class="satt-top"><p class="satt-name" id="${ID("n", i)}"><span class="sr">Deck </span>${D(i)}</p><label class="sr" for="${ID("s", i)}">Deck ${D(i)} record</label><select class="satt-src" id="${ID("s", i)}" data-i="${i}"><option>Built-in groove (100 bpm)</option></select><button type="button" class="satt-btn satt-load" data-d="load,${i}" aria-label="Import an audio file onto deck ${D(i)}" title="Import an audio file onto deck ${D(i)} (or drop one on the deck)"><span aria-hidden="true">⇪ </span>Import</button></div>
+      <div class="satt-top"><p class="satt-name" id="${ID("n", i)}"><span class="sr">Deck </span>${D(i)}</p><label class="sr" for="${ID("s", i)}">Deck ${D(i)} record</label><select class="satt-src" id="${ID("s", i)}" data-i="${i}">${RECS.map((r, k) => `<option value="${r.id}"${k === 0 ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select><button type="button" class="satt-btn satt-load" data-d="load,${i}" aria-label="Import an audio file onto deck ${D(i)}" title="Import an audio file onto deck ${D(i)} (or drop one on the deck)"><span aria-hidden="true">⇪ </span>Import</button></div>
       <div class="satt-body"><div class="satt-plat-wrap" aria-hidden="true"><div class="satt-plat" id="${ID("p", i)}" data-i="${i}"><span class="satt-label">${D(i)}</span><span class="satt-mark"></span></div><span class="satt-beat" id="${ID("b", i)}"></span></div>
         <div class="satt-pitch"><span class="satt-pl" aria-hidden="true">Pitch</span><output id="${ID("v", i)}" for="${ID("f", i)}">${fmtF(T.fader[i])}</output><label class="sr" for="${ID("f", i)}">Deck ${D(i)} pitch (speed)</label><input type="range" class="satt-f satt-pf" id="${ID("f", i)}" data-i="${i}" min="-8" max="8" step="0.1" value="${T.fader[i]}">
           <div class="satt-nud"><button type="button" class="satt-btn" data-n="${i},-1" aria-label="Hold to slow deck ${D(i)}">◀</button><button type="button" class="satt-btn" data-n="${i},1" aria-label="Hold to push deck ${D(i)}">▶</button></div>
@@ -373,7 +373,7 @@ window.SATT = (() => {
       else if (t.dataset.vol != null) { const i = +t.dataset.vol; T.vol[i] = +t.value; t.setAttribute("aria-valuetext", Math.round(T.vol[i] * 100) + "%"); mix(); }
       else if (t.dataset.xf != null) { T.xf = +t.value; t.setAttribute("aria-valuetext", Math.abs(T.xf) < .02 ? "center" : `${Math.round(Math.abs(T.xf) * 100)}% toward ${T.xf < 0 ? "A" : "B"}`); mix(); }
       else if (t.dataset.master != null) { T.master = +t.value; t.setAttribute("aria-valuetext", Math.round(T.master * 100) + "%"); mix(); } };
-    const onChange = e => { if (e.target.classList.contains("satt-file")) { const f = e.target.files && e.target.files[0]; if (f) importFile(f, T.target); return; } const s = e.target.closest(".satt-src"); if (s) setSrc(+s.dataset.i, s.value); const r = e.target.closest(".satt-sel"); if (r) setRange(+r.dataset.i, +r.value); };
+    const onChange = e => { if (e.target.classList.contains("satt-file")) { const f = e.target.files && e.target.files[0]; if (f) importFile(f, T.target); return; } const s = e.target.closest(".satt-src"); if (s) { (T.want = T.want || [null, null])[+s.dataset.i] = s.value; if (T.list.length) setSrc(+s.dataset.i, s.value); } const r = e.target.closest(".satt-sel"); if (r) setRange(+r.dataset.i, +r.value); };
     const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
     const dropMark = e => { const dk = e.target.closest && e.target.closest(".satt-deck"), root = $(".satt"); host.querySelectorAll(".satt-deck.drop").forEach(x => x !== dk && x.classList.remove("drop")); if (dk) dk.classList.add("drop"); if (root) root.classList.toggle("dropall", !dk); };
     const dropClear = () => { host.querySelectorAll(".satt-deck.drop").forEach(x => x.classList.remove("drop")); const r = $(".satt"); if (r) r.classList.remove("dropall"); };
