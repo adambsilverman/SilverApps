@@ -162,7 +162,7 @@
     for (let p = 2; p <= 10; p += 2) { const on = p >= a.p && p <= b.p && a.p % 2 === 0 && b.p % 2 === 0; s += `<line x1="6" x2="${w - 6}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line${on ? " hl" : ""}"/>`; }
     if (a.p % 2 && b.p % 2) for (let p = a.p; p <= b.p; p += 2) s += `<rect x="6" y="${yOf(p) - 4}" width="${w - 12}" height="8" class="il-sp"/>`;   // spaces in play
     s += `<text x="8" y="${yOf(2) + 6}" class="il-clef" style="font-size:44px">𝄞</text>`;
-    [a, b].forEach((n, i) => { const x = X[i], y = yOf(n.p); if (n.a) s += /ghost/.test(cls || "") ? `<g opacity=".5">${accSVG(n.a, x - 17, y)}</g>` : accSVG(n.a, x - 17, y);
+    [a, b].forEach((n, i) => { const x = X[i], y = yOf(n.p); if (n.a) s += accSVG(n.a, x - 17, y);
       s += `<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.8" transform="rotate(-20 ${x} ${y})" class="il-note${warn && LET[mod(n.p, 7)] === "B" ? " sel" : ""}"/>`;
       s += `<text x="${x}" y="134" class="il-lab">${esc(nm(n)).replace("♭", "&#9837;").replace("♯", "&#9839;")}</text>`; });
     return s + `</svg>`; }
