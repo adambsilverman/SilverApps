@@ -50,9 +50,9 @@
   function noteSVG(n, x, cls, lab) { const y = yOf(n.p); let s = "";
     for (let p = 0; p >= n.p; p -= 2) if (p < 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line"/>`;   // ledger lines below
     for (let p = 12; p <= n.p; p += 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line"/>`;   // and above
-    if (n.a) s += accSVG(n.a, x - 17, y);
+    if (n.a) s += /ghost/.test(cls || "") ? `<g opacity=".5">${accSVG(n.a, x - 17, y)}</g>` : accSVG(n.a, x - 17, y);
     s += `<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.8" transform="rotate(-20 ${x} ${y})" class="il-note ${cls || ""}"/>`;
-    if (lab) s += `<text x="${x}" y="${Math.max(130, y + 20)}" class="il-lab">${esc(lab)}</text>`;   // letter names sit under the staff, clear of the lines
+    if (lab) s += `<text x="${x}" y="${Math.max(130, y + 20)}" class="il-lab${/ghost/.test(cls || "") ? " ghost" : ""}">${esc(lab)}</text>`;   // letter names sit under the staff, clear of the lines
     return s; }
   // 2 octaves of keyboard from C4: both notes marked, the half steps between them numbered
   function keysSVG(a, b) { const lo = Math.min(midi(a), midi(b)), hi = Math.max(midi(a), midi(b)), start = 48 + 12 * Math.floor((lo - 48) / 12) - (lo % 12 < 3 ? 0 : 0);
@@ -91,7 +91,7 @@
 .il{display:grid;gap:10px;margin:8px 0}.il-box{border:1.5px solid var(--fi-line,#d8cfc4);border-radius:14px;background:var(--fi-card,#fff);padding:12px 14px;display:grid;gap:10px}
 .il-staff{width:100%;max-width:520px;height:auto;justify-self:center;cursor:pointer;touch-action:manipulation}.il-line{stroke:#3a3532;stroke-width:1.1}.il-line.hl{stroke:#c2452d;stroke-width:2.2}
 .il-clef{font:56px "Noto Music","Bravura Text","Segoe UI Symbol",serif;fill:#3a3532}.il-accg{fill:#231d19;stroke:#231d19}.il-acc{font:22px "Noto Music","Segoe UI Symbol",serif;fill:#231d19;text-anchor:middle}
-.il-note{fill:#231d19}.il-note.sel{fill:#c2452d}.il-note.ghost{fill:none;stroke:#8b8177;stroke-dasharray:2 2}.il-note.good{fill:#1d6b2f}.il-note.bad{fill:#b3261e}
+.il-note{fill:#231d19}.il-note.sel{fill:#c2452d}.il-note.ghost{fill:rgba(107,98,90,.12);stroke:#6b625a;stroke-width:1.6;stroke-dasharray:3 2}.il-lab.ghost{fill:#6b625a;font-style:italic;font-weight:600}.il-note.good{fill:#1d6b2f}.il-note.bad{fill:#b3261e}
 .il-lab{font:700 15px var(--fi-ui,system-ui);fill:#231d19;text-anchor:middle;paint-order:stroke;stroke:#fffdf9;stroke-width:4px;stroke-linejoin:round}
 .il-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.il-row b.lab{font:600 15px var(--fi-ui,system-ui);margin-right:2px}
 .il .pk{min-height:38px;padding:0 12px;border-radius:10px;border:1.5px solid var(--fi-line,#d8cfc4);background:#fff;font:600 15px var(--fi-ui,system-ui);cursor:pointer}
@@ -107,6 +107,11 @@
 .il-meter i{position:absolute;left:0;right:0;top:50%;border-top:2px dashed #1d6b2f}.il-meter b{position:absolute;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#c2452d;top:50%;transition:top .08s}
 .il-meter b.lock{background:#1d6b2f;box-shadow:0 0 0 6px rgba(29,107,47,.2)}.il-meter span{position:absolute;right:10px;top:8px;font:700 15px var(--fi-ui,system-ui);color:#5a524b}
 .il-hold{height:8px;border-radius:99px;background:#eee4d8;overflow:hidden}.il-hold i{display:block;height:100%;width:0;background:#1d6b2f;transition:width .1s}
+.il-tip3{display:flex;gap:12px;align-items:flex-start;flex-wrap:nowrap;margin:6px 0 14px;padding:12px 14px;border:2px solid #F0A35E;border-radius:14px;background:#FFF8EF;color:#231d19}
+.il-tip3 .il-cat{width:44px;height:44px;flex:none;color:#a8361f;align-self:flex-start;margin-top:2px}.il-tip3>div{flex:1 1 auto;min-width:0}.il-tip3 p{margin:0 0 6px;font:16px/1.45 var(--fi-ui,system-ui)}
+.il-tip3 .il-tip3h{font-weight:800;font-size:17px;color:#a8361f}.il-tip3 .il-tip3s{font-size:15px;color:#4f4842}
+.il-tip3 .il-tip3b{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}.il .il-tip3 .il-tip3b button{border-radius:999px!important;border:2px solid #C97B3A;background:#fff;color:#231d19;font:700 15px var(--fi-ui,system-ui);padding:5px 12px;min-height:36px;cursor:pointer;text-transform:none;letter-spacing:0;width:auto;height:auto}
+.il .il-tip3 .il-tip3b button:hover{background:#F0A35E;color:#fff}
 .il-ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 12px}.il-eh{margin:14px 0 4px;font:700 15px var(--fi-ui,system-ui)}
 .il .il-exc{border-radius:12px!important;min-height:0;width:auto;height:auto;line-height:1.3;white-space:normal;text-transform:none;letter-spacing:0}.il-exc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px 8px;border:1.5px solid #d8cfc4;border-radius:12px;background:#fffdf9;cursor:pointer;font:15px/1.3 var(--fi-ui,system-ui);color:#231d19;text-align:center}
 .il-exc:hover,.il-exc.on{border-color:#c2452d;box-shadow:0 2px 10px rgba(0,0,0,.08)}.il-exc.warn{background:#fff6ee}.il-exc .how{color:#5a524b;font-size:14px}.il-exc .pl{color:#a8361f;font-weight:700;font-size:14px}
@@ -157,14 +162,20 @@
     for (let p = 2; p <= 10; p += 2) { const on = p >= a.p && p <= b.p && a.p % 2 === 0 && b.p % 2 === 0; s += `<line x1="6" x2="${w - 6}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line${on ? " hl" : ""}"/>`; }
     if (a.p % 2 && b.p % 2) for (let p = a.p; p <= b.p; p += 2) s += `<rect x="6" y="${yOf(p) - 4}" width="${w - 12}" height="8" class="il-sp"/>`;   // spaces in play
     s += `<text x="8" y="${yOf(2) + 6}" class="il-clef" style="font-size:44px">𝄞</text>`;
-    [a, b].forEach((n, i) => { const x = X[i], y = yOf(n.p); if (n.a) s += accSVG(n.a, x - 17, y);
+    [a, b].forEach((n, i) => { const x = X[i], y = yOf(n.p); if (n.a) s += /ghost/.test(cls || "") ? `<g opacity=".5">${accSVG(n.a, x - 17, y)}</g>` : accSVG(n.a, x - 17, y);
       s += `<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.8" transform="rotate(-20 ${x} ${y})" class="il-note${warn && LET[mod(n.p, 7)] === "B" ? " sel" : ""}"/>`;
       s += `<text x="${x}" y="134" class="il-lab">${esc(nm(n)).replace("♭", "&#9837;").replace("♯", "&#9839;")}</text>`; });
     return s + `</svg>`; }
+  // a little cat icon, for "Cats Eat Fish And Get Big" (the three white-key major 3rds: C–E, F–A, G–B)
+  const CAT = `<svg class="il-cat" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l3 4.5M19 4l-3 4.5M5 4c-.6 3-.8 5.5-.5 7.5M19 4c.6 3 .8 5.5.5 7.5"/><path d="M4.5 11.5C4.5 16.5 8 20 12 20s7.5-3.5 7.5-8.5c0-1.9-1.6-3.5-3.5-3.5H8c-1.9 0-3.5 1.6-3.5 3.5z"/><path d="M9 12.5v.5M15 12.5v.5"/><path d="M11 15.5h2l-1 1z"/><path d="M12 16.5v1M2.5 14.5l3.5.5M2.5 17l3.5-.8M21.5 14.5l-3.5.5M21.5 17l-3.5-.8"/></svg>`;
+  const CATTIP = `<div class="il-tip3">${CAT}<div><p class="il-tip3h">Remember the major 3rds</p>
+    <p>The three white-key <b>major 3rds</b> on a piano are <b>C–E</b>, <b>F–A</b> and <b>G–B</b>. Remember them with the phrase <b>“CE&#8209;FA&#8209;GB”</b>, or the acrostic <b>“<u>C</u>ats <u>E</u>at <u>F</u>ish <u>A</u>nd <u>G</u>et <u>B</u>ig.”</b></p>
+    <p class="il-tip3s">Every other white-key 3rd (D–F, E–G, A–C, B–D) is <b>minor</b>.</p>
+    <p class="il-tip3b"><button type="button" data-cefagb="0">▶ C–E</button><button type="button" data-cefagb="1">▶ F–A</button><button type="button" data-cefagb="2">▶ G–B</button></p></div></div>`;
   function examples() { return `<div class="il" id="ilE">${EXS.map(([h, xs], g) => `<h3 class="il-eh">${h}</h3><div class="il-ex">${xs.map(([a, b, how, what, warn], i) =>
-    `<button type="button" class="il-exc${warn ? " warn" : ""}" data-ex="${g}-${i}">${miniSVG(a, b, warn)}<span class="how">${how}</span><b>${what}</b><span class="pl">▶ hear it</span></button>`).join("")}</div>`).join("")}</div>`; }
+    `<button type="button" class="il-exc${warn ? " warn" : ""}" data-ex="${g}-${i}">${miniSVG(a, b, warn)}<span class="how">${how}</span><b>${what}</b><span class="pl">▶ hear it</span></button>`).join("")}</div>${g === 0 ? CATTIP : ""}`).join("")}</div>`; }
   function wireExamples(root) { const box = root.querySelector("#ilE"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
-    box.addEventListener("click", e => { const c = e.target.closest("[data-ex]"); if (!c) return; const [g, i] = c.dataset.ex.split("-").map(Number), x = EXS[g][1][i]; playPair(x[0], x[1]);
+    box.addEventListener("click", e => { const q = e.target.closest("[data-cefagb]"); if (q) { const P = [[{ p: 0, a: 0 }, { p: 2, a: 0 }], [{ p: 3, a: 0 }, { p: 5, a: 0 }], [{ p: 4, a: 0 }, { p: 6, a: 0 }]][+q.dataset.cefagb]; playPair(P[0], P[1]); return; } const c = e.target.closest("[data-ex]"); if (!c) return; const [g, i] = c.dataset.ex.split("-").map(Number), x = EXS[g][1][i]; playPair(x[0], x[1]);
       box.querySelectorAll(".il-exc").forEach(b => b.classList.toggle("on", b === c)); }); }
 
   // ================= step 2: quick-fire shortcuts (5ths and 4ths, then 3rds) =================
@@ -200,7 +211,7 @@
     const box = root.querySelector("#ilL"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     let cur, land = false, done = false, right = 0, tries = 0;
     function draw() { const i = iv(cur[0], cur[1]), k = i.st, g = [];
-      if (land) { const ref = k === 6 ? { p: cur[0].p + 7, a: cur[0].a } : { p: cur[0].p + 4, a: cur[0].a + (LET[mod(cur[0].p, 7)] === "B" ? 1 : 0) }; g.push({ n: ref, x: 240, lab: k === 6 ? "octave" : "P5" }); }
+      if (land) { const ref = k === 6 ? { p: cur[0].p + 7, a: cur[0].a } : { p: cur[0].p + 4, a: cur[0].a + (LET[mod(cur[0].p, 7)] === "B" ? 1 : 0) }; g.push({ n: ref, x: 318, lab: k === 6 ? "octave" : "P5" }); }   // drawn to the right of the pair, so it never covers the upper note
       box.querySelector(".ilS").innerHTML = staffSVG([cur[0], cur[1]], { ghost: g, labs: [nm(cur[0]), nm(cur[1])], label: `${nmO(cur[0])} up to ${nmO(cur[1])}` }); }
     function next() { done = false; land = false; const k = rnd([5, 6]), p0 = rnd([-1, 0, 1, 2, 3, 4]), a0 = rnd([0, 0, -1, 1]);
       cur = [{ p: p0, a: a0 }, { p: p0 + k, a: rnd([0, 0, -1, 1]) }]; const i = iv(cur[0], cur[1]); if (!["M", "m"].includes(i.q) || cur.some(odd)) return next();
