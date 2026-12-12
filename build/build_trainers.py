@@ -283,5 +283,6 @@ def build(a):
 if __name__ == "__main__":
     import shutil
     shutil.copyfile(ROOT / "build" / "shared" / "turntables.js", OUT / "assets" / "turntables.js")
+    shutil.copyfile(ROOT / "build" / "shared" / "report-view.js", OUT / "assets" / "report-view.js")   # grading reports re-draw themselves with the current view (Game Scoring Lab, Multitrack Studio)
     shutil.copyfile(ROOT / "build" / "shared" / "skilltest.js", OUT / "assets" / "skilltest.js")   # Skill Tests: the list of skills, results and reports (drills pages, Chord Figures and Symbols, skill-tests.html)   # two turntables, shared by Introduction to Pitch and the Multitrack Studio
     for a in APPS: build(a)
