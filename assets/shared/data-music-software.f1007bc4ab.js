@@ -785,7 +785,7 @@ window.FAM = (() => {
         ["Piano roll (pitch on a vertical grid)", "pitch and the staff", '<a href="reading-pitch-lesson.html">Clefs and Pitch Reading</a>'],
         ["Key and scale settings, transpose", "keys and scales", '<a href="keys-and-scale-degrees-lesson.html">Keys and Scale Degrees</a> · <a href="major-and-minor-scales-lesson.html">Major and Minor Scales</a>'],
         ["Chord tracks and chord detection", "chord symbols", '<a href="chord-figures-and-symbols.html">Chord Figures and Symbols</a>'],
-        ["Tuning reference (A = 440 Hz), MIDI note numbers", "frequency and pitch", '<a href="introduction-to-pitch-lesson.html">Introduction to Pitch</a> · <a href="drone.html">Drone</a>'],
+        ["Tuning reference (A = 440 Hz), MIDI note numbers", "frequency and pitch", '<a href="introduction-to-pitch-lesson.html">Pitch</a> · <a href="drone.html">Drone</a>'],
         ["Arranger track, markers (verse, chorus)", "form", '<a href="forms-lesson.html">Forms</a>'],
         ["Track list and instrument plug-ins", "orchestration and ranges", '<a href="orchestration-strings.html">Orchestration apps</a>'],
         ["Mixing and mastering", "production", '<a href="pop-production-lesson.html">How Pop Music Is Produced</a>']])}

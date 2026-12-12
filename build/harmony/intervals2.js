@@ -1,5 +1,5 @@
 window.FAM = (() => {
-  // ===== More About Intervals: lesson only (practice: the Interval drills). Follows "Intervals: What, Why and How".
+  // ===== Intervals: lesson only (practice: the Interval drills). Follows "Intervals: Introduction".
   // Consonance, melodic/harmonic, half step vs. 2nd, non-adjacent intervals (Over the Rainbow), compound intervals and extensions,
   // intervals above the tonic in major and minor scales, interval inversion (the rule of nine). Engine: build/harmony/engine.js =====
   const tbl = (cap, head, rows) => `<div class="ltable-wrap" tabindex="0" role="region" aria-label="${cap}"><table class="ltable"><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -180,7 +180,7 @@ window.FAM = (() => {
         draw();
       } },
 
-    { title: "Practice", kick: "Naming and writing intervals", render: () => `<p>The <a href="intervals.html"><b>Interval drills</b></a> practice naming intervals, writing a note a given interval above or below, and counting half steps. For the basics of size and quality, go back to <a href="intervals-what-why-how.html">Intervals: What, Why and How</a>.</p>` },
+    { title: "Practice", kick: "Naming and writing intervals", render: () => `<p>The <a href="intervals.html"><b>Interval drills</b></a> practice naming intervals, writing a note a given interval above or below, and counting half steps. For the basics of size and quality, go back to <a href="intervals-what-why-how.html">Intervals: Introduction</a>.</p>` },
   ] };
   return { key: "silverapps-intervals2-v1", lesson, make: () => null, reference: () => "", modes: [], topics: [] };
 })();

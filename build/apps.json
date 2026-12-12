@@ -7,7 +7,7 @@
       "color": "red",
       "topics": [
         {
-          "name": "Introduction to Pitch",
+          "name": "Pitch",
           "topic": "Sound & pitch",
           "blurb": "Frequency, overtones, absolute and relative pitch, how voices, instruments and synths make pitch, polyrhythms that become intervals.",
           "lesson": "introduction-to-pitch-lesson.html",
@@ -82,7 +82,7 @@
           "class": true
         },
         {
-          "name": "Intervals: What, Why and How",
+          "name": "Intervals: Introduction",
           "topic": "Intervals",
           "blurb": "What intervals are and how they shape melody, chords and keys; drills for naming and writing intervals.",
           "lesson": "intervals-what-why-how.html",
@@ -97,7 +97,7 @@
           ]
         },
         {
-          "name": "More About Intervals",
+          "name": "Intervals",
           "topic": "Intervals",
           "blurb": "Consonance and dissonance, half steps vs. 2nds, compound intervals and extensions, intervals in scales, and inversion by the rule of nine.",
           "lesson": "more-about-intervals-lesson.html"

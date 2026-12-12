@@ -405,7 +405,7 @@ window.FAM = (() => {
         <div class="ltable-wrap" tabindex="0" role="region" aria-label="Intervals above the tonic"><table class="ltable"><caption>3rd, 6th and 7th above the tonic</caption><thead><tr><th scope="col">Scale</th><th scope="col">3rd</th><th scope="col">6th</th><th scope="col">7th</th></tr></thead><tbody>
           <tr><td>Major</td><td>M3</td><td>M6</td><td>M7</td></tr><tr><td>Natural minor</td><td>m3</td><td>m6</td><td>m7</td></tr><tr><td>Harmonic minor</td><td>m3</td><td>m6</td><td>M7</td></tr><tr><td>Melodic minor, ascending</td><td>m3</td><td>M6</td><td>M7</td></tr></tbody></table></div>
         <p>Major has all major intervals. Natural minor has all minor ones. The two altered forms of minor raise the 7th, and melodic minor the 6th as well, but the 3rd stays minor in all three. That one interval is what makes a scale minor.</p>
-        <p>Switch between ${k.mode === "major" ? "a major and a minor key" : "a minor and a major key"} with the key buttons to compare. For more on naming intervals, see <a href="more-about-intervals-lesson.html">More About Intervals</a>.</p>`
+        <p>Switch between ${k.mode === "major" ? "a major and a minor key" : "a minor and a major key"} with the key buttons to compare. For more on naming intervals, see <a href="more-about-intervals-lesson.html">Intervals</a>.</p>`
         + H.check("Which interval above the tonic is the same in major and in every form of minor?", "the perfect 5th", ["the 3rd", "the 6th", "the 7th"], "The 2nd, 4th and 5th never change; the 3rd, 6th and 7th do.")
         + H.check("Which interval above the tonic do all three forms of minor share?", "a minor 3rd", ["a minor 7th", "a major 6th", "a minor 6th"], "The minor 3rd is what makes them minor.");
     } },
