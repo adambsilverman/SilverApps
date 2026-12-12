@@ -589,6 +589,26 @@ BUILDER = Builder()
 
 
 # ---------------------------------------------------------------- HTTP
+def course_links(t):
+    """Course mode: D2L quick links (?rcode=PASSHE-n) only work inside D2L, and their target="_top" would replace the
+    whole editor. Point the ones the course's _tools/d2l_nav_links.py knows at the local pages, and keep every page
+    link inside the preview."""
+    rc = {}
+    try:
+        src = open(os.path.join(COURSE, "_tools", "d2l_nav_links.py"), encoding="utf-8").read()
+        env = {}
+        for line in src.splitlines():
+            if line.startswith(("RC = ", "RC.update(")): exec(line, env)
+        rc = {v: k + ".html" for k, v in env.get("RC", {}).items()}
+    except Exception: pass
+    def fix(m):
+        a = m.group(0); n = re.search(r"rcode=PASSHE-(\d+)", a)
+        if n and int(n.group(1)) in rc:
+            a = re.sub(r'href="[^"]*"', 'href="/%s"' % rc[int(n.group(1))], a)
+        if re.search(r'href="/?[\w.-]+\.html(#[^"]*)?"', a) or n: a = re.sub(r'\s+target="_(top|blank)"', "", a)
+        return a
+    return re.sub(r"<a\b[^>]*>", fix, t)
+
 INJECT = ('<link rel="stylesheet" href="/__edit/editor.css"><script>window.__SAE={token:"%s"}</script>'
           '<script src="/__edit/editor.js" defer></script>')
 
@@ -630,6 +650,7 @@ class Handler(SimpleHTTPRequestHandler):
         if os.path.isdir(fs): fs = os.path.join(fs, "index.html")
         if fs.endswith(".html") and os.path.isfile(fs):
             t = open(fs, encoding="utf-8", errors="replace").read()
+            if COURSE: t = course_links(t)
             inj = INJECT % TOKEN
             t = re.sub(r"(?i)</body>", inj + "</body>", t, count=1) if re.search(r"(?i)</body>", t) else t + inj
             b = t.encode()
