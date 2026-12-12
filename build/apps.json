@@ -467,14 +467,6 @@
           "class": true
         },
         {
-          "name": "What a Conductor Does",
-          "topic": "Conducting",
-          "blurb": "Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself.",
-          "lesson": "conducting-lesson.html",
-          "drills": "conducting.html",
-          "class": true
-        },
-        {
           "name": "Orchestration Foreign Terms",
           "topic": "Score terms",
           "blurb": "Instrument names and score terms in four languages.",
@@ -629,6 +621,14 @@
           "blurb": "Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading.",
           "open": "game-scoring-lab.html",
           "note": "Creative tool"
+        },
+        {
+          "name": "What a Conductor Does",
+          "topic": "Conducting",
+          "blurb": "Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself.",
+          "lesson": "conducting-lesson.html",
+          "drills": "conducting.html",
+          "class": true
         }
       ]
     },

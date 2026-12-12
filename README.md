@@ -94,7 +94,6 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Plucked Hand-held Instruments** | Guitar, mandolin, banjo, bouzouki, tenor guitar and ukulele: tunings, tab, chord diagrams, capo and techniques. | [Test Yourself](https://adambsilverman.github.io/SilverApps/orchestration-plucked-quiz.html) · [Drills](https://adambsilverman.github.io/SilverApps/orchestration-plucked.html) |
 | **Instrument Transpositions** | Read and write parts for transposing instruments. | [Test Yourself](https://adambsilverman.github.io/SilverApps/instrument-transpositions-quiz.html) · [Drills](https://adambsilverman.github.io/SilverApps/instrument-transpositions.html) |
 | **Score and Parts Preparation** | Professional scores, parts and typesetting. | [Test Yourself](https://adambsilverman.github.io/SilverApps/score-and-parts-quiz.html) · [Drills](https://adambsilverman.github.io/SilverApps/score-and-parts.html) |
-| **What a Conductor Does** | Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself. | [Lesson](https://adambsilverman.github.io/SilverApps/conducting-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/conducting.html) |
 | **Orchestration Foreign Terms** | Instrument names and score terms in four languages. | [Test Yourself](https://adambsilverman.github.io/SilverApps/orchestration-foreign-terms-quiz.html) · [Drills](https://adambsilverman.github.io/SilverApps/orchestration-foreign-terms.html) |
 
 ### Ear Training and Practice Tools
@@ -124,6 +123,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Groove Maker** | Build progressions from diatonic and chromatic Roman numerals, drag them into order, give them a style, meter, bass line and beat, transpose and export audio. | [Open](https://adambsilverman.github.io/SilverApps/groove-maker.html) |
 | **Layer Lab** | Make a drum loop, bass line, chords, chord pulses and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over. | [Open](https://adambsilverman.github.io/SilverApps/layer-lab.html) |
 | **Game Scoring Lab** | Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/game-scoring-lab.html) |
+| **What a Conductor Does** | Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself. | [Lesson](https://adambsilverman.github.io/SilverApps/conducting-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/conducting.html) |
 
 ### Music Technology and the Music Business
 
