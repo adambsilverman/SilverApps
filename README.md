@@ -111,19 +111,25 @@ Much of the content in these modules comes from Extreme Orchestration.
 | App | What it covers | Open |
 |---|---|---|
 | **Composition** | Finding ideas, developing motives, form, texture, and drafting and revising pieces. | [Lesson](https://adambsilverman.github.io/SilverApps/composition-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/composition.html) |
-| **Two-Interval Melody** | Compose a four-bar melody in 4/4 or 12/8 from just two intervals: choose each note value and interval, place the note and get it checked, then play it on an instrument and export audio. | [Open](https://adambsilverman.github.io/SilverApps/two-interval-melody.html) |
 | **Harmonization** | Write a melody over chords and choose chords for a melody: chord tones and non-chord tones, triads and seventh chords, diatonic and chromatic chords, and the melodic/harmonic divorce, with a lab that checks your work as you go. | [Lesson](https://adambsilverman.github.io/SilverApps/harmonization-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/harmonization.html) |
 | **Contemporary Rhythm** | Loosely coordinated music, propulsive beats, unbalanced and changing meters, metric modulation, additive rhythm and polyrhythm. | [Lesson](https://adambsilverman.github.io/SilverApps/contemporary-rhythm-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/contemporary-rhythm.html) |
 | **Improvisation** | Phrasing, pentatonic and blues scales, guide tones and modes, traditions from jazz to raga, and how to practice. | [Lesson](https://adambsilverman.github.io/SilverApps/improvisation-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/improvisation.html) |
 | **Collaboration** | Roles, feedback, rehearsals and shared files, co-writing, and credit, splits and agreements. | [Lesson](https://adambsilverman.github.io/SilverApps/collaboration-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/collaboration.html) |
 | **Lyrics and Lyric Analysis** | Rhyme, prosody, song form and hooks, lyric analysis, and whether lyrics or music come first. | [Lesson](https://adambsilverman.github.io/SilverApps/lyrics-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/lyrics.html) |
 | **Minimalism and Ambient Music** | Cells, additive process, phasing and close canon, layering, drones, tintinnabuli, ambient loops, a listening list and five decisions for writing your own piece. | [Lesson](https://adambsilverman.github.io/SilverApps/minimalism-and-ambient-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/minimalism-and-ambient.html) |
-| **Minimalist Process Lab** | Write a fragment and run canons, phasing, additive and subtractive processes, chord loops, drones and drum beats on it; export audio. | [Open](https://adambsilverman.github.io/SilverApps/process-lab.html) |
 | **Piano Accompaniment** | Block chords, boom-chuck, waltz, stride, Alberti bass, broken chords and active bass lines, built from a lead sheet. | [Lesson](https://adambsilverman.github.io/SilverApps/piano-accompaniment-lesson.html) |
+| **What a Conductor Does** | Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself. | [Lesson](https://adambsilverman.github.io/SilverApps/conducting-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/conducting.html) |
+
+### Creative Tools
+
+| App | What it covers | Open |
+|---|---|---|
 | **Groove Maker** | Build progressions from diatonic and chromatic Roman numerals, drag them into order, give them a style, meter, bass line and beat, transpose and export audio. | [Open](https://adambsilverman.github.io/SilverApps/groove-maker.html) |
 | **Layer Lab** | Make a drum loop, bass line, chords, chord pulses and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over. | [Open](https://adambsilverman.github.io/SilverApps/layer-lab.html) |
+| **Multitrack Studio** | Record, program and mix songs: synth and drum tracks, your own recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/multitrack-studio.html) |
+| **Minimalist Process Lab** | Write a fragment and run canons, phasing, additive and subtractive processes, chord loops, drones and drum beats on it; export audio. | [Open](https://adambsilverman.github.io/SilverApps/process-lab.html) |
+| **Two-Interval Melody** | Compose a four-bar melody in 4/4 or 12/8 from just two intervals: choose each note value and interval, place the note and get it checked, then play it on an instrument and export audio. | [Open](https://adambsilverman.github.io/SilverApps/two-interval-melody.html) |
 | **Game Scoring Lab** | Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/game-scoring-lab.html) |
-| **What a Conductor Does** | Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself. | [Lesson](https://adambsilverman.github.io/SilverApps/conducting-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/conducting.html) |
 
 ### Music Technology and the Music Business
 
@@ -140,7 +146,6 @@ Much of the content in these modules comes from Extreme Orchestration.
 |---|---|---|
 | **Audio Clip Editor** | Trim, normalize, fade, add reverb, convert sample rate and channels, and export WAV or MP3. Files stay on your device. | [Open](https://adambsilverman.github.io/SilverApps/audio-clip-editor.html) |
 | **Video Clip Editor** | Trim, crop and split a video, normalize and master its sound, make a vertical Instagram version, and save the files. | [Open](https://adambsilverman.github.io/SilverApps/video-clip-editor.html) |
-| **Multitrack Studio** | Record, program and mix songs: synth and drum tracks, your own recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/multitrack-studio.html) |
 | **Vocal Tuner** | Auto-tune your own recording to a key, transpose it, shift formants, add harmonies, or make chipmunk, giant and robot voices; export WAV or MP3. | [Open](https://adambsilverman.github.io/SilverApps/vocal-tuner.html) |
 
 ### Instructor Tools

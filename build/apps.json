@@ -535,12 +535,6 @@
           "class": true
         },
         {
-          "name": "Two-Interval Melody",
-          "topic": "Composing tool",
-          "blurb": "Compose a four-bar melody in 4/4 or 12/8 from just two intervals: choose each note value and interval, place the note and get it checked, then play it on an instrument and export audio.",
-          "open": "two-interval-melody.html"
-        },
-        {
           "name": "Harmonization",
           "topic": "Melody and chords",
           "blurb": "Write a melody over chords and choose chords for a melody: chord tones and non-chord tones, triads and seventh chords, diatonic and chromatic chords, and the melodic/harmonic divorce, with a lab that checks your work as you go.",
@@ -589,18 +583,26 @@
           "class": true
         },
         {
-          "name": "Minimalist Process Lab",
-          "topic": "Repetition and process",
-          "blurb": "Write a fragment and run canons, phasing, additive and subtractive processes, chord loops, drones and drum beats on it; export audio.",
-          "open": "process-lab.html",
-          "note": "Creative tool"
-        },
-        {
           "name": "Piano Accompaniment",
           "topic": "From chords to a piano part",
           "blurb": "Block chords, boom-chuck, waltz, stride, Alberti bass, broken chords and active bass lines, built from a lead sheet.",
           "lesson": "piano-accompaniment-lesson.html"
         },
+        {
+          "name": "What a Conductor Does",
+          "topic": "Conducting",
+          "blurb": "Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself.",
+          "lesson": "conducting-lesson.html",
+          "drills": "conducting.html",
+          "class": true
+        }
+      ]
+    },
+    {
+      "id": "creative-tools",
+      "title": "Creative Tools",
+      "color": "red",
+      "topics": [
         {
           "name": "Groove Maker",
           "topic": "Roman numerals in action",
@@ -616,19 +618,31 @@
           "note": "Creative tool"
         },
         {
+          "name": "Multitrack Studio",
+          "topic": "Recording and layering",
+          "blurb": "Record, program and mix songs: synth and drum tracks, your own recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading.",
+          "open": "multitrack-studio.html",
+          "note": "Creative tool"
+        },
+        {
+          "name": "Minimalist Process Lab",
+          "topic": "Repetition and process",
+          "blurb": "Write a fragment and run canons, phasing, additive and subtractive processes, chord loops, drones and drum beats on it; export audio.",
+          "open": "process-lab.html",
+          "note": "Creative tool"
+        },
+        {
+          "name": "Two-Interval Melody",
+          "topic": "Composing tool",
+          "blurb": "Compose a four-bar melody in 4/4 or 12/8 from just two intervals: choose each note value and interval, place the note and get it checked, then play it on an instrument and export audio.",
+          "open": "two-interval-melody.html"
+        },
+        {
           "name": "Game Scoring Lab",
           "topic": "Adaptive music for games",
           "blurb": "Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading.",
           "open": "game-scoring-lab.html",
           "note": "Creative tool"
-        },
-        {
-          "name": "What a Conductor Does",
-          "topic": "Conducting",
-          "blurb": "Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself.",
-          "lesson": "conducting-lesson.html",
-          "drills": "conducting.html",
-          "class": true
         }
       ]
     },
@@ -688,13 +702,6 @@
           "topic": "Video editing",
           "blurb": "Trim, crop and split a video, normalize and master its sound, make a vertical Instagram version, and save the files.",
           "open": "video-clip-editor.html",
-          "note": "Creative tool"
-        },
-        {
-          "name": "Multitrack Studio",
-          "topic": "Recording and layering",
-          "blurb": "Record, program and mix songs: synth and drum tracks, your own recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading.",
-          "open": "multitrack-studio.html",
           "note": "Creative tool"
         },
         {
