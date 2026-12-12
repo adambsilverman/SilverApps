@@ -330,9 +330,9 @@
       ]
     },
     {
-      "id": "voice-leading",
-      "title": "Voice Leading",
-      "color": "black",
+      "id": "form",
+      "title": "Melody, Phrase and Form",
+      "color": "purple",
       "topics": [
         {
           "name": "Voice Motion and Polyphony",
@@ -349,14 +349,7 @@
           "lesson": "part-writing-lesson.html",
           "drills": "part-writing.html",
           "class": true
-        }
-      ]
-    },
-    {
-      "id": "form",
-      "title": "Melody, Phrase and Form",
-      "color": "purple",
-      "topics": [
+        },
         {
           "name": "Motive and Sequence",
           "topic": "Motive",

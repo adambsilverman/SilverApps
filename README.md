@@ -60,17 +60,12 @@ Designed to meet WCAG 2.1 AA, and to work on phones, tablets and computers.
 | **Modulation** | Tonicization, pivot chords and every other way to change key. | [Lesson](https://adambsilverman.github.io/SilverApps/modulation-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/modulation-trainer.html) |
 | **Pitch Sets** | Pitch-class numbers, transposing and inverting sets, the twelve trichords, and building melodies and chords from a set, with Bartók as a model. | [Lesson](https://adambsilverman.github.io/SilverApps/pitch-sets-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/pitch-sets.html) |
 
-### Voice Leading
+### Melody, Phrase and Form
 
 | App | What it covers | Open |
 |---|---|---|
 | **Voice Motion and Polyphony** | Motion types, parallels, SATB ranges and the textures of polyphony. | [Lesson](https://adambsilverman.github.io/SilverApps/voice-motion-and-polyphony-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/voice-motion-and-polyphony.html) |
 | **Part-Writing** | Doubling, tendency tones, parallels and resolving V⁷ in four voices. | [Lesson](https://adambsilverman.github.io/SilverApps/part-writing-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/part-writing.html) |
-
-### Melody, Phrase and Form
-
-| App | What it covers | Open |
-|---|---|---|
 | **Motive and Sequence** | How motives change, and tonal, real and modified sequences. | [Lesson](https://adambsilverman.github.io/SilverApps/motive-and-sequence-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/motive-and-sequence.html) |
 | **Phrases and Phrase Combinations** | Sentences, periods, phrase groups and double periods. | [Lesson](https://adambsilverman.github.io/SilverApps/phrases-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/phrases.html) |
 | **Musical Forms** | Binary to sonata form, rondo, variations and popular song sections. | [Lesson](https://adambsilverman.github.io/SilverApps/forms-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/forms.html) |
