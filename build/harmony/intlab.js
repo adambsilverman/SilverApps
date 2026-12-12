@@ -35,19 +35,19 @@
   const W = 360, Y0 = 92;   // E4 (the bottom line, p = 2) sits at y = Y0; one staff step = 5px
   const yOf = p => Y0 - (p - 2) * 5;
   function staffSVG(notes, opt) { opt = opt || {};
-    let s = `<svg class="il-staff" viewBox="0 0 ${W} 140" role="img" aria-label="${esc(opt.label || "Staff")}">`;
+    let s = `<svg class="il-staff" viewBox="0 0 ${W} 150" role="img" aria-label="${esc(opt.label || "Staff")}">`;
     for (let p = 2; p <= 10; p += 2) s += `<line x1="8" x2="${W - 8}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line${opt.hl && opt.hl.includes(p) ? " hl" : ""}"/>`;
     s += `<text x="12" y="${yOf(2) + 6}" class="il-clef">𝄞</text>`;
     if (opt.ghost) opt.ghost.forEach(g => { s += noteSVG(g.n, g.x, "ghost", g.lab); });
     notes.forEach((n, i) => { if (n) s += noteSVG(n, opt.harm ? 200 : (i ? 240 : 150), (opt.sel === i ? "sel " : "") + (opt.cls && opt.cls[i] || ""), opt.labs && opt.labs[i]); });
-    if (opt.pick) s += `<rect x="0" y="0" width="${W}" height="140" fill="transparent" class="il-hit"/>`;
+    if (opt.pick) s += `<rect x="0" y="0" width="${W}" height="150" fill="transparent" class="il-hit"/>`;
     return s + `</svg>`; }
   function noteSVG(n, x, cls, lab) { const y = yOf(n.p); let s = "";
     for (let p = 0; p >= n.p; p -= 2) if (p < 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line"/>`;   // ledger lines below
     for (let p = 12; p <= n.p; p += 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line"/>`;   // and above
     if (n.a) s += `<text x="${x - 22}" y="${y + 5}" class="il-acc">${ACC[n.a]}</text>`;
     s += `<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.8" transform="rotate(-20 ${x} ${y})" class="il-note ${cls || ""}"/>`;
-    if (lab) s += `<text x="${x}" y="${Math.max(12, Math.min(136, y - 12))}" class="il-lab">${esc(lab)}</text>`;
+    if (lab) s += `<text x="${x}" y="${Math.max(130, y + 20)}" class="il-lab">${esc(lab)}</text>`;   // letter names sit under the staff, clear of the lines
     return s; }
   // 2 octaves of keyboard from C4: both notes marked, the half steps between them numbered
   function keysSVG(a, b) { const lo = Math.min(midi(a), midi(b)), hi = Math.max(midi(a), midi(b)), start = 48 + 12 * Math.floor((lo - 48) / 12) - (lo % 12 < 3 ? 0 : 0);
@@ -87,7 +87,7 @@
 .il-staff{width:100%;max-width:520px;height:auto;justify-self:center;cursor:pointer;touch-action:manipulation}.il-line{stroke:#3a3532;stroke-width:1.1}.il-line.hl{stroke:#c2452d;stroke-width:2.2}
 .il-clef{font:56px "Noto Music","Bravura Text","Segoe UI Symbol",serif;fill:#3a3532}.il-acc{font:22px "Noto Music","Segoe UI Symbol",serif;fill:#231d19;text-anchor:middle}
 .il-note{fill:#231d19}.il-note.sel{fill:#c2452d}.il-note.ghost{fill:none;stroke:#8b8177;stroke-dasharray:2 2}.il-note.good{fill:#1d6b2f}.il-note.bad{fill:#b3261e}
-.il-lab{font:600 11px var(--fi-ui,system-ui);fill:#6b625a;text-anchor:middle}
+.il-lab{font:700 13px var(--fi-ui,system-ui);fill:#231d19;text-anchor:middle;paint-order:stroke;stroke:#fffdf9;stroke-width:4px;stroke-linejoin:round}
 .il-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.il-row b.lab{font:600 13px var(--fi-ui,system-ui);margin-right:2px}
 .il .pk{min-height:38px;padding:0 12px;border-radius:10px;border:1.5px solid var(--fi-line,#d8cfc4);background:#fff;font:600 15px var(--fi-ui,system-ui);cursor:pointer}
 .il .pk[aria-pressed="true"]{background:#231d19;color:#fff;border-color:#231d19}.il .pk.acc{font-family:"Noto Music","Bravura Text","Segoe UI Symbol",serif;font-size:24px;line-height:1;min-width:46px}
@@ -131,7 +131,7 @@
       const pl = t.closest("[data-play]"); if (pl) { playPair(N[0], N[1], pl.dataset.play === "h"); return; }
       if (t.closest("[data-kb]")) { kb = !kb; draw(); return; }
       if (t.closest("[data-rand]")) { const p0 = rnd([0, 1, 2, 3, 4, 5, 6]), st = rnd([1, 2, 2, 3, 4, 4, 5, 6, 7]); do { N[0] = { p: p0, a: rnd([0, 0, 0, -1, 1]) }; N[1] = { p: p0 + st, a: rnd([0, 0, 0, -1, 1]) }; } while (N.some(odd) || iv(N[0], N[1]).q === "?"); draw(); playPair(N[0], N[1]); return; }
-      const svg = t.closest(".il-staff"); if (svg) { const r = svg.getBoundingClientRect(), y = (e.clientY - r.top) * 140 / r.height, p = Math.max(-2, Math.min(14, Math.round((Y0 - y) / 5 + 2))); N[sel].p = p; draw(); tone(midi(N[sel])); } });
+      const svg = t.closest(".il-staff"); if (svg) { const r = svg.getBoundingClientRect(), y = (e.clientY - r.top) * 150 / r.height, p = Math.max(-2, Math.min(14, Math.round((Y0 - y) / 5 + 2))); N[sel].p = p; draw(); tone(midi(N[sel])); } });
     box.addEventListener("keydown", e => { if (!e.target.closest(".il-staff") && !e.target.closest("[data-w]")) return; if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); N[sel].p = Math.max(-2, Math.min(14, N[sel].p + (e.key === "ArrowUp" ? 1 : -1))); draw(); tone(midi(N[sel])); } });
     draw(); box.querySelector(".ilS").setAttribute("tabindex", "0"); box.querySelector(".ilS").addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); N[sel].p = Math.max(-2, Math.min(14, N[sel].p + (e.key === "ArrowUp" ? 1 : -1))); draw(); tone(midi(N[sel])); } });
   }
@@ -219,7 +219,7 @@
         const m = box.querySelector(".il-msg"); m.className = "il-msg " + (ok ? "ok" : "no");
         m.innerHTML = ok ? `✓ ${nm(lo)} up to ${nm(up)} is ${aN(i.name)}. 🎉` : up.p !== w.p ? `✗ Size first: that's ${aN(sz(up.p - lo.p))}. A ${NUM[+tgt.replace(/\D/g, "") - 1]} above ${nm(lo)} needs the letter <b>${LET[mod(w.p, 7)]}</b>.` : `✗ Right letter! Now the quality: ${nm(up)} makes ${aN(i.name)}. Try ${w.a > up.a ? "raising" : "lowering"} it.`;
         draw(ok ? "good" : "bad"); playPair(lo, up); score(); if (ok) setTimeout(() => { if (done) next(); }, 2200); return; }
-      const svg = t.closest(".il-staff"); if (svg) { const r = svg.getBoundingClientRect(), y = (e.clientY - r.top) * 140 / r.height, p = Math.max(-2, Math.min(15, Math.round((Y0 - y) / 5 + 2)));
+      const svg = t.closest(".il-staff"); if (svg) { const r = svg.getBoundingClientRect(), y = (e.clientY - r.top) * 150 / r.height, p = Math.max(-2, Math.min(15, Math.round((Y0 - y) / 5 + 2)));
         if (p <= lo.p) return; up = { p, a: up ? up.a : 0 }; done = false; draw(); tone(midi(up)); } });
     box.querySelector(".ilS").setAttribute("tabindex", "0");
     box.querySelector(".ilS").addEventListener("keydown", e => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); if (!up) up = { p: lo.p + 1, a: 0 }; up.p = Math.max(lo.p + 1, Math.min(15, up.p + (e.key === "ArrowUp" ? 1 : -1))); done = false; draw(); tone(midi(up)); });
