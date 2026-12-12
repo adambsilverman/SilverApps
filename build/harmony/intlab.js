@@ -42,10 +42,15 @@
     notes.forEach((n, i) => { if (n) s += noteSVG(n, opt.harm ? 200 : (i ? 240 : 150), (opt.sel === i ? "sel " : "") + (opt.cls && opt.cls[i] || ""), opt.labs && opt.labs[i]); });
     if (opt.pick) s += `<rect x="0" y="0" width="${W}" height="150" fill="transparent" class="il-hit"/>`;
     return s + `</svg>`; }
+  // accidentals drawn as shapes, sized to the staff (a space = 10 units), so they never depend on a font
+  function accSVG(a, x, y) {
+    if (a === 1) return `<g class="il-accg" transform="translate(${x} ${y})"><path d="M-2.6 -13V12M2.6 -14.5V10.5" stroke-width="1.3"/><path d="M-5.5 -2.2L5.5 -5.6V-2.6L-5.5 0.8ZM-5.5 5.6L5.5 2.2V5.2L-5.5 8.6Z" stroke="none"/></g>`;
+    if (a === -1) return `<g class="il-accg" transform="translate(${x} ${y})"><path d="M-3.5 -17V5" stroke-width="1.4"/><path d="M-3.5 5C1 2.6 6.2 -0.6 5.4 -4.1C4.7 -7 0 -5.6 -3.5 -1.6V0.8C-0.5 -2.6 2.6 -4 3.2 -2.6C3.8 -1 0.6 1.8 -3.5 4Z" stroke="none"/></g>`;
+    return `<g class="il-accg" transform="translate(${x} ${y})"><path d="M-3.2 -14V6M3.2 -6V14" stroke-width="1.3"/><path d="M-3.2 -1.6L3.2 -3.8V-0.8L-3.2 1.4ZM-3.2 5.4L3.2 3.2V6.2L-3.2 8.4Z" stroke="none"/></g>`; }
   function noteSVG(n, x, cls, lab) { const y = yOf(n.p); let s = "";
     for (let p = 0; p >= n.p; p -= 2) if (p < 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line"/>`;   // ledger lines below
     for (let p = 12; p <= n.p; p += 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line"/>`;   // and above
-    if (n.a) s += `<text x="${x - 22}" y="${y + 5}" class="il-acc">${ACC[n.a]}</text>`;
+    if (n.a) s += accSVG(n.a, x - 17, y);
     s += `<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.8" transform="rotate(-20 ${x} ${y})" class="il-note ${cls || ""}"/>`;
     if (lab) s += `<text x="${x}" y="${Math.max(130, y + 20)}" class="il-lab">${esc(lab)}</text>`;   // letter names sit under the staff, clear of the lines
     return s; }
@@ -85,7 +90,7 @@
   const STY = `<style>
 .il{display:grid;gap:10px;margin:8px 0}.il-box{border:1.5px solid var(--fi-line,#d8cfc4);border-radius:14px;background:var(--fi-card,#fff);padding:12px 14px;display:grid;gap:10px}
 .il-staff{width:100%;max-width:520px;height:auto;justify-self:center;cursor:pointer;touch-action:manipulation}.il-line{stroke:#3a3532;stroke-width:1.1}.il-line.hl{stroke:#c2452d;stroke-width:2.2}
-.il-clef{font:56px "Noto Music","Bravura Text","Segoe UI Symbol",serif;fill:#3a3532}.il-acc{font:22px "Noto Music","Segoe UI Symbol",serif;fill:#231d19;text-anchor:middle}
+.il-clef{font:56px "Noto Music","Bravura Text","Segoe UI Symbol",serif;fill:#3a3532}.il-accg{fill:#231d19;stroke:#231d19}.il-acc{font:22px "Noto Music","Segoe UI Symbol",serif;fill:#231d19;text-anchor:middle}
 .il-note{fill:#231d19}.il-note.sel{fill:#c2452d}.il-note.ghost{fill:none;stroke:#8b8177;stroke-dasharray:2 2}.il-note.good{fill:#1d6b2f}.il-note.bad{fill:#b3261e}
 .il-lab{font:700 13px var(--fi-ui,system-ui);fill:#231d19;text-anchor:middle;paint-order:stroke;stroke:#fffdf9;stroke-width:4px;stroke-linejoin:round}
 .il-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.il-row b.lab{font:600 13px var(--fi-ui,system-ui);margin-right:2px}
@@ -102,6 +107,10 @@
 .il-meter i{position:absolute;left:0;right:0;top:50%;border-top:2px dashed #1d6b2f}.il-meter b{position:absolute;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#c2452d;top:50%;transition:top .08s}
 .il-meter b.lock{background:#1d6b2f;box-shadow:0 0 0 6px rgba(29,107,47,.2)}.il-meter span{position:absolute;right:10px;top:8px;font:700 13px var(--fi-ui,system-ui);color:#6b625a}
 .il-hold{height:8px;border-radius:99px;background:#eee4d8;overflow:hidden}.il-hold i{display:block;height:100%;width:0;background:#1d6b2f;transition:width .1s}
+.il-ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 12px}.il-eh{margin:14px 0 4px;font:700 15px var(--fi-ui,system-ui)}
+.il .il-exc{border-radius:12px!important;min-height:0;width:auto;height:auto;line-height:1.3;white-space:normal;text-transform:none;letter-spacing:0}.il-exc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px 8px;border:1.5px solid #d8cfc4;border-radius:12px;background:#fffdf9;cursor:pointer;font:14px/1.3 var(--fi-ui,system-ui);color:#231d19;text-align:center}
+.il-exc:hover,.il-exc.on{border-color:#c2452d;box-shadow:0 2px 10px rgba(0,0,0,.08)}.il-exc.warn{background:#fff6ee}.il-exc .how{color:#6b625a;font-size:13px}.il-exc .pl{color:#c2452d;font-weight:700;font-size:12px}
+.il-mini{width:100%;max-width:170px;height:auto}.il-sp{fill:#f3c6b5;opacity:.55}.pk.go{background:#c2452d;color:#fff;border-color:#c2452d}
 </style>`;
 
   // ================= step 1: the interval explorer =================
@@ -114,7 +123,7 @@
       <div class="il-out" aria-live="polite"></div>
       <p class="note" style="margin:0">Tip: you can also use the ↑ and ↓ arrow keys to move the selected note, and ♭ ♮ ♯ to change it.</p></div></div>`; }
   function wireExplorer(root) {
-    const box = root.querySelector("#ilX"); if (!box || box.dataset.w) return; box.dataset.w = 1;
+    const box = root.querySelector("#ilX"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     const N = [{ p: 2, a: 0 }, { p: 6, a: 0 }]; let sel = 0, kb = false;
     const draw = () => { if (N[1].p < N[0].p || (N[1].p === N[0].p && midi(N[1]) < midi(N[0]))) { const t = N[0]; N[0] = N[1]; N[1] = t; sel = 1 - sel; }
       const i = iv(N[0], N[1]), L = lettersBetween(N[0], N[1]), hl = N[0].p % 2 === 0 && N[1].p % 2 === 0 ? (() => { const h = []; for (let p = N[0].p; p <= N[1].p; p += 2) if (p >= 2 && p <= 10) h.push(p); return h; })() : [];
@@ -136,20 +145,42 @@
     draw(); box.querySelector(".ilS").setAttribute("tabindex", "0"); box.querySelector(".ilS").addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); N[sel].p = Math.max(-2, Math.min(14, N[sel].p + (e.key === "ArrowUp" ? 1 : -1))); draw(); tone(midi(N[sel])); } });
   }
 
+  // ================= step 2 examples: small staves that show each shortcut (click one to hear it) =================
+  const EXS = [
+    ["3rds", [[{ p: 2, a: 0 }, { p: 4, a: 0 }, "line → next line", "E–G: minor 3rd"], [{ p: 3, a: 0 }, { p: 5, a: 0 }, "space → next space", "F–A: major 3rd"]]],
+    ["5ths", [[{ p: 2, a: 0 }, { p: 6, a: 0 }, "line, skip a line, line", "E–B: perfect 5th"], [{ p: 3, a: 0 }, { p: 7, a: 0 }, "space, skip a space, space", "F–C: perfect 5th"],
+      [{ p: 6, a: 0 }, { p: 10, a: 0 }, "the exception: B on the bottom", "B–F: diminished 5th", 1], [{ p: 6, a: -1 }, { p: 10, a: 0 }, "fix it: flat the B", "B♭–F: perfect 5th"]]],
+    ["4ths", [[{ p: 4, a: 0 }, { p: 7, a: 0 }, "line → space (or space → line)", "G–C: perfect 4th"], [{ p: 2, a: 0 }, { p: 5, a: 0 }, "line → space", "E–A: perfect 4th"],
+      [{ p: 3, a: 0 }, { p: 6, a: 0 }, "the exception: B on the top", "F–B: augmented 4th", 1], [{ p: 3, a: 0 }, { p: 6, a: -1 }, "fix it: flat the B", "F–B♭: perfect 4th"]]]];
+  function miniSVG(a, b, warn) { const w = 150, X = [62, 108];
+    let s = `<svg class="il-mini" viewBox="0 22 ${w} 120" role="img" aria-label="${nm(a)} up to ${nm(b)}">`;
+    for (let p = 2; p <= 10; p += 2) { const on = p >= a.p && p <= b.p && a.p % 2 === 0 && b.p % 2 === 0; s += `<line x1="6" x2="${w - 6}" y1="${yOf(p)}" y2="${yOf(p)}" class="il-line${on ? " hl" : ""}"/>`; }
+    if (a.p % 2 && b.p % 2) for (let p = a.p; p <= b.p; p += 2) s += `<rect x="6" y="${yOf(p) - 4}" width="${w - 12}" height="8" class="il-sp"/>`;   // spaces in play
+    s += `<text x="8" y="${yOf(2) + 6}" class="il-clef" style="font-size:44px">𝄞</text>`;
+    [a, b].forEach((n, i) => { const x = X[i], y = yOf(n.p); if (n.a) s += accSVG(n.a, x - 17, y);
+      s += `<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.8" transform="rotate(-20 ${x} ${y})" class="il-note${warn && LET[mod(n.p, 7)] === "B" ? " sel" : ""}"/>`;
+      s += `<text x="${x}" y="134" class="il-lab">${esc(nm(n)).replace("♭", "&#9837;").replace("♯", "&#9839;")}</text>`; });
+    return s + `</svg>`; }
+  function examples() { return `<div class="il" id="ilE">${EXS.map(([h, xs], g) => `<h3 class="il-eh">${h}</h3><div class="il-ex">${xs.map(([a, b, how, what, warn], i) =>
+    `<button type="button" class="il-exc${warn ? " warn" : ""}" data-ex="${g}-${i}">${miniSVG(a, b, warn)}<span class="how">${how}</span><b>${what}</b><span class="pl">▶ hear it</span></button>`).join("")}</div>`).join("")}</div>`; }
+  function wireExamples(root) { const box = root.querySelector("#ilE"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
+    box.addEventListener("click", e => { const c = e.target.closest("[data-ex]"); if (!c) return; const [g, i] = c.dataset.ex.split("-").map(Number), x = EXS[g][1][i]; playPair(x[0], x[1]);
+      box.querySelectorAll(".il-exc").forEach(b => b.classList.toggle("on", b === c)); }); }
+
   // ================= step 2: quick-fire shortcuts (5ths and 4ths, then 3rds) =================
   function quick() { return `${STY}<div class="il" id="ilQ"><div class="il-box">
     <div class="il-row" role="group" aria-label="Which shortcut to practice"><button type="button" class="pk" data-set="54" aria-pressed="true">4ths and 5ths</button><button type="button" class="pk" data-set="3" aria-pressed="false">3rds</button><span style="flex:1"></span><span class="il-score" aria-live="polite"></span></div>
     <div class="ilS"></div><div class="il-row ilA" role="group" aria-label="Your answer"></div><div class="il-msg" aria-live="polite"></div>
     <div class="il-row"><button type="button" class="pk" data-play="h">▶ Hear it</button><button type="button" class="pk" data-next>Next ›</button></div></div></div>`; }
   function wireQuick(root) {
-    const box = root.querySelector("#ilQ"); if (!box || box.dataset.w) return; box.dataset.w = 1;
+    const box = root.querySelector("#ilQ"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     let set = "54", cur = null, done = false, right = 0, tries = 0, streak = 0;
     const OPT = { "54": [["P", "perfect"], ["A", "augmented"], ["d", "diminished"]], "3": [["M", "major"], ["m", "minor"], ["A", "augmented"], ["d", "diminished"]] };
     function next() { done = false; const st = set === "3" ? 2 : rnd([3, 4]), p0 = rnd([0, 1, 2, 3, 4, 5, 6]), a0 = rnd([0, 0, 0, -1, 1]), same = Math.random() < .75, a1 = same ? a0 : rnd([-1, 0, 1].filter(x => x !== a0));
       cur = [{ p: p0, a: a0 }, { p: p0 + st, a: a1 }]; const i = iv(cur[0], cur[1]); if (i.q === "?" || i.q.length > 1 || cur.some(odd)) return next();
       box.querySelector(".ilS").innerHTML = staffSVG(cur, { harm: false, label: `${nmO(cur[0])} up to ${nmO(cur[1])}` });
       box.querySelector(".ilA").innerHTML = OPT[set].map(([q, l]) => `<button type="button" class="pk" data-q="${q}">${l} ${i.st === 2 ? "3rd" : i.st === 3 ? "4th" : "5th"}</button>`).join("");
-      box.querySelector(".il-msg").textContent = ""; box.querySelector(".il-msg").className = "il-msg"; score(); }
+      box.querySelector(".il-msg").textContent = ""; box.querySelector(".il-msg").className = "il-msg"; box.querySelector("[data-next]").classList.remove("go"); score(); }
     const score = () => { box.querySelector(".il-score").textContent = tries ? `${right} of ${tries}${streak > 2 ? ` · streak ${streak} 🔥` : ""}` : "Spot it fast"; };
     box.addEventListener("click", e => { const t = e.target;
       const s = t.closest("[data-set]"); if (s) { set = s.dataset.set; box.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b === s))); next(); return; }
@@ -157,7 +188,7 @@
       if (t.closest("[data-next]")) { next(); return; }
       const q = t.closest("[data-q]"); if (q && !done) { done = true; tries++; const i = iv(cur[0], cur[1]), ok = q.dataset.q === i.q; if (ok) { right++; streak++; } else streak = 0;
         const m = box.querySelector(".il-msg"); m.className = "il-msg " + (ok ? "ok" : "no"); m.innerHTML = (ok ? "✓ Yes: " : "✗ Not quite: ") + `${nm(cur[0])} up to ${nm(cur[1])} is <b>${aN(i.name)}</b>. ` + qualityHint(cur[0], cur[1]).replace(/<\/?b>/g, "");
-        q.classList.add(ok ? "ok" : "no"); playPair(cur[0], cur[1], true); score(); setTimeout(() => { if (ok && done) next(); }, 2600); } });
+        q.classList.add(ok ? "ok" : "no"); playPair(cur[0], cur[1], true); score(); const nx = box.querySelector("[data-next]"); nx.classList.add("go"); nx.focus({ preventScroll: true }); } });
     next(); }
 
   // ================= step 3: big intervals from a landmark =================
@@ -166,7 +197,7 @@
     <div class="ilS"></div><div class="il-row ilA" role="group" aria-label="Your answer"></div><div class="il-msg" aria-live="polite"></div>
     <div class="il-row"><button type="button" class="pk" data-land>Show the landmark</button><button type="button" class="pk" data-play>▶ Hear it</button><button type="button" class="pk" data-next>Next ›</button><span style="flex:1"></span><span class="il-score"></span></div></div></div>`; }
   function wireLandmark(root) {
-    const box = root.querySelector("#ilL"); if (!box || box.dataset.w) return; box.dataset.w = 1;
+    const box = root.querySelector("#ilL"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     let cur, land = false, done = false, right = 0, tries = 0;
     function draw() { const i = iv(cur[0], cur[1]), k = i.st, g = [];
       if (land) { const ref = k === 6 ? { p: cur[0].p + 7, a: cur[0].a } : { p: cur[0].p + 4, a: cur[0].a + (LET[mod(cur[0].p, 7)] === "B" ? 1 : 0) }; g.push({ n: ref, x: 240, lab: k === 6 ? "octave" : "P5" }); }
@@ -195,7 +226,7 @@
     <div class="il-row"><button type="button" class="pk" data-check style="background:#231d19;color:#fff">Check</button><button type="button" class="pk" data-hint>Hint</button><button type="button" class="pk" data-play>▶ Hear it</button><button type="button" class="pk" data-kb aria-pressed="false">Keyboard</button><button type="button" class="pk" data-next>New one ›</button></div><div class="ilK" hidden></div>
     <p class="note" style="margin:0">Click the staff to place the upper note (↑ ↓ keys work too), add an accidental, then Check. Two steps every time: <b>size first</b> (count letters), <b>then quality</b> (fix with an accidental).</p></div></div>`; }
   function wireWriter(root) {
-    const box = root.querySelector("#ilW"); if (!box || box.dataset.w) return; box.dataset.w = 1;
+    const box = root.querySelector("#ilW"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     let lo, tgt, up = null, done = false, right = 0, tries = 0, kb = false;
     function draw(cls) { box.querySelector(".ilS").innerHTML = staffSVG([lo, up], { sel: 1, pick: true, cls: [null, cls], labs: [nm(lo), up ? nm(up) : ""], label: `Lower note ${nmO(lo)}. Place the upper note.` });
       box.querySelectorAll("[data-a]").forEach(b => b.setAttribute("aria-pressed", String(!!up && +b.dataset.a === up.a)));
@@ -242,7 +273,7 @@
     <div class="il-msg" aria-live="polite">Press <b>Hear the bottom note</b>, hum it, then start the mic and sing the upper note. Hold it steady in the green band.</div>
     <p class="note" style="margin:0">The microphone is only used in your browser to measure pitch; nothing is recorded or sent anywhere. Headphones help, so the mic doesn't hear the piano.</p></div></div>`; }
   function wireSinger(root) {
-    const box = root.querySelector("#ilV"); if (!box || box.dataset.w) return; box.dataset.w = 1;
+    const box = root.querySelector("#ilV"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     let vr = "hi", k = 4, stream = null, an = null, buf = null, raf = 0, hold = 0, lastT = 0, wins = 0;
     const lowNote = () => vr === "hi" ? 60 : 48, target = () => lowNote() + SING[k][1];
     const NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
@@ -289,7 +320,8 @@
     { title: "Shortcuts: 3rds, 4ths and 5ths", kick: "Lines, spaces and one exception", render: () => `${B("spark", "You rarely need to count half steps. A few patterns name most intervals at a glance.")}
       ${CARDS ? CARDS([["note", "3rds", "Both notes on <b>neighboring lines</b> or <b>neighboring spaces</b>. On white keys only C–E, F–A and G–B are major; the rest are minor."], ["note", "5ths", "Both on lines (or both on spaces) with <b>one line or space skipped</b>. With matching accidentals they're all perfect, <b>except B up to F</b> (diminished)."], ["note", "4ths", "One on a line, one on a space. With matching accidentals they're all perfect, <b>except F up to B</b> (augmented): the reverse of the 5th rule."]]) : ""}
       ${T("hand", "<b>Matching accidentals</b> means both notes have the same one: both natural, both flat or both sharp. Then the interval has the same quality as the plain white-key version. If they don't match, start from the white-key version and adjust.")}
-      <p>Quick-fire: name each one as fast as you can. Correct answers move on by themselves.</p>${quick()}`, after: root => wireQuick(root) },
+      <p>Click any example to hear it. Highlighted lines and spaces show the pattern.</p>${examples()}
+      <p>Quick-fire: name each one as fast as you can. Read the explanation, then press <b>Next ›</b> (or Enter) for another.</p>${quick()}`, after: root => { wireExamples(root); wireQuick(root); } },
     { title: "Big intervals: think from a landmark", kick: "6ths and 7ths without counting", render: () => `${B("flag", "Counting 9 or 10 half steps is slow and easy to get wrong. Measure from a landmark you know instead.")}
       ${CARDS ? CARDS([["stairs", "7ths: down from the octave", "Picture the octave above the bottom note. A whole step under it is a <b>minor 7th</b>; a half step under, a <b>major 7th</b>."], ["stairs", "6ths: up from the 5th", "Find the perfect 5th first. A whole step above it is a <b>major 6th</b>; a half step above, a <b>minor 6th</b>."], ["repeat", "Or invert", "Flip a big interval into a small one: a 6th becomes a 3rd and a 7th becomes a 2nd (they add up to 9), and major ↔ minor."]]) : ""}
       ${landmark()}`, after: root => wireLandmark(root) },
