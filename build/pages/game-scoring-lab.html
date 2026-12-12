@@ -98,6 +98,7 @@
 </style>
 
 <main class="gsl" id="main">
+  <button type="button" id="stopAll" class="gsl-stopall" hidden title="Stop all music and sound (Esc twice)">■ Stop music</button>
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
     <p>Choose one of eight vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
@@ -136,7 +137,7 @@
 
   <section class="gsl-box" aria-labelledby="ckH">
     <h2 id="ckH">Hand-in checklist <span class="gsl-ckn" id="ckN"></span></h2>
-    <p class="gsl-help">Updates as you work. It compares your score with the starter score for this game.</p>
+    <p class="gsl-help">Updates as you work. It compares your score with the starter score for this game. Point at an item (or tap it) to see how to do it.</p>
     <ul class="gsl-ck" id="ck" aria-live="polite"></ul>
   </section>
   <section class="gsl-box" aria-labelledby="fH">
@@ -149,11 +150,16 @@
   </section>
 </main>
 <style>
+.gsl-stopall{position:fixed;z-index:2147483000;top:calc(10px + env(safe-area-inset-top));right:12px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff;background:#b3261e;color:#fff;font:800 16px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.gsl-stopall:hover{background:#8f1d17}.gsl-stopall:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+.gsl-fs .gsl-stopall,.gsl-stopall[hidden]{display:none}
 .gsl-ck{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.gsl-ck li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:8px 10px;border:1px solid #d9d2c8;border-radius:10px;background:#fff;color:#231d19;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .gsl-ck li.done{border-color:#9ccaa6;background:#f1faf2}.gsl-ck .mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid #b5aca1;color:#fff;font-size:14px}
 .gsl-ck li.done .mk{background:#1d6b2f;border-color:#1d6b2f}.gsl-ck li.part .mk{border-color:#c2452d}.gsl-ck b{font-size:15px;color:#231d19}.gsl-ck .dt{grid-column:2/4;font-size:14px;color:#4f4842}
 .gsl-ck .amt{font:700 14px system-ui,sans-serif;color:#4f4842;white-space:nowrap}.gsl-ck .meter{grid-column:2/4;height:6px;background:#eee6dc;border-radius:99px;overflow:hidden}.gsl-ck .meter i{display:block;height:100%;background:#c2452d}.gsl-ck li.done .meter i{background:#1d6b2f}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.gsl-ckn{font-size:.8em;font-weight:700;color:#4f4842;margin-left:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.gsl-ck li{cursor:help}.gsl-ck .how{display:none;grid-column:2/4;font-size:14px;line-height:1.4;color:#14325c;background:#eef4ff;border:1px solid #9db7e8;border-radius:8px;padding:6px 9px;margin-top:2px}
+.gsl-ck li:hover .how,.gsl-ck li:focus .how,.gsl-ck li.open .how{display:block}.gsl-ck li:focus-visible{outline:3px solid #2b6cd8;outline-offset:2px}
+.gsl-ckn{font-size:.8em;font-weight:700;color:#4f4842;margin-left:6px}
 </style>
 <script>
 const RENDER = /[?&]render=1/.test(location.search) && window.parent !== window;   // used by saved reports to re-draw themselves with the current grading view
@@ -944,8 +950,11 @@ const KART = ["...LL....", "..ZZZZ...", ".ZZwwZZ..", "ZZZZZZZZ.", "DZZZZZZD.", "
 const RIVALS = [{ Z: "#e63b5a" }, { Z: "#ffb02e" }, { Z: "#b070ff" }, { Z: "#3fa9ff" }];   // tomato, squash, eggplant and blueberry karts
 const TRACK = (() => { const t = []; const add = (n, c) => { for (let i = 0; i < n; i++) t.push(c); };   // one lap: curvature per segment (- left, + right)
   add(60, 0); add(40, .7); add(30, 0); add(50, -1); add(40, 0); add(30, .4); add(30, 1.2); add(50, 0); add(40, -.6); add(40, -1.3); add(60, 0); add(30, .8); add(40, 0); add(50, -.5); add(60, 0); return t; })();
+const SIGNS = [["LETTUCE", "PASS"], ["ROMAINE", "CALM"], ["TURNIP", "THE SPEED"], ["PEAS DRIVE", "CAREFULLY"], ["CORN-ER", "AHEAD"], ["BEET", "THE CLOCK"], ["CAUTION:", "LOOSE PEAS"], ["YOU'RE DOING", "GRAPE"], ["NO SQUASHING", "ALLOWED"], ["KALE", "ME MAYBE?"],
+  ["SPUD BUMPS", "NEXT 2 MI"], ["DON'T BE A", "SALAD SNAIL"], ["ORGANIC", "SPEED TRAP"], ["HONK IF YOU", "LOVE BROCCOLI"], ["RADISH-", "ING FAST!"], ["SLOW: ONION", "CROSSING"], ["WE'VE BEAN", "EXPECTING YOU"], ["LAST GAS", "FOR 3 FARMS"]];   // funny road signs, a few per lap, new ones each lap
+const SIGN_AT = [24, 92, 148, 215, 292, 372, 436, 505, 590];   // where they stand on the 650-segment lap (clear of the start line and the checkpoint)
 const racer = {
-  id: "racer", name: "Harvest Rally", tag: "Road racer: drive a zucchini kart around the farm circuit. Pass the other veggie karts, take the curves without sliding onto the grass, and reach each checkpoint before the clock runs out.",
+  id: "racer", name: "Harvest Rally", tag: "Road racer: drive a zucchini kart around the farm circuit. Pass the other veggie karts, take the curves without sliding onto the grass (and enjoy the road signs), and reach each checkpoint before the clock runs out.",
   keys: "Hold Up, W or Space to accelerate; Down or S brakes; Left and Right (or A and D) steer. On a phone or tablet, use the buttons.", pad: [["l", "◀", "Left"], ["d", "BRAKE", "Brake"], ["a", "GAS", "Accelerate"], ["r", "▶", "Right"]],
   icon: ["........", "...LL...", "..ZZZZ..", ".ZZwwZZ.", "ZZZZZZZZ", "DZZZZZZD", "DD....DD", "kkkkkkkk"],
   events: [["start", "Game starts"], ["go", "The lights turn green"], ["curve", "A sharp curve ahead"], ["pass", "Passes a rival kart"], ["passed", "A rival kart passes you"], ["offroad", "Slides onto the grass"], ["crash", "Bumps into a kart"], ["checkpoint", "Reaches a checkpoint (time added)"], ["lap", "Finishes a lap"], ["final", "Starts the final lap"], ["timelow", "10 seconds left"], ["win", "Finishes the race"], ["over", "Game over"]],
@@ -1000,6 +1009,17 @@ const racer = {
       if (band && p > .05) { ctx.fillStyle = "#f2f2f2"; ctx.fillRect(cx - w * .02, y, w * .04, .3); }
       if (Math.floor(z) % Math.floor(TRACK.length / 2) < 2 && s.pos > 2) { ctx.fillStyle = (Math.floor(z * 4) + Math.floor(y / 2)) & 1 ? "#111" : "#fff"; ctx.fillRect(cx - w, y, w * 2, .3); }   // checkered line at checkpoints
     }
+    // funny road signs on the grass beside the road, far ones first
+    { const L = TRACK.length, lap0 = Math.floor(s.pos / L), list = [];
+      for (let lp = lap0; lp <= lap0 + 1; lp++) SIGN_AT.forEach((at, i) => { if ((i + lp) % 3 === 2) return;   // about two thirds of the spots each lap: sporadic
+        const z = lp * L + at, dz = z - s.pos; if (dz > .4 && dz < 46) list.push({ dz, side: (i + lp) & 1 ? 1 : -1, txt: SIGNS[(i * 5 + lp * 7) % SIGNS.length] }); });
+      list.sort((a, b) => b.dz - a.dz).forEach(g => { const p = 1 / (1 + g.dz / 4), y = H + p * (120 - H), w = 66 * p, cx = 80 - s.x * w + cv * (1 - p) * (1 - p) * 60, k = Math.max(.12, p * 1.5);
+        ctx.save(); ctx.translate(cx + g.side * w * 1.55, y); ctx.scale(k, k);
+        ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(-14, -1, 28, 2);   // shadow
+        ctx.fillStyle = "#7a5230"; ctx.fillRect(-9, -14, 2, 14); ctx.fillRect(7, -14, 2, 14);   // two posts
+        ctx.fillStyle = "#1f7a3a"; ctx.fillRect(-21, -31, 42, 18); ctx.fillStyle = "#fffbe8"; ctx.fillRect(-20, -30, 40, 16);
+        ctx.fillStyle = "#1f7a3a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 6px system-ui, Arial, sans-serif";
+        ctx.fillText(g.txt[0], 0, -25.5, 37); ctx.fillText(g.txt[1], 0, -18.5, 37); ctx.restore(); }); }
     // rival karts, far ones first
     s.rivals.slice().sort((a, b) => b.z - a.z).forEach(r => { const dz = r.z - s.pos; if (dz <= .1 || dz > 60) return;
       const p = 1 / (1 + dz / 4), y = H + p * (120 - H), w = 66 * p, cx = 80 - s.x * w + cv * (1 - p) * (1 - p) * 60, k = Math.max(.25, p * 1.6);
@@ -1402,21 +1422,24 @@ function progress() {
   const others = ["harm", "bass", "drums"].filter(k => mc[k].pct >= 25 || mc[k].other.length), sc = sting.filter(x => x.ch);
   const pct = tot ? Math.round(100 * mine / tot) : 0, who = $("#who").value.trim();
   const items = [
-    { id: "lead", label: `Rewrite the Lead in the main cue (“${main.name}”)`, part: Math.min(1, mc.lead.pct / 50), amt: `${mc.lead.pct}% changed`, dt: `${mc.lead.d.add} notes added, ${mc.lead.d.del} removed, ${mc.lead.d.chg} changed. Done at 50% or more.` },
-    { id: "other", label: "Change at least one other channel in the main cue", part: others.length ? 1 : Math.max(mc.harm.pct, mc.bass.pct, mc.drums.pct) / 25,
+    { id: "lead", how: 'Open 3 · Score it › Cues and pick the cue marked “(starts the game)”. Click the Lead channel, then click squares to add or remove notes (rows are pitches, columns are 16th-note steps). Press ▶ Hear this cue to check it.', label: `Rewrite the Lead in the main cue (“${main.name}”)`, part: Math.min(1, mc.lead.pct / 50), amt: `${mc.lead.pct}% changed`, dt: `${mc.lead.d.add} notes added, ${mc.lead.d.del} removed, ${mc.lead.d.chg} changed. Done at 50% or more.` },
+    { id: "other", how: 'In the same cue, click Harmony, Bass or Drums. Change its notes, choose a new Sound, or change its “at intensity” setting so that layer comes in only when the game gets intense.', label: "Change at least one other channel in the main cue", part: others.length ? 1 : Math.max(mc.harm.pct, mc.bass.pct, mc.drums.pct) / 25,
       amt: others.length ? others.map(k => chN[k]).join(", ") : "not yet", dt: ["harm", "bass", "drums"].map(k => `${chN[k]} ${mc[k].pct}%${mc[k].other.length ? " + " + mc[k].other.join(", ") : ""}`).join(" · ") + ". New notes (25% or more), a new sound or a new intensity setting counts." },
-    { id: "sting", label: "Rewrite or write two stingers", part: Math.min(1, sc.length / 2), amt: `${sc.length} of 2`, dt: sc.length ? sc.map(x => `${x.name} (${x.isNew ? "new" : x.pct + "% of notes changed"})`).join(", ") : "None changed yet." },
-    { id: "rules", label: "Make three new or changed rules", part: Math.min(1, nr.length / 3), amt: `${nr.length} of 3`, dt: nr.length ? nr.map(r => ruleWords(r, nmS)).join(" · ") : "None yet." },
-    { id: "rint", label: "…including one that changes the intensity", part: nr.some(r => r.act === "int") ? 1 : 0, amt: nr.some(r => r.act === "int") ? "yes" : "not yet", dt: "" },
-    { id: "rcue", label: "…and one that switches to another cue", part: nr.some(r => r.act === "cue") ? 1 : 0, amt: nr.some(r => r.act === "cue") ? "yes" : "not yet", dt: S.cues.length < 2 ? "Tip: click Duplicate in the Cues tab to make a second cue to switch to." : "" },
-    { id: "notes", label: "Write or change at least 40% of all the notes", part: Math.min(1, pct / 40), amt: `${pct}%`, dt: `Counts every cue and stinger: ${mine} of ${tot} notes are yours.` },
-    { id: "play", label: "Play the game twice with your score", part: Math.min(1, A.games / 2), amt: `${A.games} of 2`, dt: A.games ? `${Math.round(A.playSec / 60) || "<1"} min of play.` : "" },
-    { id: "name", label: "Type your name and export the report", part: (who ? .5 : 0) + (A.exported ? .5 : 0), amt: A.exported ? "exported" : who ? "name typed" : "not yet", dt: A.exported ? `Last exported ${new Date(A.exported).toLocaleString()}.` : "" }];
+    { id: "sting", how: 'Open the Stingers tab. Pick a stinger (or click + New), change its notes, sound or length, and press ▶ to hear it. Do this for two stingers.', label: "Rewrite or write two stingers", part: Math.min(1, sc.length / 2), amt: `${sc.length} of 2`, dt: sc.length ? sc.map(x => `${x.name} (${x.isNew ? "new" : x.pct + "% of notes changed"})`).join(", ") : "None changed yet." },
+    { id: "rules", how: 'Open the Rules tab. Click + Add a rule, or change an existing one: choose a game event, what the music does, and when (right away, on the next beat or at the next bar line). Press Try to hear it.', label: "Make three new or changed rules", part: Math.min(1, nr.length / 3), amt: `${nr.length} of 3`, dt: nr.length ? nr.map(r => ruleWords(r, nmS)).join(" · ") : "None yet." },
+    { id: "rint", how: 'In the Rules tab, make a rule whose action changes the intensity (up 1, down 1, or a set level).', label: "…including one that changes the intensity", part: nr.some(r => r.act === "int") ? 1 : 0, amt: nr.some(r => r.act === "int") ? "yes" : "not yet", dt: "" },
+    { id: "rcue", how: 'In the Rules tab, make a rule whose action switches to another cue. Need a second cue? In the Cues tab, click Duplicate, rename it and change it.', label: "…and one that switches to another cue", part: nr.some(r => r.act === "cue") ? 1 : 0, amt: nr.some(r => r.act === "cue") ? "yes" : "not yet", dt: S.cues.length < 2 ? "Tip: click Duplicate in the Cues tab to make a second cue to switch to." : "" },
+    { id: "notes", how: 'Keep writing: every note you add or change in any cue or stinger counts toward this.', label: "Write or change at least 40% of all the notes", part: Math.min(1, pct / 40), amt: `${pct}%`, dt: `Counts every cue and stinger: ${mine} of ${tot} notes are yours.` },
+    { id: "play", how: 'Press ▶ Start game and play a full round with your music. Play twice, and adjust your score in between if it doesn’t react the way you planned.', label: "Play the game twice with your score", part: Math.min(1, A.games / 2), amt: `${A.games} of 2`, dt: A.games ? `${Math.round(A.playSec / 60) || "<1"} min of play.` : "" },
+    { id: "name", how: 'In Save and share, type your name and click Export a report for grading. Upload that HTML file from your Downloads folder.', label: "Type your name and export the report", part: (who ? .5 : 0) + (A.exported ? .5 : 0), amt: A.exported ? "exported" : who ? "name typed" : "not yet", dt: A.exported ? `Last exported ${new Date(A.exported).toLocaleString()}.` : "" }];
   items.forEach(x => { x.part = Math.max(0, Math.min(1, x.part || 0)); x.done = x.part >= 1; });
   return { st, A, nmS, nmT, main, mo, mc, sting, nr, pct, tot, mine, items }; }
 function drawChecklist() { const ul = $("#ck"); if (!ul || !S) return; const P = progress(), n = P.items.filter(x => x.done).length;
   $("#ckN").textContent = `${n} of ${P.items.length} done`;
-  ul.innerHTML = P.items.map(x => `<li class="${x.done ? "done" : x.part > 0 ? "part" : ""}"><span class="mk" aria-hidden="true">${x.done ? "✓" : ""}</span><b>${esc(x.label)}<span class="sr-only">: ${x.done ? "done" : "still to do"}</span></b><span class="amt">${esc(x.amt)}</span>${x.part < 1 ? `<span class="meter" aria-hidden="true"><i style="width:${Math.round(x.part * 100)}%"></i></span>` : ""}${x.dt ? `<span class="dt">${esc(x.dt)}</span>` : ""}</li>`).join(""); }
+  const open = ul.querySelector("li.open"), keep = open && open.dataset.id;
+  ul.innerHTML = P.items.map(x => `<li data-id="${x.id}" tabindex="0" aria-expanded="${x.id === keep}" class="${x.done ? "done" : x.part > 0 ? "part" : ""}${x.id === keep ? " open" : ""}"><span class="mk" aria-hidden="true">${x.done ? "✓" : ""}</span><b>${esc(x.label)}<span class="sr-only">: ${x.done ? "done" : "still to do"}</span></b><span class="amt">${esc(x.amt)}</span>${x.part < 1 ? `<span class="meter" aria-hidden="true"><i style="width:${Math.round(x.part * 100)}%"></i></span>` : ""}${x.dt ? `<span class="dt">${esc(x.dt)}</span>` : ""}<span class="how"><b>How:</b> ${esc(x.how || "")}</span></li>`).join(""); }
+$("#ck").addEventListener("click", e => { const li = e.target.closest("li"); if (!li) return; const on = !li.classList.contains("open"); $("#ck").querySelectorAll("li.open").forEach(x => { x.classList.remove("open"); x.setAttribute("aria-expanded", "false"); }); if (on) { li.classList.add("open"); li.setAttribute("aria-expanded", "true"); } });
+$("#ck").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("li")) { e.preventDefault(); e.target.click(); } });
 var ckT = 0; function ckSoon() { clearTimeout(ckT); ckT = setTimeout(drawChecklist, 150); }
 function reportHTML(opt) { opt = opt || {};
   const st = STARTERS[GAME.id](), A = act(), who = $("#who").value.trim(), nmS = nameMap(S), nmT = nameMap(st), when = opt.when ? new Date(opt.when) : new Date(), PR = progress();
@@ -1474,8 +1497,12 @@ $("#report").addEventListener("click", () => {
   a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   say(`Saved “${name}” to your Downloads folder. Hand it in with your assignment.`); drawChecklist();
 });
+{ const placeStop = () => { const h = document.querySelector(".site-strip"), r = h && h.getBoundingClientRect(); $("#stopAll").style.top = Math.max(8, r && getComputedStyle(h).position !== "static" || (r && r.bottom > 0) ? r.bottom + 8 : 8) + "px"; };   // just under the site header, wherever it is
+  placeStop(); addEventListener("scroll", placeStop, { passive: true }); addEventListener("resize", placeStop);
+  setInterval(() => { const on = !!(M.on || RUN); if ($("#stopAll").hidden === on) { $("#stopAll").hidden = !on; if (on) placeStop(); } }, 250); }   // shown only while something is playing
+$("#stopAll").addEventListener("click", () => { if (RUN) endGame(true); stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); document.querySelectorAll('#panel [aria-pressed="true"]').forEach(b => { if (/hear|play|try|▶|■/i.test(b.textContent)) b.setAttribute("aria-pressed", "false"); }); say("All music stopped."); });
 load(); chooseGame(GAME.id); drawChecklist();
-setInterval(() => { if (!document.hidden && !RUN) drawChecklist(); }, 2500);   // picks up anything the hooks miss (games played, the Rules tab)
+setInterval(() => { if (!document.hidden && !RUN && !$("#ck").contains(document.activeElement)) drawChecklist(); }, 2500);   // never redraws under keyboard focus   // picks up anything the hooks miss (games played, the Rules tab)
 if (RENDER) { addEventListener("message", e => { const m = e.data; if (!m || m.type !== "sa-report-render" || !m.data || m.data.app !== "game-scoring-lab") return; const x = m.data;
     try { if (!valid(x.score) || !GAMES.some(g => g.id === x.game)) throw new Error("not a Game Scoring Lab score"); SC[x.game] = x.score; ACT[x.game] = Object.assign({ first: Date.now(), games: 0, playSec: 0, edits: 0, best: 0, ev: {} }, x.activity || {}); chooseGame(x.game); $("#who").value = x.who || "";
       e.source.postMessage({ type: "sa-report-html", id: m.id, html: reportHTML({ when: x.when, viewer: m.viewer }) }, "*"); }
