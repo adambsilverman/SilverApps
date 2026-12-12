@@ -19,6 +19,8 @@ def card(t, color):
     for k in t.get("skills", []):   # Skill Tests (build/shared/skilltest.js) on the card of the lesson they test: "Skill Test", or "Skill Test N" when a card has two
         btns.append(f'<a class="btn" href="{e(k["url"])}">Skill Test{" " + str(k["n"]) if len(t["skills"]) > 1 else ""}<span class="sr">: {e(k["title"])}</span></a>')
     if t.get("open"): btns.append(f'<a class="btn" href="{e(t["open"])}">{e(t.get("open_label", "Open"))}<span class="sr">: {e(t["name"])}</span></a>')
+    main = 0 if t.get("lesson") else next((i for i, b in enumerate(btns) if ">" + e(t.get("open_label", "Open")) + "<" in b and t.get("open")), 0)
+    if btns: btns[main] = btns[main].replace('class="btn"', 'class="btn main"', 1)
     note = t.get("note") or ""   # the old default "Drills include a class game" note was dropped (Nov 2026)
     words = " ".join([t["name"], t["topic"], t["blurb"]]).lower()
     return f'''<li class="card t-{color}" data-q="{e(words)}"><div class="cname"><h3 class="tname">{e(t["name"])}</h3><p class="blurb">{e(t["blurb"])}</p></div>{f'<div class="cinfo"><p class="note">{e(note)}</p></div>' if note else ""}
@@ -117,13 +119,14 @@ main{{max-width:1040px;margin:0 auto;padding:34px 20px 10px}}
 .group .sec-intro a{{color:var(--fi-red-dk)}}
 .group{{scroll-margin-top:90px}}
 .tiles{{list-style:none;margin:0;padding:4px 0 6px}}
-.card{{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 20px;padding:11px 20px;border-top:1px solid var(--fi-soft)}}
+.card{{display:flex;align-items:center;gap:8px 20px;padding:11px 20px;border-top:1px solid var(--fi-soft)}}
+.card>.cname{{flex:1 1 auto}} .card>.cinfo{{flex:0 1 auto;text-align:right}} .card>.btns{{flex:0 0 auto}}
 .card:first-child{{border-top:0}}
 .card:hover{{background:rgba(0,0,0,.018)}}
 .cname{{display:flex;flex-direction:column;gap:3px;min-width:0;border-left:3px solid var(--acc,var(--fi-line));padding-left:12px}}
 .card.t-red{{--acc:var(--fi-red)}} .card.t-green{{--acc:var(--fi-green)}} .card.t-black{{--acc:var(--fi-navy)}} .card.t-purple{{--acc:var(--fi-purple)}}
 .cinfo{{display:flex;flex-direction:column;gap:4px}}
-@media (max-width:820px){{.card{{grid-template-columns:1fr;gap:8px;padding:12px 16px}}}}
+@media (max-width:820px){{.card{{flex-wrap:wrap;padding:12px 16px}} .card>.cname{{flex:1 1 100%}} .card>.cinfo{{text-align:left;padding-left:15px}}}}
 .card[hidden],.group[hidden]{{display:none}}
 .tname{{font:600 17px/1.2 var(--fi-ui);margin:0;letter-spacing:-.005em}}
 .blurb{{line-height:1.4;margin:0;font-size:14.5px;color:var(--fi-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
@@ -131,9 +134,11 @@ main{{max-width:1040px;margin:0 auto;padding:34px 20px 10px}}
 .btns{{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}} @media (max-width:820px){{.btns{{justify-content:flex-start;padding-left:15px}}}}
 .btn{{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;white-space:nowrap;border-radius:8px;border:1px solid var(--fi-line);color:var(--fi-ink);background:var(--fi-card);text-decoration:none;font:600 13px var(--fi-ui);box-sizing:border-box}}
 .btn:hover{{background:var(--fi-gray)}}
-.btn:first-child{{background:var(--fi-ink);color:#fff;border-color:var(--fi-ink)}}
-.btn:first-child:hover{{opacity:.88}}
-.note{{margin:0;font-size:13px;color:var(--fi-muted)}}
+.btn.main{{background:var(--fi-ink);color:#fff;border-color:var(--fi-ink)}}
+.btn.main:hover{{opacity:.88}}
+.note{{margin:0;font:500 13px var(--fi-ui);color:var(--fi-muted);white-space:nowrap}}
+@media (max-width:820px){{.note{{white-space:normal}}}}
+html.sa-course .card .btns:not(:has(a.btn:not(.sa-practice-link)))::after{{content:"Practice and quiz: in your course";display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px dashed var(--fi-line);border-radius:8px;font:500 13px var(--fi-ui);color:var(--fi-muted);opacity:1}}
 .prof{{margin:34px 0 0;padding-top:14px;border-top:1px solid var(--fi-soft);color:var(--fi-muted);font-size:14px;line-height:1.55}}
 .prof+.prof{{margin-top:8px;border-top:0;padding-top:0}}
 .prof a{{color:var(--fi-red-dk);font-weight:600}}
@@ -161,7 +166,8 @@ main{{max-width:1040px;margin:0 auto;padding:34px 20px 10px}}
 /* course mode (same rule as site.js): after a course link with ?course=1, or inside an LMS frame, the cards link to lessons only; ?course=0 turns it off */
 (function () {{
   var K = "silverapps-course", m = /[?&]course=([01])(?![0-9])/.exec(location.search), on = false;
-  try {{ localStorage.removeItem(K); if (m) {{ if (m[1] === "1") sessionStorage.setItem(K, "1"); else sessionStorage.removeItem(K); }} on = sessionStorage.getItem(K) === "1"; }} catch (e) {{ on = !!(m && m[1] === "1"); }}
+  try {{ localStorage.removeItem(K); if (m) {{ if (m[1] === "1") sessionStorage.setItem(K, "1"); else sessionStorage.removeItem(K); }} }} catch (e) {{}}
+  on = !!(m && m[1] === "1");   /* the public front page shows everything unless its own address asks for course view (or it is inside an LMS frame, below) */
   if (!on && window.parent !== window) {{ window.addEventListener("message", function (e) {{ if (e.data && e.data.type === "silverapps-lms" && e.source === window.parent) go(); }}); try {{ window.parent.postMessage({{ type: "silverapps-ready", page: "index" }}, "*"); }} catch (e) {{}} }}
   function go() {{ document.documentElement.classList.add("sa-course");
     document.querySelectorAll("a.btn").forEach(function (a) {{ var t = (a.getAttribute("aria-label") || a.textContent).trim(); if (/-quiz[.]html$/.test(a.getAttribute("href") || "") || /^(Drills|Test Yourself)/.test(t)) a.classList.add("sa-practice-link"); }}); }}
