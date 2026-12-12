@@ -22,6 +22,15 @@ BACKUPS = os.path.join(HERE, "backups")
 TOKEN = secrets.token_hex(16)
 SKIP_DIRS = {"gen", "__pycache__", "backups", "editor", "node_modules"}
 SRC_EXT = (".js", ".html", ".json", ".py")
+# Course mode:  server.py 8801 --root "<course folder>"  edits a folder of plain HTML pages (the MTC 110 D2L pages) in place:
+# its .html files are their own sources, there is nothing to build or publish, and backups go to build/editor/backups/course.
+COURSE = None
+if "--root" in sys.argv:
+    COURSE = os.path.abspath(os.path.expanduser(sys.argv[sys.argv.index("--root") + 1]))
+    ROOT = BUILD = COURSE
+    BACKUPS = os.path.join(HERE, "backups", "course")
+    SKIP_DIRS = SKIP_DIRS | {"_archive", "_tools", "midterm", "Analysis Project Songs", "Weekly Check-ins", "images", "img"}
+    SRC_EXT = (".html",)
 
 
 # ---------------------------------------------------------------- source scanning
@@ -547,6 +556,9 @@ class Builder:
             with self.cv:
                 while not self.dirty: self.cv.wait()
                 self.dirty = False
+            if COURSE:   # nothing to build: the saved page is the page
+                self.snap = self.scan(); self.msg = ""; self.state = "idle"; self.gen += 1; self.publish = False
+                print(time.strftime("%H:%M:%S"), "saved", flush=True); continue
             self.state = "building"
             out, ok = "", True
             for _ in range(3):
@@ -607,6 +619,11 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(404)
         if path in ("/edit", "/edit/"):
             t = open(os.path.join(HERE, "split.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
+            if COURSE:   # the same editor, worded for the course pages
+                name = os.path.basename(COURSE)
+                t = t.replace("SilverApps Page Editor", "Course Page Editor").replace('<input type="checkbox" id="pub" checked>', '<input type="checkbox" id="pub">')
+                t = t.replace("Rebuilding the site…", "Saving…").replace("</head>", "<style>label:has(#pub),#live{display:none!important}</style></head>", 1)
+                t = t.replace("<h1>✎ Course Page Editor</h1>", "<h1>✎ Course Page Editor</h1><p style=\"margin:2px 0 0;font-size:13px\">%s · changes are saved in this folder (OneDrive); upload changed pages to D2L.</p>" % html.escape(name))
             b = t.encode()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         fs = os.path.join(ROOT, path.lstrip("/"))
@@ -646,6 +663,7 @@ def main():
     threading.Thread(target=BUILDER.run, daemon=True).start()
     url = "http://localhost:%d/" % port
     if "--service" in sys.argv: url += "edit"
+    if COURSE: print("Course pages: %s" % COURSE, flush=True)
     print("SilverApps edit mode: %s  (this Mac only)\nTurn on Edit in the page's corner, click any text, change it, Save.\nClose this window or press Ctrl+C to stop." % url, flush=True)
     if "--no-open" not in sys.argv: threading.Timer(1, lambda: webbrowser.open(url)).start()
     try: srv.serve_forever()
