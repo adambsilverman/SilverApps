@@ -135,7 +135,7 @@
     </section>
   </div>
 
-  <section class="gsl-box" aria-labelledby="ckH">
+  <section class="gsl-box" aria-labelledby="ckH" id="ckBox" hidden>
     <h2 id="ckH">Hand-in checklist <span class="gsl-ckn" id="ckN"></span></h2>
     <p class="gsl-help">Updates as you work. It compares your score with the starter score for this game. Point at an item (or tap it) to see how to do it.</p>
     <ul class="gsl-ck" id="ck" aria-live="polite"></ul>
@@ -144,13 +144,14 @@
     <h2 id="fH">Save and share</h2>
     <div class="gsl-row"><button type="button" id="save">Save to a file</button><button type="button" id="open">Open a file</button><input type="file" id="file" class="gsl-file" accept=".json,application/json" aria-label="Score file"><button type="button" id="share">Copy a share link</button><button type="button" id="reset">Back to the starter score</button></div>
     <div class="gsl-row"><label for="who">Your name</label><input type="text" id="who" autocomplete="name" maxlength="80" style="min-width:14em"><button type="button" id="report">Export a report for grading</button></div>
-    <p class="gsl-help"><b>Handing in your work?</b> Check the hand-in checklist above, then type your name and choose <b>Export a report for grading</b>. It saves a web page (HTML) to your Downloads folder that shows what you changed from the starter score: cues, notes, stingers and rules, plus how much you played. It includes a link that opens your score here.</p>
+    <p class="gsl-help"><b>Handing in your work?</b> Type your name and choose <b>Export a report for grading</b>. It saves a web page (HTML) to your Downloads folder that shows what you changed from the starter score: cues, notes, stingers and rules, plus how much you played. It includes a link that opens your score here.</p>
     <p class="gsl-help">Your scores are kept in this browser automatically. Save a file or copy a link to hand one in or move it to another device.</p>
     <p class="gsl-help">The lesson behind this lab: <a href="film-and-game-scoring-lesson.html">Film and Game Scoring</a>, step 4.</p>
   </section>
 </main>
 <style>
 .gsl-stopall{position:fixed;z-index:2147483000;top:calc(10px + env(safe-area-inset-top));right:12px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff;background:#b3261e;color:#fff;font:800 16px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+#ckBox[hidden]{display:none!important}
 .gsl-stopall:hover{background:#8f1d17}.gsl-stopall:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
 .gsl-fs .gsl-stopall,.gsl-stopall[hidden]{display:none}
 .gsl-ck{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.gsl-ck li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:8px 10px;border:1px solid #d9d2c8;border-radius:10px;background:#fff;color:#231d19;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
@@ -161,6 +162,7 @@
 .gsl-ck li:hover .how,.gsl-ck li:focus .how,.gsl-ck li.open .how{display:block}.gsl-ck li:focus-visible{outline:3px solid #2b6cd8;outline-offset:2px}
 .gsl-ckn{font-size:.8em;font-weight:700;color:#4f4842;margin-left:6px}
 </style>
+<script src="assets/task-check.js"></script>
 <script>
 const RENDER = /[?&]render=1/.test(location.search) && window.parent !== window;   // used by saved reports to re-draw themselves with the current grading view
 if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
@@ -951,7 +953,7 @@ const RIVALS = [{ Z: "#e63b5a" }, { Z: "#ffb02e" }, { Z: "#b070ff" }, { Z: "#3fa
 const TRACK = (() => { const t = []; const add = (n, c) => { for (let i = 0; i < n; i++) t.push(c); };   // one lap: curvature per segment (- left, + right)
   add(60, 0); add(40, .7); add(30, 0); add(50, -1); add(40, 0); add(30, .4); add(30, 1.2); add(50, 0); add(40, -.6); add(40, -1.3); add(60, 0); add(30, .8); add(40, 0); add(50, -.5); add(60, 0); return t; })();
 const SIGNS = [["LETTUCE", "PASS"], ["ROMAINE", "CALM"], ["TURNIP", "THE SPEED"], ["PEAS DRIVE", "CAREFULLY"], ["CORN-ER", "AHEAD"], ["BEET", "THE CLOCK"], ["CAUTION:", "LOOSE PEAS"], ["YOU'RE DOING", "GRAPE"], ["NO SQUASHING", "ALLOWED"], ["KALE", "ME MAYBE?"],
-  ["SPUD BUMPS", "NEXT 2 MI"], ["DON'T BE A", "SALAD SNAIL"], ["ORGANIC", "SPEED TRAP"], ["HONK IF YOU", "LOVE BROCCOLI"], ["RADISH-", "ING FAST!"], ["SLOW: ONION", "CROSSING"], ["WE'VE BEAN", "EXPECTING YOU"], ["LAST GAS", "FOR 3 FARMS"]];   // funny road signs, a few per lap, new ones each lap
+  ["SPUD BUMPS", "NEXT 2 MI"], ["DON'T BE A", "SALAD SNAIL"], ["ORGANIC", "SPEED TRAP"], ["HONK IF YOU", "LOVE BROCCOLI"], ["RADISH-", "ING FAST!"], ["SLOW: ONION", "CROSSING"], ["WE'VE BEAN", "EXPECTING YOU"], ["LAST GAS", "FOR 3 FARMS"], ["SEED", "RIGHT OF WAY"]];   // funny road signs, a few per lap, new ones each lap
 const SIGN_AT = [24, 92, 148, 215, 292, 372, 436, 505, 590];   // where they stand on the 650-segment lap (clear of the start line and the checkpoint)
 const racer = {
   id: "racer", name: "Harvest Rally", tag: "Road racer: drive a zucchini kart around the farm circuit. Pass the other veggie karts, take the curves without sliding onto the grass (and enjoy the road signs), and reach each checkpoint before the clock runs out.",
@@ -1434,7 +1436,9 @@ function progress() {
     { id: "name", how: 'In Save and share, type your name and click Export a report for grading. Upload that HTML file from your Downloads folder.', label: "Type your name and export the report", part: (who ? .5 : 0) + (A.exported ? .5 : 0), amt: A.exported ? "exported" : who ? "name typed" : "not yet", dt: A.exported ? `Last exported ${new Date(A.exported).toLocaleString()}.` : "" }];
   items.forEach(x => { x.part = Math.max(0, Math.min(1, x.part || 0)); x.done = x.part >= 1; });
   return { st, A, nmS, nmT, main, mo, mc, sting, nr, pct, tot, mine, items }; }
-function drawChecklist() { const ul = $("#ck"); if (!ul || !S) return; const P = progress(), n = P.items.filter(x => x.done).length;
+const courseOn = () => document.documentElement.classList.contains("sa-course") || document.documentElement.classList.contains("sa-in-lms");   // checklists show only in course view (LMS frame or ?course=1)
+new MutationObserver(() => { if ($("#ckBox").hidden === courseOn()) drawChecklist(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+function drawChecklist() { const ul = $("#ck"); if (!ul || !S) return; $("#ckBox").hidden = !courseOn(); if (!courseOn()) return; const P = progress(), n = P.items.filter(x => x.done).length;
   $("#ckN").textContent = `${n} of ${P.items.length} done`;
   const open = ul.querySelector("li.open"), keep = open && open.dataset.id;
   ul.innerHTML = P.items.map(x => `<li data-id="${x.id}" tabindex="0" aria-expanded="${x.id === keep}" class="${x.done ? "done" : x.part > 0 ? "part" : ""}${x.id === keep ? " open" : ""}"><span class="mk" aria-hidden="true">${x.done ? "✓" : ""}</span><b>${esc(x.label)}<span class="sr-only">: ${x.done ? "done" : "still to do"}</span></b><span class="amt">${esc(x.amt)}</span>${x.part < 1 ? `<span class="meter" aria-hidden="true"><i style="width:${Math.round(x.part * 100)}%"></i></span>` : ""}${x.dt ? `<span class="dt">${esc(x.dt)}</span>` : ""}<span class="how"><b>How:</b> ${esc(x.how || "")}</span></li>`).join(""); }
@@ -1442,7 +1446,7 @@ $("#ck").addEventListener("click", e => { const li = e.target.closest("li"); if 
 $("#ck").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("li")) { e.preventDefault(); e.target.click(); } });
 var ckT = 0; function ckSoon() { clearTimeout(ckT); ckT = setTimeout(drawChecklist, 150); }
 function reportHTML(opt) { opt = opt || {};
-  const st = STARTERS[GAME.id](), A = act(), who = $("#who").value.trim(), nmS = nameMap(S), nmT = nameMap(st), when = opt.when ? new Date(opt.when) : new Date(), PR = progress();
+  const st = STARTERS[GAME.id](), A = act(), who = $("#who").value.trim(), nmS = nameMap(S), nmT = nameMap(st), when = opt.when ? new Date(opt.when) : new Date(), PR = progress(), showCk = opt.course != null ? !!opt.course : courseOn();
   const chNames = { lead: "Lead", harm: "Harmony", bass: "Bass", drums: "Drums" }, h = esc;
   let tot = 0, mine = 0;
   const cueRows = S.cues.map(c => {
@@ -1481,13 +1485,13 @@ function reportHTML(opt) { opt = opt || {};
 <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
 <p class="meta">Activity is counted in this browser since ${new Date(A.first).toLocaleDateString()}. Best ${GAME.height ? "height" : "score"} in a game: ${A.best}${GAME.height ? " m" : ""}. Everything below is compared with the starter score that comes with ${h(GAME.name)}.</p>
 <p><a href="${h(link)}">Open this score in the Game Scoring Lab</a> to hear it and play the game with it.</p>
-<h2>Checklist</h2><table><tr><th></th><th>Task</th><th>How much</th><th>Details</th></tr>${PR.items.filter(x => x.id !== "name").map(x => `<tr><td>${x.done ? "✅" : x.part > 0 ? "⏳" : "⬜"}</td><td>${h(x.label)}</td><td><b>${h(x.amt)}</b></td><td>${h(x.dt)}</td></tr>`).join("")}</table>
-<p class="meta">✅ done · ⏳ started · ⬜ not started. ${PR.items.filter(x => x.id !== "name" && x.done).length} of ${PR.items.length - 1} done.</p>
+${showCk ? `<h2>Checklist</h2><table><tr><th></th><th>Task</th><th>How much</th><th>Details</th></tr>${PR.items.filter(x => x.id !== "name").map(x => `<tr><td>${x.done ? "✅" : x.part > 0 ? "⏳" : "⬜"}</td><td>${h(x.label)}</td><td><b>${h(x.amt)}</b></td><td>${h(x.dt)}</td></tr>`).join("")}</table>
+<p class="meta">✅ done · ⏳ started · ⬜ not started. ${PR.items.filter(x => x.id !== "name" && x.done).length} of ${PR.items.length - 1} done.</p>` : ""}
 <h2>Cues (the music that loops)</h2>${cueRows}${goneCues.length ? `<p><b>Starter cues deleted:</b> ${h(goneCues.join(", "))}</p>` : ""}
 <h2>Stingers (short sound effects)</h2>${stRows ? `<table><tr><th>Stinger</th><th>Status</th><th>Notes</th><th>Changes</th></tr>${stRows}</table>` : "<p>No stingers.</p>"}${goneSt.length ? `<p><b>Starter stingers deleted:</b> ${h(goneSt.join(", "))}</p>` : ""}
 <h2>Rules (how the music reacts to the game)</h2><ol>${ruleRows || "<li>No rules.</li>"}</ol>${goneRules ? `<p><b>Starter rules removed or changed:</b></p><ul>${goneRules}</ul>` : ""}${chart}
 <h2>What happened while playing</h2>${evs.length ? `<table><tr><th>Game event</th><th>Times</th></tr>${evs.map(([k, n]) => `<tr><td>${h((GAME.events.find(x => x[0] === k) || [, k])[1])}</td><td>${n}</td></tr>`).join("")}</table>` : "<p>The game hasn't been played yet.</p>"}
-<script type="application/json" id="sa-report-data">${JSON.stringify({ app: "game-scoring-lab", v: 1, game: GAME.id, who, when: when.toISOString(), score: S, activity: A }).replace(/</g, "\\u003c")}<\/script>
+<script type="application/json" id="sa-report-data">${JSON.stringify({ app: "game-scoring-lab", v: 1, game: GAME.id, who, course: showCk, when: when.toISOString(), score: S, activity: A }).replace(/</g, "\\u003c")}<\/script>
 <script src="${h(opt.viewer || new URL("assets/report-view.js", location.href).href)}"><\/script>
 </body></html>`;
 }
@@ -1502,10 +1506,11 @@ $("#report").addEventListener("click", () => {
   setInterval(() => { const on = !!(M.on || RUN); if ($("#stopAll").hidden === on) { $("#stopAll").hidden = !on; if (on) placeStop(); } }, 250); }   // shown only while something is playing
 $("#stopAll").addEventListener("click", () => { if (RUN) endGame(true); stopMusic(); $("#hear").setAttribute("aria-pressed", "false"); document.querySelectorAll('#panel [aria-pressed="true"]').forEach(b => { if (/hear|play|try|▶|■/i.test(b.textContent)) b.setAttribute("aria-pressed", "false"); }); say("All music stopped."); });
 load(); chooseGame(GAME.id); drawChecklist();
+if (window.SACheck && !RENDER) SACheck.toggle($("#ckBox"), "a hand-in checklist (what’s done and what’s left, with how-to tips) and puts that checklist in the grading report");
 setInterval(() => { if (!document.hidden && !RUN && !$("#ck").contains(document.activeElement)) drawChecklist(); }, 2500);   // never redraws under keyboard focus   // picks up anything the hooks miss (games played, the Rules tab)
 if (RENDER) { addEventListener("message", e => { const m = e.data; if (!m || m.type !== "sa-report-render" || !m.data || m.data.app !== "game-scoring-lab") return; const x = m.data;
     try { if (!valid(x.score) || !GAMES.some(g => g.id === x.game)) throw new Error("not a Game Scoring Lab score"); SC[x.game] = x.score; ACT[x.game] = Object.assign({ first: Date.now(), games: 0, playSec: 0, edits: 0, best: 0, ev: {} }, x.activity || {}); chooseGame(x.game); $("#who").value = x.who || "";
-      e.source.postMessage({ type: "sa-report-html", id: m.id, html: reportHTML({ when: x.when, viewer: m.viewer }) }, "*"); }
+      e.source.postMessage({ type: "sa-report-html", id: m.id, html: reportHTML({ when: x.when, viewer: m.viewer, course: !!x.course }) }, "*"); }
     catch (err) { e.source.postMessage({ type: "sa-report-html", id: m.id, error: String(err && err.message || err) }, "*"); } });
   parent.postMessage({ type: "sa-report-ready", app: "game-scoring-lab" }, "*"); }
 window.__gsl = { M, E, audioNow, A, get S() { return S; }, GAMES, emit, startGame, endGame, chooseGame, I, press };   // used by automated tests

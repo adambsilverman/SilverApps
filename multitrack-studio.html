@@ -493,6 +493,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   </div>
 </div>
 
+<script src="assets/task-check.js?v=ceef888a"></script>
 <script src="assets/turntables.js?v=44b4aba2"></script>
 <script>
 const RENDER = /[?&]render=1/.test(location.search) && window.parent !== window;   // saved reports re-draw themselves through this page (assets/report-view.js)
@@ -1643,6 +1644,106 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
     btn.disabled = false;
   };
 
+
+  // ---------- assignment checklists (course view only: see assets/task-check.js). ?task=w1 … picks one ----------
+  const CK_EXP = "sacheck:multitrack-studio:exports";
+  let ckExpOverride = null; const ckExports = () => { if (ckExpOverride) return ckExpOverride; try { return JSON.parse(localStorage.getItem(CK_EXP) || "[]"); } catch (e) { return []; } };
+  const ckFilled = t => t.type === "synth" ? (t.notes || []).length > 0 : t.type === "drum" ? (t.grid || []).some(r => r.some(Boolean)) || (t.hits || []).length > 0 : t.type === "theremin" ? (t.takes || []).length > 0 : !!t.buf;
+  const ckTracks = () => P.tracks.filter(ckFilled);
+  const ckSounds = () => [...new Set(ckTracks().map(t => t.type === "synth" ? "synth:" + (t.sy ? JSON.stringify(t.sy) : t.inst) : t.type === "drum" ? "drum:" + t.kit : t.type === "theremin" ? "theremin" : "audio:" + (t.src || t.name)))];
+  const ckFx = () => ckTracks().filter(t => fxNames(t).length).map(t => t.name).concat(fxNames(MT).length ? ["Master"] : []);
+  const ckSent = () => ($("notes").value.match(/[^.!?]+[.!?]+(\s|$)/g) || []).filter(x => x.trim().split(/\s+/).length >= 3).length;
+  const ckBeat = () => ckTracks().some(t => t.type === "drum" || (t.type === "audio" && t.src === "Groove Maker"));
+  const ckCompound = () => /^(6|9|12)\/8$/.test(P.ts);
+  const ckBars = () => { const B = barT(1) - barT(0); return B > 0 ? Math.floor(ckEnd() / B + .01) : 0; };
+  const ckEnd = () => { let e = 0; ckTracks().forEach(t => { if (t.type === "synth") (t.notes || []).forEach(n => { e = Math.max(e, n.t + (n.d || 0)); }); else if (t.type === "audio") e = Math.max(e, (t.start || 0) + (t.nudge || 0) / 1000 + t.buf.duration); else if (t.type === "drum") e = Math.max(e, projLen()); else e = Math.max(e, projLen()); }); return e; };
+  const ckMMS = () => ckTracks().filter(t => t.mm).length;
+  const ckPan = () => ckTracks().filter(t => +t.pan).length;
+  const ckLen = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  const ckN = (n, need, unit) => ({ part: n / need, amt: `${n} of ${need}${unit ? " " + unit : ""}` });
+  const ckYes = (ok, dt) => ({ part: ok ? 1 : 0, amt: ok ? "yes" : "not yet", dt: dt || "" });
+  const ckExp = (need, dt) => { const n = ckExports().length; return { part: Math.min(1, n / (need || 1)), amt: n ? `${n} export${n === 1 ? "" : "s"}` : "not yet", dt: dt || (n ? "Last: " + new Date(ckExports().slice(-1)[0].t).toLocaleString() : "") }; };
+  const ckName = () => ckYes(!!$("who").value.trim());
+  const HOW = {
+    track: "Click + Track (or + Drums, + Melody Maker) at the top, then record, play or click in notes. Each track gets its own row.",
+    fx: "Click a track's FX button and add an effect (for example reverb, delay or distortion). The master channel's FX count too.",
+    exp: "Type your name at the bottom, then choose File › Export for an assignment. It saves an MP3, a screenshot (PNG) and your notes (TXT) to Downloads.",
+    notes: "Type in the Notes box at the bottom of the studio. Write full sentences.",
+    mm: "Open + Melody Maker, choose the notes and meter, click in your melody, then press Put the melody on a track.",
+    pan: "Turn a track's pan knob left or right so it sits on one side of the mix.",
+    meter: "Set the meter in the box at the top of the studio before you add music." };
+  const TASKS = {
+    w1: { title: "Sound & Timbre Postcard", items: [
+      { id: "tracks", label: "3 or more tracks with sound", how: HOW.track, eval: () => ckN(ckTracks().length, 3, "tracks") },
+      { id: "sounds", label: "Each track a different instrument or sound", how: "Give every track its own instrument (synth sound, drum kit, theremin, turntables, microphone…).", eval: () => { const n = ckSounds().length; return { part: n / 3, amt: `${n} different`, dt: n < ckTracks().length ? "Some tracks use the same sound." : "" }; } },
+      { id: "fx", label: "At least one effect", how: HOW.fx, eval: () => { const f = ckFx(); return ckYes(f.length > 0, f.length ? "On: " + f.join(", ") : ""); } },
+      { id: "len", label: "1 minute or longer", how: "Keep adding bars until the song lasts at least a minute (watch the time readout).", eval: () => { const e = ckEnd(); return { part: e / 60, amt: ckLen(e), dt: "" }; } },
+      { id: "notes", label: "Notes: 4–5 sentences about the tracks and timbre", how: HOW.notes + " Say what each track adds and how the instruments and effects shape the sound.", eval: () => ckN(Math.min(ckSent(), 5), 4, "sentences") },
+      { id: "name", label: "Your name typed in", how: "Type your name in the Your name box at the bottom.", eval: ckName },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) }] },
+    w3: { title: "One Hook, Two Meters", items: [
+      { id: "meter", label: "This version's meter", how: "Version A: simple meter (2/4, 3/4 or 4/4). Version B: its compound partner with the same number of beats (6/8, 9/8 or 12/8). " + HOW.meter, eval: () => ({ part: 1, amt: P.ts, dt: ckCompound() ? "Compound: this is Version B (each beat divides in three)." : "Simple: this is Version A (each beat divides in two)." }) },
+      { id: "bars", label: "At least 8 bars", how: "Fill at least 8 bars with music.", eval: () => ckN(Math.min(ckBars(), 8), 8, "bars") },
+      { id: "beat", label: "A beat track", how: "Click + Drums and program or record a beat that fits the meter.", eval: () => ckYes(ckBeat()) },
+      { id: "hook", label: "Your hook on its own track", how: "Sing, rap or speak your lyric on a microphone track, or play/enter your melody on a synth track.", eval: () => ckYes(ckTracks().some(t => t.type !== "drum" && !(t.type === "audio" && t.src === "Groove Maker"))) },
+      { id: "mood", label: "Each version has its own mood or style", how: "Change instruments, tempo or drum pattern so A and B feel different (a march and a jig, a ballad and a lullaby…).", self: true },
+      { id: "notesB", label: "Version B notes: 3–4 sentences", how: HOW.notes + " Beats per bar, how the beat divides in each version, how you changed the hook, and which version you prefer.", eval: () => ckCompound() ? ckN(Math.min(ckSent(), 4), 3, "sentences") : { part: 1, amt: "not needed in A", dt: "" } },
+      { id: "exp", label: "Both versions exported", how: HOW.exp + " Do it once for Version A and once for Version B.", eval: () => { const m = new Set(ckExports().map(x => x.c ? "B" : "A")); return { part: m.size / 2, amt: [...m].sort().join(" + ") || "not yet", dt: !m.has("A") ? "Version A (simple) not exported yet." : !m.has("B") ? "Version B (compound) not exported yet." : "" }; } }] },
+    w4: { title: "Two Melodies: 3/4 and 6/8", items: [
+      { id: "meter", label: "Meter set (3/4 for Melody 1, 6/8 for Melody 2)", how: HOW.meter, eval: () => ({ part: P.ts === "3/4" || P.ts === "6/8" ? 1 : 0, amt: P.ts, dt: P.ts === "3/4" ? "This is Melody 1." : P.ts === "6/8" ? "This is Melody 2." : "Use 3/4 or 6/8." }) },
+      { id: "beat", label: "A beat track", how: "Click + Drums for a beat track.", eval: () => ckYes(ckBeat()) },
+      { id: "mm", label: "Melody entered with the Melody Maker", how: HOW.mm + " Choose Notes “D, E, F♯, G, A, B♭, C♯”.", eval: () => ckYes(ckMMS() > 0) },
+      { id: "pcs", label: "Only D, E, F♯, G, A, B♭ and C♯", how: "Use only those seven pitches, in any octave.", eval: () => { const ok = new Set([2, 4, 6, 7, 9, 10, 1]), bad = new Set(); ckTracks().filter(t => t.mm).forEach(t => t.notes.forEach(n => { if (!ok.has(((n.m % 12) + 12) % 12)) bad.add(NOTE12[((n.m % 12) + 12) % 12]); })); return ckMMS() ? ckYes(!bad.size, bad.size ? "Other notes: " + [...bad].join(", ") : "") : { part: 0, amt: "no melody yet", dt: "" }; } },
+      { id: "match", label: "Matches your staff-paper melody", how: "Play it back while you read your handwritten copy; fix any note or rhythm that differs.", self: true },
+      { id: "exp", label: "Both melodies exported (one per meter)", how: HOW.exp + " One project in 3/4, one in 6/8.", eval: () => { const m = new Set(ckExports().map(x => x.ts).filter(x => x === "3/4" || x === "6/8")); return { part: m.size / 2, amt: [...m].join(" + ") || "not yet", dt: "" }; } }] },
+    w6: { title: "G Major and G Minor melody", items: [
+      { id: "meter", label: "Meter 3/4", how: "In the Melody Maker set Meter to 3/4 (it sets the whole song).", eval: () => ckYes(P.ts === "3/4", P.ts !== "3/4" ? "Now: " + P.ts : "") },
+      { id: "maj", label: "G major melody from bar 1", how: HOW.mm + " Notes: G major (1♯). Put it on a track starting at bar 1.", eval: () => { const b0 = barT(0), b4 = barT(4); return ckYes(ckTracks().some(t => t.type === "synth" && t.notes.some(n => n.t >= b0 - .01 && n.t < b4))); } },
+      { id: "min", label: "G melodic minor version from bar 6", how: "Make the minor version (B♭; E♮ and F♯ going up, E♭ and F coming down) and put it on the track starting at bar 6. Bar 5 stays empty.", eval: () => { const b5 = barT(5); return ckYes(ckTracks().some(t => t.type === "synth" && t.notes.some(n => n.t >= b5 - .01 && ((n.m % 12) + 12) % 12 === 10))); } },
+      { id: "gap", label: "Bar 5 left empty (a breath)", how: "Leave bar 5 silent between the two melodies.", eval: () => { const a = barT(4), b = barT(5); return ckYes(!ckTracks().some(t => t.type === "synth" && t.notes.some(n => n.t >= a + .01 && n.t < b - .01))); } },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) }] },
+    w7: { title: "First Track (midterm)", items: [
+      { id: "len", label: "About 1 to 1½ minutes", how: "Aim for 60–90 seconds in total.", eval: () => { const e = ckEnd(); return { part: e >= 60 && e <= 95 ? 1 : Math.min(.9, e / 60), amt: ckLen(e), dt: e > 95 ? "A little long: aim for 1:30 or less." : "" }; } },
+      { id: "build", label: "Introduction builds in layers (at least 3 entrances)", how: "Start with one layer, then add a new layer at least twice, each at the start of a phrase (every 4 or 8 bars).", eval: () => { const B = barT(1) - barT(0), st = new Set(ckTracks().map(t => t.type === "synth" && t.notes.length ? Math.floor(Math.min(...t.notes.map(n => n.t)) / B / 4) : t.type === "audio" ? Math.floor((t.start || 0) / B / 4) : 0)); return { part: st.size / 3, amt: `${st.size} entrance${st.size === 1 ? "" : "s"}`, dt: "Counted by the 4-bar phrase where each track starts." }; } },
+      { id: "mm", label: "Melody made in the Melody Maker", how: HOW.mm, eval: () => ckYes(ckMMS() > 0) },
+      { id: "majmin", label: "Melody twice: major, then its parallel minor (or the reverse)", how: "Same tonic, same rhythm and shape; change the notes to minor.", self: true },
+      { id: "groove", label: "A groove with a syncopation or dotted rhythm", how: "Add a beat, and put at least one off-beat accent or dotted rhythm in it.", eval: () => ckYes(ckBeat(), ckBeat() ? "Beat track found; check the syncopation yourself." : "") },
+      { id: "motive", label: "A motive built on a named interval that comes back", how: "Build your idea on one interval (say, a rising 4th) and bring it back at least once.", self: true },
+      { id: "pan", label: "At least one panning choice", how: HOW.pan, eval: () => ckYes(ckPan() > 0) },
+      { id: "fx", label: "At least one effect", how: HOW.fx, eval: () => { const f = ckFx(); return ckYes(f.length > 0, f.join(", ")); } },
+      { id: "end", label: "An ending on purpose", how: "Subtraction, a bookend, a tag or a final cadence (Composition lesson).", self: true },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp + " Also hand in your handwritten melodies and a 2-minute producer's commentary.", eval: () => ckExp(1) }] },
+    w9: { title: "Score a Film Clip", items: [
+      { id: "clip", label: "A clip chosen", how: "File › Film clips to score… and pick one. It plays in sync from bar 1.", eval: () => ckYes(!!VID.c, VID.c ? VID.c.title + (VID.c.hitLabel ? " · hit: " + VID.c.hitLabel : "") : "") },
+      { id: "fit", label: "Tempo fitted so the hit lands on a downbeat (before adding music)", how: "Set a tempo, then click Fit the tempo so the hit lands on: a downbeat, in the video window.", self: true },
+      { id: "fill", label: "Music fills the whole clip", how: "Keep the music going to the end of the clip, and give it a real ending.", eval: () => { if (!VID.c) return { part: 0, amt: "no clip", dt: "" }; const need = vidEnd(), e = ckEnd(); return { part: e / need, amt: `${ckLen(e)} of ${ckLen(need)}`, dt: "" }; } },
+      { id: "tracks", label: "At least 2 tracks", how: HOW.track, eval: () => ckN(Math.min(ckTracks().length, 2), 2, "tracks") },
+      { id: "motif", label: "A leitmotif (2–4 bars) and a tendency tone", how: "Build the cue on a short idea for the character, and use a tendency tone (such as the leading tone) before or after the hit.", self: true },
+      { id: "hit", label: "The music catches the hit", how: "A sudden chord, drum hit, crash, jump in loudness, key change or silence exactly on the yellow line. Press ⏮ and Play to check.", self: true },
+      { id: "notes", label: "Notes: clip, motive, key, instruments, tendency tone, what happens at the hit (and bar)", how: HOW.notes, eval: () => { const n = ckSent(), bar = /\bbar\s*\d+/i.test($("notes").value); return { part: Math.min(1, n / 3) * (bar ? 1 : .8), amt: `${n} sentence${n === 1 ? "" : "s"}`, dt: bar ? "" : "Name the bar of the hit (for example “bar 9”)." }; } },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) }] },
+    w11: { title: "Lead Sheet Arrangement", items: [
+      { id: "tracks", label: "An arrangement with at least 2 tracks (chords + melody or bass)", how: HOW.track + " One track for the chords, another for the melody or bass line.", eval: () => ckN(Math.min(ckTracks().length, 2), 2, "tracks") },
+      { id: "chart", label: "Follows your lead sheet's chords", how: "Play the chord symbols of your chart in order, with the right number of beats each.", self: true },
+      { id: "notes", label: "Notes on arrangement roles / credits", how: HOW.notes + " Who (or which track) plays what, or how you'd split the work with a partner.", eval: () => ckN(Math.min(ckSent(), 2), 2, "sentences") },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp + " Upload the audio with your seventh-chord PDF.", eval: () => ckExp(1) }] },
+    w16song: { title: "Final Project: Song", items: [
+      { id: "form", label: "A verse and a chorus with your own lyrics", how: "Write both sections; record the vocal on a microphone track or play the melody.", self: true },
+      { id: "chords", label: "Triads and at least one seventh chord", how: "Label them with chord symbols and Roman numerals on your lead sheet.", self: true },
+      { id: "cad", label: "Verse ends with a half cadence, chorus with an authentic cadence", how: "Half cadence: end on V. Authentic: V (or V7) to I.", self: true },
+      { id: "acc", label: "An accompaniment pattern or groove", how: "Build it here or in the Groove Maker (Open in Multitrack Studio brings it over).", eval: () => ckYes(ckTracks().length >= 2, `${ckTracks().length} tracks`) },
+      { id: "credits", label: "Credits note for any loops or samples", how: "In Notes, list any loops or samples you used (or say there are none).", eval: () => ckYes(/credit|loop|sample|none/i.test($("notes").value)) },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp + " Also: handwritten lead sheet and a 2-minute walkthrough.", eval: () => ckExp(1) }] },
+    w16score: { title: "Final Project: Score", items: [
+      { id: "clip", label: "The clip from D2L loaded", how: "Load the posted clip as instructed in D2L.", self: true },
+      { id: "len", label: "45–60 seconds", how: "Make the cue 45 to 60 seconds long.", eval: () => { const e = ckEnd(); return { part: e >= 45 && e <= 62 ? 1 : Math.min(.9, e / 45), amt: ckLen(e), dt: e > 62 ? "A little long." : "" }; } },
+      { id: "change", label: "The mood changes at the marked moment (texture, or major ↔ minor)", how: "Plan the music before and after the change; make the change land on time.", self: true },
+      { id: "tracks", label: "At least 2 tracks", how: HOW.track, eval: () => ckN(Math.min(ckTracks().length, 2), 2, "tracks") },
+      { id: "credits", label: "Credits note for any loops or samples", how: "In Notes, list any loops or samples you used (or say there are none).", eval: () => ckYes(/credit|loop|sample|none/i.test($("notes").value)) },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp + " Also: cue sheet and a 2-minute walkthrough.", eval: () => ckExp(1) }] } };
+  const CK = window.SACheck ? SACheck.create({ app: "multitrack-studio", before: $("subRow"), tasks: TASKS, features: "an assignment checklist for each assignment (what’s done and what’s left, with how-to tips) and puts that checklist in the grading report" }) : null;
+  $("kit").addEventListener("click", () => { const x = ckExports(); x.push({ t: Date.now(), ts: P.ts, c: ckCompound() }); try { localStorage.setItem(CK_EXP, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh(); });
+  ["input", "change", "click", "pointerup"].forEach(ev => document.addEventListener(ev, () => { if (CK) CK.refresh(); }, { passive: true }));
   // ---------- report for grading: what the student made, what came from presets, and how they worked ----------
   const NOTE12 = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], nname = m => NOTE12[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
   const SYLAB = { wave: "waveform", det: "detune", osc2: "second oscillator", cut: "filter cutoff", q: "resonance", env: "filter envelope", a: "attack", d: "decay", s: "sustain", r: "release", lfoR: "vibrato speed", lfoD: "vibrato depth", vol: "volume" };
@@ -1661,7 +1762,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   }
   // the raw work saved inside each report, so the report can be re-drawn later with the current grading view (no audio, just its length)
   const plain = (k, v) => (typeof AudioBuffer !== "undefined" && v instanceof AudioBuffer) ? { duration: v.duration } : v && typeof v === "object" && ((typeof AudioNode !== "undefined" && v instanceof AudioNode) || (typeof Node !== "undefined" && v instanceof Node) || ArrayBuffer.isView(v) || v instanceof ArrayBuffer || (typeof Blob !== "undefined" && v instanceof Blob)) ? undefined : typeof v === "function" ? undefined : v;
-  function reportData(when) { try { return JSON.stringify({ app: "multitrack-studio", v: 1, when: when.toISOString(), who: $("who").value.trim(), notes: $("notes").value, act: ACT, vid: { c: VID.c, bar: VID.bar }, mfx: MT.fx,
+  function reportData(when) { try { return JSON.stringify({ app: "multitrack-studio", v: 1, when: when.toISOString(), who: $("who").value.trim(), notes: $("notes").value, act: ACT, check: CK ? CK.state() : null, exports: ckExports(), vid: { c: VID.c, bar: VID.bar }, mfx: MT.fx,
       project: { bpm: P.bpm, ts: P.ts, map: P.map, tracks: P.tracks } }, plain).replace(/</g, "\\u003c"); } catch (e) { return ""; } }
   function reportHTML(opt) {
     opt = opt || {}; const when = opt.when ? new Date(opt.when) : new Date(), data = reportData(when);
@@ -1677,6 +1778,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
 <p>${h(S.facts)}</p>
 <div class="kpis"><div><b>${own}</b>tracks the student made${groove ? ` (+${groove} ready-made Groove Maker loop${groove === 1 ? "" : "s"})` : ""}</div><div><b>${notes}</b>notes on synth tracks</div><div><b>${steps}</b>drum steps and hits</div><div><b>${ACT.edits}</b>edits this session</div><div><b>${ACT.recs}</b>recordings started</div><div><b>${mins(ACT.active)}</b>active in the studio this session</div></div>
 <p class="meta">“Edits” counts every change to the project (the same changes Undo can step back through). Activity covers this browser session only, since the page was opened at ${new Date(ACT.t0).toLocaleTimeString()}.</p>${film}
+${CK ? CK.reportHTML(h) : ""}
 <h2>Tracks</h2><table><tr><th>Track</th><th>Kind</th><th>Made by the student</th><th>Presets and built-in material</th><th>Effects</th><th>Mix</th></tr>${rows || "<tr><td colspan=6>No tracks.</td></tr>"}</table>
 <h2>The student's notes</h2><p>${h(S.notes || "(no notes written)").replace(/\n/g, "<br>")}</p>
 <p class="meta">Hand this report in with the song (File › Export for an assignment saves the MP3).</p>${data ? `<script type="application/json" id="sa-report-data">${data}<\/script>
@@ -1853,7 +1955,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   if (/from=tt/.test(location.hash)) { ttShow(true); if (TTD) TTD.setSource(1, "gm").then(() => TTD.setSource(0, "gm")); }
   if (RENDER) { addEventListener("message", e => { const m = e.data; if (!m || m.type !== "sa-report-render" || !m.data || m.data.app !== "multitrack-studio") return; const x = m.data;
       try { const pj = x.project || {}; P.tracks = pj.tracks || []; P.bpm = pj.bpm || P.bpm; P.map = pj.map || []; if (pj.ts) P.ts = pj.ts; MT.fx = x.mfx || []; Object.assign(ACT, x.act || {});
-        VID.c = x.vid && x.vid.c || null; VID.bar = x.vid && x.vid.bar || 1; $("who").value = x.who || ""; $("notes").value = x.notes || "";
+        VID.c = x.vid && x.vid.c || null; VID.bar = x.vid && x.vid.bar || 1; if (CK && x.check) { CK.force(x.check.task, x.check.ticks); ckExpOverride = x.exports || []; } $("who").value = x.who || ""; $("notes").value = x.notes || "";
         e.source.postMessage({ type: "sa-report-html", id: m.id, html: reportHTML({ when: x.when, viewer: m.viewer }) }, "*"); }
       catch (err) { e.source.postMessage({ type: "sa-report-html", id: m.id, error: String(err && err.message || err) }, "*"); } });
     parent.postMessage({ type: "sa-report-ready", app: "multitrack-studio" }, "*"); }

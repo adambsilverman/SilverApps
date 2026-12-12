@@ -173,6 +173,7 @@ html.gp-embed .gp{padding:0;max-width:none}
   </section>
 </main>
 
+<script src="assets/task-check.js?v=ceef888a"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -826,6 +827,21 @@ html.gp-embed .gp{padding:0;max-width:none}
   if (EMB) { $("studio").textContent = "Add to the studio"; }
   if (!loadHash()) { S.meter = "4/4"; preset("axis"); } else { tab = 0; syncControls(); drawPalette(); drawProg(); }
   syncControls(); drawKb(null);
+
+  // ---------- assignment checklist (course view only: assets/task-check.js) ----------
+  { const XK = "sacheck:groove-maker:exports", ex = () => { try { return JSON.parse(localStorage.getItem(XK) || "[]"); } catch (e) { return []; } };
+    const sig = () => JSON.stringify(S.ch), sty = () => [S.style, S.rhythm, S.drums, S.bass, S.arp].join("|"), key = () => S.tonic + " " + S.mode;
+    const grooves = () => { const x = ex(), A = x.find(g => g.n >= 4); if (!A) return { A: null, B: null }; return { A, B: x.find(g => g !== A && g.n >= 4 && g.key === A.key && g.sig !== A.sig && g.sty !== A.sty) || null }; };
+    const CK = window.SACheck ? SACheck.create({ app: "groove-maker", before: $("export").parentElement, tasks: {
+      w12: { title: "Roman Numeral Grooves", items: [
+        { id: "key", label: "A major or minor key chosen", how: "Choose the key (tonic and major/minor) at the top before you build the grooves.", eval: () => ({ part: 1, amt: key(), dt: "Keep the same key for both grooves." }) },
+        { id: "a", label: "Groove A: at least 4 chords", how: "Add Roman-numeral chords (for example I–V–vi–IV) and pick a style, meter and instruments you like.", eval: () => ({ part: Math.min(1, S.ch.length / 4), amt: `${S.ch.length} chord${S.ch.length === 1 ? "" : "s"} now`, dt: "" }) },
+        { id: "expA", label: "Groove A exported", how: "Click Export audio (MP3), and take a screenshot of the Groove Maker showing its Roman numerals.", eval: () => { const g = grooves().A; return { part: g ? 1 : 0, amt: g ? "yes" : "not yet", dt: g ? `${g.n} chords in ${g.key}` : "" }; } },
+        { id: "b", label: "Groove B: at least one chord changed, and a new style", how: "Change at least one chord (try ii, iii or a borrowed ♭VII) and change the groove style, then Export audio again.", eval: () => { const G = grooves(); return { part: G.B ? 1 : G.A && ex().length > 1 ? .5 : 0, amt: G.B ? "exported" : "not yet", dt: G.A && !G.B ? "Export a version with a different chord AND a different style, in the same key." : "" }; } },
+        { id: "shots", label: "A screenshot of each groove showing the Roman numerals", how: "Take a screenshot after each export (Mac: Shift-Command-4; Windows: Windows-Shift-S).", self: true },
+        { id: "words", label: "2–3 sentences: key, both progressions, how the feel changed", how: "Write them in the D2L submission box.", self: true }] } } }) : null;
+    $("export").addEventListener("click", () => { const x = ex(); x.push({ t: Date.now(), sig: sig(), sty: sty(), key: key(), n: S.ch.length }); try { localStorage.setItem(XK, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh(); });
+    ["input", "change", "click"].forEach(ev => document.addEventListener(ev, () => { if (CK) CK.refresh(); }, { passive: true })); }
   window.__pl = { S, events, voiceAll, rn, sym, tones, preset, applyStyle, setMeter };   // used by automated tests
 })();
 </script>

@@ -103,6 +103,7 @@ main.tool .daw .fxh .tbtn{min-height:24px!important;padding:2px 8px!important;fo
   </div>
 </main>
 
+<script src="assets/task-check.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -523,6 +524,19 @@ main.tool .daw .fxh .tbtn{min-height:24px!important;padding:2px 8px!important;fo
   try { const q = new URLSearchParams(location.search).get("p"); if (q) { const o = JSON.parse(decodeURIComponent(escape(atob(q)))); if (o.F) Object.assign(F, o.F); if (Array.isArray(o.V) && o.V.length) V = o.V.map(v => def(v)); if (o.D) { Object.assign(D, o.D); $("dStyle").value = D.style; $("dVol").value = D.vol; $("dIn").value = D.inBars; $("dKit").value = D.kit; } ["tonic", "scale", "len", "stepv", "bpm"].forEach(k => { const el = $(k); if (el) el.value = F[k]; }); if ($("bpmO")) $("bpmO").textContent = F.bpm; } } catch (e) {}
   $("share").onclick = () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify({ F, V, D: { style: D.style, vol: D.vol, inBars: D.inBars, kit: D.kit, fx: D.fx } })))), url = location.href.split(/[?#]/)[0] + "?p=" + encodeURIComponent(code); if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { $("status").textContent = "Link copied: it opens this setup."; }, () => { $("status").textContent = url; }); else $("status").textContent = url; };
   drawGrid(); drawVoices(); drawDrumFx();
+
+  // ---------- assignment checklist (course view only: assets/task-check.js) ----------
+  { const XK = "sacheck:process-lab:exports", ex = () => { try { return JSON.parse(localStorage.getItem(XK) || "[]"); } catch (e) { return []; } };
+    const CK = window.SACheck ? SACheck.create({ app: "process-lab", before: $("export").parentElement, tasks: {
+      w13: { title: "Minimalist Loop or Texture Study", items: [
+        { id: "frag", label: "A short fragment of your own", how: "In step 1, click notes into the grid to make a short repeating idea (a few notes is plenty).", eval: () => ({ part: Math.min(1, F.notes.length / 3), amt: `${F.notes.length} note${F.notes.length === 1 ? "" : "s"}`, dt: "" }) },
+        { id: "own", label: "The fragment is yours (not the starter)", how: "Change the starter notes, or clear them and write your own.", self: true },
+        { id: "layers", label: "Layering: at least 2 voices", how: "Add voices in step 2 so the texture builds.", eval: () => ({ part: Math.min(1, V.length / 2), amt: `${V.length} voice${V.length === 1 ? "" : "s"}`, dt: "" }) },
+        { id: "proc", label: "A process: repetition, phasing, canon, additive…", how: "Give a voice a process in step 2 (phasing, canon, additive, augmentation…).", eval: () => { const p = [...new Set(V.map(v => v.proc).filter(Boolean))]; return { part: p.some(x => x !== "orig") ? 1 : p.length ? .5 : 0, amt: p.length ? `${p.length} kind${p.length === 1 ? "" : "s"}` : "none", dt: p.map(x => PROCS[x] || x).join(", ") }; } },
+        { id: "exp", label: "Audio exported", how: "Choose a length and format, then click Export audio file.", eval: () => { const n = ex().length; return { part: n ? 1 : 0, amt: n ? `${n} export${n === 1 ? "" : "s"}` : "not yet", dt: "" }; } },
+        { id: "texture", label: "A note on how the texture changes over time", how: "In your D2L submission, describe what changes as the piece goes on (layers entering, voices drifting apart, density…).", self: true }] } } }) : null;
+    $("export").addEventListener("click", () => { const x = ex(); x.push({ t: Date.now(), v: V.length }); try { localStorage.setItem(XK, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh(); });
+    ["input", "change", "click"].forEach(ev => document.addEventListener(ev, () => { if (CK) CK.refresh(); }, { passive: true })); }
   window.__lab = { F, get V() { return V; }, cycle, D, get log() { return log; }, get bus() { return vbus; } };   // used by automated tests
 })();
 </script>
