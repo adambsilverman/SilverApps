@@ -17,7 +17,8 @@ def card(t, color):
     if t.get("quiz"): btns.append(f'<a class="btn" href="{e(t["quiz"])}">Test Yourself<span class="sr">: {e(t["name"])}</span></a>')
     if t.get("drills"): btns.append(f'<a class="btn" href="{e(t["drills"])}">Drills<span class="sr">: {e(t["name"])}</span></a>')
     for k in t.get("skills", []):   # Skill Tests (build/shared/skilltest.js) on the card of the lesson they test: "Skill Test", or "Skill Test N" when a card has two
-        btns.append(f'<a class="btn" href="{e(k["url"])}">Skill Test{" " + str(k["n"]) if len(t["skills"]) > 1 else ""}<span class="sr">: {e(k["title"])}</span></a>')
+        short = k["title"].split()[-1] if k["title"] == t["name"] else k["title"]   # two tests on one card are named, not numbered: "Skill Test: Scales", "Skill Test: Key Signatures"
+        btns.append(f'<a class="btn" href="{e(k["url"])}">Skill Test{": " + e(short) if len(t["skills"]) > 1 else ""}<span class="sr">: {e(k["title"])}</span></a>')
     if t.get("open"): btns.append(f'<a class="btn" href="{e(t["open"])}">{e(t.get("open_label", "Open"))}<span class="sr">: {e(t["name"])}</span></a>')
     main = 0 if t.get("lesson") else next((i for i, b in enumerate(btns) if ">" + e(t.get("open_label", "Open")) + "<" in b and t.get("open")), 0)
     if btns: btns[main] = btns[main].replace('class="btn"', 'class="btn main"', 1)
@@ -126,7 +127,7 @@ main{{max-width:1040px;margin:0 auto;padding:34px 20px 10px}}
 .cname{{display:flex;flex-direction:column;gap:3px;min-width:0;border-left:3px solid var(--acc,var(--fi-line));padding-left:12px}}
 .card.t-red{{--acc:var(--fi-red)}} .card.t-green{{--acc:var(--fi-green)}} .card.t-black{{--acc:var(--fi-navy)}} .card.t-purple{{--acc:var(--fi-purple)}}
 .cinfo{{display:flex;flex-direction:column;gap:4px}}
-@media (max-width:820px){{.card{{flex-wrap:wrap;padding:12px 16px}} .card>.cname{{flex:1 1 100%}} .card>.cinfo{{text-align:left;padding-left:15px}}}}
+@media (max-width:820px){{.card{{flex-wrap:wrap;padding:12px 16px}} .card>.cname{{flex:1 1 100%;min-width:0}} .card>.btns{{flex:1 1 100%;min-width:0}} .card>.cinfo{{text-align:left;padding-left:15px}}}}
 .card[hidden],.group[hidden]{{display:none}}
 .tname{{font:600 17px/1.2 var(--fi-ui);margin:0;letter-spacing:-.005em}}
 .blurb{{line-height:1.4;margin:0;font-size:14.5px;color:var(--fi-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
