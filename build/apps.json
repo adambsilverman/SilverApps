@@ -626,7 +626,7 @@
         {
           "name": "Game Scoring Lab",
           "topic": "Adaptive music for games",
-          "blurb": "Score six vegetable-themed retro games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading.",
+          "blurb": "Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading.",
           "open": "game-scoring-lab.html",
           "note": "Creative tool"
         }

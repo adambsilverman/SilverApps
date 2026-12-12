@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Scoring Lab · SilverApps Interactive Music Training</title>
 <link rel="manifest" href="assets/game-lab.webmanifest"><link rel="apple-touch-icon" href="assets/game-lab-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Game Lab"><meta name="theme-color" content="#0c0c24">
-<meta name="description" content="Score six vegetable-themed retro games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
+<meta name="description" content="Score eight vegetable-themed games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
 <link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
 <script src="assets/audio-unlock.js?v=216dcd36"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
 </head>
@@ -32,7 +32,7 @@
 .gsl-box input[type=range]{accent-color:var(--y);width:120px;max-width:100%}
 .gsl-box label{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font:700 .8rem var(--mono);letter-spacing:.05em;color:var(--dim);max-width:100%;min-width:0}
 .gsl-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;min-width:0}
-.gsl .px{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.gsl .px{width:28px;height:28px;flex:none;border-radius:7px}
 .gsl-games{display:flex;flex-wrap:wrap;gap:8px}
 .gsl-games button{gap:8px!important;padding:4px 12px 4px 6px!important;min-height:40px}
 .gsl-games button .px{width:28px;height:28px}
@@ -53,8 +53,8 @@
 .gsl-stage:fullscreen > *,.gsl-stage.gsl-fs > *{max-width:100%}
 .gsl-stage:fullscreen .gsl-row,.gsl-stage.gsl-fs .gsl-row{justify-content:center}
 .gsl-stage:fullscreen .gsl-stat,.gsl-stage.gsl-fs .gsl-stat{width:min(100%,640px)}
-.gsl-screen{position:relative;background:#000;border:3px solid var(--b);line-height:0}
-.gsl-screen canvas{width:100%;aspect-ratio:4/3;image-rendering:pixelated;display:block}
+.gsl-screen{position:relative;background:#000;border:0;border-radius:12px;padding:3px;line-height:0;box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.08);background:linear-gradient(160deg,#2b2f36,#121418)}
+.gsl-screen canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:9px}
 .gsl-screen:focus-visible{outline:3px solid var(--m);outline-offset:2px}
 .gsl-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .gsl-pad button{min-width:58px;min-height:48px!important;font-size:1rem!important;touch-action:none}
@@ -112,7 +112,7 @@
 <main class="gsl" id="main">
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose one of six vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
+    <p>Choose one of eight vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -163,8 +163,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 // ================= music theory =================
-const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11], dorian: [0, 2, 3, 5, 7, 9, 10], pmaj: [0, 2, 4, 7, 9], pmin: [0, 3, 5, 7, 10] };
-const SCN = { major: "major", minor: "natural minor", harm: "harmonic minor", dorian: "Dorian", pmaj: "major pentatonic", pmin: "minor pentatonic" };
+const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11], dorian: [0, 2, 3, 5, 7, 9, 10], mixolydian: [0, 2, 4, 5, 7, 9, 10], pmaj: [0, 2, 4, 7, 9], pmin: [0, 3, 5, 7, 10] };
+const SCN = { major: "major", minor: "natural minor", harm: "harmonic minor", dorian: "Dorian", mixolydian: "Mixolydian", pmaj: "major pentatonic", pmin: "minor pentatonic" };
 const NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 const ROWS = 12;
 const CH = {   // the four channels of an 8-bit console
@@ -256,6 +256,44 @@ function link(sc) {
   return sc;
 }
 const STARTERS = {
+  racer: () => link({
+    start: "Grid", songBars: 16,
+    cues: [
+      cue("Grid", 1, 100, 7, "mixolydian", { bass: { n: "0.......0.......", len: "held" }, harm: { n: "..4...4...4...4.", lvl: 1, duty: .25, vol: .25 }, drums: { k: "x...............", h: "x...x...x...x...", lvl: 1 } }),
+      cue("Race", 2, 140, 7, "mixolydian", {
+        bass: { n: "0.0.7.0.0.0.6.0.|5.5.4.5.6.6.7.6." },
+        lead: { n: "7.9.b.9.7...4...|6.7.9.7.6.......", lvl: 2, len: "held", vol: .4 },
+        harm: { n: "0.4.7.4.0.4.7.4.|5.9.c.9.6.a.d.a.", lvl: 3, duty: .125, vol: .22 },
+        drums: { k: rep("x.....x.x.......", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 1 } }),
+      cue("Victory lap", 2, 120, 7, "major", { lead: { n: "0.4.7.b.e...b...|c.b.9.7.e.......", len: "held" }, bass: { n: "0...4...7...4...|5...4...0......." }, drums: { k: rep("x...x...x...x...", 2), h: rep("..x...x...x...x.", 2) } }, "stop"),
+      cue("Game over", 1, 90, 7, "minor", { lead: { n: "7.5.3.2.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Lights", 7, "mixolydian", "0...0...7.......", { duty: .25 }), sting("Whoosh", 7, "mixolydian", "0246", { duty: .125, duck: false }), sting("Skid", 7, "mixolydian", "7654", { duty: .25, duck: false }),
+      sting("Crash", 7, "mixolydian", "b.8.5.2.", { len: "held" }), sting("Checkpoint", 7, "mixolydian", "0.4.7.b.", { len: "held" }), sting("Hurry", 7, "mixolydian", "9.9.9.9.", { duty: .25 })],
+    rules: [rule("start", "sting", "Lights"), rule("go", "cue", "Race", "beat"), rule("go", "int", "1", "beat"), rule("pass", "sting", "Whoosh"), rule("offroad", "sting", "Skid"), rule("crash", "sting", "Crash"), rule("crash", "int", "1", "bar"),
+      rule("checkpoint", "sting", "Checkpoint", "beat"), rule("lap", "int", "+1", "bar"), rule("final", "int", "3", "bar"), rule("final", "tempo", "+10", "bar"), rule("timelow", "sting", "Hurry", "beat"), rule("timelow", "tempo", "+15", "bar"),
+      rule("win", "cue", "Victory lap", "beat"), rule("win", "tempo", "reset", "beat"), rule("over", "cue", "Game over")],
+  }),
+  getaway: () => link({
+    start: "Sneak", songBars: 16,
+    cues: [
+      cue("Sneak", 2, 96, 2, "minor", {
+        bass: { n: "0...0...3...0...|5...4...3...2..." },
+        lead: { n: "7...8...7.5.4...|3...4...5.......", lvl: 2, len: "held", vol: .35, duty: .25 },
+        harm: { n: "..0...0...0...0.|..2...2...1...1.", lvl: 3, duty: .125, vol: .2 },
+        drums: { k: rep("x.......x.......", 2), h: rep("..x...x...x...x.", 2), s: rep("............x...", 2), lvl: 1 } }),
+      cue("Alarm", 2, 132, 2, "minor", {
+        bass: { n: rep("0.0.0.0.1.1.1.1.", 2) },
+        lead: { n: "7.7.8.8.7.7.5.5.|4.4.5.5.7.......", duty: .25, vol: .35 },
+        drums: { k: rep("x...x...x...x...", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 1 } }),
+      cue("Escape", 2, 140, 2, "major", { lead: { n: "0.2.4.7.9.7.4.2.|7.9.b.e.........", len: "held" }, bass: { n: "0...4...7...4...|5...4...0......." }, drums: { k: rep("x...x...x...x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2) } }, "Sneak"),
+      cue("Game over", 1, 80, 2, "minor", { lead: { n: "7.5.3.2.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Ding", 2, "minor", "e.b.", { duty: .25, duck: false }), sting("Secret", 2, "minor", "0.3.7.a.", { len: "held" }), sting("Footsteps", 2, "minor", "0.0.", { duty: .125, duck: false }),
+      sting("Splash", 2, "minor", "ba98", { duty: .125, duck: false }), sting("Busted", 2, "minor", "7.6.5.4.", { len: "held" }), sting("All found", 2, "major", "0.4.7.b.e.......", { len: "held" })],
+    rules: [rule("start", "int", "1"), rule("ride", "sting", "Ding"), rule("floor", "int", "+1", "bar"), rule("secret", "sting", "Secret", "beat"), rule("allsecrets", "sting", "All found", "beat"), rule("guard", "sting", "Footsteps"),
+      rule("near", "cue", "Alarm", "beat"), rule("soak", "sting", "Splash"), rule("caught", "sting", "Busted"), rule("caught", "cue", "Sneak", "bar"), rule("caught", "int", "1", "bar"), rule("escape", "cue", "Escape", "beat"), rule("over", "cue", "Game over")],
+  }),
   shooter: () => link({
     start: "Veggie march", songBars: 16,
     cues: [
@@ -458,9 +496,10 @@ const FONT = {};
 ("A010101111101101B110101110101110C011100100100011D110101101101110E111100110100111F111100110100100G011100101101011H101101111101101I111010010010111J001001001101010K101101110101101L100100100100111M101111111101101N110101101101101O010101101101010P110101110100100Q010101101110011R110101110101101S011100010001110T111010010010010U101101101101111V101101101101010W101101111111101X101101010101101Y101101010010010Z111001010100111"
  + "0111101101101111101011001001011121100010101001113110001010001110410110111100100151111001100011106011100111101111711100101001001081111011111011119111101111001110:000010000010000!010010010000010-000000111000000.000000000000010 000000000000000x000101010101000/001001010100100")
   .match(/.{16}/g).forEach(g => { FONT[g[0]] = g.slice(1); });
-function txt(x, ctx, s, X, Y, col) { ctx.save(); ctx.fillStyle = col; ctx.font = "800 6px ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"; ctx.textBaseline = "top"; const str = String(s).toUpperCase(); let cx = X; for (const ch of str) { ctx.fillText(ch, cx - .2, Y - .6); cx += 4; } ctx.restore(); }
+const UIFONT = "700 6.2px \"Inter\", \"SF Pro Display\", system-ui, -apple-system, \"Segoe UI\", sans-serif";
+function txt(x, ctx, s, X, Y, col) { ctx.save(); ctx.font = UIFONT; ctx.textBaseline = "top"; ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 1.2; ctx.shadowOffsetY = .4; ctx.fillStyle = col; ctx.fillText(String(s), X, Y - .8); ctx.restore(); }
 const text = (ctx, s, X, Y, col) => txt(0, ctx, s, X, Y, col || "#fff");
-const textC = (ctx, s, Y, col) => text(ctx, s, Math.round(80 - String(s).length * 2), Y, col);
+const textC = (ctx, s, Y, col) => { ctx.save(); ctx.font = UIFONT; const w = ctx.measureText(String(s)).width; ctx.restore(); text(ctx, s, 80 - w / 2, Y, col); };
 const SPRC = new Map();
 function scale2x(g, w, h) {   // g: array of color strings ("" = clear), w x h -> 2w x 2h (EPX / Scale2x: smooths diagonals without blurring)
   const o = new Array(w * h * 4), at = (x, y) => g[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
@@ -478,7 +517,7 @@ function sprImg(rows, pal, flip) {
   g.forEach((col, i) => { if (col) { x.fillStyle = col; x.fillRect(i % (w * 4), Math.floor(i / (w * 4)), 1, 1); } });
   SPRC.set(key, c); return c;
 }
-function spr(ctx, rows, X, Y, pal, flip) { const c = sprImg(rows, pal, flip); ctx.drawImage(c, Math.round(X * 4) / 4, Math.round(Y * 4) / 4, c.width / 4, c.height / 4); }
+function spr(ctx, rows, X, Y, pal, flip) { const c = sprImg(rows, pal, flip); ctx.save(); ctx.shadowColor = "rgba(0,0,0,.32)"; ctx.shadowBlur = 1.4; ctx.shadowOffsetY = .6; ctx.drawImage(c, X, Y, c.width / 4, c.height / 4); ctx.restore(); }   // smooth sprites with a soft drop shadow
 const rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -489,7 +528,7 @@ const AL = [   // three marching vegetables (tomato, broccoli, eggplant), two fr
   [["...LL.", "..ppL.", ".pppp.", "pDpDpp", "pppppp", ".p..p."], ["...LL.", "..ppL.", ".pppp.", "pDpDpp", "pppppp", "p....p"]],
 ];
 const SHIP = ["....L....", "....L....", ".kkkkkkk.", "kkkkkkkkk", ".D.....D."], UFO = ["....kL......", ".PPPPPPPPPP.", "PPDPPPPPDPPP", "PPPPDDDDPPPP", ".PPPPPPPPPP."];   // a garden cart with a pea shooter; a flying pumpkin
-const PAL = { R: "#e63b5a", P: "#ff9a1f", L: "#4fae3a", D: "#141414", T: "#c9a26b", t: "#8a6a3e", M: "#6b5a4a", S: "#ff9db0", y: "#ffd800", c: "#3fe0e0", m: "#ff5fd2", g: "#7ee07e", r: "#ff4d4d", w: "#f4f4f4", b: "#2b6bff", o: "#ff8a3d", k: "#5a3a1a", s: "#ffcc99", n: "#9b6b3a", d: "#222", G: "#3a9a3a", p: "#b070ff" };
+const PAL = { R: "#e63b5a", P: "#ff9a1f", L: "#4fae3a", D: "#141414", T: "#c9a26b", t: "#8a6a3e", M: "#6b5a4a", S: "#ff9db0", y: "#ffd800", c: "#3fe0e0", m: "#ff5fd2", g: "#7ee07e", r: "#ff4d4d", w: "#f4f4f4", b: "#2b6bff", o: "#ff8a3d", k: "#5a3a1a", s: "#ffcc99", n: "#9b6b3a", d: "#222", G: "#3a9a3a", p: "#b070ff", Z: "#3f9b3a", b: "#3a3346" };
 const shooter = {
   id: "shooter", name: "Salad Siege", tag: "Fixed shooter: rows of rogue vegetables march on your garden and speed up as you clear them.",
   keys: "Arrow keys or A and D move; Space fires.", pad: [["l", "◀", "Left"], ["a", "FIRE", "Fire"], ["r", "▶", "Right"]],
@@ -897,7 +936,170 @@ function tiltListen() {
   const on = () => window.addEventListener("deviceorientation", e => { if (e.gamma == null) return; const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0; TILT.g = ang === 90 ? e.beta : ang === -90 || ang === 270 ? -e.beta : e.gamma; TILT.b = ang === 90 ? -e.gamma : ang === -90 || ang === 270 ? e.gamma : e.beta; if (TILT.b0 == null) TILT.b0 = TILT.b; });
   const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === "function") D.requestPermission().then(r => { if (r === "granted") on(); }).catch(() => {}); else if (D) on();
 }
-const GAMES = [shooter, runner, jouster, climber, lanes, maze];
+
+// ================= game 7: Harvest Rally (a behind-the-kart road racer) =================
+const KART = ["...LL....", "..ZZZZ...", ".ZZwwZZ..", "ZZZZZZZZ.", "DZZZZZZD.", "DD....DD."], KART2 = ["....LL...", "...ZZZZ..", "..ZZwwZZ.", ".ZZZZZZZZ", ".DZZZZZZD", ".DD....DD"];   // a zucchini kart (two wheel frames)
+const RIVALS = [{ Z: "#e63b5a" }, { Z: "#ffb02e" }, { Z: "#b070ff" }, { Z: "#3fa9ff" }];   // tomato, squash, eggplant and blueberry karts
+const TRACK = (() => { const t = []; const add = (n, c) => { for (let i = 0; i < n; i++) t.push(c); };   // one lap: curvature per segment (- left, + right)
+  add(60, 0); add(40, .7); add(30, 0); add(50, -1); add(40, 0); add(30, .4); add(30, 1.2); add(50, 0); add(40, -.6); add(40, -1.3); add(60, 0); add(30, .8); add(40, 0); add(50, -.5); add(60, 0); return t; })();
+const racer = {
+  id: "racer", name: "Harvest Rally", tag: "Road racer: drive a zucchini kart around the farm circuit. Pass the other veggie karts, take the curves without sliding onto the grass, and reach each checkpoint before the clock runs out.",
+  keys: "Hold Up, W or Space to accelerate; Down or S brakes; Left and Right (or A and D) steer. On a phone or tablet, use the buttons.", pad: [["l", "◀", "Left"], ["d", "BRAKE", "Brake"], ["a", "GAS", "Accelerate"], ["r", "▶", "Right"]],
+  icon: ["........", "...LL...", "..ZZZZ..", ".ZZwwZZ.", "ZZZZZZZZ", "DZZZZZZD", "DD....DD", "kkkkkkkk"],
+  events: [["start", "Game starts"], ["go", "The lights turn green"], ["curve", "A sharp curve ahead"], ["pass", "Passes a rival kart"], ["passed", "A rival kart passes you"], ["offroad", "Slides onto the grass"], ["crash", "Bumps into a kart"], ["checkpoint", "Reaches a checkpoint (time added)"], ["lap", "Finishes a lap"], ["final", "Starts the final lap"], ["timelow", "10 seconds left"], ["win", "Finishes the race"], ["over", "Game over"]],
+  init() { const L = TRACK.length; this.s = { pos: 0, sp: 0, x: 0, t: 0, count: 180, time: 45 * 60, lap: 1, laps: 3, fx: [], over: false, crash: 0, off: false, low: false, curveAt: -1, cp: 0, place: 5,
+    rivals: RIVALS.map((r, i) => ({ z: 14 + i * 9, x: [-.45, .4, -.15, .5][i], v: .52 + i * .035, col: r, last: 1 })), banner: 0, msg: "" }; },
+  curv(z) { return TRACK[((Math.floor(z) % TRACK.length) + TRACK.length) % TRACK.length]; },
+  step(I, emit) {
+    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0); if (s.banner) s.banner--;
+    if (s.count) { s.count--; if (!s.count) emit("go"); return; }
+    if (s.crash) { s.crash--; s.sp *= .9; }
+    else { if (I.a) s.sp = Math.min(s.off ? .45 : .82, s.sp + .009); else if (I.d) s.sp = Math.max(0, s.sp - .03); else s.sp = Math.max(0, s.sp - .004);
+      if (s.off) s.sp = Math.max(0, s.sp - .012); }
+    const steer = (I.l ? -1 : 0) + (I.r ? 1 : 0); s.x += steer * .035 * Math.min(1, s.sp * 2.2 + .25) - this.curv(s.pos) * s.sp * .03;
+    s.x = Math.max(-1.7, Math.min(1.7, s.x));
+    const off = Math.abs(s.x) > 1.05; if (off && !s.off) emit("offroad"); s.off = off;
+    const L = TRACK.length, before = s.pos; s.pos += s.sp;
+    // sharp curve ahead (once per curve)
+    for (let k = 18; k < 30; k++) { const z = Math.floor(s.pos + k); if (Math.abs(this.curv(z)) >= 1 && Math.abs(this.curv(z - 1)) < 1 && s.curveAt !== z) { s.curveAt = z; emit("curve"); break; } }
+    // checkpoint halfway round, and the lap line
+    if (Math.floor(before / (L / 2)) !== Math.floor(s.pos / (L / 2))) {
+      const lapDone = Math.floor(s.pos / L) > Math.floor(before / L);
+      s.time += 25 * 60; s.low = false;
+      if (lapDone) { s.lap++; if (s.lap > s.laps) { s.over = true; s.won = true; s.banner = 999; s.msg = "FINISH!"; emit("win"); emit("over"); return; }
+        emit("lap"); s.msg = s.lap === s.laps ? "FINAL LAP" : "LAP " + s.lap; s.banner = 90; if (s.lap === s.laps) emit("final"); }
+      else { emit("checkpoint"); s.msg = "CHECKPOINT"; s.banner = 70; }
+    }
+    s.time--; if (!s.low && s.time <= 600) { s.low = true; emit("timelow"); }
+    if (s.time <= 0) { s.time = 0; s.over = true; s.msg = "TIME UP"; s.banner = 999; emit("over"); return; }
+    // rival karts: they drift between lanes and keep a steady pace
+    let ahead = 0;
+    s.rivals.forEach(r => { r.z += r.v * (s.count ? 0 : 1); r.x += Math.sin((s.t + r.z * 7) / 90) * .004;
+      const dz = r.z - s.pos;
+      if (r.last > 0 && dz <= 0) emit("pass"); else if (r.last < 0 && dz > 0) emit("passed");
+      r.last = dz; if (dz > 0) ahead++;
+      if (r.z < s.pos - 40) r.z += 80 + Math.random() * 30;   // a kart far behind rejoins up ahead (a busy track)
+      if (!s.crash && dz > 0 && dz < .9 && Math.abs(r.x - s.x) < .32) { s.crash = 45; s.sp = .1; r.z += 1.5; s.fx.push({ x: 80, y: 100, t: 24 }); emit("crash"); } });
+    s.place = ahead + 1;
+  },
+  draw(ctx) {
+    const s = this.s, H = 52, cv = this.curv(s.pos + 8) * .6 + this.curv(s.pos + 20) * .4;
+    let g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5aa7f0"); g.addColorStop(1, "#cfe8ff"); ctx.fillStyle = g; ctx.fillRect(0, 0, 160, H);
+    const pan = -(s.pos * .15 + s.x * 6) % 160;   // hills drift with the curves
+    ctx.fillStyle = "#8fbf7a"; for (let i = -1; i < 3; i++) { ctx.beginPath(); ctx.ellipse(pan + i * 80 + 30, H, 46, 14, 0, Math.PI, 0); ctx.fill(); }
+    ctx.fillStyle = "#6aa35c"; for (let i = -1; i < 3; i++) { ctx.beginPath(); ctx.ellipse(pan * 1.4 % 160 + i * 64 + 10, H, 30, 8, 0, Math.PI, 0); ctx.fill(); }
+    ctx.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 3; i++) { const cx = ((i * 61 + pan * .4) % 200 + 200) % 200 - 20; ctx.beginPath(); ctx.ellipse(cx, 14 + i * 7, 12, 3.5, 0, 0, 7); ctx.fill(); }
+    // the road, one screen row at a time, from the horizon down
+    for (let y = H; y < 120; y += .25) {   // quarter-unit rows: smooth road edges
+      const p = (y - H + .25) / (120 - H), dz = 4 * (1 / p - 1), z = s.pos + dz, w = 66 * p, cx = 80 - s.x * w + cv * (1 - p) * (1 - p) * 60, band = Math.floor(z / 3) & 1;
+      ctx.fillStyle = band ? "#5f9e47" : "#6aab50"; ctx.fillRect(0, y, 160, .3);
+      ctx.fillStyle = band ? "#d8dde3" : "#e8473c"; ctx.fillRect(cx - w * 1.12, y, w * 2.24, .3);
+      ctx.fillStyle = band ? "#555b63" : "#5c626a"; ctx.fillRect(cx - w, y, w * 2, .3);
+      if (band && p > .05) { ctx.fillStyle = "#f2f2f2"; ctx.fillRect(cx - w * .02, y, w * .04, .3); }
+      if (Math.floor(z) % Math.floor(TRACK.length / 2) < 2 && s.pos > 2) { ctx.fillStyle = (Math.floor(z * 4) + Math.floor(y / 2)) & 1 ? "#111" : "#fff"; ctx.fillRect(cx - w, y, w * 2, .3); }   // checkered line at checkpoints
+    }
+    // rival karts, far ones first
+    s.rivals.slice().sort((a, b) => b.z - a.z).forEach(r => { const dz = r.z - s.pos; if (dz <= .1 || dz > 60) return;
+      const p = 1 / (1 + dz / 4), y = H + p * (120 - H), w = 66 * p, cx = 80 - s.x * w + cv * (1 - p) * (1 - p) * 60, k = Math.max(.25, p * 1.6);
+      ctx.save(); ctx.translate(cx + r.x * w, y); ctx.scale(k, k); spr(ctx, (s.t >> 2) & 1 ? KART : KART2, -4.5, -6, Object.assign({}, PAL, r.col)); ctx.restore(); });
+    // the player's kart
+    const bob = s.sp > .05 && (s.t >> 2) & 1 ? .4 : 0, lean = (s.crash ? Math.sin(s.t) * .3 : 0);
+    ctx.save(); ctx.translate(80, 112 - bob); ctx.rotate(lean); ctx.scale(2, 2); spr(ctx, (s.t >> 2) & 1 && s.sp > .05 ? KART : KART2, -4.5, -6, Object.assign({}, PAL, { Z: "#3f9b3a" })); ctx.restore();
+    if (s.off && s.sp > .1) { ctx.fillStyle = "rgba(120,90,40,.6)"; for (let i = 0; i < 4; i++) ctx.fillRect(70 + Math.random() * 20, 112 + Math.random() * 6, 2, 1); }
+    s.fx.forEach(f => { ctx.fillStyle = f.t % 4 < 2 ? "#ffd800" : "#ffffff"; for (let q = 0; q < 8; q++) ctx.fillRect(f.x + Math.cos(q) * (24 - f.t) / 2, f.y + Math.sin(q) * (24 - f.t) / 3, 1.2, 1.2); });
+    // dashboard
+    ctx.fillStyle = "rgba(10,20,30,.55)"; ctx.fillRect(0, 0, 160, 10);
+    text(ctx, "TIME " + Math.ceil(s.time / 60), 3, 2.5, s.time <= 600 && (s.t >> 4) & 1 ? "#ff6b5e" : "#fff"); text(ctx, "LAP " + Math.min(s.lap, s.laps) + "/" + s.laps, 54, 2.5, "#bfe8ff");
+    text(ctx, "POS " + s.place, 96, 2.5, "#ffd86b"); text(ctx, Math.round(s.sp * 220) + " KM/H", 124, 2.5, "#fff");
+    if (s.count) { const n = Math.ceil(s.count / 60); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(60, 22, 40, 14); for (let i = 0; i < 3; i++) { ctx.fillStyle = i < 3 - n + 1 ? "#ff4d4d" : "#3a2020"; ctx.beginPath(); ctx.arc(70 + i * 10, 29, 4, 0, 7); ctx.fill(); } }
+    else if (s.t < s.count + 50 && s.t < 230) textC(ctx, "GO!", 26, "#7ee07e");
+    if (s.banner && s.msg) textC(ctx, s.msg, 26, "#ffd800");
+  },
+};
+
+// ================= game 8: Greenhouse Getaway (an elevator building game) =================
+const AGENT = [["..LL..", ".PPPP.", "PPwPPP", ".PPPP.", ".kkkk.", ".k..k."], ["..LL..", ".PPPP.", "PPwPPP", ".PPPP.", ".kkkk.", "k....k"]];   // Pip-squeak the pea agent, in a brown coat
+const BEETLE = [["..DD..", ".bbbb.", "bwbbwb", "bbbbbb", ".b..b."], ["..DD..", ".bbbb.", "bwbbwb", "bbbbbb", "b....b"]];
+const FLOORS = 12, FH = 20, SHAFTS = [{ x: 36, top: 0, bot: 6 }, { x: 112, top: 5, bot: 11 }, { x: 74, top: 8, bot: 11 }];
+const getaway = {
+  id: "getaway", name: "Greenhouse Getaway", tag: "Elevator spy game: you're a pea agent sneaking down a 12-floor greenhouse tower. Ride the elevators, slip into the red doors to grab the secret seed packets, soak the beetle guards with your water pistol, and reach the getaway cart in the basement.",
+  keys: "Left and Right (or A and D) walk; Up, W or Space sprays water; Down or S goes through a red door. Step onto an elevator when its doors are open to ride it.", pad: [["l", "◀", "Left"], ["d", "DOOR", "Enter door"], ["a", "SPRAY", "Spray"], ["r", "▶", "Right"]],
+  icon: ["..LL....", ".GGGG.rr", "GGwGG.rr", ".GGGG.rr", ".kkkk.rr", ".k..k...", "nnnnnnnn", "........"],
+  events: [["start", "Game starts"], ["ride", "Rides an elevator"], ["floor", "Reaches a new lower floor"], ["secret", "Grabs a seed packet"], ["allsecrets", "All seed packets found"], ["guard", "A beetle guard comes out"], ["spray", "Sprays water"], ["soak", "Soaks a guard"], ["near", "A guard gets close"], ["caught", "Caught by a guard"], ["escape", "Escapes in the getaway cart"], ["over", "Game over"]],
+  init() { this.s = { lvl: 1, score: 0, lives: 3, over: false, fx: [] }; this.build(); },
+  build() { const s = this.s;
+    s.p = { x: 10, f: 0, dir: 1, fr: 0, ride: null }; s.cam = 0; s.t = 0; s.low = 0; s.guards = []; s.drops = []; s.dead = 0; s.pause = 0; s.near = false; s.spawn = 160;
+    s.cars = SHAFTS.map((sh, i) => ({ y: (sh.top + (i % 2 ? 2 : 0)) * FH, dir: 1, wait: 40, sh }));
+    const spots = []; for (let f = 1; f < FLOORS - 1; f++) [18, 56, 94, 134].forEach(x => { if (!SHAFTS.some(sh => f >= sh.top && f <= sh.bot && Math.abs(sh.x - x) < 16)) spots.push({ f, x }); });
+    s.doors = spots.map(d => ({ ...d, red: false, done: false }));
+    const want = 4 + Math.min(3, s.lvl - 1); let n = 0; while (n < want) { const d = s.doors[Math.random() * s.doors.length | 0]; if (!d.red && d.f > 0) { d.red = true; n++; } }
+    s.found = 0; s.need = want; },
+  shaftAt(x, f) { return SHAFTS.find(sh => f >= sh.top && f <= sh.bot && x + 4 > sh.x - 6 && x + 2 < sh.x + 6); },
+  carAt(sh) { return this.s.cars.find(c => c.sh === sh); },
+  step(I, emit) {
+    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0);
+    if (s.pause) { if (!--s.pause) { s.lvl++; this.build(); } return; }
+    if (s.dead) { if (!--s.dead) { if (s.lives <= 0) { s.over = true; emit("over"); return; } s.guards = []; s.p.ride = null; s.p.x = s.p.x < 80 ? 6 : 148; } return; }
+    const p = s.p;
+    // elevators: travel between their top and bottom floors, waiting with doors open at each floor
+    s.cars.forEach(c => { if (c.wait) { c.wait--; return; } c.y += c.dir * .6; const f = c.y / FH;
+      if (Math.abs(f - Math.round(f)) < .02) { c.y = Math.round(f) * FH; c.wait = 55; if (Math.round(f) >= c.sh.bot) c.dir = -1; if (Math.round(f) <= c.sh.top) c.dir = 1; } });
+    if (p.ride) { const c = this.carAt(p.ride); p.f = c.y / FH; p.x = p.ride.x - 3;
+      if (c.wait && (I.l || I.r) && Math.abs(p.f - Math.round(p.f)) < .01) { p.f = Math.round(p.f); p.ride = null; p.x += I.l ? -9 : 9; }
+    } else {
+      const sp = .7, nx = p.x + (I.l ? -sp : I.r ? sp : 0); if (I.l) p.dir = -1; if (I.r) p.dir = 1;
+      const sh = this.shaftAt(nx, p.f);
+      if (sh) { const c = this.carAt(sh); if (c.wait && Math.abs(c.y / FH - p.f) < .01) { p.ride = sh; emit("ride"); } }
+      else p.x = Math.max(2, Math.min(152, nx));
+      if (I.l || I.r) p.fr = (s.t >> 3) & 1;
+      if (I.d) { const d = s.doors.find(d => d.red && !d.done && d.f === p.f && Math.abs(d.x - p.x) < 6); if (d) { d.done = true; s.found++; s.score += 500; s.fx.push({ x: d.x + 3, y: d.f * FH + 8, t: 20 }); emit("secret"); if (s.found === s.need) emit("allsecrets"); } }
+    }
+    const pf = Math.round(p.f); if (pf > s.low) { s.low = pf; emit("floor"); }
+    // the getaway cart at the bottom right
+    if (!p.ride && pf === FLOORS - 1 && p.x > 146) { if (s.found >= s.need) { s.score += 1000; s.pause = 160; emit("escape"); return; } else if (s.t % 90 === 0) s.fx.push({ x: 140, y: pf * FH, t: 1, msg: 1 }); }
+    if (I.aP && s.drops.length < 2 && !p.ride) { s.drops.push({ x: p.x + 3 + p.dir * 4, f: p.f, dx: p.dir * 2.2, t: 30 }); emit("spray"); }
+    s.drops.forEach(d => { d.x += d.dx; d.t--; }); s.drops = s.drops.filter(d => d.t > 0 && d.x > 0 && d.x < 160);
+    // beetle guards come out of doors on your floor and the ones near it
+    if (--s.spawn <= 0) { s.spawn = Math.max(70, 220 - s.lvl * 25); const fl = Math.max(0, Math.min(FLOORS - 1, pf + (Math.random() < .6 ? 0 : 1)));
+      const ds = s.doors.filter(d => d.f === fl && Math.abs(d.x - p.x) > 24); if (ds.length && s.guards.length < 3 + s.lvl) { const d = ds[Math.random() * ds.length | 0]; s.guards.push({ x: d.x, f: fl, dx: 0, wet: 0 }); emit("guard"); } }
+    let close = false;
+    s.guards.forEach(g => { if (g.wet) { g.wet--; return; } if (g.f === pf && !p.ride) g.dx = p.x > g.x ? .35 + s.lvl * .04 : -(.35 + s.lvl * .04); else if (!g.dx) g.dx = .3;
+      const nx = g.x + g.dx; if (nx < 2 || nx > 150 || this.shaftAt(nx, g.f)) g.dx *= -1; else g.x = nx;
+      for (const d of s.drops) if (Math.round(d.f) === g.f && Math.abs(d.x - (g.x + 3)) < 4) { d.t = 0; g.gone = true; s.score += 100; s.fx.push({ x: g.x + 3, y: g.f * FH + 12, t: 14 }); emit("soak"); }
+      if (!g.gone && g.f === pf && !p.ride) { const dd = Math.abs(g.x - p.x); if (dd < 24) close = true; if (dd < 5) { s.lives--; s.dead = 90; s.fx.push({ x: p.x + 3, y: pf * FH + 12, t: 30 }); emit("caught"); } } });
+    s.guards = s.guards.filter(g => !g.gone);
+    if (close && !s.near) emit("near"); s.near = close;
+    const target = p.f * FH - 40; s.cam += (target - s.cam) * .08; s.cam = Math.max(0, Math.min(FLOORS * FH - 108, s.cam));
+  },
+  draw(ctx) {
+    const s = this.s, cam = s.cam, top = 10;
+    const g = ctx.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, "#1d3b2c"); g.addColorStop(1, "#10231a"); ctx.fillStyle = g; ctx.fillRect(0, 0, 160, 120);
+    for (let f = 0; f < FLOORS; f++) { const y = top + f * FH - cam; if (y < -FH || y > 122) continue;
+      const wg = ctx.createLinearGradient(0, y, 0, y + FH); wg.addColorStop(0, f === FLOORS - 1 ? "#4a4038" : "#e9f3e6"); wg.addColorStop(1, f === FLOORS - 1 ? "#2e2822" : "#c9dcc6"); ctx.fillStyle = wg; ctx.fillRect(0, y, 160, FH - 2);
+      if (f < FLOORS - 1) { ctx.fillStyle = "rgba(90,160,90,.35)"; for (let x = 6; x < 160; x += 22) ctx.fillRect(x, y + 3, 14, 7); ctx.fillStyle = "#4fae3a"; for (let x = 8; x < 160; x += 22) { ctx.beginPath(); ctx.ellipse(x + 5, y + 10, 4, 2, 0, 0, 7); ctx.fill(); } }
+      ctx.fillStyle = "#8a6a3e"; ctx.fillRect(0, y + FH - 2, 160, 2);
+      text(ctx, f === FLOORS - 1 ? "B" : String(FLOORS - 1 - f), 2, y + 2, "rgba(40,60,40,.7)"); }
+    // doors
+    s.doors.forEach(d => { const y = top + d.f * FH - cam; if (y < -FH || y > 122) return; ctx.fillStyle = d.red && !d.done ? "#d9483b" : d.red ? "#7a5a52" : "#6b8f6a"; ctx.fillRect(d.x, y + 6, 8, 12); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(d.x + 1, y + 7, 6, 1); ctx.fillStyle = "#ffd86b"; ctx.fillRect(d.x + 6, y + 12, 1, 1); });
+    // shafts and cars
+    SHAFTS.forEach(sh => { const y0 = top + sh.top * FH - cam, y1 = top + (sh.bot + 1) * FH - cam; ctx.fillStyle = "rgba(20,30,25,.55)"; ctx.fillRect(sh.x - 6, y0, 12, y1 - y0 - 2);
+      const c = this.carAt(sh), cy = top + c.y - cam; ctx.fillStyle = "#2f3b44"; ctx.fillRect(sh.x - 0.5, y0, 1, cy - y0);
+      const cg = ctx.createLinearGradient(sh.x - 6, 0, sh.x + 6, 0); cg.addColorStop(0, "#b7c6d1"); cg.addColorStop(1, "#7d8f9c"); ctx.fillStyle = cg; ctx.fillRect(sh.x - 6, cy + 2, 12, FH - 4);
+      if (c.wait) { ctx.fillStyle = "#ffe9a8"; ctx.fillRect(sh.x - 4, cy + 4, 8, FH - 8); } });
+    // the getaway cart
+    const by = top + (FLOORS - 1) * FH - cam; ctx.fillStyle = s.found >= s.need ? "#ffb02e" : "#8a7a5a"; ctx.fillRect(146, by + 9, 13, 7); ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(149, by + 17, 2, 0, 7); ctx.arc(156, by + 17, 2, 0, 7); ctx.fill();
+    s.guards.forEach(gd => { spr(ctx, BEETLE[(s.t >> 3) & 1], gd.x, top + gd.f * FH - cam + 12, Object.assign({}, PAL, { b: gd.wet ? "#6fa8e8" : "#3a3346" }), gd.dx < 0); });
+    ctx.fillStyle = "#6fc3ff"; s.drops.forEach(d => { ctx.beginPath(); ctx.arc(d.x, top + d.f * FH - cam + 12, 1.2, 0, 7); ctx.fill(); });
+    const p = s.p; if (!s.dead || (s.dead >> 2) & 1) spr(ctx, AGENT[p.fr], p.x, top + p.f * FH - cam + 11, Object.assign({}, PAL, { P: "#4caf50", k: "#7a5230" }), p.dir < 0);
+    s.fx.forEach(f => { if (f.msg) return; ctx.fillStyle = f.t % 4 < 2 ? "#ffd800" : "#fff"; for (let q = 0; q < 8; q++) ctx.fillRect(f.x + Math.cos(q) * (20 - f.t) / 3, f.y + top - cam + Math.sin(q) * (20 - f.t) / 3, 1.2, 1.2); });
+    ctx.fillStyle = "rgba(10,25,18,.7)"; ctx.fillRect(0, 0, 160, 10);
+    text(ctx, "SCORE " + s.score, 3, 2.5, "#fff"); text(ctx, "SEEDS " + s.found + "/" + s.need, 62, 2.5, s.found >= s.need ? "#7ee07e" : "#ff9a8a"); text(ctx, "x" + s.lives, 146, 2.5, "#ffd86b");
+    if (s.pause) textC(ctx, "ESCAPED!", 56, "#ffd800");
+    else if (Math.round(p.f) === FLOORS - 1 && p.x > 130 && s.found < s.need) textC(ctx, "FIND ALL THE SEEDS FIRST", 56, "#fff");
+  },
+};
+
+const GAMES = [shooter, runner, jouster, climber, lanes, maze, racer, getaway];
 
 // ================= the game loop and input =================
 const I = {}; let PRESS = {}, GAME = shooter, RUN = false, raf = 0, last = 0, acc = 0, T0 = 0;
@@ -921,11 +1123,18 @@ function frame(ts) {
   acc += Math.min(100, ts - (last || ts)); last = ts;
   while (acc >= 1000 / 60) { acc -= 1000 / 60;
     const inp = Object.assign({}, I, { aP: PRESS.a, p0: PRESS["0"], p1: PRESS["1"], p2: PRESS["2"], p3: PRESS["3"] }); PRESS = {};
-    GAME.step(inp, emit); if (GAME.s.over) { GAME.draw(ctx()); endGame(); return; } }
+    GAME.step(inp, emit); if (GAME.s.over) { const c0 = ctx(); GAME.draw(c0); finish(c0); endGame(); return; } }
   if (M.on) { if (A.ac && A.ac.state !== "running") audio(); sched(); }   // watchdog: keep the music going even if the timer was throttled
-  const c = ctx(); GAME.draw(c); if (GAME.s.over) {} showStat();
+  const c = ctx(); GAME.draw(c); finish(c); showStat();
 }
-const ctx = () => { const c = $("#cv").getContext("2d"); c.setTransform(4, 0, 0, 4, 0, 0); c.imageSmoothingEnabled = false; return c; };   // 4x canvas: games draw in 160 x 120 units, sharper than 1 unit = 1 pixel
+const shadeHex = (h, k) => { const m = /^#([0-9a-f]{6})$/i.exec(h); if (!m) return h; const n = parseInt(m[1], 16), f = v => Math.max(0, Math.min(255, Math.round(v + (k > 0 ? (255 - v) * k : v * k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+const ctx = () => { const c = $("#cv").getContext("2d"); c.setTransform(4, 0, 0, 4, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  if (!c.__soft) { c.__soft = true; const fr = c.fillRect.bind(c);   // a flat background filling the whole screen becomes a soft vertical gradient
+    c.fillRect = (x, y, w, h) => { const st = c.fillStyle; if (x === 0 && y === 0 && w >= 160 && h >= 110 && typeof st === "string" && st[0] === "#") { const g = c.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, shadeHex(st, .16)); g.addColorStop(1, shadeHex(st, -.22)); c.fillStyle = g; fr(x, y, w, h); c.fillStyle = st; return; } fr(x, y, w, h); }; }
+  return c; };
+function finish(c) {   // soft light from above and a gentle vignette: a less flat, less retro picture
+  const g = c.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, "rgba(255,255,255,.07)"); g.addColorStop(.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.10)"); c.fillStyle = g; c.fillRect(1, 0, 159, 120);
+  const v = c.createRadialGradient(80, 60, 40, 80, 60, 105); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.28)"); c.fillStyle = v; c.fillRect(1, 0, 159, 120); }   // 4x canvas: games draw in 160 x 120 units, sharper than 1 unit = 1 pixel
 function startGame() {
   audio(); if (!soundsReady()) { $("#go").disabled = true; loadSounds().then(() => { $("#go").disabled = false; startGame(); statLoop(); }); return; }
   stopMusic(); GAME.init(); RUN = true; act().games++; actSave(); last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
@@ -941,7 +1150,7 @@ function endGame(user) {
   setTimeout(() => { if (!RUN && GAME.id !== "lanes") { /* let the game-over cue finish on its own */ } }, 0);
 }
 function idleScreen() {
-  const c = ctx(); GAME.init(); GAME.draw(c); c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(0, 44, 160, 30); textC(c, GAME.name, 50, "#ffd800"); textC(c, "PRESS START", 60, "#fff");
+  const c = ctx(); GAME.init(); GAME.draw(c); finish(c); c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(1, 44, 159, 30); textC(c, GAME.name, 50, "#ffd800"); textC(c, "PRESS START", 60, "#fff");
 }
 
 // ================= status, log =================
@@ -1106,7 +1315,7 @@ document.addEventListener("keydown", e => {   // recording a chart by tapping
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; E.tab = b.dataset.tab; if (E.rec) { E.rec = false; stopMusic(); } tabs(); });
 
 // ================= games, pad, buttons =================
-const pxIcon = rows => { let r = ""; rows.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[c] || "#fff"}"/>`; })); return `<svg class="px" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${r}</svg>`; };
+const pxIcon = rows => { let r = ""; rows.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[c] || "#fff"}"/>`; })); return `<svg class="px" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false">${r}</svg>`; };
 function drawGames() { $("#games").innerHTML = GAMES.map(g => `<button type="button" data-game="${g.id}" aria-pressed="${g === GAME}" title="${esc(g.tag)}">${pxIcon(g.icon)}<b>${g.name}</b></button>`).join(""); $("#gTag").innerHTML = `<b>${esc(GAME.name)}:</b> ${esc(GAME.tag)}`; }
 function drawPad() {
   $("#pad").toggleAttribute("data-dpad", GAME.id === "maze"); $("#pad").innerHTML = GAME.pad.map(([k, l, n]) => `<button type="button" data-k="${k}" aria-label="${n}">${l}</button>`).join("");
