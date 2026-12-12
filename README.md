@@ -101,7 +101,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Drone** | Drone notes and chords in equal temperament or just intonation. | [Open](https://adambsilverman.github.io/SilverApps/drone.html) |
 | **Shadow Tuner** | A tuner that sings back a reference pitch. | [Open](https://adambsilverman.github.io/SilverApps/shadow-tuner.html) |
 
-### Creating Music
+### Musical Craft
 
 | App | What it covers | Open |
 |---|---|---|
