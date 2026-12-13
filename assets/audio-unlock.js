@@ -21,16 +21,31 @@
   function setSession(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
   if (navigator.audioSession && md && md.getUserMedia) {
     var gum = md.getUserMedia.bind(md);
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    // iOS changes the category only while the session is idle: pause our sounds, switch, open the mic, then resume them.
+    function quiet() {
+      var paused = list.filter(function (x) { return x.state === "running"; });
+      return Promise.all(paused.map(function (x) { return x.suspend().catch(function () {}); })).then(function () {
+        var n = 0; return (function idle() { return navigator.audioSession.state !== "active" || n++ > 10 ? paused : wait(50).then(idle); })();
+      });
+    }
+    function wake(paused) { paused.forEach(function (x) { if (x.state === "suspended") x.resume().catch(function () {}); }); }
     md.getUserMedia = function (c) {
       if (!c || !c.audio) return gum(c);
-      setSession("play-and-record");
-      return gum(c).then(function (s) {
-        s.getAudioTracks().forEach(function (tr) {
-          liveMics++; var done = false, end = function () { if (done) return; done = true; if (--liveMics <= 0) { liveMics = 0; setSession("playback"); } };
-          var stop = tr.stop.bind(tr); tr.stop = function () { stop(); end(); }; tr.addEventListener("ended", end);
-        });
-        return s;
-      }, function (e) { if (liveMics <= 0) setSession("playback"); throw e; });
+      var paused = [];
+      return quiet().then(function (p) { paused = p; setSession("play-and-record"); return gum(c); })
+        .catch(function (e) {   // still refused: let iOS choose the category itself and try once more
+          if (!e || e.name !== "InvalidStateError") throw e;
+          setSession("auto"); return wait(150).then(function () { return gum(c); });
+        })
+        .then(function (s) {
+          wake(paused);
+          s.getAudioTracks().forEach(function (tr) {
+            liveMics++; var done = false, end = function () { if (done) return; done = true; if (--liveMics <= 0) { liveMics = 0; setSession("playback"); } };
+            var stop = tr.stop.bind(tr); tr.stop = function () { stop(); end(); }; tr.addEventListener("ended", end);
+          });
+          return s;
+        }, function (e) { wake(paused); if (liveMics <= 0) setSession("playback"); throw e; });
     };
   }
   var tag = null;
