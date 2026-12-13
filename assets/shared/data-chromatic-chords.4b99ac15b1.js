@@ -88,7 +88,7 @@ window.LV = (() => {
   return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
 })();
 
-window.CHR_ONLY = "aug";   // which part of the chromatic-chords material this lesson shows (read by chromatic.js)
+window.CHR_ONLY = "mix";   // which part of the chromatic-chords material this lesson shows (read by chromatic.js)
 
 (window.FAMS = window.FAMS || {}).mix = (() => {
   // examples from Dr. Silverman's course materials (assets/img|audio/chromatic); lyrics removed, excerpts used for educational purposes
@@ -756,7 +756,7 @@ window.CHR_ONLY = "aug";   // which part of the chromatic-chords material this l
       + CX("pinball-wizard-intro.png", 2152, 1167, "Guitar introduction in B minor over a repeated F-sharp bass: Bm over F-sharp, Bm add 4 over F-sharp, F-sharp 7 sus 4, F-sharp 7, F-sharp m7, E add 2 over F-sharp, Em over G, F-sharp 7, then B sus 4 resolving to B. Annotations show E resolving to D-sharp, B to A-sharp and F-sharp up to G.", "The Who, “Pinball Wizard,” introduction. Notes above the staff show where the suspended tones resolve. {sym:E(add2)/F♯} is an add2 chord with the 2 in the bass.", ["pinball-wizard-intro", "Pinball Wizard, introduction"]) },
     { title: "A chord over a pedal", kick: "dim7 over the tonic", render: () => `${BIG("stairs", `A very old version of the same idea: a fully diminished 7th built a half step below the pedal note, sounding over it.`)}<p>In the opening of Bach's Toccata in D minor, a C♯°7 (C♯–E–G–B♭) sounds over a low D. Its C♯ and E pull toward D and F, so the chord leans on the tonic it's sitting on.</p>`
       + CX("bach-toccata.png", 819, 202, "Opening bars of Bach's Toccata in D minor for organ, with the long low D in the pedals under a diminished seventh chord in the manuals.", "J. S. Bach, Toccata and Fugue in D minor, BWV 565, opening.", ["bach-toccata", "Bach, Toccata in D minor, opening"], 820) },
-    { title: "Try it yourself", kick: "Find the extended chord", render: (H) => `${BIG("chord", `Treat the lower chord, or the note after a diagonal slash, as the root.`)}<p>Then name every note above it as a chord tone or extension.</p>`
+    { title: "Try it yourself", kick: "Find the extended chord", render: (H) => `${BIG("chord", `A polychord is one extended chord in disguise: the bottom gives the root, and everything above is a chord tone or extension.`)}<p>Treat the lower chord, or the note after a diagonal slash, as the root. Then name every note above it as a chord tone or extension.</p>`
       + H.check("F over G (polychord): an F triad over a G triad. Which extended chord is it?", "G11", ["F9", "Gm7", "G7(♭9)"], "G–B–D under F–A–C stacks to G–B–D–F–A–C: root, 3rd, 5th, 7th, 9th, 11th.")
       + H.check("{sym:C/D}: a C triad over D. Which chord is it?", "D9(sus4)", ["Dm7", "C(add9)", "D7"], "D–C–E–G: C is the 7th, E the 9th, G the 4th (11th). There's no F♯, so no 3rd: a suspended chord with a 7th and 9th.")
       + H.check("F♯ over D (polychord): an F♯ triad over a D triad. Which chord is it?", "Dmaj7(♭13)", ["D9(♭13)", "F♯m7", "D7(♯9)"], "D–F♯–A plus F♯–A♯–C♯: C♯ is a major 7th and A♯, sitting above the A, is heard as a ♭13. There's no E, so no 9th.")

@@ -168,7 +168,7 @@ window.FAM = (() => {
       + `<p>So every minor 2nd is a half step, but not every half step is a minor 2nd. In a scale, where each letter is used once, the steps are always 2nds, so “half step” and “minor 2nd” can be used interchangeably there.</p>`
       + H.check("C up to C♯ is a half step. What is the interval called?", "an augmented unison", ["a minor 2nd", "a diminished 2nd", "a major 2nd"], "Same letter, one half step apart: an augmented unison. A minor 2nd needs two letters (C–D♭).") },
 
-    { title: "Intervals across a melody", kick: "Notes that aren't next to each other", render: (H, k, U) => `${BIG("spark", `“Somewhere over the rainbow” opens with an octave leap, from C up to C (shown here in C).`)}<p>Then the tune drifts down to G and climbs back up to C before leaping from the same low C to A.</p>`
+    { title: "Intervals across a melody", kick: "Notes that aren't next to each other", render: (H, k, U) => `${BIG("spark", `Melodies leap as well as step, and every leap is measured the same way: count the letters from one note to the next, however far apart they are.`)}<p>“Somewhere over the rainbow” opens with an octave leap, from C up to C (shown here in C). Then the tune drifts down to G and climbs back up to C before leaping from the same low C to A.</p>`
       + U.fig(rainSpec(), "Harold Arlen and E. Y. Harburg, “Over the Rainbow” (1939), the opening phrase, shown in C. Circled: the notes that make a hidden stepwise line.")
       + `<figure class="lfig"><audio controls preload="none" src="assets/audio/over-the-rainbow-garland.mp3" style="width:100%"></audio><figcaption>Judy Garland, “Over the Rainbow,” from <i>The Wizard of Oz</i> (1939), the first phrase. The recording is in A♭ major; the example above is shown in C.<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>`
       + `<p>The ear doesn't only connect notes that sit side by side. It hears intervals across a gap, too.</p>
@@ -184,7 +184,7 @@ window.FAM = (() => {
       + H.check("What is the simple form of a compound 11th?", "a 4th", ["a 3rd", "a 5th", "a 2nd"], "11 − 7 = 4.")
       + H.check("In a C9 chord the D is played just above the C. What is it called in the chord?", "the 9th", ["the 2nd", "the 11th", "an added tone"], "Extensions keep their names in any octave.") },
 
-    { title: "Intervals in scales", kick: "Measured from the tonic", render: () => `${BIG("stairs", `A major or minor scale has seven notes, one on each letter, starting from the tonic.`)}<p>Measure each note against the tonic and a pattern shows up. Three intervals never change: every major and minor scale has a <b>major 2nd</b>, a <b>perfect 4th</b> and a <b>perfect 5th</b> above the tonic (green below). The 3rd, 6th and 7th (red) are where the scales differ.</p>
+    { title: "Intervals in scales", kick: "Measured from the tonic", render: () => `${BIG("stairs", `The intervals above the tonic give a scale its character: major and minor share the same 2nd, 4th and 5th, and differ in their 3rd, 6th and 7th.`)}<p>A major or minor scale has seven notes, one on each letter, starting from the tonic. Measure each note against the tonic and a pattern shows up. Three intervals never change: every major and minor scale has a <b>major 2nd</b>, a <b>perfect 4th</b> and a <b>perfect 5th</b> above the tonic (green below). The 3rd, 6th and 7th (red) are where the scales differ.</p>
       ${scHTML()}
       ${tbl("Intervals above the tonic", ["Scale", "3rd", "6th", "7th"], [["Major", "M3", "M6", "M7"], ["Natural minor", "m3", "m6", "m7"], ["Harmonic minor", "m3", "m6", "M7"], ["Melodic minor, ascending", "m3", "M6", "M7"]])}
       <p>The 3rd decides major or minor. The 6th and 7th move around inside minor, depending on which form is used. Scales get a unit of their own later, where the <a href="major-and-minor-scales-lesson.html">Major and Minor Scales</a> lesson builds each one step by step.</p>`,
@@ -574,7 +574,7 @@ window.FAM.quiz = [{"s": 1, "q": "Which group lists only perfect consonances?", 
       for (let l = minL; l < maxL; l++) { let c = 0; for (let i = 0; i < n - l; i += 2) c += b[i] * b[i + l]; if (c > best) { best = c; bl = l; } }
       if (!bl) return 0; const c0 = (l) => { let c = 0; for (let i = 0; i < n - l; i += 2) c += b[i] * b[i + l]; return c; }, y1 = c0(bl - 1), y3 = c0(bl + 1), sh = (y3 - y1) / (2 * (2 * best - y1 - y3) || 1);
       return sr / (bl + (isFinite(sh) ? sh : 0)); }
-    function loop(ts) { raf = requestAnimationFrame(loop); if (!an) return; an.getFloatTimeDomainData(buf); const f = detect(buf, AC.sampleRate), dot = box.querySelector(".il-meter b"), lab = box.querySelector(".ilNote"), bar = box.querySelector(".il-hold i"), msg = box.querySelector(".il-msg");
+    function loop(ts) { raf = requestAnimationFrame(loop); if (!an) return; an.getFloatTimeDomainData(buf); const f = detect(buf, (MC || AC).sampleRate), dot = box.querySelector(".il-meter b"), lab = box.querySelector(".ilNote"), bar = box.querySelector(".il-hold i"), msg = box.querySelector(".il-msg");
       const dt = lastT ? Math.min(.1, (ts - lastT) / 1000) : 0; lastT = ts;
       if (!f) { lab.textContent = "…"; hold = Math.max(0, hold - dt); bar.style.width = (hold / 1 * 100) + "%"; return; }
       const m = 69 + 12 * Math.log2(f / 440), t = target(); let cents = (m - t) * 100;
@@ -585,12 +585,24 @@ window.FAM.quiz = [{"s": 1, "q": "Which group lists only perfect consonances?", 
       if (inBand) hold += dt; else hold = Math.max(0, hold - dt * 1.5); bar.style.width = Math.min(100, hold * 100) + "%";
       if (hold >= 1) { hold = 0; wins++; msg.className = "il-msg ok"; msg.innerHTML = `✓ That's a ${SING[k][0]}! (${wins} sung)${octOff ? " An octave away from the target, which still counts." : ""} Try another with 🎲.`; tone(t, 0, .6); }
       else if (!inBand && Math.abs(cents) > 60) { msg.className = "il-msg"; msg.innerHTML = cents < 0 ? (cents < -150 ? "Too low: you may be singing a smaller interval. Hear the interval again, then try." : "A little <b>higher</b>…") : (cents > 150 ? "Too high: you may be singing a bigger interval. Hear it again." : "A little <b>lower</b>…"); } }
-    async function mic() { const btn = box.querySelector("[data-mic]");
-      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; an = null; cancelAnimationFrame(raf); btn.textContent = "🎤 Start singing"; return; }
-      try { ac(); stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-        const src = AC.createMediaStreamSource(stream); an = AC.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); src.connect(an);
-        btn.textContent = "■ Stop the mic"; lastT = 0; raf = requestAnimationFrame(loop); box.querySelector(".il-msg").innerHTML = "Listening… sing the upper note and hold it."; }
-      catch (e) { const m = box.querySelector(".il-msg"); m.className = "il-msg no"; m.textContent = "The microphone isn't available. Check your browser's permission for this site (or use a laptop or phone with a mic)."; } }
+    let MC = null;   // the mic gets its own audio context, made after permission: iPhones won't feed a mic into a playback-only context
+    async function mic() { const btn = box.querySelector("[data-mic]"), say = (cls, html) => { const m = box.querySelector(".il-msg"); m.className = "il-msg" + (cls ? " " + cls : ""); m.innerHTML = html; };
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; an = null; cancelAnimationFrame(raf); if (MC) { try { MC.close(); } catch (e) {} MC = null; } btn.textContent = "🎤 Start singing"; return; }
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("no", "This browser doesn't let web pages use the microphone. Try an up-to-date Safari or Chrome."); return; }
+      btn.disabled = true; say("", "Starting the microphone… If your browser asks, choose <b>Allow</b>.");
+      try {
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+        catch (e) { if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }   // some phones refuse the raw-mic settings: retry plain
+        const C = window.AudioContext || window.webkitAudioContext; MC = new C(); if (MC.state !== "running") { try { await MC.resume(); } catch (e) {} }
+        const src = MC.createMediaStreamSource(stream); an = MC.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); src.connect(an);
+        btn.textContent = "■ Stop the mic"; lastT = 0; raf = requestAnimationFrame(loop); say("", "Listening… sing the upper note and hold it."); }
+      catch (e) { const n = (e && e.name) || "Error";
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } an = null; if (MC) { try { MC.close(); } catch (x) {} MC = null; }
+        if (n === "NotAllowedError" || n === "SecurityError") say("no", "The browser blocked the microphone for this site. Allow it in the site settings (the icon next to the web address), then try again. On an iPhone, also check <b>Settings › Chrome</b> (or Safari) <b>› Microphone</b>.");
+        else if (n === "NotFoundError" || n === "OverconstrainedError") say("no", "No microphone was found. Plug one in, or try a phone or laptop with a built-in mic.");
+        else if (n === "NotReadableError" || n === "AbortError") say("no", "Another app is using the microphone (a call, a recording or another tab). Close it and try again.");
+        else say("no", `The microphone couldn't start (${esc(n)}${e && e.message ? ": " + esc(e.message) : ""}). Reload the page and try again.`); }
+      finally { btn.disabled = false; } }
     box.addEventListener("click", e => { const t = e.target;
       const v = t.closest("[data-vr]"); if (v) { vr = v.dataset.vr; box.querySelectorAll("[data-vr]").forEach(b => b.setAttribute("aria-pressed", String(b === v))); adv(); return; }
       if (t.closest("[data-ref]")) { tone(lowNote(), 0, 1.6); return; }

@@ -431,7 +431,7 @@ window.FAM = (() => {
         return U.fig(H.grand({ key: k, chords: ch, labels: lb, syms: ch.map(c => c.sym), hl: 1 }), `${H.esc(k.label)}: ${d}, then home with V⁷–I.`); };
       const list = [["♭VI", "V"], ["♭VI", "iiV"], ["♭VII", "V"], ["♭III", "V"], ["♭II", "V"], ["♭VI", "vii"]].map(([rn, kind]) => ex(rn, kind));
       const shown = list.filter(Boolean), skipped = list.length - shown.length;
-      return `${BIG("headphones", "Each example starts on the tonic, tonicizes a chromatic chord, and comes home with V⁷–I. Listen for the music tipping toward a flat-side chord and finding its way back.")}
+      return `${BIG("headphones", "A chromatic chord can be tonicized just like a diatonic one, and the music still finds its way home.")}<p>Each example starts on the tonic, tonicizes a chromatic chord, and comes home with V⁷–I. Listen for the music tipping toward a flat-side chord and finding its way back.</p>
       <div class="lfigs one">${shown.join("")}</div>${skipped ? `<p class="note">In ${H.esc(k.label)}, ${skipped === 1 ? "one example would need" : skipped + " examples would need"} double flats, so ${skipped === 1 ? "it's" : "they're"} left out. Try another key.</p>` : ""}`;
     } },
   ] };

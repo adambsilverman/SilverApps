@@ -1121,7 +1121,8 @@
     q.tries++; q.done = true; q.chosen = value;
     renderWork();
     const A = fmtVal(c.answer, c.fmt);
-    fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${A}.` : `You chose ${fmtVal(value, c.fmt)}. The answer is ${A}.`);
+    const ns = correct ? "" : noSuchInterval(typeof value === "string" ? value : fmtVal(value, c.fmt));
+    fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${A}.` : `You chose ${fmtVal(value, c.fmt)}. The answer is ${A}.${ns ? " " + ns : ""}`);
     ansBox.innerHTML = `<div class="answer">${c.staffAns ? `<div class="staff ${wideOf(c.staffAns)}" id="ansStaff"></div>` : ""}${c.play && (!c.staffAns || notesIn(c.play) > 1) ? PLAY_BTN(c.playLabel || "Play", "a") : ""}<p class="explain">${rich(c.explain)}</p></div>`;
     if (c.staffAns) drawStaff($("ansStaff"), c.staffAns);
     if (S.settings.auto && c.play) play(c.play);
@@ -1279,13 +1280,26 @@
       g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     });
   }
+  // "There's no such thing as a major 4th": a gentle note when a choice names an interval that can't exist
+  const ORD = { unison: 1, prime: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, octave: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13 };
+  function noSuchInterval(text) {
+    const t = String(text || "").replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/g, " ");
+    for (const m of t.matchAll(/\b(major|minor|perfect)\s+(unison|octave|(\d+)(?:st|nd|rd|th)|second|third|fourth|fifth|sixth|seventh)\b/gi)) {
+      const n = m[3] ? +m[3] : ORD[m[2].toLowerCase()]; if (!n || n > 8) continue;   // chord names like "Minor 11th" are real chords, so only unison–octave
+      const perfectKind = [1, 4, 5, 8].includes(n), q = m[1].toLowerCase();
+      if (perfectKind && q !== "perfect") return `There&rsquo;s no such thing as a ${q} ${m[2]}: unisons, 4ths, 5ths and octaves are <b>perfect</b> (or augmented or diminished), never major or minor.`;
+      if (!perfectKind && q === "perfect") return `There&rsquo;s no such thing as a perfect ${m[2]}: 2nds, 3rds, 6ths and 7ths are <b>major or minor</b> (or augmented or diminished), never perfect.`;
+    }
+    return ""; }
+  window.noSuchInterval = noSuchInterval;
   // quick-check questions inside lessons: <div class="lq" data-a="answer"> with .opt buttons
   function bindCheck(box) {
     box.addEventListener("click", e => {
       const b = e.target.closest(".opt"); if (!b || box.dataset.done) return;
       const ok = b.dataset.v === box.dataset.a; box.dataset.done = "1";
       box.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.v === box.dataset.a) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
-      const f = box.querySelector(".lfb"); if (f) f.innerHTML = (ok ? "<b>Yes!</b> " : "<b>Not quite.</b> ") + (box.dataset.why ? rich(box.dataset.why) : "");
+      const trick = [...box.querySelectorAll(".opt")].map(x => noSuchInterval(x.dataset.v)).find(Boolean), mine = noSuchInterval(b.dataset.v);
+      const f = box.querySelector(".lfb"); if (f) f.innerHTML = (ok ? "<b>Yes!</b> " : "<b>Not quite.</b> ") + (box.dataset.why ? rich(box.dataset.why) : "") + ((mine || trick) ? `<span class="nosuch"> ${mine || "Watch out: t" + trick.slice(1)}</span>` : "");
       if (window.SFX) SFX.play(ok);
     });
   }
