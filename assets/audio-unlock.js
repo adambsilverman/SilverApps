@@ -15,6 +15,24 @@
   Wrapped.prototype = Base.prototype;
   try { window.AudioContext = Wrapped; if (window.webkitAudioContext) window.webkitAudioContext = Wrapped; } catch (e) {}
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  // A "playback" session can't record: iOS then refuses the mic (InvalidStateError: AudioSession category is not
+  // compatible with audio capture). Switch to "play-and-record" while a mic is open, and back when every mic track ends.
+  var md = navigator.mediaDevices, liveMics = 0;
+  function setSession(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
+  if (navigator.audioSession && md && md.getUserMedia) {
+    var gum = md.getUserMedia.bind(md);
+    md.getUserMedia = function (c) {
+      if (!c || !c.audio) return gum(c);
+      setSession("play-and-record");
+      return gum(c).then(function (s) {
+        s.getAudioTracks().forEach(function (tr) {
+          liveMics++; var done = false, end = function () { if (done) return; done = true; if (--liveMics <= 0) { liveMics = 0; setSession("playback"); } };
+          var stop = tr.stop.bind(tr); tr.stop = function () { stop(); end(); }; tr.addEventListener("ended", end);
+        });
+        return s;
+      }, function (e) { if (liveMics <= 0) setSession("playback"); throw e; });
+    };
+  }
   var tag = null;
   function silentLoop() {   // a valid half-second of silence, looped, so older iOS treats the page as media playback
     if (tag || !isApple) return;
