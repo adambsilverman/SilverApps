@@ -103,7 +103,8 @@
 .il-k{font:700 12px var(--fi-ui,system-ui);fill:#7a3a14;text-anchor:middle}.il-k.b{fill:#fff}
 .il-tip{border-left:4px solid #c2452d;background:#fff6ee;padding:8px 12px;border-radius:0 10px 10px 0;font:15px/1.45 var(--fi-serif,Georgia,serif)}
 .il-score{font:700 14px var(--fi-ui,system-ui);color:#6b625a}.il-msg{min-height:1.4em;font:600 15px var(--fi-ui,system-ui)}.il-msg.ok{color:#1d6b2f}.il-msg.no{color:#b3261e}
-.il-meter{position:relative;height:120px;border-radius:12px;background:linear-gradient(#e9f4e6 0 0) center/100% 22% no-repeat,#f6f1ea;overflow:hidden}
+.il-meter{position:relative;height:120px;border-radius:12px;background:linear-gradient(#e9f4e6 0 0) center/100% 36% no-repeat,#f6f1ea;overflow:hidden}
+.il-yay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(29,107,47,.92);color:#fff;text-align:center;font:800 24px/1.15 var(--fi-ui,system-ui);animation:ilPop .45s cubic-bezier(.2,1.6,.4,1) both;z-index:2}.il-yay small{font:600 15px var(--fi-ui,system-ui);opacity:.92}.il-conf{position:absolute;left:50%;top:50%;width:9px;height:14px;border-radius:2px;z-index:3;animation:ilConf 1.3s ease-out forwards;pointer-events:none}@keyframes ilPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes ilConf{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r));opacity:0}}.il-streak{font:700 14px var(--fi-ui,system-ui);color:#1d6b2f}@media (prefers-reduced-motion:reduce){.il-yay,.il-conf{animation:none}.il-conf{display:none}}
 .il-meter i{position:absolute;left:0;right:0;top:50%;border-top:2px dashed #1d6b2f}.il-meter b{position:absolute;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#c2452d;top:50%;transition:top .08s}
 .il-meter b.lock{background:#1d6b2f;box-shadow:0 0 0 6px rgba(29,107,47,.2)}.il-meter span{position:absolute;right:10px;top:8px;font:700 15px var(--fi-ui,system-ui);color:#5a524b}
 .il-hold{height:8px;border-radius:99px;background:#eee4d8;overflow:hidden}.il-hold i{display:block;height:100%;width:0;background:#1d6b2f;transition:width .1s}
@@ -285,7 +286,7 @@
     <p class="note" style="margin:0">The microphone is only used in your browser to measure pitch; nothing is recorded or sent anywhere. Headphones help, so the mic doesn't hear the piano.</p></div></div>`; }
   function wireSinger(root) {
     const box = root.querySelector("#ilV"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
-    let vr = "hi", k = 4, stream = null, an = null, buf = null, raf = 0, hold = 0, lastT = 0, wins = 0;
+    let vr = "hi", k = 4, stream = null, an = null, buf = null, raf = 0, hold = 0, lastT = 0, wins = 0, party = 0;
     const lowNote = () => vr === "hi" ? 60 : 48, target = () => lowNote() + SING[k][1];
     const NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
     const adv = () => { box.querySelector(".ilAdv").innerHTML = `<b>${SING[k][0]}</b> (${SING[k][1]} half steps) from ${NN[lowNote() % 12]} up to ${NN[target() % 12]}: ${SING[k][2]}`; };
@@ -295,17 +296,39 @@
       for (let l = minL; l < maxL; l++) { let c = 0; for (let i = 0; i < n - l; i += 2) c += b[i] * b[i + l]; if (c > best) { best = c; bl = l; } }
       if (!bl) return 0; const c0 = (l) => { let c = 0; for (let i = 0; i < n - l; i += 2) c += b[i] * b[i + l]; return c; }, y1 = c0(bl - 1), y3 = c0(bl + 1), sh = (y3 - y1) / (2 * (2 * best - y1 - y3) || 1);
       return sr / (bl + (isFinite(sh) ? sh : 0)); }
+    const NEED = .6;   // seconds in the band
+    const PRAISE = ["Nailed it!", "Beautiful!", "Bravo!", "Right on!", "Lovely singing!", "Spot on!", "Yes! That's it!", "Fantastic!"];
+    function celebrate(octOff) {
+      party = 1; hold = 0; wins++;
+      const meter = box.querySelector(".il-meter"), msg = box.querySelector(".il-msg"), bar = box.querySelector(".il-hold i"), name = SING[k][0];
+      bar.style.width = "100%"; box.querySelector(".il-meter b").classList.remove("lock");
+      const yay = document.createElement("div"); yay.className = "il-yay";
+      yay.innerHTML = `<div>🎉 ${PRAISE[(Math.random() * PRAISE.length) | 0]}</div><small>That's a ${name}${octOff ? " (an octave away, which counts)" : ""}</small>`; meter.appendChild(yay);
+      const COL = ["#F0A35E", "#ffd23f", "#ffffff", "#c2452d", "#7fd1ae", "#9ec5ff"];
+      for (let i = 0; i < 26; i++) { const c = document.createElement("i"); c.className = "il-conf"; const a = Math.random() * 6.283, d = 70 + Math.random() * 160;
+        c.style.cssText = `background:${COL[i % COL.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d * .55}px;--r:${(Math.random() * 720 - 360) | 0}deg;animation-delay:${Math.random() * .12}s`; meter.appendChild(c); }
+      try { const C = ac(), s0 = C.currentTime + .03, lo = lowNote(), tg = target(); [lo, tg, tg + 12].forEach((n, j) => tone(n, s0 + j * .11, j === 2 ? .7 : .35)); } catch (e) {}
+      msg.className = "il-msg ok"; msg.innerHTML = `✓ ${name} sung! <span class="il-streak">${wins} so far.</span> Get ready for the next one…`;
+      setTimeout(() => {
+        meter.querySelectorAll(".il-yay,.il-conf").forEach(x => x.remove()); bar.style.width = "0%";
+        let n = k; while (SING.length > 1 && n === k) n = (Math.random() * SING.length) | 0; k = n; box.querySelector(".ilSel").value = k; adv();
+        msg.className = "il-msg"; msg.innerHTML = `Next: <b>${SING[k][0]}</b>. Here's the bottom note; now sing the upper one.`;
+        try { tone(lowNote(), 0, 1.2); } catch (e) {}
+        setTimeout(() => { party = 0; lastT = 0; }, 1300);   // let the bottom note fade so the mic doesn't hear it
+      }, 2200);
+    }
     function loop(ts) { raf = requestAnimationFrame(loop); if (!an) return; an.getFloatTimeDomainData(buf); const f = detect(buf, (MC || AC).sampleRate), dot = box.querySelector(".il-meter b"), lab = box.querySelector(".ilNote"), bar = box.querySelector(".il-hold i"), msg = box.querySelector(".il-msg");
       const dt = lastT ? Math.min(.1, (ts - lastT) / 1000) : 0; lastT = ts;
-      if (!f) { lab.textContent = "…"; hold = Math.max(0, hold - dt); bar.style.width = (hold / 1 * 100) + "%"; return; }
+      if (party) return;   // celebrating: ignore the mic for a moment
+      if (!f) { lab.textContent = "…"; hold = Math.max(0, hold - dt * .3); bar.style.width = Math.min(100, hold / NEED * 100) + "%"; return; }   // brief breaths or dropouts barely cost anything
       const m = 69 + 12 * Math.log2(f / 440), t = target(); let cents = (m - t) * 100;
       const octOff = Math.round(cents / 1200); cents -= octOff * 1200;   // an octave higher or lower still counts
       lab.textContent = NN[Math.round(m) % 12] + (octOff ? ` (${octOff > 0 ? "+" : ""}${octOff} oct.)` : "");
       const y = 50 - Math.max(-48, Math.min(48, cents / 4)); dot.style.top = y + "%";
-      const inBand = Math.abs(cents) <= 35; dot.classList.toggle("lock", inBand);
-      if (inBand) hold += dt; else hold = Math.max(0, hold - dt * 1.5); bar.style.width = Math.min(100, hold * 100) + "%";
-      if (hold >= 1) { hold = 0; wins++; msg.className = "il-msg ok"; msg.innerHTML = `✓ That's a ${SING[k][0]}! (${wins} sung)${octOff ? " An octave away from the target, which still counts." : ""} Try another with 🎲.`; tone(t, 0, .6); }
-      else if (!inBand && Math.abs(cents) > 60) { msg.className = "il-msg"; msg.innerHTML = cents < 0 ? (cents < -150 ? "Too low: you may be singing a smaller interval. Hear the interval again, then try." : "A little <b>higher</b>…") : (cents > 150 ? "Too high: you may be singing a bigger interval. Hear it again." : "A little <b>lower</b>…"); } }
+      const inBand = Math.abs(cents) <= 70;   // very forgiving: anywhere within about three-quarters of a half step dot.classList.toggle("lock", inBand);
+      if (inBand) hold += dt; else hold = Math.max(0, hold - dt * .5); bar.style.width = Math.min(100, hold / NEED * 100) + "%";
+      if (hold >= NEED) celebrate(octOff);
+      else if (!inBand && Math.abs(cents) > 90) { msg.className = "il-msg"; msg.innerHTML = cents < 0 ? (cents < -150 ? "Too low: you may be singing a smaller interval. Hear the interval again, then try." : "A little <b>higher</b>…") : (cents > 150 ? "Too high: you may be singing a bigger interval. Hear it again." : "A little <b>lower</b>…"); } }
     let MC = null;   // the mic gets its own audio context, made after permission: iPhones won't feed a mic into a playback-only context
     async function mic() { const btn = box.querySelector("[data-mic]"), say = (cls, html) => { const m = box.querySelector(".il-msg"); m.className = "il-msg" + (cls ? " " + cls : ""); m.innerHTML = html; };
       if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; an = null; cancelAnimationFrame(raf); if (MC) { try { MC.close(); } catch (e) {} MC = null; } btn.textContent = "🎤 Start singing"; return; }
@@ -328,7 +351,7 @@
       const v = t.closest("[data-vr]"); if (v) { vr = v.dataset.vr; box.querySelectorAll("[data-vr]").forEach(b => b.setAttribute("aria-pressed", String(b === v))); adv(); return; }
       if (t.closest("[data-ref]")) { tone(lowNote(), 0, 1.6); return; }
       if (t.closest("[data-both]")) { const C = ac(); const s = C.currentTime + .05; tone(lowNote(), s, 1); tone(target(), s + .7, 1.2); return; }
-      if (t.closest("[data-rand]")) { k = Math.random() * SING.length | 0; box.querySelector(".ilSel").value = k; adv(); hold = 0; return; }
+      if (t.closest("[data-rand]")) { let n = k; while (n === k) n = Math.random() * SING.length | 0; k = n; box.querySelector(".ilSel").value = k; adv(); hold = 0; return; }
       if (t.closest("[data-mic]")) mic(); });
     box.querySelector(".ilSel").addEventListener("change", e => { k = +e.target.value; adv(); hold = 0; });
     adv();
@@ -351,7 +374,7 @@
     { title: "Writing intervals on the staff", kick: "Size first, then quality", render: () => `${B("pencil", "To write an interval above a note: <b>1.</b> count letters to find the line or space, <b>2.</b> add an accidental to fix the quality.")}
       ${T("bulb", "Don't change the letter to fix the quality. A major 3rd above E is G♯, not A♭: A would make it a 4th, even though it's the same key.")}${writer()}`, after: root => wireWriter(root) },
     { title: "Sing the intervals", kick: "Use your microphone", render: () => `${B("mic", "Singing intervals locks them into your ear, and it's the fastest way to hear them in music.")}
-      <p>Pick an interval, hear the bottom note, then sing the upper one. The dot shows your pitch: center it in the green band and hold it for a second. Singing an octave higher or lower than the target is fine.</p>
+      <p>Pick an interval, hear the bottom note, then sing the upper one. The dot shows your pitch: get it into the green band and hold it for a moment. You don't have to be exact: close is good enough. Each time you get one, you'll get a little celebration and a new interval to sing. Singing an octave higher or lower than the target is fine.</p>
       ${T("hand", "<b>Advice:</b> hum the bottom note first and imagine the top one before you sing. For big intervals, think through a landmark: sing up to sol (the 5th) or high do (the octave) in your head, then step to the target. If you're off, slide slowly toward the green band instead of jumping.")}${singer()}`, after: root => wireSinger(root) },
   ];
   const L = F.lesson.steps, at = L.findIndex(s => s.title === "Practice");
