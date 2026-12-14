@@ -240,7 +240,7 @@ window.FAM = (() => {
     const segs = [...box.querySelectorAll(".fe-seg")], sys = [...box.querySelectorAll(".fe-sys")];
     let cur = -1, whole = false, T = F.s.map(x => x[3]);
     const secAt = t => { let n = 0; T.forEach((x, i) => { if (t >= x - 0.05) n = i; }); return n; };
-    if (F.backup) au.addEventListener("error", () => { if (au.dataset.fb) return; au.dataset.fb = 1; T = F.p; au.src = F.backup; au.setAttribute("aria-label", F.backupLabel); box.querySelector(".fe-backup").hidden = false; segs.forEach((b, i) => { b.querySelector(".fe-t").textContent = feClock(T[i]); }); });
+    if (F.backup) au.addEventListener("error", () => { if (au.dataset.fb) return; au.dataset.fb = 1; T = F.p; const resume = !au.paused || au.dataset.want === "1"; au.src = F.backup; au.setAttribute("aria-label", F.backupLabel); if (resume) au.play().catch(() => {}); box.querySelector(".fe-backup").hidden = false; segs.forEach((b, i) => { b.querySelector(".fe-t").textContent = feClock(T[i]); }); });
     function show(n, playing) {
       segs.forEach((b, i) => b.setAttribute("aria-current", playing && i === n ? "true" : "false"));
       box.querySelectorAll(".fe-hl,.fe-tag").forEach(h => h.classList.toggle("on", playing && +h.dataset.sec === n));
@@ -253,11 +253,14 @@ window.FAM = (() => {
     box.querySelector(".fe-whole").addEventListener("click", function () { whole = !whole; this.setAttribute("aria-pressed", String(whole)); this.textContent = whole ? "Show only this section" : "Show the whole score"; show(secAt(au.currentTime), !au.paused); });
     function tick() { const n = secAt(au.currentTime); if (n !== cur || score.classList.contains("playing") === au.paused) { cur = n; show(n, !au.paused); } }
     au.addEventListener("timeupdate", tick); au.addEventListener("play", () => { cur = -1; tick(); document.querySelectorAll(".fe-audio").forEach(o => { if (o !== au) o.pause(); }); });
-    au.addEventListener("pause", () => show(secAt(au.currentTime), false)); au.addEventListener("ended", () => show(0, false));
+    au.addEventListener("pause", () => { if (!au.dataset.fb || au.currentTime > 0.5) au.dataset.want = ""; show(secAt(au.currentTime), false); }); au.addEventListener("ended", () => show(0, false));
     show(0, false);   // on load: the title and the first three systems
     segs.forEach(b => b.addEventListener("click", () => {
-      const n = +b.dataset.fe, go = () => { au.currentTime = T[n]; au.play().catch(() => {}); cur = -1; };
-      if (au.readyState < 1) { au.preload = "auto"; au.addEventListener("loadedmetadata", go, { once: true }); au.load(); } else go();
+      // play() is called right in the click, as iPhone and iPad Safari require; the jump happens as soon as the file can seek
+      const n = +b.dataset.fe; cur = -1;
+      if (au.readyState >= 1) au.currentTime = T[n];
+      else { au.preload = "auto"; au.addEventListener("loadedmetadata", () => { au.currentTime = T[n]; }, { once: true }); }
+      au.dataset.want = "1"; au.play().catch(() => {});
       box.scrollIntoView({ block: "nearest" });
     }));
   }
