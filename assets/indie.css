@@ -313,3 +313,40 @@ html.sa-course .sa-practice-link,html.sa-course .sep:has(+ .sa-practice-link),ht
 html.sa-course .btns:not(:has(a.btn:not(.sa-practice-link)))::after{content:"Practice and quiz: in your course";font:600 13px var(--fi-ui,system-ui);opacity:.85}
 .sa-course-note{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;background:#2E2E2C;color:#fff!important;font:600 13px/1.3 var(--fi-ui,system-ui);padding:7px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);text-align:center}
 .sa-course-note:hover{text-decoration:underline}
+
+/* ===== Embedded view: <page>.html?embed=1#step=N (html.sa-embed, set by assets/embed.js) =====
+   Shows one lesson step and nothing else, for a frame in a course page. The step's own heading is hidden because the
+   course page gives it one. The credit stays. */
+html.sa-embed,html.sa-embed body{min-height:0!important;height:auto!important}
+html.sa-embed body{margin:0!important;padding:0!important}
+html.sa-embed .site-strip,html.sa-embed .skip-link,html.sa-embed header.top,html.sa-embed .views,html.sa-embed .viewtabs,
+html.sa-embed #drillView,html.sa-embed .fi-filmstrip,html.sa-embed .sa-course-note,html.sa-embed .lsteps,html.sa-embed .lslide>.lkick,
+html.sa-embed #lsTitle,html.sa-embed .lnav,html.sa-embed .lesson-head,html.sa-embed #steps,html.sa-embed main.lesson>nav.nav,
+html.sa-embed .slide>.kick,html.sa-embed .slide>h2{display:none!important}
+html.sa-embed .wrap,html.sa-embed main.lesson{max-width:none!important;margin:0!important;padding:0 2px!important}
+html.sa-embed .lslide{border:0!important;box-shadow:none!important;padding:2px 0 6px!important;background:transparent!important}
+html.sa-embed .fi-credit{margin:6px 0 0!important;padding:6px 0 4px!important;align-items:flex-start!important}
+html.sa-embed .fi-credit a{padding:4px 10px;font-size:12px}html.sa-embed .fi-credit a b{font-size:14px}
+
+/* ===== "book" theme (?theme=book): serif type, paper and gold, square corners. Used when lessons are shown inside a
+   course textbook that uses that look. Same contrast as the default theme (gold #E3B23C takes dark text only). ===== */
+@font-face{font-family:"SA Book Display";src:url(fonts/book/bodoni-moda.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"SA Book Serif";src:url(fonts/book/libre-caslon-text-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"SA Book Serif";src:url(fonts/book/libre-caslon-text-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"SA Book Serif";src:url(fonts/book/libre-caslon-text-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"SA Book Sans";src:url(fonts/book/libre-franklin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html.sa-theme-book{
+  --fi-red:#E3B23C; --fi-red-dk:#7A4F00; --fi-red-pale:#F3E3B5; --fi-navy:#1C1A16; --fi-purple:#523500;
+  --fi-ink:#1C1A16; --fi-paper:#F7F0DD; --fi-card:#FCF8EC; --fi-gray:#F1E8D2; --fi-soft:#E3D9C0; --fi-line:#4E483C; --fi-muted:#4E483C;
+  --fi-r:0px; --fi-r-sm:0px; --fi-pill:2px; --fi-shadow:none;
+  --fi-display:"SA Accidentals","SA Book Display",Didot,"Times New Roman",serif;
+  --fi-serif:"SA Accidentals","SA Book Serif",Georgia,"Times New Roman",serif;
+  --fi-body:"SA Accidentals","SA Book Sans",Arial,"Helvetica Neue",sans-serif;
+  --fi-ui:"SA Accidentals","SA Book Sans",Arial,"Helvetica Neue",sans-serif;
+}
+html.sa-theme-book,html.sa-theme-book body{background:#F7F0DD!important}
+html.sa-theme-book.sa-embed,html.sa-theme-book.sa-embed body{background:transparent!important}
+html.sa-theme-book h1,html.sa-theme-book h2,html.sa-theme-book h3{letter-spacing:0;text-transform:none}
+html.sa-theme-book .ly-big{background:#F3E3B5;border-color:#B3A684;border-radius:0}
+html.sa-theme-book .ly-bigic{background:#1C1A16;color:#E3B23C}
+html.sa-theme-book .ly-label,html.sa-theme-book .ly-ic20{color:#7A4F00}

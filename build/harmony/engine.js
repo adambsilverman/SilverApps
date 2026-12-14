@@ -1210,10 +1210,11 @@
       if (rest.some(x => x.s.part)) { const g = []; rest.forEach(x => { const last = g[g.length - 1]; if (last && last.part === x.s.part) last.items.push(x); else g.push({ part: x.s.part, items: [x] }); });
         list = g.map(G => `<h4 class="rm-part">${G.part || "Review"} <span>steps ${G.items[0].n}&ndash;${G.items[G.items.length - 1].n}</span></h4><ol class="sa-roadmap rm-grid">${G.items.map(card).join("")}</ol>`).join(""); }
       else list = `<ol class="sa-roadmap rm-grid">${rest.map(card).join("")}</ol>`;
+      if (window.SA_EMBED) return I.html;   // embedded (?embed=1): the course page lists the steps itself
       return `${I.html}<div class="rm-wrap"><p class="rm-lead">In this lesson <span>${rest.length} steps · click any step to jump to it</span></p>${list}</div>`; } }); }
   const QUIZ_PAGE = window.SA_PAGE && SA_PAGE.quiz && FAM.quiz && FAM.quiz.length ? SA_PAGE.quiz : null;
   // every lesson ends on a page that leads to its drills
-  if (window.SA_PAGE && SA_PAGE.view === "lesson" && !QUIZ_PAGE && SA_PAGE.other && L && L.steps && !/^Practice/.test(L.steps[L.steps.length - 1].title)) {
+  if (!window.SA_EMBED && window.SA_PAGE && SA_PAGE.view === "lesson" && !QUIZ_PAGE && SA_PAGE.other && L && L.steps && !/^Practice/.test(L.steps[L.steps.length - 1].title)) {
     const modes = (FAM.modes || []).map(m => m.kicker).filter(Boolean);
     L.steps.push({ title: "Practice", kick: "On to the drills", render: () => `<p>You've finished the lesson. Now practice what you learned in the <b>${esc(SA_PAGE.otherName || "drills")}</b>${modes.length ? ":" : "."}</p>${modes.length ? `<ul>${modes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
       <p>Each question explains its answer, and items you miss come back for review. Your progress is saved in this browser, and you can print a completion report for your professor. ${SA_PAGE.cls !== false ? "Teachers can also host the drills as a <b>class game</b>: students join on their own devices." : ""}</p>
@@ -1224,7 +1225,7 @@
   try { LS = Object.assign(LS, JSON.parse(localStorage.getItem(FAM.key + ":lesson") || "{}")); } catch (e) {}
   { const mh = /[#&]step=(\d+)/.exec(location.hash); if (mh) { LS.step = Math.max(0, +mh[1] - 1); if (!LS.seen.includes(LS.step)) LS.seen.push(LS.step); } }   // deep link: lesson.html#step=N
   if (/[#&]quiz\b/.test(location.hash) && QUIZ_PAGE && SA_PAGE.view === "lesson") location.replace(QUIZ_PAGE);   // old lesson.html#quiz links
-  const saveL = () => { try { localStorage.setItem(FAM.key + ":lesson", JSON.stringify(LS)); } catch (e) {} };
+  const saveL = () => { if (window.SA_EMBED) return; try { localStorage.setItem(FAM.key + ":lesson", JSON.stringify(LS)); } catch (e) {} };   // embedded steps don't move the student's own place in the lesson
   let figs = {};
   function lessonKey(st) {
     if (st.part && LS.part !== st.part) { LS.part = st.part; if (st.defMode) { LS.mode = st.defMode; LS.key = null; } }   // entering a new part of a combined lesson
@@ -1310,7 +1311,7 @@
   });
   // ← / → move between lesson steps (not while typing, choosing from a list, using a slider or another widget that uses arrow keys)
   if (lessonEl) document.addEventListener("keydown", e => {
-    if (lessonEl.hidden || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    if (window.SA_EMBED || lessonEl.hidden || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
     const t = e.target; if (t && t.closest && t.closest("input, textarea, select, audio, video, iframe, [contenteditable], [role=slider], [role=listbox], [role=radiogroup], [role=tablist], [role=grid], .pbld, .gwrap")) return;
     const b = lessonEl.querySelector(`[data-lgo="${e.key === "ArrowLeft" ? -1 : 1}"]:not([disabled])`); if (b) { e.preventDefault(); b.click(); }
   });

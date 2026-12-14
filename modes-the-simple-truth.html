@@ -3,7 +3,8 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modes: The Simple Truth · SilverApps Interactive Music Training</title>
 <meta name="description" content="An interactive lesson on modes: relative and parallel modes, major and minor families, modes in real music (recorded excerpts), PADMIL, modal key signatures, modes by ear, and non-diatonic modes (augmented-second, pentatonic, blues, whole-tone, octatonic).">
-<link rel="stylesheet" href="assets/indie.css?v=2a09d4a3">
+<link rel="stylesheet" href="assets/indie.css?v=900de116">
+<script src="assets/embed.js?v=4a065d05"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
 </head>
 <body>
@@ -348,11 +349,11 @@ label.fld2 select{font:16px var(--fi-serif);text-transform:none;letter-spacing:0
     $("where").textContent = `Step ${cur + 1} of ${slides.length}: ${slides[cur].dataset.title}`;
     if (focus) { const h = slides[cur].querySelector("h2"); h.tabIndex = -1; h.focus(); }
     if (slides[cur].onshow) slides[cur].onshow();
-    try { localStorage.setItem("silverapps-modes-step", cur); } catch (e) {}
+    if (!window.SA_EMBED) try { localStorage.setItem("silverapps-modes-step", cur); } catch (e) {}
   }
   $("back").onclick = () => go(cur - 1, true);
   $("fwd").onclick = () => (cur === slides.length - 1 ? (location.href = "modes-quiz.html") : go(cur + 1, true));
-  document.addEventListener("keydown", e => { if (e.target.closest("input,textarea,select")) return; if (e.key === "ArrowRight") go(cur + 1, true); if (e.key === "ArrowLeft") go(cur - 1, true); });
+  document.addEventListener("keydown", e => { if (window.SA_EMBED || e.target.closest("input,textarea,select")) return; if (e.key === "ArrowRight") go(cur + 1, true); if (e.key === "ArrowLeft") go(cur - 1, true); });
 
   // 1. relative modes
   // parent major keys: [label, letter, accidental, key-signature count]

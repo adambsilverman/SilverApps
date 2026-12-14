@@ -265,7 +265,7 @@ body.testing #menu{display:none}body.testing #test{display:flex}
      answers are never stored in the LMS, and the report row (if spec.report) carries no name or ID. */
   function checkins(spec, o) {
     o = o || {};
-    const title = o.title || spec.title || "Weekly Check-ins";
+    const title = o.title || spec.title || "Weekly Check-ins", unit = spec.unit || "Week", lu = unit.toLowerCase();
     const man = manifest({ id: "weekly-checkins", title, item: title, orgTitle: "SilverApps " + title }, "");
     const page = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -307,7 +307,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
 </style></head><body>
 <main id="menu">
 <h1>${x(title)}</h1>
-<p class="lead">A short check-in at the end of each week: about 2 minutes. <b>Your answers are anonymous</b>: your instructor reads them without your name, and only the fact that you completed the week is recorded for your grade. Each week's check-in opens on the first day of that week and stays open until the end of the term. <b>Required</b> weeks count 2 points each; the others are <b>optional bonus</b> (1 point each), which can make up for a missed required week. Your grade is your points out of ${Number(spec.outOf)}.</p>
+<p class="lead">${spec.lead ? x(spec.lead) : "A short check-in at the end of each " + lu + ": about 2 minutes."} <b>Your answers are anonymous</b>: your instructor reads them without your name, and only the fact that you completed the ${lu} is recorded for your grade. Each ${lu}'s check-in opens when that ${lu} begins and stays open until the end of the term. <b>Required</b> ${lu}s count ${Number(spec.reqPoints)} points each; the others are <b>optional bonus</b> (${Number(spec.bonusPoints)} point${Number(spec.bonusPoints) === 1 ? "" : "s"} each), which can make up for a missed required ${lu}. Your grade is your points out of ${Number(spec.outOf)}.</p>
 <p id="warn" class="warn" hidden>This page isn't connected to a gradebook here, so check-ins won't be saved. Open ${x(title)} from your course to have them count.</p>
 <p id="ended" class="warn" hidden></p>
 <div class="total" role="status" aria-live="polite"><span>Your ${x(title)} grade:</span><b id="tot">0%</b><span id="totSub"></span><span class="bar" aria-hidden="true"><i id="totBar" style="width:0"></i></span></div>
@@ -324,7 +324,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
 <script>
 /* SilverApps ${x(title)} (SCORM 1.2). Generated with SAscorm.checkins. */
 (function () {
-  var C = ${JSON.stringify(spec)};
+  var C = ${JSON.stringify(spec)}, U = C.unit || "Week";
   var api = null, live = false, quit = false, D = {}, cur = null;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;"); }
@@ -345,7 +345,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
   function state(w) { var now = new Date(); if (D[w.n]) return "done"; if (now < day(w.start)) return "soon"; if (now > END) return "closed"; return "open"; }
   function points() { var p = 0; C.weeks.forEach(function (w) { if (D[w.n]) p += w.required ? C.reqPoints : C.bonusPoints; }); return p; }
   function pct() { return Math.min(100, Math.round(points() / C.outOf * 1000) / 10); }
-  function objective(i) { var w = C.weeks[i], p = "cmi.objectives." + i + "."; set(p + "id", "Week-" + pad(w.n)); set(p + "status", D[w.n] ? "completed" : "not attempted"); if (D[w.n]) { set(p + "score.min", 0); set(p + "score.max", 100); set(p + "score.raw", 100); } }
+  function objective(i) { var w = C.weeks[i], p = "cmi.objectives." + i + "."; set(p + "id", U + "-" + pad(w.n)); set(p + "status", D[w.n] ? "completed" : "not attempted"); if (D[w.n]) { set(p + "score.min", 0); set(p + "score.max", 100); set(p + "score.raw", 100); } }
   if (live) { for (var oi = 0; oi < C.weeks.length; oi++) objective(oi); try { api.LMSCommit(""); } catch (e) {} }
   function draw() {
     if (new Date() > END) { $("ended").hidden = false; $("ended").textContent = "These check-ins were for " + (C.term ? C.term + ", which" : "a term that") + " ended " + nice(END) + ". If your course has just started, please let your instructor know: this semester's check-ins haven't been loaded yet."; }
@@ -353,9 +353,9 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
     $("list").innerHTML = C.weeks.map(function (w) {
       var s = state(w), d = D[w.n] ? new Date(D[w.n]) : null;
       var stx = s === "done" ? '<p class="st ok">Submitted ' + nice(d) + ' &#10003;</p>' : s === "open" ? '<p class="st go">Open now</p>' : s === "soon" ? '<p class="st">Opens ' + nice(day(w.start)) + '</p>' : '<p class="st">Closed</p>';
-      var btn = s === "open" ? '<button type="button" class="primary" data-w="' + w.n + '">Start<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> the Week ' + w.n + ' check-in</span></button>'
-        : '<button type="button" data-w="' + w.n + '" data-preview="1">' + (s === "done" ? "See questions" : "Preview") + '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">: Week ' + w.n + '</span></button>';
-      return '<li><div><h3>Week ' + w.n + ': ' + esc(w.title) + (w.required ? '<span class="tag req">Required</span>' : '<span class="tag opt">Optional bonus</span>') + '</h3>' + stx + '</div>' + btn + '</li>';
+      var btn = s === "open" ? '<button type="button" class="primary" data-w="' + w.n + '">Start<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> the ' + U + ' ' + w.n + ' check-in</span></button>'
+        : '<button type="button" data-w="' + w.n + '" data-preview="1">' + (s === "done" ? "See questions" : "Preview") + '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">: ' + U + ' ' + w.n + '</span></button>';
+      return '<li><div><h3>' + U + ' ' + w.n + ': ' + esc(w.title) + (w.required ? '<span class="tag req">Required</span>' : '<span class="tag opt">Optional bonus</span>') + '</h3>' + stx + '</div>' + btn + '</li>';
     }).join("");
     var t = pct(); $("tot").textContent = t + "%"; $("totBar").style.width = t + "%";
     $("totSub").textContent = reqDone + " of " + req.length + " required done" + (opt ? ", plus " + opt + " optional" : "") + " (" + points() + " of " + C.outOf + " points)";
@@ -363,7 +363,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
   function open(n, preview) {
     cur = null; C.weeks.forEach(function (w) { if (w.n === n) cur = w; }); if (!cur) return;
     var ro = preview || state(cur) !== "open";
-    $("fh").textContent = "Week " + cur.n + " Check-in"; $("fsub").textContent = cur.title + (cur.required ? " · Required (2 points)" : " · Optional bonus (1 point)");
+    $("fh").textContent = U + " " + cur.n + " Check-in"; $("fsub").textContent = cur.title + (cur.required ? " · Required (" + C.reqPoints + " points)" : " · Optional bonus (" + C.bonusPoints + " point" + (C.bonusPoints === 1 ? "" : "s") + ")");
     $("fwarn").hidden = !ro; $("fwarn").textContent = state(cur) === "done" ? "You submitted this check-in on " + nice(new Date(D[cur.n])) + ". Here are its questions." : state(cur) === "soon" ? "This check-in opens " + nice(day(cur.start)) + ". Here are its questions; you can't submit it yet." : state(cur) === "closed" ? "This check-in is closed." : "";
     var h = "", qn = 0;
     cur.likert.forEach(function (q) { qn++; h += '<fieldset><legend>' + qn + '. ' + esc(q.q) + '</legend><div class="opts">' + q.opts.map(function (o, i) { return '<label><input type="radio" name="' + q.id + '" value="' + (i + 1) + '"' + (ro ? " disabled" : "") + '> <span>' + (i + 1) + ' = ' + esc(o) + '</span></label>'; }).join("") + '</div></fieldset>'; });
@@ -408,7 +408,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
       try { api.LMSCommit(""); } catch (e2) {}
     }
     var n = cur.n, r = cur.required; back();
-    $("saved").textContent = live ? "Thanks! Your Week " + n + " check-in is submitted (" + (r ? "+2 points" : "+1 bonus point") + "). Your grade is now " + pct() + "%." : "Thanks! (Not saved: this page isn't connected to a gradebook.)";
+    $("saved").textContent = live ? "Thanks! Your " + U + " " + n + " check-in is submitted (" + (r ? "+" + C.reqPoints + " points" : "+" + C.bonusPoints + " bonus point" + (C.bonusPoints === 1 ? "" : "s")) + "). Your grade is now " + pct() + "%." : "Thanks! (Not saved: this page isn't connected to a gradebook.)";
   });
   function finish() { if (live && !quit) { quit = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) {} } }
   window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
