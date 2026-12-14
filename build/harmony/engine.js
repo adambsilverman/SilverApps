@@ -202,15 +202,16 @@
       if (light) sn.getModifiers && sn.getModifiers().forEach(m => m.setStyle && m.setStyle({ fillStyle: col, strokeStyle: col }));
       return sn;
     };
-    const voices = [], notesAt = [];
+    const voices = [], notesAt = [], byLane = {};
     const lanes = voiced ? [["treble", "t", 1], ["treble", "a", -1], ["bass", "tn", 1], ["bass", "b", -1]] : [["treble", "t", 0], ["bass", "b", 0]];
     lanes.forEach(([clef, f, stem]) => {
       if (!cols.some(c => c[f] && c[f].length)) return;
       const tk = [];
+      const gEnd = o.groups ? o.groups.reduce((a, g) => a.concat((a[a.length - 1] || 0) + g), []) : null;   // groups: several examples on one line, a barline only between them
       cols.forEach((c, i) => {
-        if (i) tk.push(new VF.BarNote());
+        if (i && (!gEnd || gEnd.includes(i))) tk.push(new VF.BarNote());
         const sn = c[f] && c[f].length ? make(clef, c[f], stem, (o.light || []).includes(f)) : new VF.GhostNote({ duration: voiced ? "h" : "w" });
-        tk.push(sn); (notesAt[i] = notesAt[i] || []).push(sn);
+        tk.push(sn); (notesAt[i] = notesAt[i] || []).push(sn); (byLane[f] = byLane[f] || [])[i] = sn;
       });
       const v = new VF.Voice({ num_beats: (voiced ? 2 : 4) * n, beat_value: 4 }).setMode(VF.Voice.Mode.SOFT).addTickables(tk);
       voices.push({ v, stave: clef === "treble" ? tr : bs });
@@ -220,6 +221,17 @@
     if (tv.length) fmt.joinVoices(tv); if (bv.length) fmt.joinVoices(bv);
     const startX = Math.max(tr.getNoteStartX(), bs.getNoteStartX()); tr.setNoteStartX(startX); bs.setNoteStartX(startX);
     fmt.format(voices.map(x => x.v), tr.getNoteEndX() - startX - 16);
+    // SATB: the alto's down-stem and the tenor's up-stem meet in the gap between the staves. When they would run into
+    // each other (or past the other voice's notehead), shorten both so each stops halfway.
+    if (voiced && byLane.a && byLane.tn) cols.forEach((c, i) => {
+      const al = byLane.a[i], te = byLane.tn[i];
+      if (!al || !te || !al.getYs || !te.getYs || al instanceof VF.GhostNote || te instanceof VF.GhostNote) return;
+      try {
+        al.setStave(tr); te.setStave(bs);
+        const aLow = Math.max(...al.getYs()), tHigh = Math.min(...te.getYs()), room = tHigh - aLow, full = 35;
+        if (room > 0 && room < 2 * full + 6) { const len = Math.max(17, Math.floor((room - 6) / 2)); al.setStemLength(len); te.setStemLength(len); }
+      } catch (e) {}
+    });
     voices.forEach(x => x.v.draw(ctx, x.stave));
     const svg = el.querySelector("svg");
     if (svg) {
@@ -236,6 +248,29 @@
         if (c.sym) { const t = mk("text", { x, y: yTop - 40, "text-anchor": "middle", "font-size": 17, "font-weight": 700, "font-family": "Literata, 'Noto Music', serif", fill: ink }, svg); t.textContent = c.sym; }
         if (c.tag) { const t = mk("text", { x, y: Math.max(yBot + 66, yLow + 46), "text-anchor": "middle", "font-size": 13, "font-family": "'Barlow Condensed', sans-serif", fill: ink }, svg); t.textContent = c.tag; }
       });
+      // arrows: each voice's motion from one chord to the next (a flat line for a held common tone)
+      if (o.arrows && voiced) {
+        const red = cssVar("--fi-red-dk") || "#A8321F";
+        let defs = svg.querySelector("defs"); if (!defs) defs = mk("defs", {}, svg, true);
+        const mid = "vmArr" + Math.random().toString(36).slice(2, 7);
+        const m = mk("marker", { id: mid, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+        mk("path", { d: "M0 0 L10 5 L0 10 z", fill: red }, m);
+        const gEnd = o.groups ? o.groups.reduce((a, g) => a.concat((a[a.length - 1] || 0) + g), []) : [];
+        ["t", "a", "tn", "b"].forEach(f => (byLane[f] || []).forEach((sn, i) => {
+          const nx = (byLane[f] || [])[i + 1];
+          if (!sn || !nx || sn instanceof VF.GhostNote || nx instanceof VF.GhostNote || gEnd.includes(i + 1)) return;
+          const y1 = Math.min(...sn.getYs()), y2 = Math.min(...nx.getYs()), x1 = sn.getAbsoluteX() + 21, x2 = nx.getAbsoluteX() - 7;
+          if (x2 - x1 < 12) return;
+          const same = Math.abs(y1 - y2) < 1;
+          mk("line", same ? { x1, y1, x2, y2, stroke: red, "stroke-width": 1.6, "stroke-dasharray": "4 3" } : { x1, y1, x2, y2, stroke: red, "stroke-width": 1.6, "marker-end": `url(#${mid})` }, svg);
+        }));
+      }
+      // group names, centred under each example of a grouped line
+      if (o.groups && o.glabs) {
+        const xs = cols.map((c, i) => { const sn = notesAt[i].find(x => x.getAbsoluteX && !(x instanceof VF.GhostNote)) || notesAt[i][0]; return sn.getAbsoluteX() + 6; });
+        let at = 0; o.groups.forEach((g, gi) => { const x = (xs[at] + xs[at + g - 1]) / 2; at += g; if (!o.glabs[gi]) return;
+          const t = mk("text", { x, y: Math.max(yBot + 24, yLow + 16), "text-anchor": "middle", "font-size": 15, "font-family": "'Barlow Condensed', sans-serif", "font-weight": 600, fill: ink }, svg); t.textContent = o.glabs[gi]; });
+      }
       // pivot bracket: old-key numerals on the first line, new-key numerals on a second line from the pivot on; the pivot's two labels are bracketed
       if (o.pivot != null) {
         const row1 = Math.max(yBot + 46, yLow + 26), row2 = row1 + 32, xs = cols.map((c, i) => { const sn = notesAt[i].find(x => x.getAbsoluteX && !(x instanceof VF.GhostNote)) || notesAt[i][0]; return sn.getAbsoluteX() + 6; });
@@ -249,7 +284,7 @@
       let vb = `0 0 ${W} ${Ht}`;
       try { const bb = svg.getBBox(); if (bb.width) vb = `${bb.x - 4} ${bb.y - 6} ${bb.width + 8} ${bb.height + 12}`; } catch (e) {}
       svg.setAttribute("viewBox", vb); svg.removeAttribute("width"); svg.removeAttribute("height");
-      svg.style.width = "100%"; svg.style.height = "auto"; svg.style.maxWidth = Math.round(W * 1.25) + "px";
+      svg.style.width = "100%"; svg.style.height = "auto"; svg.style.maxWidth = Math.round(W * (o.maxScale || 1.25)) + "px";
       svg.setAttribute("role", "img"); svg.setAttribute("focusable", "false");
       svg.setAttribute("aria-label", o.label || describe(o));
     }
@@ -979,7 +1014,7 @@
 
   // voice a list of chord tokens in four parts (tries a few times); o.sop: soprano tone index for the last chord
   function voiceToks(k, toks, o = {}) { for (let i = 0; i < 8; i++) { const chords = toks.map(t => typeof t === "string" ? tok(k, t) : t), vs = satb(k, chords, o); if (vs) return { k, chords, vs }; } return null; }
-  const satbSpec = (x, o = {}) => ({ type: "voices", vf: x.k.vf, sig: x.k.sig, cols: satbCols(x.vs, o.labels === false ? null : x.chords.map((c, i) => (o.labs && o.labs[i] != null) ? o.labs[i] : c.rn)).map((c, i) => Object.assign(c, (o.hl || []).includes(i) ? { hl: true } : {})) });
+  const satbSpec = (x, o = {}) => ({ type: "voices", vf: x.k.vf, sig: x.k.sig, arrows: !!o.arrows, cols: satbCols(x.vs, o.labels === false ? null : x.chords.map((c, i) => (o.labs && o.labs[i] != null) ? o.labs[i] : c.rn)).map((c, i) => Object.assign(c, (o.hl || []).includes(i) ? { hl: true } : {})) });
   function satbFig(U, k, toks, cap, o = {}) { const x = voiceToks(k, toks, o); return x ? U.fig(satbSpec(x, o), cap, { small: o.small !== false, play: satbPlay(x.vs, o.gap || .9) }) : ""; }
 
 
@@ -1241,7 +1276,7 @@
     const i = Math.min(LS.step, L.steps.length - 1), st = L.steps[i];
     const k = st.keyed ? lessonKey(st) : null;
     figs = {}; const made = [];   // made: fig and sound ids in the order the step creates them (to place the key buttons)
-    const fig = (spec, cap, opts = {}) => { if (spec && spec.type === "score" && spec.scale == null) spec = Object.assign({}, spec, { scale: .85 });   // lesson notation at one modest size (drills keep 1.25)
+    const fig = (spec, cap, opts = {}) => { if (spec && spec.type === "score" && spec.scale == null) spec = Object.assign({}, spec, { scale: .85 }); if (spec && spec.type === "voices" && spec.maxScale == null) spec = Object.assign({}, spec, { maxScale: .95 });   // lesson notation at one modest size (drills keep 1.25)
       const id = "f" + Object.keys(figs).length; made.push(id); figs[id] = { spec, follow: !!opts.follow, play: opts.play || (opts.play === false ? null : FAM.sing && spec.type === "score" ? singOf(spec) : playOf(spec)) }; if (opts.count) figs[id + "c"] = { spec, play: withCount(spec) };   // FAM.sing: the lesson's examples are sung (letter names) if (opts.count) figs[id + "c"] = { play: opts.count === true ? withCount(spec) : opts.count };   // opts.count: add a "Play with counting" button (spoken count)
       return `<figure class="lfig${opts.small ? " small" : ""}"><div class="staff ${wideOf(spec)}" data-lfig="${id}"></div>${cap ? `<figcaption>${richHTML(cap)}</figcaption>` : ""}${figs[id].play && notesIn(figs[id].play) > 1 ? `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(opts.playLabel || "Play")}</button>` : ""}${opts.count ? `<button class="play" data-lplay="${id}c">${PLAY_SVG}Play with counting</button>` : ""}</figure>`; };
     const sound = (p, label) => { const id = "s" + Object.keys(figs).length; made.push(id); figs[id] = { play: p }; return `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(label || "Play")}</button>`; };
