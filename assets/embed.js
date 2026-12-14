@@ -10,6 +10,11 @@
 (function () {
   var q = location.search, root = document.documentElement, t = /[?&]theme=([a-z0-9-]+)/.exec(q);
   if (t) root.classList.add("sa-theme-" + t[1]);
+  // the course look (theme=book) also uses the course's own audio player in place of the browser's controls
+  if (t && t[1] === "book") {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/book-player.css"; document.head.appendChild(l);
+    var sc = document.createElement("script"); sc.src = "assets/book-player.js"; sc.defer = true; document.head.appendChild(sc);
+  }
   if (!/[?&]embed=1(?![0-9])/.test(q)) return;
   root.classList.add("sa-embed");
   window.SA_EMBED = true;
