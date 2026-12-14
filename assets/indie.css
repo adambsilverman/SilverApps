@@ -349,3 +349,5 @@ html.sa-theme-book h1,html.sa-theme-book h2,html.sa-theme-book h3{letter-spacing
 html.sa-theme-book .ly-big{background:#F3E3B5;border-color:#B3A684;border-radius:0}
 html.sa-theme-book .ly-bigic{background:#1C1A16;color:#E3B23C}
 html.sa-theme-book .ly-label,html.sa-theme-book .ly-ic20{color:#7A4F00}
+
+html.sa-embed .sa-seen-note { font-style: italic; margin: 8px 0; color: var(--fi-muted, #6B645C); }   /* embed.js: media already shown in an earlier step */

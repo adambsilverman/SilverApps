@@ -1497,7 +1497,10 @@ h3.nv-part { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--li
 .pp-tl li::before { content: ""; position: absolute; left: -10px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #B8362F; border: 3px solid #fff; box-shadow: 0 0 0 1px #B8362F; }
 .pp-yr { font: 700 13px var(--mono, ui-monospace, monospace); color: #B8362F; padding-top: 2px; }
 .pp-cards { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-.pp-cards li { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px; border: 1.5px solid #E4DCCF; border-radius: 12px; background: #fff; }
+.pp-cards > li { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px; border: 1.5px solid #E4DCCF; border-radius: 12px; background: #fff; }
+.pp-cards .pp-sub { margin: 6px 0 0; padding-left: 1.1em; font-size: .92em; line-height: 1.35; }   /* a plain list inside a card */
+.pp-cards .pp-sub li { margin: 3px 0; }
+.pp-cards > li > div { min-width: 0; }
 .pp-cic { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: #F6E4DF; color: #B8362F; }
 .pp-cards p { margin: 3px 0 0; font-size: .92em; line-height: 1.35; }
 .pp-cards .pp-foot { color: #6B645C; font-size: .82em; font-style: italic; }
