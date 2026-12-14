@@ -101,9 +101,9 @@ window.FAM = (() => {
   // chromatic chords in a major key: [acc, degree, quality, numeral, kind]
   const CHROM = [[-1, 3, "M", "♭III", "borrowed from the parallel minor"], [0, 4, "m", "iv", "borrowed from the parallel minor"], [-1, 6, "M", "♭VI", "borrowed from the parallel minor"], [-1, 7, "M", "♭VII", "borrowed from the parallel minor"], [0, 1, "m", "i", "borrowed from the parallel minor"], [0, 5, "m", "v", "borrowed from the parallel minor"], [-1, 2, "M", "♭II", "the Neapolitan (lowered supertonic)"], [0, 3, "M", "III", "a chromatic mediant (or V/vi)"], [0, 6, "M", "VI", "a chromatic mediant (or V/ii)"]];
   const APPL = [[2, "7", "V7/ii"], [4, "7", "V7/IV"], [5, "7", "V7/V"], [6, "7", "V7/vi"], [5, "M", "V/V"], [6, "M", "V/vi"], [5, "lt", "vii°7/V"], [2, "M", "V/ii"]];
-  function chromSet(H, k) {
+  function chromSet(H, k, applied = true) {   // applied = false: borrowed chords and ♭II only (the drills leave applied chords to Secondary Function Chords)
     const out = CHROM.map(([a, d, q, rn, why]) => Object.assign(cc(H, k, a, d, q, rn), { why }));
-    APPL.forEach(([d, kind, rn]) => out.push(Object.assign(app(H, k, d, kind, rn), { why: rn.startsWith("vii") ? `the leading-tone 7th chord of ${MAJRN[d - 1]}` : `the dominant of ${MAJRN[d - 1]} (an applied, or secondary, dominant)` })));
+    if (applied) APPL.forEach(([d, kind, rn]) => out.push(Object.assign(app(H, k, d, kind, rn), { why: rn.startsWith("vii") ? `the leading-tone 7th chord of ${MAJRN[d - 1]}` : `the dominant of ${MAJRN[d - 1]} (an applied, or secondary, dominant)` })));
     return out;
   }
   // minor-key diatonic chords: [degree, quality, classical numeral, major-referenced numeral, note]
@@ -122,13 +122,11 @@ window.FAM = (() => {
     ["A Roman numeral names a chord by…", "the scale degree of its root, in a particular key", ["its lowest note", "its letter name", "how many notes it has"], "The same chord (say, G major) is V in C, IV in D and I in G."],
     ["When a progression is transposed to a new key, its Roman numerals…", "stay the same", ["all move up a step", "change to lowercase", "need new accidentals"], "Every chord moves by the same interval, so each root keeps its distance from the new tonic."],
     ["In C minor, the A♭ major triad is labeled VI in one system and ♭VI in the other. The ♭VI system measures roots against…", "the major scale on the same tonic", ["the key signature", "the relative major", "the circle of fifths"], "Major-referenced numerals use one yardstick for every key and mode: the major scale. ♭VI means 'a half step below the 6th degree of major'."],
-    ["V/V (\"five of five\") is…", "the dominant of the dominant: in C, D (or D7)", ["the fifth chord twice: G then G", "a chord built on the 5th of V", "a borrowed chord"], "Applied (secondary) chords borrow the dominant of a chord other than the tonic."],
     ["In C major, A♭ major is labeled…", "♭VI", ["vi", "♯V", "VI"], "Its root is a half step below A, the 6th degree of C major; uppercase because it's major. It's borrowed from C minor."],
     ["The Neapolitan chord is labeled…", "♭II (usually ♭II⁶, in first inversion)", ["N7", "ii°", "♯I"], "A major triad on the lowered 2nd degree: D♭ major in C."],
     ["V⁶₅ means…", "a dominant 7th chord with its 3rd in the bass", ["a V chord with an added 6th and 5th", "a dominant chord in 6/5 time", "a V chord with its 5th in the bass"], "Seventh-chord figures: 7 (root), ⁶₅ (3rd), ⁴₃ (5th), ⁴₂ (7th in the bass)."],
     ["Why might a minor-key analysis show both VII and vii°?", "they're built on different 7th degrees: the subtonic and the raised leading tone", ["it's a mistake", "one is a seventh chord", "one is in a different key"], "In A minor, VII = G major (natural 7th) and vii° = G♯ diminished (raised 7th)."],
     ["In jazz and lead sheets, the ii–V–I in C (Dm7–G7–C△7) is often written…", "IIm7–V7–I△7", ["2–5–1 in figured bass", "i–v–i", "IV–V–I"], "Jazz often uses uppercase numerals with chord-symbol suffixes. Classical analysis would write ii⁷–V⁷–I⁷, using case for quality and no △."],
-    ["In C major, the chord E–G♯–B–D is…", "V7/vi", ["V7/iii", "III7 borrowed", "vi7"], "It's the dominant 7th of A minor (vi)."],
   ];
 
   function make(mode, H) {
@@ -142,7 +140,7 @@ window.FAM = (() => {
       return H.mc(`In ${k.label}, which chord is {rn:${c.rn}}?`, c.sym, others.map(o => o.sym), `Count up to scale degree ${c.deg} (${H.nm(c.tones[0])}) and build the chord in the key: ${c.tones.map(H.nm).join("–")}.`, Object.assign({ kicker: all ? "Find the chord" : "Build the chord", fmt: "sym", topic: "dia" }, xo));
     }
     if (mode === "chrom") {
-      let k, set; for (let i = 0; i < 30; i++) { k = H.randKey(["major"]); set = chromSet(H, k); if (set.every(ok)) break; }
+      let k, set; for (let i = 0; i < 30; i++) { k = H.randKey(["major"]); set = chromSet(H, k, false); if (set.every(ok)) break; }
       const c = H.rnd(set), wr = set.filter(x => x.rn !== c.rn && x.sym !== c.sym).map(x => x.rn).concat(MAJRN);
       if (Math.random() < .5) return H.mc(`In ${k.label}, which Roman numeral labels {sym:${c.sym}}?`, c.rn, wr, `{sym:${c.sym}} (${c.tones.map(H.nm).join("–")}) is ${c.why}: {rn:${c.rn}}.`, { kicker: "Chromatic numerals", fmt: "rn", topic: "chr" });
       return H.mc(`In ${k.label}, which chord is {rn:${c.rn}}?`, c.sym, set.filter(x => x.sym !== c.sym).map(x => x.sym), `{rn:${c.rn}} is ${c.why}: ${c.tones.map(H.nm).join("–")}.`, { kicker: "Chromatic numerals", fmt: "sym", topic: "chr" });
@@ -173,7 +171,7 @@ window.FAM = (() => {
     return tbl("Roman numeral symbols", ["Symbol", "Meaning", "Example in C major"], [
       ["Uppercase / lowercase", "major / minor triad", "{rn:IV} = F; {rn:ii} = Dm"], ["°  ø  +", "diminished, half-diminished, augmented", "{rn:vii°} = B°; {rn:viiø7} = Bø7"],
       ["⁶, ⁶₄", "triad inversions (3rd, 5th in the bass)", "{rn:I6} = C/E; {rn:I64} = C/G"], ["⁷, ⁶₅, ⁴₃, ⁴₂", "seventh chord: root, 3rd, 5th, 7th in the bass", "{rn:V65} = G7/B"],
-      ["♭ or ♯ before the numeral", "root lowered or raised from the major scale", "{rn:♭VI} = A♭; {rn:♭VII} = B♭"], ["/", "applied (secondary): 'of'", "{rn:V7/V} = D7; {rn:vii°7/V} = F♯°7"]])
+      ["♭ or ♯ before the numeral", "root lowered or raised from the major scale", "{rn:♭VI} = A♭; {rn:♭VII} = B♭"]])
       + `<p class="legend">In minor, numerals are either relative to the minor scale (i ii° III iv v/V VI VII vii°) or to the major scale on the same tonic (i ii° ♭III iv v/V ♭VI ♭VII vii°).</p>`;
   }
 
