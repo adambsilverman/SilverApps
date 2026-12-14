@@ -203,12 +203,14 @@ window.FAM = (() => {
     const ends = F.s.map((x, n) => (F.s[n + 1] ? F.s[n + 1][3] : F.len));
     const chart = F.s.map(([l, sub, k, t, , , , c], n) => `<button type="button" class="fe-seg fe-${c}" data-fe="${n}" ${F.prop ? ` style="flex:${(ends[n] - t).toFixed(1)} 1 0"` : ""}><b>${l}</b>${sub ? `<span>${sub}</span>` : ""}<span class="fe-t">${feClock(t)}</span><span class="sr-only">: play from here</span></button>`).join("");
     const systems = F.g.map(([h, sy, ey, x0, x1], i) => {
+      let tags = "";
       const marks = F.s.map(([l, , , , f, e, , c], n) => {
         if (i < f[0] || i > e[0]) return "";
         const a = i === f[0] ? f[1] : x0, z = i === e[0] ? e[1] : x1;
-        return `<span class="fe-hl" data-sec="${n}" style="left:${(a / 12).toFixed(2)}%;width:${((z - a) / 12).toFixed(2)}%;top:${(sy / h * 100).toFixed(2)}%;height:${((ey - sy) / h * 100).toFixed(2)}%;background:${FECOL[c]}">${i === f[0] ? `<i>${l}</i>` : ""}</span>`;
+        if (i === f[0]) tags += `<span class="fe-tag fe-${c}" data-sec="${n}" aria-hidden="true" style="${a > 1000 ? `right:${((1200 - z) / 12).toFixed(2)}%` : `left:${(a / 12).toFixed(2)}%`}">${l}</span>`;
+        return `<span class="fe-hl" data-sec="${n}" style="left:${(a / 12).toFixed(2)}%;width:${((z - a) / 12).toFixed(2)}%;top:${(sy / h * 100).toFixed(2)}%;height:${((ey - sy) / h * 100).toFixed(2)}%;background:${FECOL[c]}"></span>`;
       }).join("");
-      return `<div class="fe-sys" data-sys="${i}"><img data-lb="1" src="assets/img/${F.dir}/system-${String(i + 1).padStart(2, "0")}.png" width="1200" height="${h}" alt="${F.name}, system ${i + 1} of ${F.g.length}" loading="lazy">${marks}</div>`;
+      return `<div class="fe-sys" data-sys="${i}"><div class="fe-tags">${tags}</div><div class="fe-im"><img data-lb="1" src="assets/img/${F.dir}/system-${String(i + 1).padStart(2, "0")}.png" width="1200" height="${h}" alt="${F.name}, system ${i + 1} of ${F.g.length}" loading="lazy">${marks}</div></div>`;
     }).join("");
     return `<style>
       .fe-box{border:1px solid var(--line,#ccc);border-radius:10px;padding:.75rem;background:var(--surface,#fff);margin:.75rem 0}
@@ -220,11 +222,10 @@ window.FAM = (() => {
       .fe-seg:focus-visible{outline:3px solid #1c1a16;outline-offset:2px}
       .fe-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.4rem 0}.fe-now{font-size:.9rem;min-height:1.3em;margin:0}.fe-box .fe-whole{font:inherit;font-size:.85rem;padding:.3rem .7rem!important;border-radius:8px!important}
       .fe-score{background:#fff;border-radius:6px;padding:.25rem 0}
-      .fe-sys{position:relative;line-height:0}.fe-sys img{width:100%;height:auto;display:block}
+      .fe-sys{position:relative}.fe-im{position:relative;line-height:0}.fe-im img{width:100%;height:auto;display:block}.fe-tags{position:relative;height:1.35rem}.fe-tag{position:absolute;bottom:2px;font:700 .75rem/1.1 sans-serif;color:#1c1a16;border-radius:4px;padding:2px 6px;white-space:nowrap}
       .fe-sys[hidden]{display:none}
       .fe-hl{position:absolute;mix-blend-mode:multiply;border-radius:3px;pointer-events:none}
-      .fe-hl i{position:absolute;left:2px;top:-1.1em;font:700 .8rem/1 sans-serif;color:#1c1a16;background:#fff;border-radius:3px;padding:1px 4px;mix-blend-mode:normal}
-      .fe-score.playing .fe-hl:not(.on){opacity:.25}
+            .fe-score.playing .fe-hl:not(.on){opacity:.25}.fe-score.playing .fe-tag:not(.on){opacity:.45}
     </style><div class="fe-box" data-f="${F.id}">
       <div class="fe-chart${F.prop ? "" : " grid"}" role="group" aria-label="Form chart of ${F.name}: play a section">${chart}</div>
       <audio controls preload="none" class="fe-audio" src="${F.src}" aria-label="${F.srcLabel}" style="width:100%"></audio>
@@ -242,7 +243,7 @@ window.FAM = (() => {
     if (F.backup) au.addEventListener("error", () => { if (au.dataset.fb) return; au.dataset.fb = 1; T = F.p; au.src = F.backup; au.setAttribute("aria-label", F.backupLabel); box.querySelector(".fe-backup").hidden = false; segs.forEach((b, i) => { b.querySelector(".fe-t").textContent = feClock(T[i]); }); });
     function show(n, playing) {
       segs.forEach((b, i) => b.setAttribute("aria-current", playing && i === n ? "true" : "false"));
-      box.querySelectorAll(".fe-hl").forEach(h => h.classList.toggle("on", playing && +h.dataset.sec === n));
+      box.querySelectorAll(".fe-hl,.fe-tag").forEach(h => h.classList.toggle("on", playing && +h.dataset.sec === n));
       score.classList.toggle("playing", playing);
       const idle = !playing && (au.currentTime < 0.2 || au.ended), keep = whole ? null : idle ? [0, 1, 2] : feSys(F, n);
       sys.forEach((s, i) => { s.hidden = !!keep && !keep.includes(i); });
@@ -297,7 +298,7 @@ window.FAM = (() => {
       <p><b>Contrapuntal forms</b> are built on <b>counterpoint</b>, independent melodic lines (voices) of equal importance, unlike a melody with accompaniment. Especially associated with the Baroque, they usually begin with a <b>subject</b> stated alone and then add voices and <b>episodes</b>, using devices such as:</p>
       <ul><li><b>Stretto</b>: overlapping entries; a new voice enters with the subject before the previous voice has finished it.</li><li><b>Modulation</b>: the music moves through a series of keys, usually returning to the home key at the end.</li><li><b>Layering</b>: the subject set against itself or other material, in canon (at the same pitch or transposed), against a <b>countersubject</b>, over a pedal point, in sequence and so on.</li></ul>
       <p>These pieces have their own names: the <b>fugue</b>, a Baroque form whose influence runs through 20th-century music, the <b>invention</b>, and improvisatory forms like the organ <b>prelude</b>. Fugues and their relatives tend to be through-composed or episodic, but many contrapuntal pieces are arranged in sectional patterns such as binary or ternary.</p>
-      <p>Follow a whole fugue: Bach's Fugue in C minor from Book I of <i>The Well-Tempered Clavier</i> (BWV 847), in three voices. Every entry of the subject is <b>yellow</b>, the episodes between them are <b>green</b>, and the closing coda is <b>blue</b>. The first four sections, three entries and a short bridge, make up the <b>exposition</b>. Click any section to hear it; while the music plays, the score shows just that part, and the line under the player names the voice and key of each entry.</p>
+      <p>Follow a whole fugue: Bach's Fugue in C minor from Book I of <i>The Well-Tempered Clavier</i> (BWV 847), in three voices. Every entry of the subject is <b>yellow</b>, the episodes between them are <b>green</b>, and the closing coda is <b>blue</b>. The first four sections, three entries and a short bridge, make up the <b>exposition</b>. An <b>episode</b> is a passage between entries where no voice plays the whole subject. Episodes usually spin out short fragments of the subject (or its countersubject) in <b>sequence</b>, the same little figure repeated a step higher or lower, and they <b>modulate</b>, carrying the music to the key of the next entry. To tell which you're hearing, listen for the subject's head: an entry starts with the subject's recognizable opening (here the quick C–B–C turn and the drop to G) and states the whole tune, about two bars, in one voice and one clear key. In an episode you hear only pieces of it, passed between the voices and repeated at new pitch levels, and the music feels on the move rather than settled in a key. Click any section to hear it; while the music plays, the score shows just that part, and the line under the player names the voice and key of each entry.</p>
       ${feHTML(BACH)}
       <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Bars</th><th scope="col">Section</th><th scope="col">Voice and key</th><th scope="col">What happens</th></tr></thead><tbody>${BACH.s.map(([l, sub, k, , , , w, , b]) => `<tr><td style="white-space:nowrap">${b}</td><td><b>${l}</b></td><td>${sub || "—"}</td><td>${w}</td></tr>`).join("")}</tbody></table></div>
       <p>Sonata form, the largest of the Classical forms, has a step of its own next.</p>` },
