@@ -191,6 +191,71 @@ window.FAM = (() => {
       <p class="legend">Song sections: intro, verse (refrain), pre-chorus, chorus, post-chorus, link, bridge, outro.</p>`;
   }
 
+
+  // ---------- Für Elise score follower: Litolff edition cut into its 14 systems, a CC0 (Mutopia) edition rendered with the site's piano ----------
+  const FE = {"g": [[245, 66, 208, 67, 1152], [217, 37, 180, 33, 1152], [233, 38, 199, 32, 1152], [209, 34, 184, 31, 1152], [202, 25, 175, 30, 1152], [201, 27, 169, 29, 1152], [242, 33, 176, 29, 1152], [250, 66, 212, 29, 1153], [222, 38, 183, 29, 1153], [225, 39, 185, 27, 1153], [230, 40, 193, 28, 1153], [219, 37, 183, 29, 1155], [219, 36, 183, 28, 1155], [249, 36, 183, 29, 1154]], "s": [["A", "1–22", "A minor", 0, [0, 67], [2, 1055], "The theme, with repeats: ||: a :||: b a :||. The middle phrase (b) turns briefly to C major."], ["B", "23–38", "F major, then C major", 62.4, [2, 1055], [5, 531], "First episode: contrasting, with a sequence and a move to C major, then a transition back over E (the dominant)."], ["A", "39–59", "A minor", 86.8, [5, 531], [8, 206], "The theme again, now without the repeats."], ["C", "60–82", "A minor, over a pedal A", 116.3, [8, 206], [11, 319], "Second episode: stormy chords over a repeated low A (a tonic pedal), then A-minor arpeggios and a chromatic run back to the theme."], ["A", "83–103", "A minor", 146.5, [11, 319], [13, 1154], "The theme a last time, without repeats."]], "p": [0, 54.17, 75.01, 101.26, 130.57], "len": 186.6, "plen": 157.9};
+  const FECOL = { A: "rgba(255,214,10,.42)", B: "rgba(64,190,90,.36)", C: "rgba(60,140,255,.34)" };
+  const feClock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  const feSys = n => { const [, f, e] = FE.s[n].slice(3); const out = []; for (let i = f[0]; i <= e[0]; i++) out.push(i); return out; };
+  function feHTML() {
+    const total = FE.len, ends = FE.s.map((x, n) => (FE.s[n + 1] ? FE.s[n + 1][3] : total));
+    const chart = FE.s.map(([l, b, k, t], n) => `<button type="button" class="fe-seg fe-${l}" data-fe="${n}" style="flex:${(ends[n] - t).toFixed(1)} 1 0"><b>${l}</b><span>bars ${b}</span><span class="fe-t">${feClock(t)}</span><span class="sr-only">: play from here</span></button>`).join("");
+    const systems = FE.g.map(([h, sy, ey, x0, x1], i) => {
+      const marks = FE.s.map(([l, , , , f, e], n) => {
+        if (i < f[0] || i > e[0]) return "";
+        const a = i === f[0] ? f[1] : x0, z = i === e[0] ? e[1] : x1;
+        return `<span class="fe-hl" data-sec="${n}" style="left:${(a / 12).toFixed(2)}%;width:${((z - a) / 12).toFixed(2)}%;top:${(sy / h * 100).toFixed(2)}%;height:${((ey - sy) / h * 100).toFixed(2)}%;background:${FECOL[l]}">${i === f[0] ? `<i>${l}</i>` : ""}</span>`;
+      }).join("");
+      return `<div class="fe-sys" data-sys="${i}"><img data-lb="1" src="assets/img/fur-elise/system-${String(i + 1).padStart(2, "0")}.png" width="1200" height="${h}" alt="Für Elise, system ${i + 1} of 14" loading="lazy">${marks}</div>`;
+    }).join("");
+    return `<style>
+      .fe-box{border:1px solid var(--line,#ccc);border-radius:10px;padding:.75rem;background:var(--surface,#fff);margin:.75rem 0}
+      .fe-chart{display:flex;gap:3px;margin:.25rem 0 .6rem}
+      .fe-seg{min-width:0;border:2px solid transparent;border-radius:6px;padding:.35rem .4rem;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;font-size:.8rem;line-height:1.2;color:#1c1a16}
+      .fe-seg b{font-size:1.1rem}.fe-seg .fe-t{opacity:.75}
+      .fe-A{background:#ffe680}.fe-B{background:#a6e3b0}.fe-C{background:#acd2ff}
+      .fe-seg[aria-current="true"]{border-color:#1c1a16;box-shadow:0 0 0 2px #fff inset}
+      .fe-seg:focus-visible{outline:3px solid #1c1a16;outline-offset:2px}
+      .fe-now{font-size:.9rem;min-height:1.3em;margin:.4rem 0}
+      .fe-score{background:#fff;border-radius:6px;padding:.25rem 0}
+      .fe-sys{position:relative;line-height:0}.fe-sys img{width:100%;height:auto;display:block}
+      .fe-sys[hidden]{display:none}
+      .fe-hl{position:absolute;mix-blend-mode:multiply;border-radius:3px;pointer-events:none}
+      .fe-hl i{position:absolute;left:2px;top:-1.1em;font:700 .8rem/1 sans-serif;color:#1c1a16;background:#fff;border-radius:3px;padding:1px 4px;mix-blend-mode:normal}
+      .fe-score.playing .fe-hl:not(.on){opacity:.25}
+      .fe-all{font-size:.8rem;margin-left:.5rem}
+    </style><div class="fe-box">
+      <div class="fe-chart" role="group" aria-label="Form chart of Für Elise: play a section">${chart}</div>
+      <audio controls preload="none" class="fe-audio" src="https://archive.org/download/WoO59PocoMotoBagatelleInAMinorFurElise/FrEliseWoo59.mp3" aria-label="Für Elise, recording from the Internet Archive" style="width:100%"></audio>
+      <p class="fe-now" aria-live="polite"></p>
+      <div class="fe-score">${systems}</div>
+      <p class="small">Score: Beethoven, <i>Für Elise</i>, Collection Litolff (public domain). Recording: <a href="https://archive.org/details/WoO59PocoMotoBagatelleInAMinorFurElise" target="_blank" rel="noopener">Internet Archive<span class="sr-only"> (opens in a new tab)</span></a>, streamed from archive.org<span class="fe-backup" hidden>; archive.org isn't answering, so this is the Mutopia Project edition (CC0) played on this site's sampled piano</span>. For a human performance, <a href="https://www.youtube.com/watch?v=s71I_EWJk7I" target="_blank" rel="noopener">watch it on YouTube<span class="sr-only"> (opens in a new tab)</span></a>.</p></div>`;
+  }
+  function feWire(root) {
+    const box = root.querySelector(".fe-box"); if (!box) return;
+    const au = box.querySelector(".fe-audio"), score = box.querySelector(".fe-score"), now = box.querySelector(".fe-now");
+    const segs = [...box.querySelectorAll(".fe-seg")], sys = [...box.querySelectorAll(".fe-sys")];
+    let cur = -1, T = FE.s.map(x => x[3]);
+    const secAt = t => { let n = 0; T.forEach((x, i) => { if (t >= x - 0.05) n = i; }); return n; };
+    au.addEventListener("error", () => { if (au.dataset.fb) return; au.dataset.fb = 1; T = FE.p; au.src = "assets/audio/forms/fur-elise.mp3"; au.setAttribute("aria-label", "Für Elise, played on the site's piano"); box.querySelector(".fe-backup").hidden = false; segs.forEach((b, i) => { b.querySelector(".fe-t").textContent = feClock(T[i]); }); });
+    function show(n, playing) {
+      segs.forEach((b, i) => b.setAttribute("aria-current", playing && i === n ? "true" : "false"));
+      box.querySelectorAll(".fe-hl").forEach(h => h.classList.toggle("on", playing && +h.dataset.sec === n));
+      score.classList.toggle("playing", playing);
+      const keep = playing ? feSys(n) : null;
+      sys.forEach((s, i) => { s.hidden = !!keep && !keep.includes(i); });
+      const [l, b, k] = FE.s[n];
+      now.textContent = playing ? `Now playing: ${l}, bars ${b} (${k}).` : "";
+    }
+    function tick() { const n = secAt(au.currentTime); if (n !== cur || score.classList.contains("playing") === au.paused) { cur = n; show(n, !au.paused); } }
+    au.addEventListener("timeupdate", tick); au.addEventListener("play", () => { cur = -1; tick(); });
+    au.addEventListener("pause", () => show(secAt(au.currentTime), false)); au.addEventListener("ended", () => show(0, false));
+    segs.forEach(b => b.addEventListener("click", () => {
+      const n = +b.dataset.fe, go = () => { au.currentTime = T[n]; au.play().catch(() => {}); cur = -1; };
+      if (au.readyState < 1) { au.preload = "auto"; au.addEventListener("loadedmetadata", go, { once: true }); au.load(); } else go();
+      box.scrollIntoView({ block: "nearest" });
+    }));
+  }
   const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "The shape of a piece", html: "<p>Form is the shape of a piece over time: which sections come back, which are new, and in what order. Listeners rely on it to know where they are, and composers and songwriters use it to balance repetition, which makes music familiar, with contrast, which keeps it interesting.</p><p>The lesson moves from small forms (binary, ternary and strophic) to larger ones, including sonata form, and then to the verses, choruses and bridges of popular songs. Letters such as A and B label the sections.</p>" }, steps: [
     { title: "Binary and rounded binary", kick: "Two parts", render: () => `${BIG("map", `<b>Binary form</b> has two contrasting sections, A and B.`)}<p>A introduces an idea; B contrasts and usually ends more decisively. Each section is usually repeated: <b>||: A :||: B :||</b>. It's common in Baroque dances (minuet, allemande) and in European and American folk music, which may repeat differently (for instance, looping the whole tune with only the second part repeated, varying ornaments and octaves each time).</p>
@@ -207,21 +272,14 @@ window.FAM = (() => {
     { title: "Ternary and strophic", kick: "Three parts, many verses", render: () => `${BIG("map", `<b>Ternary form</b> has three parts, typically A, B and a return to A (||: A :||: B :||: A :||); ABC also counts.`)}<p><b>Simple ternary</b> divides a piece or section with one phrase or phrase pair per part. <b>Compound ternary</b> has larger sections, as in a <b>minuet and trio</b> (da capo form): often both minuet and trio are rounded binaries, and “M.D.C.” (menuetto da capo) brings back the whole minuet as the third part.</p>
       <p><b>Strophic form</b> (AAA) uses the same music for every verse: folk songs, hymns, ballads. Each verse of a hymn is often a period or double period.</p>
       <p><b>32-bar song form</b> (AABA) is a variant of rounded binary with one 8-bar phrase per section: A (main theme), A (repeated), B (the <b>bridge</b> or <b>middle eight</b>, contrasting and ending with a half cadence), A. It's common in early 20th-century American popular song and in jazz standards.</p>` },
-    { title: "Larger forms", kick: "Minuet and trio, rondo, variations, through-composed, fugue", render: () => `${BIG("layers", `Larger forms build long movements out of the small ones: repeated and returning sections, contrasting episodes, or a theme transformed again and again.`)}
+    { title: "Larger forms", kick: "Minuet and trio, rondo, variations, through-composed, fugue", after: (root) => feWire(root), render: () => `${BIG("layers", `Larger forms build long movements out of the small ones: repeated and returning sections, contrasting episodes, or a theme transformed again and again.`)}
       <h3>Minuet and trio</h3>
       <p><b>Minuet and trio</b> is a ternary (A–B–A) form, the usual third movement of a Classical symphony, sonata or string quartet. A <b>minuet</b> in binary form is followed by a <b>trio</b>, also binary, and then the minuet again (da capo). Each part usually has two repeated phrases, and the trio contrasts in texture, key or instrumentation. Later composers often replaced the minuet with a <b>scherzo</b>: the same structure, quicker and more playful. More: <a href="https://elliotthauser.com/openmusictheory/minuet.html" target="_blank" rel="noopener">Open Music Theory, “Minuet and trio”<span class="sr-only"> (opens in a new tab)</span></a>.</p>
       <h3>Rondo</h3>
       <p><b>Rondo</b> alternates a main theme (A) with contrasting <b>episodes</b> (B, C…): ABACA or ABACABA. The returning A gives familiarity and the episodes give variety, usually with new keys and characters; the returns of A may be shortened. Rondos are common as light or final movements.</p>
-      <p>Beethoven's <i>Für Elise</i> is a well-known simple rondo, ABACA:</p>
-      <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Bars</th><th scope="col">Section</th><th scope="col">Key</th><th scope="col">What happens</th></tr></thead><tbody>
-      <tr><td style="white-space:nowrap">1–9</td><td><b>A</b> (theme)</td><td>A minor</td><td>the theme, ending with a short transition</td></tr>
-      <tr><td style="white-space:nowrap">10–33</td><td><b>B</b> (first episode)</td><td>F major</td><td>contrasting; a sequence and a brief modulation, then a transition back</td></tr>
-      <tr><td style="white-space:nowrap">34–42</td><td><b>A</b></td><td>A minor</td><td>a nearly exact repeat of the theme</td></tr>
-      <tr><td style="white-space:nowrap">43–68</td><td><b>C</b> (second episode)</td><td>C major, then several keys</td><td>modulates through several keys, leading back to A minor</td></tr>
-      <tr><td style="white-space:nowrap">69–77</td><td><b>A</b></td><td>A minor</td><td>a shortened reprise of the theme</td></tr></tbody></table></div>
-      <figure class="lfig"><img src="assets/img/Beethoven%20-%20Fur%20Elise%20p1.png" alt="Für Elise, page 1 of the score: the A theme in A minor, the first episode in F major, and the start of the return of A." loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px"><img src="assets/img/Beethoven%20-%20Fur%20Elise%20p2.png" alt="Für Elise, page 2 of the score: the second episode over a repeated low A, the final return of the theme and the close in A minor." loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px;margin-top:.5rem">
-      <figcaption>Beethoven, <i>Für Elise</i> (WoO 59), Collection Litolff edition. Follow the letters in the table as you listen.</figcaption></figure>
-      <div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/s71I_EWJk7I?rel=0" title="Beethoven, Für Elise (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <p>Beethoven's <i>Für Elise</i> (WoO 59) is a well-known five-part rondo, A B A C A. The chart is colored like the score: <b>yellow</b> for A, <b>green</b> for B, <b>blue</b> for C. Click a section to hear it from its start; while the music plays, the score shows just the systems of the section you're hearing.</p>
+      ${feHTML()}
+      <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Bars</th><th scope="col">Section</th><th scope="col">Key</th><th scope="col">What happens</th></tr></thead><tbody>${FE.s.map(([l, b, k, t, f, e, w], n) => `<tr><td style="white-space:nowrap">${b}</td><td><b>${l}</b>${n === 1 ? " (first episode)" : n === 3 ? " (second episode)" : n ? "" : " (theme)"}</td><td>${k}</td><td>${w}</td></tr>`).join("")}</tbody></table></div>
       <h3>Through-composed</h3>
       <p><b>Through-composed</b> music (ABCD…) is continuous, with new material in each section and no sections repeated. It suits songs and pieces whose text or mood keeps changing. Schubert's <i>Erlkönig</i> is a classic example: the music follows the story's narrative without repeating sections. Through-composed doesn't mean “without form”; its sections just don't repeat and transform the way the other forms do.</p>
       <div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/m0Wwr582RGs?rel=0" title="Schubert, Erlkönig (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
