@@ -164,7 +164,7 @@ window.FAM = (() => {
       + armFig(H, U, [0, 1, 2], "E7(♭5), E♭7, D♭7(♯11): the roots slide down a half step, then a whole step.")
       + `<p>A dominant 7th wants its root to fall a 5th. E7 should go to A, E♭7 to A♭. Here they slide sideways instead, keeping the same color and moving the whole chord, a technique called <b>planing</b>. What holds it together is the melody: the long B♭ is the ♭5 of E7, and the D♭ is the 7th of E♭7.</p>
       <p>The alterations matter. E7(♭5) has the same four notes as B♭7(♭5), so it can stand in for a dominant on B♭. D♭7(♯11) adds G♮, a tritone above the root, the bright edge of the Lydian dominant sound.</p>`
-      + H.check("E7(♭5) has the same notes as which other chord?", "B♭7(♭5)", ["E♭7", "A7", "D♭7(♯11)"], "E–G♯–B♭–D and B♭–D–F♭–A♭ are the same four pitches.")
+      + H.check("E7(♭5) has the same-sounding pitches as which other chord?", "B♭7(♭5)", ["E♭7", "A7", "D♭7(♯11)"], "E–G♯–B♭–D and B♭–D–F♭–A♭ are the same four pitches.")
       + H.check("What is the ♯11 of D♭7?", "G", ["G♭", "F♯", "A♭"], "The plain 11th is G♭; raised, it's G♮.") },
     { title: "A slash chord and an altered cadence", kick: "G♭/C, F7(♯5), B♭m7", render: (H, k, U) => armFig(H, U, [3, 4, 5], "G♭/C, F7(♯5), B♭m7: an altered V/V, an altered V, and the tonic.")
       + `<p>In B♭ minor this is {rn:V/V} – {rn:V} – {rn:i}, the most ordinary cadence there is, with every chord bent.</p>
