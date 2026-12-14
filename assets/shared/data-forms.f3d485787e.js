@@ -211,12 +211,12 @@ window.FAM = (() => {
     return `<style>
       .fe-box{border:1px solid var(--line,#ccc);border-radius:10px;padding:.75rem;background:var(--surface,#fff);margin:.75rem 0}
       .fe-chart{display:flex;gap:3px;margin:.25rem 0 .6rem}
-      .fe-seg{min-width:0;border:2px solid transparent;border-radius:6px;padding:.35rem .4rem;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;font-size:.8rem;line-height:1.2;color:#1c1a16}
-      .fe-seg b{font-size:1.1rem}.fe-seg .fe-t{opacity:.75}
+      .fe-box .fe-seg{min-width:0;border:2px solid transparent;border-radius:10px!important;padding:.45rem .7rem!important;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;font-size:.8rem;line-height:1.2;color:#1c1a16}
+      .fe-seg b,.fe-seg span{max-width:100%;overflow-wrap:anywhere}.fe-seg b{font-size:1.1rem}.fe-seg .fe-t{opacity:.75}
       .fe-A{background:#ffe680}.fe-B{background:#a6e3b0}.fe-C{background:#acd2ff}
       .fe-seg[aria-current="true"]{border-color:#1c1a16;box-shadow:0 0 0 2px #fff inset}
       .fe-seg:focus-visible{outline:3px solid #1c1a16;outline-offset:2px}
-      .fe-now{font-size:.9rem;min-height:1.3em;margin:.4rem 0}
+      .fe-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.4rem 0}.fe-now{font-size:.9rem;min-height:1.3em;margin:0}.fe-box .fe-whole{font:inherit;font-size:.85rem;padding:.3rem .7rem!important;border-radius:8px!important}
       .fe-score{background:#fff;border-radius:6px;padding:.25rem 0}
       .fe-sys{position:relative;line-height:0}.fe-sys img{width:100%;height:auto;display:block}
       .fe-sys[hidden]{display:none}
@@ -227,7 +227,7 @@ window.FAM = (() => {
     </style><div class="fe-box">
       <div class="fe-chart" role="group" aria-label="Form chart of Für Elise: play a section">${chart}</div>
       <audio controls preload="none" class="fe-audio" src="https://archive.org/download/WoO59PocoMotoBagatelleInAMinorFurElise/FrEliseWoo59.mp3" aria-label="Für Elise, recording from the Internet Archive" style="width:100%"></audio>
-      <p class="fe-now" aria-live="polite"></p>
+      <div class="fe-bar"><p class="fe-now" aria-live="polite"></p><button type="button" class="fe-whole" aria-pressed="false">Show the whole score</button></div>
       <div class="fe-score">${systems}</div>
       <p class="small">Score: Beethoven, <i>Für Elise</i>, Collection Litolff (public domain). Recording: <a href="https://archive.org/details/WoO59PocoMotoBagatelleInAMinorFurElise" target="_blank" rel="noopener">Internet Archive<span class="sr-only"> (opens in a new tab)</span></a>, streamed from archive.org<span class="fe-backup" hidden>; archive.org isn't answering, so this is the Mutopia Project edition (CC0) played on this site's sampled piano</span>. For a human performance, <a href="https://www.youtube.com/watch?v=s71I_EWJk7I" target="_blank" rel="noopener">watch it on YouTube<span class="sr-only"> (opens in a new tab)</span></a>.</p></div>`;
   }
@@ -235,18 +235,19 @@ window.FAM = (() => {
     const box = root.querySelector(".fe-box"); if (!box) return;
     const au = box.querySelector(".fe-audio"), score = box.querySelector(".fe-score"), now = box.querySelector(".fe-now");
     const segs = [...box.querySelectorAll(".fe-seg")], sys = [...box.querySelectorAll(".fe-sys")];
-    let cur = -1, T = FE.s.map(x => x[3]);
+    let cur = -1, whole = false, T = FE.s.map(x => x[3]);
     const secAt = t => { let n = 0; T.forEach((x, i) => { if (t >= x - 0.05) n = i; }); return n; };
     au.addEventListener("error", () => { if (au.dataset.fb) return; au.dataset.fb = 1; T = FE.p; au.src = "assets/audio/forms/fur-elise.mp3"; au.setAttribute("aria-label", "Für Elise, played on the site's piano"); box.querySelector(".fe-backup").hidden = false; segs.forEach((b, i) => { b.querySelector(".fe-t").textContent = feClock(T[i]); }); });
     function show(n, playing) {
       segs.forEach((b, i) => b.setAttribute("aria-current", playing && i === n ? "true" : "false"));
       box.querySelectorAll(".fe-hl").forEach(h => h.classList.toggle("on", playing && +h.dataset.sec === n));
       score.classList.toggle("playing", playing);
-      const keep = playing ? feSys(n) : null;
+      const keep = playing && !whole ? feSys(n) : null;
       sys.forEach((s, i) => { s.hidden = !!keep && !keep.includes(i); });
       const [l, b, k] = FE.s[n];
       now.textContent = playing ? `Now playing: ${l}, bars ${b} (${k}).` : "";
     }
+    box.querySelector(".fe-whole").addEventListener("click", function () { whole = !whole; this.setAttribute("aria-pressed", String(whole)); this.textContent = whole ? "Show only this section" : "Show the whole score"; show(secAt(au.currentTime), !au.paused); });
     function tick() { const n = secAt(au.currentTime); if (n !== cur || score.classList.contains("playing") === au.paused) { cur = n; show(n, !au.paused); } }
     au.addEventListener("timeupdate", tick); au.addEventListener("play", () => { cur = -1; tick(); });
     au.addEventListener("pause", () => show(secAt(au.currentTime), false)); au.addEventListener("ended", () => show(0, false));
