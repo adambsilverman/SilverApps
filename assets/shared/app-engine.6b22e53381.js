@@ -1243,16 +1243,39 @@
     if (!L || !lessonEl) return;
     const i = Math.min(LS.step, L.steps.length - 1), st = L.steps[i];
     const k = st.keyed ? lessonKey(st) : null;
-    figs = {};
+    figs = {}; const made = [];   // made: fig and sound ids in the order the step creates them (to place the key buttons)
     const fig = (spec, cap, opts = {}) => { if (spec && spec.type === "score" && spec.scale == null) spec = Object.assign({}, spec, { scale: .85 });   // lesson notation at one modest size (drills keep 1.25)
-      const id = "f" + Object.keys(figs).length; figs[id] = { spec, follow: !!opts.follow, play: opts.play || (opts.play === false ? null : FAM.sing && spec.type === "score" ? singOf(spec) : playOf(spec)) }; if (opts.count) figs[id + "c"] = { spec, play: withCount(spec) };   // FAM.sing: the lesson's examples are sung (letter names) if (opts.count) figs[id + "c"] = { play: opts.count === true ? withCount(spec) : opts.count };   // opts.count: add a "Play with counting" button (spoken count)
+      const id = "f" + Object.keys(figs).length; made.push(id); figs[id] = { spec, follow: !!opts.follow, play: opts.play || (opts.play === false ? null : FAM.sing && spec.type === "score" ? singOf(spec) : playOf(spec)) }; if (opts.count) figs[id + "c"] = { spec, play: withCount(spec) };   // FAM.sing: the lesson's examples are sung (letter names) if (opts.count) figs[id + "c"] = { play: opts.count === true ? withCount(spec) : opts.count };   // opts.count: add a "Play with counting" button (spoken count)
       return `<figure class="lfig${opts.small ? " small" : ""}"><div class="staff ${wideOf(spec)}" data-lfig="${id}"></div>${cap ? `<figcaption>${richHTML(cap)}</figcaption>` : ""}${figs[id].play && notesIn(figs[id].play) > 1 ? `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(opts.playLabel || "Play")}</button>` : ""}${opts.count ? `<button class="play" data-lplay="${id}c">${PLAY_SVG}Play with counting</button>` : ""}</figure>`; };
-    const sound = (p, label) => { const id = "s" + Object.keys(figs).length; figs[id] = { play: p }; return `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(label || "Play")}</button>`; };
+    const sound = (p, label) => { const id = "s" + Object.keys(figs).length; made.push(id); figs[id] = { play: p }; return `<button class="play" data-lplay="${id}">${PLAY_SVG}${esc(label || "Play")}</button>`; };
     const body = richHTML(st.render(H, k, { fig, sound, rich, rn: rnHTML, sym: symHTML }));
     const keyRow = st.keyed && !(st.nokeys && st.keyed !== "both") ? `<div class="lkeys" role="group" aria-label="${st.nokeys ? "Major or minor" : "Choose a key"}">${st.keyed === "both" ? ["major", "minor"].map(m => `<button class="lk mode" data-lmode="${m}" aria-pressed="${LS.mode === m}">${m}</button>`).join("") + (st.nokeys ? "" : '<span class="lk-sep" aria-hidden="true"></span>') : ""}${st.nokeys ? "" : KEYS[LS.mode].map(n => `<button class="lk" data-lkey="${esc(n)}" aria-pressed="${LS.key === n}"><span aria-hidden="true">${accHTML(n)}</span><span class="sr">${esc(speak(n))} ${LS.mode}</span></button>`).join("")}</div>` : "";
+    /* Key buttons appear only where the key changes a generated example, right above the first such example (Adam's rule).
+       The step is drawn again, silently, in another key (and the other mode, for keyed "both"); the first figure or sound
+       whose content differs is where the buttons go. No difference: no buttons. A step can still place them by hand
+       with <!--KEYS--> in its text. */
+    let keyAt = null, keyHTML = keyRow;
+    if (keyRow && !body.includes("<!--KEYS-->")) {
+      const probe = kk => { const out = []; const f = (spec, cap, opts = {}) => { out.push(JSON.stringify(spec || null) + "|" + JSON.stringify(opts.play || null)); return ""; };
+        const so = p => { out.push("S" + JSON.stringify(p || null)); return ""; };
+        try { st.render(H, kk, { fig: f, sound: so, rich, rn: rnHTML, sym: symHTML }); } catch (e) { return null; } return out; };
+      const alts = [];
+      if (!st.nokeys) { const list = KEYS[LS.mode], j = list.indexOf(LS.key); alts.push(key(list[(j + 3) % list.length], LS.mode)); }
+      if (st.keyed === "both") { const om = LS.mode === "major" ? "minor" : "major"; alts.push(key(KEYS[om][0], om)); }
+      const base = probe(k); let idx = -1;
+      for (const kk of alts) { const a = probe(kk); if (!a || !base) { idx = 0; break; }
+        for (let j = 0; j < Math.max(a.length, base.length); j++) if (a[j] !== base[j]) { if (idx < 0 || j < idx) idx = j; break; } }
+      if (idx < 0) { if (!(st.after && /\bk\b/.test(String(st.after)))) keyHTML = ""; }   // a step whose after() hook builds a keyed tool keeps them at the top, next to that tool
+      else if (made[idx]) { keyAt = made[idx]; keyHTML = ""; }
+    }
     lessonEl.innerHTML = `<ol class="lsteps" aria-label="Lesson steps">${L.steps.map((s, j) => `${s.part && (j === 0 || L.steps[j - 1].part !== s.part) ? `<li class="lpart" aria-hidden="true">${esc(s.part)}</li>` : ""}<li><button data-lstep="${j}" ${j === i ? 'aria-current="step"' : ""} class="${LS.seen.includes(j) ? "seen" : ""}"><span aria-hidden="true">${j + 1}</span><span class="sr">Step ${j + 1}: ${esc(s.title)}</span></button></li>`).join("")}</ol>
-      <article class="lslide" aria-labelledby="lsTitle"><p class="lkick">${st.part ? esc(st.part) + " · " : ""}Step ${i + 1} of ${L.steps.length}${st.kick ? " · " + esc(st.kick) : ""}</p><h2 id="lsTitle" tabindex="-1">${rich(st.title)}</h2>${body.includes("<!--KEYS-->") ? body.replace("<!--KEYS-->", keyRow) : keyRow + body}
+      <article class="lslide" aria-labelledby="lsTitle"><p class="lkick">${st.part ? esc(st.part) + " · " : ""}Step ${i + 1} of ${L.steps.length}${st.kick ? " · " + esc(st.kick) : ""}</p><h2 id="lsTitle" tabindex="-1">${rich(st.title)}</h2>${body.includes("<!--KEYS-->") ? body.replace("<!--KEYS-->", keyRow) : keyHTML + body}
       <div class="lnav"><button class="btn" data-lgo="-1" ${i === 0 ? "disabled" : ""}>← Back</button>${i < L.steps.length - 1 ? `<button class="btn primary" data-lgo="1">Next: ${rich(L.steps[i + 1].title)} →</button>` : (window.SA_PAGE && SA_PAGE.view === "lesson" ? (QUIZ_PAGE ? `<a class="btn primary" href="${esc(QUIZ_PAGE)}">Next: Test Yourself →</a>` : `<a class="btn primary" href="${esc(SA_PAGE.other)}">Start the drills →</a>`) : `<button class="btn primary" data-view="drills">Start the drills →</button>`)}</div></article>`;
+    if (keyAt) {   // the key buttons sit just above the example they change (above its row of figures, if it is in one)
+      const t = lessonEl.querySelector(`[data-lfig="${keyAt}"]`) || lessonEl.querySelector(`[data-lplay="${keyAt}"]`);
+      const box = t ? (t.closest(".lfigs") || t.closest("figure") || t.closest("p") || t) : null;
+      if (box) box.insertAdjacentHTML("beforebegin", keyRow); else lessonEl.querySelector(".lslide h2").insertAdjacentHTML("afterend", keyRow);
+    }
     lessonEl.querySelectorAll("[data-lfig]").forEach(el => { drawStaff(el, figs[el.dataset.lfig].spec); if (figs[el.dataset.lfig].follow) wireFollow(el, figs[el.dataset.lfig]); });
     lessonEl.querySelectorAll(".lq").forEach(bindCheck);
     if (st.after) st.after(lessonEl, H, k, { play, drawStaff });

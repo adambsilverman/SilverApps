@@ -316,7 +316,7 @@ html.sa-course .btns:not(:has(a.btn:not(.sa-practice-link)))::after{content:"Pra
 
 /* ===== Embedded view: <page>.html?embed=1#step=N (html.sa-embed, set by assets/embed.js) =====
    Shows one lesson step and nothing else, for a frame in a course page. The step's own heading is hidden because the
-   course page gives it one. The credit stays. */
+   course page gives it one. So does the credit and fair-use footer: the course page shows it once for all its steps. */
 html.sa-embed,html.sa-embed body{min-height:0!important;height:auto!important}
 html.sa-embed body{margin:0!important;padding:0!important}
 html.sa-embed .site-strip,html.sa-embed .skip-link,html.sa-embed header.top,html.sa-embed .views,html.sa-embed .viewtabs,
@@ -325,8 +325,7 @@ html.sa-embed #lsTitle,html.sa-embed .lnav,html.sa-embed .lesson-head,html.sa-em
 html.sa-embed .slide>.kick,html.sa-embed .slide>h2{display:none!important}
 html.sa-embed .wrap,html.sa-embed main.lesson{max-width:none!important;margin:0!important;padding:0 2px!important}
 html.sa-embed .lslide{border:0!important;box-shadow:none!important;padding:2px 0 6px!important;background:transparent!important}
-html.sa-embed .fi-credit{margin:6px 0 0!important;padding:6px 0 4px!important;align-items:flex-start!important}
-html.sa-embed .fi-credit a{padding:4px 10px;font-size:12px}html.sa-embed .fi-credit a b{font-size:14px}
+html.sa-embed .fi-credit{display:none!important}   /* the course page that holds the steps shows the credit and fair-use line once, below them */
 
 /* ===== "book" theme (?theme=book): serif type, paper and gold, square corners. Used when lessons are shown inside a
    course textbook that uses that look. Same contrast as the default theme (gold #E3B23C takes dark text only). ===== */
