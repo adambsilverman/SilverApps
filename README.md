@@ -66,6 +66,7 @@ Designed to meet WCAG 2.1 AA, and to work on phones, tablets and computers.
 |---|---|---|
 | **Voice Motion and Polyphony** | Motion types, parallels, SATB ranges and the textures of polyphony. | [Lesson](https://adambsilverman.github.io/SilverApps/voice-motion-and-polyphony-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/voice-motion-and-polyphony.html) |
 | **Part-Writing** | Doubling, tendency tones, parallels and resolving V⁷ in four voices. | [Lesson](https://adambsilverman.github.io/SilverApps/part-writing-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/part-writing.html) |
+| **Four-Part Writing** | Write soprano, alto and tenor on a grand staff and get them checked, or find and label the errors in finished progressions. | [Open](https://adambsilverman.github.io/SilverApps/four-part-writing.html) |
 | **Motive and Sequence** | How motives change, and tonal, real and modified sequences. | [Lesson](https://adambsilverman.github.io/SilverApps/motive-and-sequence-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/motive-and-sequence.html) |
 | **Phrases and Phrase Combinations** | Sentences, periods, phrase groups and double periods. | [Lesson](https://adambsilverman.github.io/SilverApps/phrases-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/phrases.html) |
 | **Musical Forms** | Binary to sonata form, rondo, variations and popular song sections. | [Lesson](https://adambsilverman.github.io/SilverApps/forms-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/forms.html) |
@@ -153,7 +154,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Gradebook Sync** | Download a SCORM package for any Test Yourself quiz so scores go straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook. | [Open](https://adambsilverman.github.io/SilverApps/gradebook-sync.html) |
 | **Connecting to Your LMS** | Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported. | [Open](https://adambsilverman.github.io/SilverApps/about-this-site.html#lms) |
 
-80 apps in all.
+81 apps in all.
 
 ## For developers
 

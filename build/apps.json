@@ -351,6 +351,13 @@
           "class": true
         },
         {
+          "name": "Four-Part Writing",
+          "topic": "Writing and error-finding",
+          "blurb": "Write soprano, alto and tenor on a grand staff and get them checked, or find and label the errors in finished progressions.",
+          "open": "four-part-writing.html",
+          "note": "Practice tool"
+        },
+        {
           "name": "Motive and Sequence",
           "topic": "Motive",
           "blurb": "How motives change, and tonal, real and modified sequences.",
