@@ -1653,3 +1653,14 @@ ul.tx-four { list-style: none; margin: 12px 0; padding: 0 !important; display: g
 .lv-tog button { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #CFC6B8; background: #fff; font: inherit; font-size: 14px; cursor: pointer; color: #2E2E2C; }
 .lv-tog button[aria-pressed="true"] { background: #B8362F; border-color: #B8362F; color: #fff; font-weight: 700; }
 .vm-plays { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 14px; }
+
+/* ===== Secondary Function Chords: "Build them yourself" alteration toys ===== */
+.alt-toy { display: grid; gap: 12px; margin-top: 10px; }
+.alt-prompt { margin: 0; font-size: 1.05rem; }
+.alt-notes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.alt-note { display: grid; grid-template-columns: auto auto auto; grid-template-rows: auto auto; align-items: center; gap: 4px 8px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); }
+.alt-note.moved { border-color: var(--fi-red, #E8573F); box-shadow: 0 0 0 2px rgba(232,87,63,.15); }
+.alt-mem { grid-column: 1 / -1; text-align: center; font: 700 13px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #555); }
+.alt-nm { min-width: 2.4em; text-align: center; font: 700 22px var(--body); }
+.alt-note .lk[disabled] { opacity: .35; cursor: default; }
+.alt-note .lk span { font-family: "Noto Music", var(--body); font-size: 20px; }

@@ -285,7 +285,7 @@ details.panel[open] summary::after { content: "−"; }
 <script src="assets/qrcode.js?v=fbb6b69b"></script>
 <script src="assets/live.js?v=939195ec"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
-<script src="assets/skilltest.js?v=31e18051"></script>
+<script src="assets/skilltest.js?v=19423725"></script>
 <script>var __SA_APP = {"id": "rhythm", "name": "Rhythm Notation"};</script>
 <script>
 (() => {
@@ -1099,18 +1099,19 @@ details.panel[open] summary::after { content: "−"; }
 
   // ---------- State ----------
   const STORE = "rhythm-notation-trainer";
+  let SKT = null;   // Skill Test (?skill=…): SAskill.trainer, set at the end of this script; see build/shared/skilltest.js
   const DEFAULTS = { simple: true, compound: true, lvl: 1, clicks: true };
   let S = { mode: "complete", settings: Object.assign({}, DEFAULTS), right: 0, total: 0, streak: 0, misses: [] };
   try { const saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved) S = Object.assign(S, saved, { settings: Object.assign({}, DEFAULTS, saved.settings) }); } catch (e) {}
   if (!Array.isArray(S.misses)) S.misses = [];
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-40) })); } catch (e) {} };
+  const save = () => { if (SKT) return; try { localStorage.setItem(STORE, JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-40) })); } catch (e) {} };
   const Q = {};
   const freshState = q => Object.assign(q, { tries: 0, done: false, revealed: false, hinted: false, wrongs: [] });
 
   function newQuestion(mode) {
     const prev = Q[mode];
     const review = S.misses.filter(x => x.mode === mode && (!prev || x.q.sig !== prev.sig));
-    if (review.length && Math.random() < .35) {
+    if (!SKT && review.length && Math.random() < .35) {
       const r = clone(pickOne(review).q);
       if (r.m == null || enabledMeters().includes(r.m) || mode === "terms") { freshState(r); r.review = true; if (r.type === "beam") r.ev = clone(r.start); return r; }
     }
@@ -1239,6 +1240,7 @@ details.panel[open] summary::after { content: "−"; }
     if (!(window.LiveClass && LiveClass.active)) { if (window.SFX) SFX.play(correct); if (window.SAprogress && q.tries === 0 && !q.revealed) SAprogress.record(__saLabel(S.mode), correct); }
     if (window.LiveClass && LiveClass.active && LiveClass.answered(correct)) return;
     if (q.tries > 0 || q.revealed) return;
+    if (SKT) { SKT.record(correct); return; }
     S.total++;
     if (correct) { S.right++; S.streak++; S.misses = S.misses.filter(x => x.q.sig !== q.sig); }
     else {
@@ -1325,6 +1327,7 @@ details.panel[open] summary::after { content: "−"; }
   }
 
   function next() {
+    if (SKT && SKT.next()) return;
     stopAll();
     Q[S.mode] = newQuestion(S.mode);
     fb.innerHTML = "";
@@ -1413,6 +1416,7 @@ details.panel[open] summary::after { content: "−"; }
 
   if (!Q[S.mode]) Q[S.mode] = newQuestion(S.mode);
   renderSettings(); renderScore(); render();
+  if (window.SAskill && SAskill.trainer) SKT = SAskill.trainer({ prompt: promptEl, ask: part => { S.settings = Object.assign({}, DEFAULTS, part.opts || {}); S.mode = part.mode; stopAll(); Q[S.mode] = newQuestion(S.mode); fb.innerHTML = ""; render(); } });
 
   // ===== SilverApps bridge (added by build/build_trainers.py) =====
   // the app's name tops every question heading (pages built on the harmony engine add it themselves)

@@ -362,7 +362,7 @@ details.panel[open] summary::after { content: "−"; }
 <script src="assets/qrcode.js?v=fbb6b69b"></script>
 <script src="assets/live.js?v=939195ec"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
-<script src="assets/skilltest.js?v=31e18051"></script>
+<script src="assets/skilltest.js?v=19423725"></script>
 <script>var __SA_APP = {"id": "modes", "name": "Modes"};</script>
 <script>
 (() => {
@@ -595,11 +595,12 @@ details.panel[open] summary::after { content: "−"; }
   const PLAY_BTNS = `<div class="play-row"><button class="play" data-play="up"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 1l9 5-9 5z"/></svg>Play scale</button><button class="play" data-play="updown"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 11h2V8H1zM5 11h2V5H5zM9 11h2V1H9z"/></svg>Up and down</button></div>`;
 
   // ---------- State ----------
+  let SKT = null;   // Skill Test (?skill=…): SAskill.trainer, set at the end of this script; see build/shared/skilltest.js
   const DEFAULTS = { fam: { dia: true, loc: true, pent: true, aug2: true, sym: true }, tonics: "all", dbl: false, auto: true };
   let S = { mode: "pitch", settings: JSON.parse(JSON.stringify(DEFAULTS)), right: 0, total: 0, streak: 0, misses: [] };
   try { const saved = JSON.parse(localStorage.getItem("modes-trainer") || "null"); if (saved) S = Object.assign(S, saved, { settings: Object.assign({}, S.settings, saved.settings, { fam: Object.assign({}, DEFAULTS.fam, (saved.settings || {}).fam) }) }); } catch (e) {}
   if (!["spell", "name", "keysig", "concept", "pitch"].includes(S.mode)) S.mode = "spell";
-  const save = () => { try { localStorage.setItem("modes-trainer", JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-40) })); } catch (e) {} };
+  const save = () => { if (SKT) return; try { localStorage.setItem("modes-trainer", JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-40) })); } catch (e) {} };
   const Q = { spell: null, name: null, keysig: null, concept: null, pitch: null };
   const isMC = m => m === "concept" || m === "pitch";
 
@@ -641,7 +642,7 @@ details.panel[open] summary::after { content: "−"; }
   function newQuestion(mode) {
     const prev = Q[mode];
     const review = S.misses.filter(m => m.mode === mode && (!prev || !sameSpec(m, specOf(prev))));
-    if (review.length && Math.random() < .3) {
+    if (!SKT && review.length && Math.random() < .3) {
       const q = fromSpec(rnd(review));
       if (validQ(q)) { q.review = true; return q; }
     }
@@ -902,6 +903,7 @@ details.panel[open] summary::after { content: "−"; }
     if (!(window.LiveClass && LiveClass.active)) { if (window.SFX) SFX.play(correct); if (window.SAprogress && q.tries === 0 && !q.revealed) SAprogress.record(__saLabel(S.mode), correct); }
     if (window.LiveClass && LiveClass.active && LiveClass.answered(correct)) return;
     if (q.tries > 0) return;
+    if (SKT) { SKT.record(correct); return; }
     S.total++;
     const sp = specOf(q);
     if (correct) { S.right++; S.streak++; S.misses = S.misses.filter(m => !sameSpec(m, sp)); }
@@ -1022,6 +1024,7 @@ details.panel[open] summary::after { content: "−"; }
 
   function clearAnswer() { fb.innerHTML = ""; ansBox.innerHTML = ""; notesInput.value = ""; }
   function next(focus = true) {
+    if (SKT && SKT.next()) return;
     Q[S.mode] = newQuestion(S.mode);
     clearAnswer();
     renderPrompt(); renderControls();
@@ -1114,6 +1117,7 @@ details.panel[open] summary::after { content: "−"; }
 
   Object.keys(Q).forEach(m => Q[m] = newQuestion(m));
   renderSettings(); renderScore(); renderPrompt(); renderControls();
+  if (window.SAskill && SAskill.trainer) SKT = SAskill.trainer({ prompt: promptEl, ask: part => { S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), part.opts || {}); S.mode = part.mode; Q[S.mode] = newQuestion(S.mode); clearAnswer(); renderPrompt(); renderControls(); }, key: () => JSON.stringify(specOf(Q[S.mode])) });
 
   // ===== SilverApps bridge (added by build/build_trainers.py) =====
   // the app's name tops every question heading (pages built on the harmony engine add it themselves)

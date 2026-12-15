@@ -1162,6 +1162,7 @@ details.panel[open] summary::after { content: "−"; }
   const makeConcept = () => { const f = rnd(FACTS); return mc(f[0], f[1], f[2], f[3]); };
 
   // ---------- State ----------
+  let SKT = null;   // Skill Test (?skill=…): SAskill.trainer, set at the end of this script; see build/shared/skilltest.js
   const DEFAULTS = { types: Object.fromEntries(TYPE_IDS.map(t => [t, true])), range: 3, symbols: true, auto: true };
   let S = { mode: "type", settings: clone(DEFAULTS), right: 0, total: 0, streak: 0, misses: [] };
   try {
@@ -1172,7 +1173,7 @@ details.panel[open] summary::after { content: "−"; }
   if (!MODES.includes(S.mode)) S.mode = "type";
   if (!Array.isArray(S.misses)) S.misses = [];
   if (![3, 6].includes(S.settings.range)) S.settings.range = 3;
-  const save = () => { try { localStorage.setItem("modulation-trainer", JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-30) })); } catch (e) {} };
+  const save = () => { if (SKT) return; try { localStorage.setItem("modulation-trainer", JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-30) })); } catch (e) {} };
   const Q = {};
   const isProg = m => m === "type" || m === "find" || m === "label";
   const strip = p => { const c = clone(p); c.chords.forEach(x => delete x.v); return c; };
@@ -1198,7 +1199,7 @@ details.panel[open] summary::after { content: "−"; }
   function newQuestion(mode) {
     const prev = Q[mode];
     const review = S.misses.filter(m => m.mode === mode && (!prev || m.id !== prev.id) && specOK(m));
-    if (review.length && Math.random() < .3) { const sp = clone(rnd(review)); return { mode, id: sp.id, p: sp.p, c: sp.c, review: true, tries: 0, done: false }; }
+    if (!SKT && review.length && Math.random() < .3) { const sp = clone(rnd(review)); return { mode, id: sp.id, p: sp.p, c: sp.c, review: true, tries: 0, done: false }; }
     if (isProg(mode)) {
       let p = progFor(mode);
       for (let i = 0; i < 5 && prev && p.id === prev.id; i++) p = progFor(mode);
@@ -1321,6 +1322,7 @@ details.panel[open] summary::after { content: "−"; }
 
   function score(q, correct) {
     if (q.tries > 0) return;
+    if (SKT) { SKT.record(correct); return; }
     S.total++;
     if (correct) { S.right++; S.streak++; S.misses = S.misses.filter(m => m.id !== q.id); }
     else { S.streak = 0; if (!S.misses.some(m => m.id === q.id)) S.misses.push({ mode: q.mode, id: q.id, p: q.p ? strip(q.p) : undefined, c: q.c }); }
@@ -1374,6 +1376,7 @@ details.panel[open] summary::after { content: "−"; }
   function clearAnswer() { fb.innerHTML = ""; ansBox.innerHTML = ""; }
   function autoPlay() { const q = Q[S.mode]; if (S.settings.auto && q && q.p) playProg(q.p); }
   function next(focus = true) {
+    if (SKT && SKT.next()) return;
     stopPlay();
     Q[S.mode] = newQuestion(S.mode);
     clearAnswer(); renderPrompt(); renderControls();
@@ -1450,6 +1453,7 @@ details.panel[open] summary::after { content: "−"; }
 
   Q[S.mode] = newQuestion(S.mode);
   renderSettings(); renderScore(); renderPrompt(); renderControls();
+  if (window.SAskill && SAskill.trainer) SKT = SAskill.trainer({ prompt: promptEl, ask: part => { stopPlay(); S.settings = Object.assign(clone(DEFAULTS), part.opts || {}); S.mode = part.mode; Q[S.mode] = newQuestion(S.mode); clearAnswer(); renderPrompt(); renderControls(); }, key: () => S.mode + "|" + Q[S.mode].id });
 })();
 
 </script>

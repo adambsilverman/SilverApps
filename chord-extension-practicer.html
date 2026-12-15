@@ -304,7 +304,7 @@ details.panel[open] summary::after { content: "−"; }
 <script src="assets/qrcode.js?v=fbb6b69b"></script>
 <script src="assets/live.js?v=939195ec"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
-<script src="assets/skilltest.js?v=31e18051"></script>
+<script src="assets/skilltest.js?v=19423725"></script>
 <script>var __SA_APP = {"id": "chordext", "name": "Chord Extensions"};</script>
 <script>
 (() => {
@@ -616,10 +616,11 @@ details.panel[open] summary::after { content: "−"; }
   });
 
   // ---------- State ----------
+  let SKT = null;   // Skill Test (?skill=…): SAskill.trainer, set at the end of this script; see build/shared/skilltest.js
   const DEFAULTS = { fam: { "7": false, "9": true, "11": true, "13": true, alt: true }, roots: "common", dbl: true, auto: true };
   let S = { mode: "spell", settings: JSON.parse(JSON.stringify(DEFAULTS)), right: 0, total: 0, streak: 0, misses: [] };
   try { const saved = JSON.parse(localStorage.getItem("tension-trainer") || "null"); if (saved) S = Object.assign(S, saved, { settings: Object.assign({}, S.settings, saved.settings, { fam: Object.assign({}, DEFAULTS.fam, (saved.settings || {}).fam) }) }); } catch (e) {}
-  const save = () => { try { localStorage.setItem("tension-trainer", JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-30) })); } catch (e) {} };
+  const save = () => { if (SKT) return; try { localStorage.setItem("tension-trainer", JSON.stringify({ mode: S.mode, settings: S.settings, right: S.right, total: S.total, streak: S.streak, misses: S.misses.slice(-30) })); } catch (e) {} };
   const Q = { spell: null, name: null };
 
   function makeQ(rootStr, suffix, bass) {
@@ -634,7 +635,7 @@ details.panel[open] summary::after { content: "−"; }
   function newQuestion(mode) {
     const prev = Q[mode];
     const review = S.misses.filter(m => m.mode === mode && (!prev || m.root !== prev.rootStr || m.suffix !== prev.suffix));
-    if (review.length && Math.random() < .35) {
+    if (!SKT && review.length && Math.random() < .35) {
       const m = review[Math.floor(Math.random() * review.length)];
       const q = makeQ(m.root, m.suffix, pickClef());
       if (okNotes(q.notes)) { q.review = true; return q; }
@@ -703,6 +704,7 @@ details.panel[open] summary::after { content: "−"; }
     if (!(window.LiveClass && LiveClass.active)) { if (window.SAprogress && q.tries === 0 && !q.revealed) SAprogress.record(__saLabel(S.mode), correct); }
     if (window.LiveClass && LiveClass.active && LiveClass.answered(correct)) return;
     if (q.tries > 0) return;
+    if (SKT) { SKT.record(correct); return; }
     S.total++;
     if (correct) { S.right++; S.streak++; S.misses = S.misses.filter(m => !(m.mode === S.mode && m.root === q.rootStr && m.suffix === q.suffix)); }
     else { S.streak = 0; if (!S.misses.some(m => m.mode === S.mode && m.root === q.rootStr && m.suffix === q.suffix)) S.misses.push({ mode: S.mode, root: q.rootStr, suffix: q.suffix }); }
@@ -801,6 +803,7 @@ details.panel[open] summary::after { content: "−"; }
   }
 
   function next() {
+    if (SKT && SKT.next()) return;
     Q[S.mode] = newQuestion(S.mode);
     fb.innerHTML = "";
     notesInput.value = ""; symInput.value = "";
@@ -889,6 +892,7 @@ details.panel[open] summary::after { content: "−"; }
   Q.name = newQuestion("name");
   renderSettings(); renderScore(); render();
 
+  if (window.SAskill && SAskill.trainer) SKT = SAskill.trainer({ prompt: promptEl, ask: part => { S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), part.opts || {}); S.mode = part.mode; Q[S.mode] = newQuestion(S.mode); fb.innerHTML = ""; notesInput.value = ""; symInput.value = ""; render(); }, key: () => S.mode + Q[S.mode].rootStr + Q[S.mode].suffix });
 
   // ===== SilverApps bridge (added by build/build_trainers.py) =====
   // the app's name tops every question heading (pages built on the harmony engine add it themselves)

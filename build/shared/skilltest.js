@@ -37,9 +37,58 @@ window.SAskill = (() => {
     { id: "roman-numerals", n: 9, title: "Roman Numerals", page: "roman-numerals", lesson: "roman-numeral-analysis-lesson", alternate: true,
       desc: "Alternate between giving the Roman numeral for a chord in a major or minor key and finding which chord a Roman numeral stands for in a key. Every question offers all of the key's diatonic chords, in order.",
       parts: [{ mode: "name", n: 10, opts: { all: true, toks: { major: ["1", "2", "3", "4", "5", "6", "7", "57", "27"], minor: ["1", "2", "3", "4", "5", "6", "7", "57"] } } }, { mode: "build", n: 10, opts: { all: true, toks: { major: ["1", "2", "3", "4", "5", "6", "7", "57", "27"], minor: ["1", "2", "3", "4", "5", "6", "7", "57"] } } }] },
+    // ---- second set: Music Theory Essentials (a graduate review), 15 tests; ids start with mte- ----
+    { id: "mte-rhythm-beaming", set: "essentials", n: 1, title: "Rhythm and Beaming", page: "rhythm-notation-trainer", lesson: "rhythm-notation-lesson",
+      desc: "Complete bars, choose meters, and fix and find beaming that hides the beat, in simple and compound meter.",
+      parts: [{ mode: "complete", n: 5 }, { mode: "meter", n: 5 }, { mode: "fix", n: 5 }, { mode: "find", n: 5 }] },
+    { id: "mte-scale-degrees", set: "essentials", n: 2, title: "Scale Degrees and Tendency Tones", page: "keys-and-scale-degrees", lesson: "keys-and-scale-degrees-lesson",
+      desc: "Name the pitch on a scale degree, name the degree of a pitch, and say where tendency tones resolve, in major and minor keys.",
+      parts: [{ mode: "pitch", n: 6 }, { mode: "name", n: 7 }, { mode: "tend", n: 7 }] },
+    { id: "mte-modes", set: "essentials", n: 3, title: "Modes", page: "modes-trainer", lesson: "modes-the-simple-truth",
+      desc: "Modal pitches, spelling modes and other scales, naming a scale from the staff, and finding a mode's key signature.",
+      parts: [{ mode: "pitch", n: 5 }, { mode: "spell", n: 5 }, { mode: "name", n: 5 }, { mode: "keysig", n: 5 }] },
+    { id: "mte-roman-numerals", set: "essentials", n: 4, title: "Chord Symbols and Roman Numerals", page: "roman-numerals", lesson: "roman-numeral-analysis-lesson",
+      desc: "Give the Roman numeral for a chord in a key, build the chord a numeral stands for, and use the numerals of minor keys.",
+      parts: [{ mode: "name", n: 7 }, { mode: "build", n: 7 }, { mode: "minor", n: 6 }] },
+    { id: "mte-extended-chords", set: "essentials", n: 5, title: "Extended and Altered Chords", page: "chord-extension-practicer", lesson: "extended-and-altered-chords-lesson",
+      desc: "Spell ninth, eleventh and thirteenth chords and altered dominants from chord symbols.",
+      parts: [{ mode: "spell", n: 20 }] },
+    { id: "mte-chromatic-chords", set: "essentials", n: 6, title: "Mixture, Neapolitan, Mediants and Augmented Sixths", page: "chromatic-chords", lesson: "chromatic-chords-lesson",
+      desc: "Label, spell and recognize on the staff borrowed chords, the Neapolitan and augmented sixths, and name chromatic mediants.",
+      parts: [{ mode: "label", n: 6 }, { mode: "spell", n: 5 }, { mode: "staff", n: 5 }, { mode: "med", n: 4 }] },
+    { id: "mte-harmonic-succession", set: "essentials", n: 7, title: "Harmonic Succession", page: "harmonic-succession", lesson: "harmonic-succession-lesson",
+      desc: "Chord function, progression and retrogression, the phrase model, and common harmonic patterns.",
+      parts: [{ mode: "func", n: 6 }, { mode: "prog", n: 6 }, { mode: "area", n: 4 }, { mode: "pattern", n: 4 }] },
+    { id: "mte-non-chord-tones", set: "essentials", n: 8, title: "Non-Chord Tones", page: "non-chord-tones", lesson: "non-chord-tones-lesson",
+      desc: "Name non-chord tones by how they are approached and left, find them in a passage, and label suspensions with their figures.",
+      parts: [{ mode: "name", n: 8 }, { mode: "find", n: 6 }, { mode: "sus", n: 6 }] },
+    { id: "mte-secondary-function", set: "essentials", n: 9, title: "Secondary Function Chords", page: "secondary-function-chords", lesson: "secondary-function-chords-lesson",
+      desc: "Function, labels and spelling of secondary dominants and leading-tone chords, on the staff and from Roman numerals.",
+      parts: [{ mode: "func", n: 5 }, { mode: "label", n: 5 }, { mode: "staff", n: 5 }, { mode: "spell", n: 5 }] },
+    { id: "mte-cadences", set: "essentials", n: 10, title: "Cadences", page: "cadences", lesson: "cadences-lesson",
+      desc: "Name cadences on the staff, by ear and from lead sheets, including the open cadences of popular music.",
+      parts: [{ mode: "staff", n: 8 }, { mode: "hear", n: 4 }, { mode: "symbols", n: 4 }, { mode: "pop", n: 4 }] },
+    { id: "mte-phrases", set: "essentials", n: 11, title: "Motive, Sequence and Phrases", page: "phrases", lesson: "phrases-lesson",
+      desc: "Motives, sequences and cadences on the staff, and how phrases combine into periods, sentences and groups.",
+      parts: [{ mode: "staff", n: 10 }, { mode: "diagram", n: 10 }] },
+    { id: "mte-modulation", set: "essentials", n: 12, title: "Modulation", page: "modulation-trainer", lesson: "modulation-lesson",
+      desc: "Name the type of a modulation, find the pivot chord, label the passage in both keys, and measure how closely the keys are related.",
+      parts: [{ mode: "type", n: 6 }, { mode: "find", n: 6 }, { mode: "label", n: 4 }, { mode: "keys", n: 4 }] },
+    { id: "mte-voice-motion", set: "essentials", n: 13, title: "Texture and Voice Motion", page: "voice-motion-and-polyphony", lesson: "voice-motion-and-polyphony-lesson",
+      desc: "Name the motion between two voices, find parallel fifths and octaves, and name a passage's texture.",
+      parts: [{ mode: "motion", n: 7 }, { mode: "parallels", n: 6 }, { mode: "texture", n: 7 }] },
+    { id: "mte-part-writing", set: "essentials", n: 14, title: "Part-Writing", page: "part-writing", lesson: "part-writing-lesson",
+      desc: "Find part-writing errors, double and resolve tendency tones, and resolve the dominant seventh.",
+      parts: [{ mode: "error", n: 8 }, { mode: "dtend", n: 6 }, { mode: "v7", n: 6 }] },
+    { id: "mte-form", set: "essentials", n: 15, title: "Form", page: "forms", lesson: "forms-lesson",
+      desc: "Name forms from their schemes, follow sonata and the larger forms, and label the sections of a song.",
+      parts: [{ mode: "scheme", n: 8 }, { mode: "sonata", n: 6 }, { mode: "pop", n: 6 }] },
   ];
-  SKILLS.forEach(s => { s.pass = s.pass || PASS; s.count = s.parts.reduce((t, p) => t + p.n, 0); s.url = s.page + ".html?skill=" + s.id; });
+  // sets of tests: each set is one Skill Mastery package, numbered from 1 (the first set's tests have no set field)
+  const SETS = [{ id: "basics", title: "Music fundamentals" }, { id: "essentials", title: "Music Theory Essentials" }];
+  SKILLS.forEach(s => { s.set = s.set || "basics"; s.pass = s.pass || PASS; s.count = s.parts.reduce((t, p) => t + p.n, 0); s.url = s.page + ".html?skill=" + s.id; });
 
+  const inSet = set => SKILLS.filter(s => s.set === (set || "basics"));
   const byId = id => SKILLS.find(s => s.id === id) || null;
   const here = () => (location.pathname.split("/").pop() || "").replace(/\.html?$/, "");
   // the Skill Test this page was opened for (?skill=<id>), or null
@@ -81,7 +130,7 @@ window.SAskill = (() => {
   const need = s => Math.ceil(s.pass / 100 * s.count);
   function introHTML(s) {
     const st = status(s.id);
-    return `<p class="sk-intro"><b>Skill Test ${s.n} of ${SKILLS.length}.</b> ${esc(s.desc)} ${s.count} questions, a fresh set every time. Get ${need(s)} or more right on the first try (${s.pass}%) and the skill is <b>mastered</b>. You see whether you were right after each answer, and you can take the test as often as you like.${st.tries ? ` Your best so far: ${st.best}%${st.mastered ? " (mastered)" : ""}.` : ""}</p>`;
+    return `<p class="sk-intro"><b>Skill Test ${s.n} of ${inSet(s.set).length}.</b> ${esc(s.desc)} ${s.count} questions, a fresh set every time. Get ${need(s)} or more right on the first try (${s.pass}%) and the skill is <b>mastered</b>. You see whether you were right after each answer, and you can take the test as often as you like.${st.tries ? ` Your best so far: ${st.best}%${st.mastered ? " (mastered)" : ""}.` : ""}</p>`;
   }
   function progressHTML(s, i, right) {
     return `<div class="sk-prog"><span>Question <b>${Math.min(i + 1, s.count)}</b> of ${s.count}</span><span>${right} right so far · ${need(s)} needed</span><span class="sk-bar" aria-hidden="true"><i style="width:${i / s.count * 100}%"></i></span></div>`;
@@ -139,7 +188,46 @@ window.SAskill = (() => {
       if (a.querySelector("img")) { a.classList.add("sa-logo-off"); a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }   // the logo stays, but goes nowhere
       else a.classList.add("sa-off"); });
   }
+  /* Skill Test runner for the hand-made trainers (build/src: Rhythm Notation, Modes, Chord Extensions, Modulation), which have their own
+     question code. The trainer calls SAskill.trainer(o) at the end of its script and hooks three of its functions:
+       score(q, correct): after its own first-try check, `if (SKT) return SKT.record(correct);` (no score, review list or saving)
+       next(): first line `if (SKT && SKT.next()) return;` (moves through the test; no skipping a question)
+       newQuestion(): no review questions while SKT is set; save(): nothing while SKT is set
+     o = { ask(part): show a new question for this part (mode + opts), with the test's own settings;
+           key(): optional text that identifies the question (default: the prompt's text), so a test doesn't repeat one;
+           prompt: the question element; focus(): optional }. */
+  function trainer(o) {
+    const s = current(); if (!s) return null;
+    const T = { s, plan: plan(s), i: 0, log: [], seen: new Set(), cur: null, done: false }, B = document.body;
+    css(); B.classList.add("sa-skilltest");
+    if (!document.getElementById("skCssT")) { const st = document.createElement("style"); st.id = "skCssT";
+      st.textContent = ".sa-skilltest #hintBtn,.sa-skilltest #hintBox,.sa-skilltest #formulaBtn,.sa-skilltest #guideBtn,.sa-skilltest .kapp,.sk-wait #nextBtn,.sk-end .actions,.sk-end #work,.sk-end #feedback,.sk-end #answerBox,.sk-end #hintBox,.sk-end .field{display:none!important}";
+      document.head.appendChild(st); }
+    document.title = "Skill Test: " + s.title + " · SilverApps";
+    const h1 = document.querySelector(".top .brand h1"), bp = document.querySelector(".top .brand p");
+    if (h1) h1.innerHTML = `<span class="h1-pre">Skill Test</span> ${esc(s.title)}`;
+    if (bp) bp.innerHTML = introHTML(s);
+    o.prompt.insertAdjacentHTML("beforebegin", '<div id="skProg" aria-live="off"></div>');
+    const prog = () => { document.getElementById("skProg").innerHTML = progressHTML(s, T.i, T.log.filter(x => x.correct).length); };
+    const keyOf = () => o.key ? o.key() : (o.prompt.textContent || "").trim();
+    function ask(focus) {
+      const part = T.plan[T.i]; T.cur = null; B.classList.add("sk-wait");
+      for (let k = 0; k < 15; k++) { o.ask(part); if (!T.seen.has(keyOf())) break; }
+      T.seen.add(keyOf()); prog();
+      if (focus) { if (o.focus) o.focus(); else { const h = document.getElementById("qHead"); if (h) h.focus(); } }
+    }
+    function end() {
+      T.done = true; B.classList.remove("sk-wait"); B.classList.add("sk-end");
+      const r = finish(s, T.log); document.getElementById("skProg").innerHTML = "";
+      o.prompt.innerHTML = resultHTML(s, r); wire(o.prompt, s, start);
+    }
+    function start() { Object.assign(T, { plan: plan(s), i: 0, log: [], seen: new Set(), cur: null, done: false }); B.classList.remove("sk-end"); ask(true); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    T.record = correct => { if (T.done || T.cur) return; T.cur = { text: o.prompt.innerHTML, correct: !!correct }; T.log.push(T.cur); B.classList.remove("sk-wait"); prog(); };
+    T.next = () => { if (T.done || !T.cur) return true; T.i++; if (T.i < s.count) ask(true); else end(); return true; };
+    Object.assign(T, { plan: plan(s), i: 0 }); ask(false);
+    return T;
+  }
   function css() { if (document.getElementById("skCss")) return; const st = document.createElement("style"); st.id = "skCss"; st.textContent = CSS + (window.parent !== window ? LMS_CSS : ""); document.head.appendChild(st);
     if (window.parent !== window) { document.body.classList.add("sa-skill-lms"); lockLinks(); let t = 0; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = 0; lockLinks(); }, 50); }).observe(document.body, { childList: true, subtree: true }); } }
-  return { SKILLS, PASS, byId, current, plan, finish, status, introHTML, progressHTML, resultHTML, wire, report, css, need };
+  return { SKILLS, SETS, PASS, byId, current, plan, finish, status, introHTML, progressHTML, resultHTML, wire, report, css, need, trainer, inSet };
 })();

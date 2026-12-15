@@ -25,7 +25,7 @@
 .gs small{font:400 13px var(--fi-body);letter-spacing:0;text-transform:none}
 </style>
 <script src="assets/scorm.js?v=9a774121"></script>
-<script src="assets/skilltest.js?v=31e18051"></script>
+<script src="assets/skilltest.js?v=19423725"></script>
 <main id="main" class="gs">
 <h1>Gradebook <span>sync</span></h1>
 <p>Every lesson's Test Yourself quiz can send its score to your course gradebook. Download a SCORM package for a quiz here and add it to your course in D2L Brightspace, Canvas, Blackboard or Moodle. Students open the quiz from inside the course; when they finish, their first-try score (as a percent) goes into the gradebook. If they take it again, the gradebook keeps their best score.</p>
@@ -57,10 +57,12 @@
 <p id="gsTimMsg" role="status" aria-live="polite"></p>
 
 <h2 id="skills">Skill Tests: one package for all of them</h2>
-<p>The Skill Tests (on the front page, a <b>Skill Test</b> button on the card of the lesson each one checks) are drills with a finish line: 20 fresh questions, with 80% counting as mastery. The <b>Skill Mastery</b> package puts all eight in one gradebook item. Inside it, students see every test with their best score so far and choose one to take. Each skill counts as the student's <b>best score</b> on its test (a test not taken yet counts 0), and the grade is the average of all of them, so retaking a test can only raise it.</p>
+<p>The Skill Tests (on the front page, a <b>Skill Test</b> button on the card of the lesson each one checks) are drills with a finish line: 20 fresh questions, with 80% counting as mastery. The <b>Skill Mastery</b> package puts a whole set of tests in one gradebook item. Inside it, students see every test with their best score so far and choose one to take. Each skill counts as the student's <b>best score</b> on its test (a test not taken yet counts 0), and the grade is the average of all of them, so retaking a test can only raise it.</p>
+<label for="gsSet">Set of Skill Tests</label>
+<select id="gsSet"></select>
 <div class="row"><button type="button" class="pr-btn primary" id="gsSuite">Download the Skill Mastery package</button></div>
 <p id="gsSuiteMsg" role="status" aria-live="polite"></p>
-<p>Give its grade item any point value (one point per skill makes each skill worth 1). The package also marks the item <i>completed</i> once every skill has been tried and <i>passed</i> once all eight are mastered.</p>
+<p>Give its grade item any point value (one point per skill makes each skill worth 1). The package also marks the item <i>completed</i> once every skill has been tried and <i>passed</i> once every skill in the set is mastered.</p>
 
 <h3 id="skills-each">Or: one package per Skill Test (mastery, all or nothing)</h3>
 <p>These report all or nothing, one grade item per skill. The gradebook shows <b>100%</b> once a student has mastered the skill and <b>0%</b> before that, and a later, lower try never takes it away. Attach each package to a grade item worth 1 point (or any value) and a mastered skill earns full credit for that item. Students can retake a test as often as they like, with new questions every time.</p>
@@ -90,8 +92,12 @@
   const save = SAscorm.save, zip = SAscorm.zip;
   $("gsOne").onclick = () => { const q = QUIZZES[+sel.value]; if (!q) return; save(pkg(q), `SilverApps ${q.title} quiz (SCORM).zip`.replace(/[\\/:*?"<>|]/g, "")); msg(`Downloaded the package for ${q.title}. Upload the .zip to your course as it is; don't unzip it.`); };
   // Skill Tests (build/shared/skilltest.js): all-or-nothing mastery packages
-  const SK = window.SAskill ? SAskill.SKILLS : [], ssel = $("gsSkill");
-  ssel.innerHTML = SK.map((k, i) => `<option value="${i}">${k.n}. ${k.title}</option>`).join("");
+  // sets of tests (SAskill.SETS): the choice decides the Skill Mastery package and the list of single tests
+  const SETS = window.SAskill && SAskill.SETS ? SAskill.SETS : [], setSel = $("gsSet"), ssel = $("gsSkill");
+  let SK = [];
+  setSel.innerHTML = SETS.map(t => `<option value="${t.id}">${t.title} (${SAskill.inSet(t.id).length} tests)</option>`).join("");
+  const pickSet = () => { SK = window.SAskill ? SAskill.inSet(setSel.value) : []; ssel.innerHTML = SK.map((k, i) => `<option value="${i}">${k.n}. ${k.title}</option>`).join(""); };
+  setSel.onchange = pickSet; pickSet();
   const skQ = k => ({ id: "skill-" + k.id, title: "Skill Test " + k.n + ": " + k.title, url: k.url, item: "Skill Test " + k.n + ": " + k.title, orgTitle: "SilverApps Skill Test " + k.n + ": " + k.title, mastery: k.pass });
   const skName = k => `SilverApps Skill Test ${k.n} - ${k.title} (SCORM).zip`.replace(/[\\/:*?"<>|]/g, "");
   const skPkg = k => SAscorm.pkg(skQ(k), $("gsSite").value.trim() || DEFAULT_SITE, "");
@@ -99,7 +105,7 @@
   $("gsTim").onclick = () => { const v = $("gsDue").value, due = v ? new Date(v).toISOString() : "", late = +$("gsLate").value || 0;
     save(SAscorm.assignment({ page: "two-interval-melody", title: "Two-Interval Melody", item: "Two-Interval Melody", due, late, total: 7 + late }, $("gsSite").value.trim() || DEFAULT_SITE), "Two-Interval Melody assignment (SCORM).zip");
     $("gsTimMsg").textContent = `Downloaded. Out of ${7 + late} points${due ? ", due " + new Date(due).toLocaleString() : ", no due date"}. Upload the .zip to your course as it is and attach a grade item.`; };
-  $("gsSuite").onclick = () => { save(SAscorm.suite(SK, $("gsSite").value.trim() || DEFAULT_SITE), "SilverApps Skill Mastery (SCORM).zip"); $("gsSuiteMsg").textContent = "Downloaded the Skill Mastery package. Upload the .zip to your course as it is; don't unzip it."; };
+  $("gsSuite").onclick = () => { save(SAscorm.suite(SK, $("gsSite").value.trim() || DEFAULT_SITE), "SilverApps Skill Mastery - " + (SETS.find(t => t.id === setSel.value) || { title: "" }).title + " (SCORM).zip"); $("gsSuiteMsg").textContent = "Downloaded the Skill Mastery package. Upload the .zip to your course as it is; don't unzip it."; };
   $("gsSkillAll").onclick = () => { save(zip(SK.map(k => ({ name: skName(k), data: skPkg(k) }))), "SilverApps Skill Tests (SCORM packages).zip"); $("gsSkillMsg").textContent = `Downloaded ${SK.length} packages in one file. Unzip that file once; then upload each Skill Test's .zip to your course separately.`; };
   $("gsAll").onclick = () => {
     const files = QUIZZES.map(q => ({ name: `SilverApps ${q.title} quiz (SCORM).zip`.replace(/[\\/:*?"<>|]/g, ""), data: pkg(q) }));
