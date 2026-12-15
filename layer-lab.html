@@ -185,9 +185,10 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
     song: [] };
   const INST = { bass: [["bass", "Synth bass"], ["808", "808 bass"], ["pick", "Picked bass"]], chord: [["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["steel", "Acoustic guitar"], ["egtr", "Electric guitar"], ["pad", "Synth pad"]],
     pulse: [["stab", "Synth stab"], ["rhodes", "Rhodes"], ["piano", "Piano"], ["wurli", "Wurlitzer"], ["egtr", "Electric guitar"], ["trumpet", "Brass"], ["pad", "Synth pad"]],
-    riff: [["egtr", "Electric guitar"], ["nylon", "Nylon guitar"], ["piano", "Piano"], ["rhodes", "Rhodes"], ["lead", "Synth lead"], ["trumpet", "Trumpet"]], drum: [["kit", "Drum kit"], ["k808", "808"], ["beatbox", "Beatbox"], ["latin", "Latin percussion"], ["chip", "Chiptune"]] };
+    riff: [["egtr", "Electric guitar"], ["nylon", "Nylon guitar"], ["piano", "Piano"], ["rhodes", "Rhodes"], ["lead", "Synth lead"], ["trumpet", "Trumpet"]], drum: [["kit", "Rock drums"], ["comp", "Compressed drums"], ["k808", "808"], ["beatbox", "Beatbox"], ["latin", "Latin percussion"], ["chip", "Chiptune"]] };
   const KITS = {
     kit: { rows: ["Kick", "Snare", "Clap", "Hi-hat", "Open hat"], starter: ["x.....x...x.....", "....x.......x...", "................", "x.x.x.x.x.x.x.x.", "..............x."] },
+    comp: { rows: ["Kick", "Snare", "Clap", "Hi-hat", "Open hat"], starter: ["x.....x...x.....", "....x.......x...", "................", "x.x.x.x.x.x.x.x.", "..............x."] },
     k808: { rows: ["808 kick", "Snare", "Clap", "Closed hat", "Open hat"], starter: ["x......x..x.....", "................", "....x.......x...", "x.xxx.x.x.xxx.x.", "..............x."] },
     beatbox: { rows: ["Kick (“b”)", "Snare (“pf”)", "Kick + hat (“kkhh”)", "Hi-hat (“ts”)", "Ooh"], starter: ["x.....x...x.....", "....x.......x...", "................", "..x...x...x...x.", "................"] },
     latin: { rows: ["Low conga", "High conga", "Claves", "Shaker", "Cowbell"], starter: ["......x.x.....x.", "..x.x.....x.x...", "x..x..x...x.x...", "xxxxxxxxxxxxxxxx", "x...x...x...x..."] },
@@ -249,8 +250,10 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
   const SAMPK = { rhodes: "rhodes", piano: "piano", wurli: "wurli", steel: "steel", egtr: "egtr", nylon: "nylon", trumpet: "trumpet" };
   const BB = { 0: ["kick", 4], 1: ["snare", 4], 2: ["kkhh", 2], 3: ["hihat", 5], 4: ["ooh", 3] }, RR = {};
   const LAT = { 2: "claves", 3: "shaker", 4: "cowbell" };
+  // compressed drums: the rock kit's samples run through heavy parallel compression (punchier, fatter, more sustain)
+  const CMP = ["kick", "snare", "clap", "hat", "hat-open"], CMPV = [1, .8, .6, .42, .42];
   const kitUrls = k => k === "beatbox" ? Object.values(BB).flatMap(([f, n]) => Array.from({ length: n }, (_, i) => `assets/audio/beatbox/${f}-${i + 1}.wav`))
-    : k === "latin" ? Object.values(LAT).map(f => `assets/audio/drums/${f}.mp3`) : [];
+    : k === "latin" ? Object.values(LAT).map(f => `assets/audio/drums/${f}.mp3`) : k === "comp" ? CMP.map(f => `assets/audio/drums-comp/${f}.mp3`) : [];
   const smp = C => C.__ll || (C.__ll = {});
   const loadKit = (C, k) => Promise.all(kitUrls(k).map(u => smp(C)[u] ? null : fetch(u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => C.decodeAudioData(a, ok, no))).then(b => { smp(C)[u] = b; }).catch(() => {})));
   const prep = C => !window.SAMP ? loadKit(C, S.layers[0].inst) : Promise.all([SAMP.loadDrums(C), loadKit(C, S.layers[0].inst), ...[...new Set(S.layers.map(L => SAMPK[L.inst]).filter(Boolean))].map(k => SAMP.load(C, k))]);
@@ -271,8 +274,8 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
     if (k && window.SAMP) SAMP.load(C, k);
     synth(C, dest, m, t, dur, k ? "lead" : inst, vel);
   }
-  function shot(C, dest, url, t, vel, rate) { const b = smp(C)[url]; if (!b) { loadKit(C, url.includes("beatbox") ? "beatbox" : "latin"); return; }
-    const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; if (rate) s.playbackRate.value = rate; g.gain.value = vel; s.connect(g); g.connect(dest); s.start(t); }
+  function shot(C, dest, url, t, vel, rate) { const b = smp(C)[url]; if (!b) { loadKit(C, url.includes("beatbox") ? "beatbox" : url.includes("drums-comp") ? "comp" : "latin"); return; }
+    const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; if (rate) s.playbackRate.value = rate; g.gain.value = vel; s.connect(g); g.connect(dest); s.start(t); return g; }
   function noise(C, dest, t, f, type, dec, vel, q) { const n = C.createBufferSource(), fl = C.createBiquadFilter(), g = C.createGain(); n.buffer = NZ; fl.type = type; fl.frequency.value = f; if (q) fl.Q.value = q;
     g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.001, t + dec); n.connect(fl); fl.connect(g); g.connect(dest); n.start(t); n.stop(t + dec + .05); }
   function boom(C, dest, t, f0, f1, dec, vel, type) { const o = C.createOscillator(), g = C.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(.12, dec * .4));
@@ -285,6 +288,10 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
   }
   function kitHit(C, dest, k, i, t, vel) {
     if (k === "kit") return drum(C, dest, ["kick", "snare", "clap", "hat", "hat-open"][i], t, vel);
+    if (k === "comp") { const v = Math.max(.05, Math.min(1.2, vel)), sm = smp(C);
+      if (i === 3 && sm.compOpen && sm.compOpen.t < t) sm.compOpen.g.gain.setTargetAtTime(0, t, .02);   // a closed hat chokes the open one
+      const g = shot(C, dest, `assets/audio/drums-comp/${CMP[i]}.mp3`, t, CMPV[i] * (.3 + .7 * Math.min(v, 1)) * (1 + (Math.random() - .5) * .08), 1 + (Math.random() - .5) * .02);
+      if (i === 4 && g) sm.compOpen = { g, t }; return; }
     if (k === "beatbox") { const [f, n] = BB[i], j = RR[f] = ((RR[f] || 0) + 1) % n; return shot(C, dest, `assets/audio/beatbox/${f}-${j + 1}.wav`, t, vel); }
     if (k === "latin") { if (LAT[i]) return shot(C, dest, `assets/audio/drums/${LAT[i]}.mp3`, t, vel * (i === 3 ? .7 : 1), 1 + (Math.random() - .5) * .03);
       const f = i === 0 ? 175 : 265; boom(C, dest, t, f * 1.25, f, .32, vel * .8); noise(C, dest, t, 2500, "bandpass", .03, vel * .35, 1.5); return; }
@@ -507,12 +514,13 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
   };
   // ---------- demos: each song's chord loop and a groove in its style, with a ready-made arrangement ----------
   const DEMO = {
-    bj: { tonic: 6, mode: "minor", ts: "4/4", bpm: 117, loop: [[0, 1], [9, 1], [2, 0], [9, 1]], credit: "Billie Jean (Michael Jackson, 1982)",
+    // two-bar vamp, two chords a bar: | F♯m  G♯m | A  G♯m | over the eighth-note bass riff F♯ C♯ E F♯ E C♯ B C♯
+    bj: { tonic: 6, mode: "minor", ts: "4/4", bpm: 117, loop: [[0, 0, 9, 0], [2, 0, 9, 0]], credit: "Billie Jean (Michael Jackson, 1982)", kit: "comp",
       drums: ["x.......x.......", "....x.......x...", "", "x.x.x.x.x.x.x.x.", ""],
-      bass: { inst: "bass", base: "0", oct: 2, n: [[0, 0], [2, 4], [4, 7], [6, 4], [8, 0], [10, 4], [12, 7], [14, 4]] },
-      chords: { inst: "pad", oct: 3, vol: .45, full: "x..............." },
-      pulse: { inst: "stab", oct: 4, rows: ["", "", "..x.......x.....", "", ""] },
-      riff: { inst: "lead", base: "chord", oct: 4, n: [] },
+      bass: { inst: "bass", base: "0", oct: 1, n: [[0, 0], [2, 4], [4, 6], [6, 7], [8, 6], [10, 4], [12, 3], [14, 4]] },
+      chords: { inst: "pad", oct: 3, vol: .4, full: "x.......x......." },
+      pulse: { inst: "stab", oct: 4, rows: ["", "", "x.......x.......", "", ""] },
+      riff: { inst: "lead", base: "chord", oct: 4, n: [[0, 0], [8, 0]] },
       song: (b, on) => { on.drums = true; if (b >= 2) on.bass = true; if (b >= 4) on.pulse = true; if (b >= 8) on.chords = true; }, bars: 16 },
     hc: { tonic: 11, mode: "minor", ts: "4/4", bpm: 74, loop: [[0], [5], [7], [8], [6], [2], [3], [5]], credit: "Hotel California (Don Felder, Don Henley and Glenn Frey, 1976)",
       drums: ["x.....x.x.......", "....x.......x...", "", "x.x.x.x.x.x.x.x.", ""],
@@ -524,9 +532,9 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
   function loadDemo(k) {
     const D = DEMO[k]; if (!D) return; halt();
     Object.assign(S, { tonic: D.tonic, mode: D.mode, ts: D.ts, bpm: D.bpm });
-    S.loop = D.loop.map(([i, s7]) => ({ a: { i, s7: !!s7 }, b: null }));
+    S.loop = D.loop.map(([i, s7, j, t7]) => ({ a: { i, s7: !!s7 }, b: j == null ? null : { i: j, s7: !!t7 } }));
     const [dr, ba, chd, pu, ri] = S.layers;
-    dr.inst = "kit"; D.drums.forEach((r, i) => { dr.rows[i][2] = gp(r); });
+    dr.inst = D.kit || "kit"; D.drums.forEach((r, i) => { dr.rows[i][2] = gp(r); });
     const put = (L, cfg) => { Object.assign(L, { inst: cfg.inst, oct: cfg.oct }); if (cfg.base) L.base = cfg.base; if (cfg.vol) L.vol = cfg.vol;
       L.rows.forEach(r => r[2].fill(false)); (cfg.n || []).forEach(([st, d]) => { L.rows.find(r => r[1] === d)[2][st] = true; }); };
     put(ba, D.bass); put(ri, D.riff); put(chd, D.chords); chd.rows[0][2] = gp(D.chords.full);
