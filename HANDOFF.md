@@ -989,3 +989,4 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 - **2026-12-15** — Four-Part Writing: bass clef raised half a space (`gly("F", 16, BT + 3.5 * SP, …)`) so its dots straddle the F line.
 - **2026-12-15** — Four-Part Writing: per-glyph anchors for accidentals (`GREF`: sharp 256, natural 242, flat 104 = the bowl) so flats in key signatures and on notes sit on their line/space (they were half a space low).
 - **2026-12-15** — Four-Part Writing: error-label marks "∥5/∥8" → "par. 5ths/par. 8ves" (∥ was missing from the label font and showed as "ı8").
+- **2026-12-15** — Four-Part Writing Progression 2: doubled LT in chord 6 added to the answer key (6 main errors).
