@@ -153,7 +153,7 @@
     { id: "v7dbl", title: "V⁷–I: doubled root and 3rd", key: "G", bars: [2], showRN: true, req: "dbl", head: "I has doubled root and 3rd",
       task: "Resolve the V⁷ so that the I chord has two roots and two 3rds (no 5th).",
       cols: [col(CH("D F# A C", "V⁷"), { S: "C5", A: "F#4", T: "A3", B: "D3" }), col(CH("G B D", "I"), { B: "G2" })] },
-    { id: "v7par", title: "V⁷–I: complete to complete", key: "G", bars: [2], showRN: true, req: "par", head: "Parallel 5ths",
+    { id: "v7par", title: "V⁷–I: complete to complete", key: "G", bars: [2], showRN: true, req: "par", head: "Parallel 5ths", headOk: "inevitable with complete V⁷ and I chords",
       task: "Resolve the complete V⁷ to a complete I, resolving the 7th down and the leading tone up. Listen to what happens: this is why the other four ways exist.",
       tip: `<p class="tip-h">Heads up: there will be parallel fifths</p>
         <p>From a complete V⁷ to a complete I, you can't avoid <b>parallel 5ths</b>. Here the bass D and the tenor A form a 5th. To make I complete, the tenor's A has to move to D while the bass moves to G, so the 5th D–A is followed by the 5th G–D: parallel 5ths if the tenor moves down with the bass (contrary 5ths if it leaps up instead). That's expected in this exercise and won't count against you. It's the reason composers use the other four resolutions.</p>`,
@@ -407,7 +407,7 @@
       items.push({ ok: !iss.length, label: `Chords ${i + 1}–${i + 2}`, issues: iss });
     }
     if (ex.req) { const ready = ex.cols.every((c, i) => full(i)), iss = ready ? reqIssues(ex, V) : [{ code: "empty", text: "finish the chords first" }];
-      items.push({ ok: !iss.length, label: ex.head || "The task", issues: iss }); }
+      items.push({ ok: !iss.length, label: ex.head || "The task", okText: ex.headOk, issues: iss }); }
     return items;
   }
   function renderWrite() {
@@ -457,7 +457,7 @@
       box.querySelector(".clr").addEventListener("click", () => { if (!confirmClear()) return; delete ST.w[ex.id]; save(); box.querySelector(".fb").innerHTML = ""; redrawAll(); });
       box.querySelector(".chk").addEventListener("click", () => {
         const items = gradeWrite(ex), fb = box.querySelector(".fb");
-        fb.innerHTML = items.map(it => it.ok ? `<li class="ok">${esc(it.label)}: no problems found.</li>` : it.issues.map(x => `<li${x.code === "empty" ? ' class="warn"' : ""}>${esc(it.label)}: ${esc(x.text)}.</li>`).join("")).join("");
+        fb.innerHTML = items.map(it => it.ok ? `<li class="ok">${esc(it.label)}: ${esc(it.okText || "no problems found")}.</li>` : it.issues.map(x => `<li${x.code === "empty" ? ' class="warn"' : ""}>${esc(it.label)}: ${esc(x.text)}.</li>`).join("")).join("");
       });
       box.querySelector(".tbl").addEventListener("change", e => {
         const inp = e.target.closest("input"); if (!inp) return;
