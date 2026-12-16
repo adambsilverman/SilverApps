@@ -823,7 +823,7 @@ details.panel[open] summary::after { content: "−"; }
         }
         const last = i === N - 1;
         if (last) { ts.setEndBarType(VF.Barline.type.END); bs.setEndBarType(VF.Barline.type.END); }
-        else if (c.end) { ts.setEndBarType(VF.Barline.type.DOUBLE); bs.setEndBarType(VF.Barline.type.DOUBLE); }
+        // no double bar at phrase ends: it would show where a direct modulation happens
         [ts, bs].forEach(s => { s.setStyle({ fillStyle: ink, strokeStyle: ink }); s.setContext(ctx).draw(); });
         const conn = t => { const k = new VF.StaveConnector(ts, bs).setType(t); k.setContext(ctx).draw(); };
         if (j === 0) { conn(C.BRACE); conn(C.SINGLE_LEFT); }
