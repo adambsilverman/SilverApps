@@ -23,6 +23,9 @@
 .fpw .tabs button[aria-selected=true]{background:var(--fi-ink);color:#fff;border-color:var(--fi-ink)}
 .fpw .ex{border:1.5px solid var(--fi-line);border-radius:var(--fi-r);background:var(--fi-card);padding:10px 12px;margin:14px 0}
 .fpw .ex .task{font:16px/1.45 var(--fi-serif);margin:0 0 6px}
+.fpw .ex .tip{font:15px/1.45 var(--fi-serif);background:#fbf6ea;border-left:4px solid var(--fi-red);border-radius:0 10px 10px 0;padding:8px 14px;margin:6px 0 10px}
+.fpw .ex .tip p{margin:4px 0}.fpw .ex .tip ul{margin:4px 0 2px;padding-left:22px}.fpw .ex .tip li{margin:2px 0}
+.fpw .ex .tip .tip-h{font:700 13px var(--fi-ui);letter-spacing:.04em;text-transform:uppercase;margin:2px 0 4px}
 .fpw .score{background:#fff;border:1.5px solid var(--fi-line);border-radius:var(--fi-r-sm,10px);padding:4px;overflow-x:auto}
 .fpw .score svg{display:block;min-width:420px;width:100%;height:auto;color:#231d19;margin:0 auto}
 .fpw .score svg .hit{fill:transparent;cursor:crosshair}
@@ -131,6 +134,11 @@
   const WRITE = [
     { id: "triads", title: "Root-position triads", key: "D", bars: [2, 2, 2, 1], showRN: false, restEnd: true,
       task: "Harmonize this bass line with root-position triads in four parts (SATB). Each bass note is the root of a triad in D major. Move each upper voice to the nearest tone of the next chord, keep common tones where you can, and double the root.",
+      tip: `<p class="tip-h">Reminder: easy principles for root-position triads</p>
+        <p>The main principle: <b>move each voice to the next chord tone by the smallest interval possible, favoring contrary motion.</b> Double the root.</p>
+        <ul><li><b>Roots a 4th or 5th apart:</b> keep the common tone in the same voice; move the others to the nearest chord tones (keep chords complete).</li>
+        <li><b>Roots a 2nd apart:</b> move the upper voices in contrary motion to the bass.</li>
+        <li><b>Roots a 3rd apart:</b> keep the two common tones; move the remaining voice to the nearest chord tone.</li></ul>`,
       cols: [col(CH("D F# A", "I"), { B: "D3" }), col(CH("F# A C#", "iii"), { B: "F#3" }), col(CH("B D F#", "vi"), { B: "B2" }), col(CH("A C# E", "V"), { B: "A2" }),
              col(CH("D F# A", "I"), { B: "D3" }), col(CH("G B D", "IV"), { B: "G2" }), col(CH("A C# E", "V"), { B: "A2" })] },
     { id: "v7inc", title: "V⁷–I: incomplete V⁷", key: "G", bars: [2], showRN: true, req: "inc", head: "Incomplete V⁷",
@@ -367,7 +375,7 @@
     const list = $("writeList"); list.innerHTML = "";
     WRITE.forEach((ex, ei) => {
       const box = document.createElement("section"); box.className = "ex"; box.id = "ex-" + ex.id;
-      box.innerHTML = `<h3>${ei + 1}. ${esc(ex.title)} <span class="small">(${K[ex.key].name})</span></h3><p class="task">${esc(ex.task)}</p>
+      box.innerHTML = `<h3>${ei + 1}. ${esc(ex.title)} <span class="small">(${K[ex.key].name})</span></h3><p class="task">${esc(ex.task)}</p>${ex.tip ? `<div class="tip">${ex.tip}</div>` : ""}
         <div class="score" data-ex="${ex.id}"></div>
         <div class="row" role="group" aria-label="Voice to enter"><span class="lab">Voice</span>${["S", "A", "T"].map(x => `<button type="button" class="btn vbtn" data-v="${x}" aria-pressed="false" title="${VNAME[x]}">${x}</button>`).join("")}
           <span class="lab" style="margin-left:8px">Chord</span><button type="button" class="btn prev" aria-label="Previous chord">◀</button><span class="cnow small" aria-live="polite"></span><button type="button" class="btn next" aria-label="Next chord">▶</button>
