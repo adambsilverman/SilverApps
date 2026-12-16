@@ -288,7 +288,7 @@
     for (const [top] of [[TT], [BT]]) for (let i = 0; i < 5; i++) g += `<line x1="8" x2="${XE + 1.6}" y1="${top + i * SP}" y2="${top + i * SP}" stroke="currentColor"/>`;
     g += `<line x1="8" x2="8" y1="${TT}" y2="${BT + 4 * SP}" stroke="currentColor" stroke-width="1.4"/>`;
     // clefs in the site's own Noto Music (baseline on the bottom staff line); Bravura Text, if installed, sits differently
-    g += gly("G", 14, TT + 4 * SP, 4 * SP) + gly("F", 16, BT + 4 * SP, 4 * SP);
+    g += gly("G", 14, TT + 4 * SP, 4 * SP) + gly("F", 16, BT + 3.5 * SP, 4 * SP);
     const k = K[o.key];
     (k.sh ? KS_SH : KS_FL).slice(0, k.n).forEach((st, j) => {
       const gl = k.sh ? "#" : "b", x = LEFT - 16 + j * KW;
