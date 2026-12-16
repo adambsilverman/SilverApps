@@ -62,6 +62,9 @@
 .fpw [hidden]{display:none!important}
 .fpw .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fpw .small{font-size:14px;color:#5d5868}
+.fpw svg text.clef{font-family:"Noto Music";font-size:40px}
+.fpw svg text.tsig{font:700 25px/1 "Times New Roman",Times,serif;dominant-baseline:central}
+.fpw svg text.ks,.fpw svg text.acg{font-family:"Noto Music";font-size:31px;dominant-baseline:central}
 </style>
 <main id="main" class="fpw">
 <h1>Four-Part Writing</h1>
@@ -245,7 +248,7 @@
   const sel = { ex: null, c: 0, v: "S" };   // active exercise / column / voice for keyboard entry
 
   // ---------- drawing ----------
-  const SP = 10, TT = 70, BT = TT + 4 * SP + 62, LEFT = 74, CW = 74;
+  const SP = 10, TT = 70, BT = TT + 4 * SP + 62, LEFT = 74, CW = 74, KW = 13, TSW = 30;
   const yOf = (staff, st) => staff === "t" ? TT + 4 * SP - (st - 30) * SP / 2 : BT + 4 * SP - (st - 18) * SP / 2;
   const KS_SH = [38, 35, 39, 36, 33, 37, 34], KS_FL = [34, 37, 33, 36, 32, 35, 31];
   // accidentals to print: key signature, carried within the bar
@@ -264,23 +267,26 @@
   const ACCG = { "-1": "♭", "0": "♮", "1": "♯", "2": "𝄪", "-2": "𝄫" };
   function svgScore(o) {
     // o: { key, bars, cols: [{S,A,T,B} notes], mine: [{S:bool…}], labels, marks: [{x(col index or k index), text}], active, whole, restEnd }
-    const n = o.cols.length, W = LEFT + (K[o.key].n * 9) + n * CW + (o.restEnd ? CW * .6 : 0) + 18, H = BT + 4 * SP + 70;
-    const x0 = LEFT + K[o.key].n * 9, cx = i => x0 + i * CW + CW / 2;
+    const n = o.cols.length, W = LEFT + (K[o.key].n * KW) + TSW + n * CW + (o.restEnd ? CW : 0) + 18, H = BT + 4 * SP + 70;
+    const x0 = LEFT + K[o.key].n * KW + TSW, cx = i => x0 + i * CW + CW / 2;
     let g = "";
     if (o.active != null) g += `<rect class="col on" x="${cx(o.active) - CW / 2 + 2}" y="${TT - 34}" width="${CW - 4}" height="${BT + 4 * SP + 30 - TT + 34}" rx="8"/>`;
     for (const [top] of [[TT], [BT]]) for (let i = 0; i < 5; i++) g += `<line x1="8" x2="${W - 8}" y1="${top + i * SP}" y2="${top + i * SP}" stroke="currentColor"/>`;
     g += `<line x1="8" x2="8" y1="${TT}" y2="${BT + 4 * SP}" stroke="currentColor" stroke-width="1.4"/>`;
-    g += `<text x="14" y="${TT + 3 * SP + 11}" font-size="${SP * 4.1}" font-family="'Bravura Text','Noto Music',serif" aria-hidden="true">𝄞</text>`;
-    g += `<text x="14" y="${BT + SP + 22}" font-size="${SP * 4.1}" font-family="'Bravura Text','Noto Music',serif" aria-hidden="true">𝄢</text>`;
+    // clefs in the site's own Noto Music (baseline on the bottom staff line); Bravura Text, if installed, sits differently
+    g += `<text class="clef" x="14" y="${TT + 4 * SP}" aria-hidden="true">𝄞</text>`;
+    g += `<text class="clef" x="16" y="${BT + 3.2 * SP}" aria-hidden="true">𝄢</text>`;
     const k = K[o.key];
     (k.sh ? KS_SH : KS_FL).slice(0, k.n).forEach((st, j) => {
-      const gl = k.sh ? "♯" : "♭", x = LEFT - 18 + j * 9;
-      g += `<text x="${x}" y="${yOf("t", st) + 5}" font-size="17" aria-hidden="true">${gl}</text><text x="${x}" y="${yOf("b", st - 14) + 5}" font-size="17" aria-hidden="true">${gl}</text>`;
+      const gl = k.sh ? "♯" : "♭", x = LEFT - 16 + j * KW;
+      g += `<text class="ks" x="${x}" y="${yOf("t", st)}" aria-hidden="true">${gl}</text><text class="ks" x="${x}" y="${yOf("b", st - 14)}" aria-hidden="true">${gl}</text>`;
     });
+    { const tx = LEFT + K[o.key].n * KW + 6;   // time signature 4/4 on both staves
+      for (const top of [TT, BT]) g += `<text class="tsig" x="${tx}" y="${top + SP}" aria-hidden="true">4</text><text class="tsig" x="${tx}" y="${top + 3 * SP}" aria-hidden="true">4</text>`; }
     // bar lines
-    let ci = 0; o.bars.forEach((len, bi) => { ci += len; const last = bi === o.bars.length - 1, x = x0 + ci * CW + (last && o.restEnd ? CW * .6 : 0);
+    let ci = 0; o.bars.forEach((len, bi) => { ci += len; const last = bi === o.bars.length - 1, x = x0 + ci * CW + (last && o.restEnd ? CW : 0);
       g += `<line x1="${x}" x2="${x}" y1="${TT}" y2="${BT + 4 * SP}" stroke="currentColor" stroke-width="${last ? 3.2 : 1.2}"/>`; if (last) g += `<line x1="${x - 5}" x2="${x - 5}" y1="${TT}" y2="${BT + 4 * SP}" stroke="currentColor" stroke-width="1.2"/>`; });
-    if (o.restEnd) { const x = x0 + n * CW + CW * .25; g += `<rect x="${x}" y="${TT + 2 * SP - 5}" width="13" height="5"/><rect x="${x}" y="${BT + 2 * SP - 5}" width="13" height="5"/>`; }
+    if (o.restEnd) { const x = x0 + n * CW + CW / 2 - 6.5; g += `<rect x="${x}" y="${TT + 2 * SP - 5}" width="13" height="5"/><rect x="${x}" y="${BT + 2 * SP - 5}" width="13" height="5"/>`; }
     const accs = printAcc(o.cols, o.bars, o.key);
     o.cols.forEach((c, i) => {
       const x = cx(i), whole = (o.whole || []).includes(i);
@@ -295,7 +301,7 @@
         const lo = staff === "t" ? 28 : 16, hi = staff === "t" ? 40 : 28;
         for (let s = lo; s >= st; s -= 2) g += `<line x1="${hx - 11}" x2="${hx + 11}" y1="${yOf(staff, s)}" y2="${yOf(staff, s)}" stroke="currentColor" stroke-width="1.2"/>`;
         for (let s = hi; s <= st; s += 2) g += `<line x1="${hx - 11}" x2="${hx + 11}" y1="${yOf(staff, s)}" y2="${yOf(staff, s)}" stroke="currentColor" stroke-width="1.2"/>`;
-        const ac = accs[i][vx]; if (ac != null) g += `<text class="${cls}" x="${hx - 22 - (second ? 0 : 0)}" y="${y + 6}" font-size="18" stroke-width="0" aria-hidden="true">${ACCG[ac]}</text>`;
+        const ac = accs[i][vx]; if (ac != null) g += `<text class="${cls} acg" x="${hx - 24}" y="${y}" stroke-width="0" aria-hidden="true">${ACCG[ac]}</text>`;
         g += `<ellipse class="${cls}" cx="${hx}" cy="${y}" rx="${whole ? 7.4 : 6.6}" ry="4.7" transform="rotate(-22 ${hx} ${y})" fill="none" stroke="${cls ? "" : "currentColor"}" stroke-width="${whole ? 2.6 : 2}" style="${cls ? "fill:none" : ""}"/>`;
         if (!whole) g += up ? `<line class="${cls}" x1="${hx + 6.2}" x2="${hx + 6.2}" y1="${y - 1}" y2="${y - 34}" stroke="${cls ? "" : "currentColor"}" stroke-width="1.3"/>` : `<line class="${cls}" x1="${hx - 6.2}" x2="${hx - 6.2}" y1="${y + 1}" y2="${y + 34}" stroke="${cls ? "" : "currentColor"}" stroke-width="1.3"/>`;
       });
