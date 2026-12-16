@@ -327,13 +327,47 @@
 
   // ---------- sound ----------
   let AC = null;
-  function playCols(cols) {
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    const t0 = AC.currentTime + .05;
-    cols.forEach((c, i) => VN.forEach(x => { const n = c[x]; if (!n) return;
-      const f = 440 * Math.pow(2, (midi(n) - 69) / 12), o = AC.createOscillator(), gn = AC.createGain(), s = t0 + i * 1.1;
-      o.type = "triangle"; o.frequency.value = f; gn.gain.setValueAtTime(0, s); gn.gain.linearRampToValueAtTime(.12, s + .04); gn.gain.setValueAtTime(.12, s + .85); gn.gain.linearRampToValueAtTime(0, s + 1.05);
-      o.connect(gn).connect(AC.destination); o.start(s); o.stop(s + 1.1); }));
+  // ---------- playback: a small church organ (principal 8' + 4', 16' under the bass, pipe "chiff", stone-church reverb) ----------
+  let ORG = null, BUS = null;
+  function organSetup() {
+    if (ORG) return ORG;
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const n = 64, re = new Float32Array(n), im = new Float32Array(n);
+    // principal-pipe harmonic recipe (8' principal with a 4' octave and a touch of 2' blended in)
+    [[1, 1], [2, .62], [3, .3], [4, .34], [5, .1], [6, .12], [8, .14], [10, .03], [12, .04], [16, .03]].forEach(([h, a]) => { im[h] = a; });
+    const wave = ac.createPeriodicWave(re, im);
+    const len = Math.floor(ac.sampleRate * 3.2), ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) { const t = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2) * Math.exp(-t * 1.6) * (t < .012 ? t / .012 : 1); } }
+    const rev = ac.createConvolver(); rev.buffer = ir;
+    const wet = ac.createGain(); wet.gain.value = .55; rev.connect(wet).connect(ac.destination);
+    const nb = ac.createBuffer(1, Math.floor(ac.sampleRate * .08), ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    return ORG = { ac, wave, rev, noise: nb };
+  }
+  function organPipe(bus, f, s, dur, lvl) {
+    const { ac, wave, noise } = ORG, g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = Math.min(6500, f * 14); lp.Q.value = .3; lp.connect(g); g.connect(bus);
+    [0, 3.5].forEach((det, k) => { const o = ac.createOscillator(); o.setPeriodicWave(wave); o.frequency.value = f; o.detune.value = det; const og = ac.createGain(); og.gain.value = k ? .45 : 1; o.connect(og).connect(lp); o.start(s); o.stop(s + dur + .5); });
+    // the "chiff": a short breath of air at the pipe's speech, pitched around the 2nd harmonic
+    const ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain(); ns.buffer = noise;
+    bp.type = "bandpass"; bp.frequency.value = Math.min(8000, f * 2.2); bp.Q.value = 6; ng.gain.setValueAtTime(lvl * .5, s); ng.gain.exponentialRampToValueAtTime(.0005, s + .07);
+    ns.connect(bp).connect(ng).connect(bus); ns.start(s); ns.stop(s + .08);
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(lvl, s + .045); g.gain.setValueAtTime(lvl, s + dur); g.gain.linearRampToValueAtTime(0, s + dur + .09);
+  }
+  function playCols(cols, whole) {
+    try { organSetup(); } catch (e) { return; }
+    const ac = ORG.ac; if (ac.state === "suspended") ac.resume();
+    if (BUS) { BUS.gain.setTargetAtTime(0, ac.currentTime, .05); }
+    const bus = BUS = ac.createGain(); bus.gain.value = .9; const dry = ac.createGain(); dry.gain.value = .75;
+    bus.connect(dry).connect(ac.destination); bus.connect(ORG.rev);
+    const BEAT = 1.0; let t = ac.currentTime + .08; const prev = {};
+    cols.forEach((c, i) => { const len = BEAT * (whole && whole.includes(i) ? 2 : 1);
+      VN.forEach(x => { const n = c[x]; if (!n) return; const m = midi(n), f = 440 * Math.pow(2, (m - 69) / 12);
+        const nx = cols[i + 1] && cols[i + 1][x], rep = nx && midi(nx) === m;   // repeated note in a voice: lift slightly so it re-speaks
+        const dur = len - (rep ? .12 : .02);
+        organPipe(bus, f, t, dur, .085);
+        if (x === "B") organPipe(bus, f / 2, t, dur, .05);   // 16' pedal under the bass
+      });
+      t += len; });
   }
 
   // ---------- writing exercises ----------
@@ -414,7 +448,7 @@
       box.querySelector(".next").addEventListener("click", () => activate((sel.ex === ex.id ? sel.c : -1) + 1));
       box.querySelectorAll(".acc").forEach(b => b.addEventListener("click", () => { if (sel.ex !== ex.id) return; const n = notesOf(ex)[sel.c][sel.v]; if (n && editable(ex, sel.c, sel.v)) { n.a = +b.dataset.a; setNote(ex, sel.c, sel.v, n); redrawAll(); } }));
       box.querySelector(".del").addEventListener("click", () => { if (sel.ex === ex.id && editable(ex, sel.c, sel.v)) { setNote(ex, sel.c, sel.v, null); redrawAll(); } });
-      box.querySelector(".play").addEventListener("click", () => playCols(notesOf(ex)));
+      box.querySelector(".play").addEventListener("click", () => playCols(notesOf(ex), ex.whole));
       box.querySelector(".clr").addEventListener("click", () => { if (!confirmClear()) return; delete ST.w[ex.id]; save(); box.querySelector(".fb").innerHTML = ""; redrawAll(); });
       box.querySelector(".chk").addEventListener("click", () => {
         const items = gradeWrite(ex), fb = box.querySelector(".fb");
@@ -497,7 +531,7 @@
         ST.e[ex.id][loc] = [...box.querySelectorAll(".labpanel input:checked")].map(x => x.value); if (!ST.e[ex.id][loc].length) delete ST.e[ex.id][loc];
         save(); draw(true);
       });
-      box.querySelector(".play").addEventListener("click", () => playCols(errVoicing(ex)));
+      box.querySelector(".play").addEventListener("click", () => playCols(errVoicing(ex), ex.whole));
       box.querySelector(".clr").addEventListener("click", () => { delete ST.e[ex.id]; save(); box.querySelector(".msg").textContent = ""; draw(); });
       box.querySelector(".chk").addEventListener("click", () => {
         const g = gradeErr(ex), m = box.querySelector(".msg");
