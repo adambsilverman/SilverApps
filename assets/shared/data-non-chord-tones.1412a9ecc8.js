@@ -619,24 +619,24 @@ window.FAM = (() => {
   }
 
   // ---- Mozart, Requiem, "Domine Jesu," bars 43–46: find the suspensions, then measure them from the bass ----
-  // note positions are in the original 2256 x 1232 score image (shown at any width, so stored as percentages)
+  // note positions are in the original 2256 x 1354 score image (new engraving, Dec 19 2026) (shown at any width, so stored as percentages)
   const MZ = [
-    ["Basses, bar 43, G", 578, 358, "G is the root of G minor: a chord tone."], ["Basses, bar 43, G", 695, 358, "A chord tone of G minor."], ["Basses, bar 43, G", 811, 358, "Still a chord tone of G minor, and the preparation of what comes next."],
-    ["Basses, bar 43, G", 928, 358, "B43"], ["Basses, bar 43, F♯", 1066, 369, "F♯ is where the G before it resolves."], ["Basses, bar 43, F♯", 1161, 369, "The resolution, held."],
-    ["Basses, bar 44, C", 1469, 327, "C is the 7th of D7: a chord tone."], ["Basses, bar 44, C", 1630, 327, "Still the 7th of D7, and the preparation of what comes next."], ["Basses, bar 44, C", 1746, 327, "B44"], ["Basses, bar 44, B♭", 1979, 338, "B♭ is the 3rd of G minor: the resolution of the C before it."],
-    ["Tenors, bar 44, D", 1863, 152, "D is the 5th of G minor: a chord tone."], ["Tenors, bar 44, D", 1979, 152, "A chord tone of G minor."], ["Tenors, bar 44, D", 2095, 152, "A chord tone of G minor, and the preparation of what comes next."],
-    ["Tenors, bar 45, D", 282, 768, "T45"], ["Tenors, bar 45, C♯", 442, 778, "C♯ belongs to C♯ø7 (C♯–E–G–B♭). It is where the D above it resolves."], ["Tenors, bar 45, C♯", 538, 778, "A chord tone of C♯ø7."],
-    ["Tenors, bar 45, G", 941, 738, "G is the 7th of A7: a chord tone. Keep an eye on it, though: it is held into the next bar."], ["Tenors, bar 45, G", 1100, 738, "Still the 7th of A7: a chord tone, and the preparation of what comes next."],
-    ["Tenors, bar 46, G", 1245, 738, "T46"], ["Tenors, bar 46, F♯", 1474, 747, "F♯ is the 3rd of D7: the resolution of the G before it."],
-    ["Tenors, bar 46, F", 1817, 747, "F is the 7th of G7: a chord tone."], ["Tenors, bar 46, F", 1969, 747, "A chord tone of G7."], ["Tenors, bar 46, F", 2084, 747, "A chord tone of G7."],
-    ["Basses, bar 45, B♭", 397, 988, "B♭ is the 7th of C♯ø7: a chord tone."], ["Basses, bar 45, G", 538, 1008, "G is the 5th of C♯ø7: a chord tone."],
-    ["Basses, bar 45, A", 652, 998, "PT"], ["Basses, bar 45, B♭", 740, 988, "A chord tone of C♯ø7."],
-    ["Basses, bar 45, E", 827, 1029, "E is the 3rd of C♯ø7, and the bass named by the slash."], ["Basses, bar 45, A", 1021, 998, "A is the root of A7."],
-    ["Basses, bar 46, C", 1359, 977, "C is the 7th of D7: a chord tone."], ["Basses, bar 46, C", 1474, 977, "C is the 7th of D7: a chord tone."], ["Basses, bar 46, C", 1588, 977, "Still a chord tone of D7, and the preparation of what comes next."],
-    ["Basses, bar 46, C", 1703, 977, "B46"], ["Basses, bar 46, B♮", 1874, 988, "B♮ is the 3rd of G7: the resolution of the C before it."], ["Basses, bar 46, B♮", 1969, 988, "A chord tone of G7."]];
+    ["Basses, bar 43, G", 630, 400, "G is the root of G minor: a chord tone."], ["Basses, bar 43, G", 741, 400, "A chord tone of G minor."], ["Basses, bar 43, G", 853, 400, "Still a chord tone of G minor, and the preparation of what comes next."],
+    ["Basses, bar 43, G", 964, 400, "B43"], ["Basses, bar 43, F♯", 1096, 412, "F♯ is where the G before it resolves."], ["Basses, bar 43, F♯", 1203, 412, "The resolution, held."],
+    ["Basses, bar 44, C", 1502, 365, "C is the 7th of D7: a chord tone."], ["Basses, bar 44, C", 1656, 365, "Still the 7th of D7, and the preparation of what comes next."], ["Basses, bar 44, C", 1767, 365, "B44"], ["Basses, bar 44, B♭", 1990, 377, "B♭ is the 3rd of G minor: the resolution of the C before it."],
+    ["Tenors, bar 44, D", 1879, 168, "D is the 5th of G minor: a chord tone."], ["Tenors, bar 44, D", 1990, 168, "A chord tone of G minor."], ["Tenors, bar 44, D", 2101, 168, "A chord tone of G minor, and the preparation of what comes next."],
+    ["Tenors, bar 45, D", 317, 861, "T45"], ["Tenors, bar 45, C♯", 471, 872, "C♯ belongs to C♯ø7 (C♯–E–G–B♭). It is where the D above it resolves."], ["Tenors, bar 45, C♯", 578, 872, "A chord tone of C♯ø7."],
+    ["Tenors, bar 45, G", 967, 826, "G is the 7th of A7: a chord tone. Keep an eye on it, though: it is held into the next bar."], ["Tenors, bar 45, G", 1119, 826, "Still the 7th of A7: a chord tone, and the preparation of what comes next."],
+    ["Tenors, bar 46, G", 1264, 826, "T46"], ["Tenors, bar 46, F♯", 1485, 837, "F♯ is the 3rd of D7: the resolution of the G before it."],
+    ["Tenors, bar 46, F", 1815, 837, "F is the 7th of G7: a chord tone."], ["Tenors, bar 46, F", 1977, 837, "A chord tone of G7."], ["Tenors, bar 46, F", 2087, 837, "A chord tone of G7."],
+    ["Basses, bar 45, B♭", 428, 1108, "B♭ is the 7th of C♯ø7: a chord tone."], ["Basses, bar 45, G", 578, 1131, "G is the 5th of C♯ø7: a chord tone."],
+    ["Basses, bar 45, A", 689, 1119, "PT"], ["Basses, bar 45, B♭", 773, 1108, "A chord tone of C♯ø7."],
+    ["Basses, bar 45, E", 857, 1154, "E is the 3rd of C♯ø7, and the bass named by the slash."], ["Basses, bar 45, A", 1043, 1119, "A is the root of A7."],
+    ["Basses, bar 46, C", 1374, 1096, "C is the 7th of D7: a chord tone."], ["Basses, bar 46, C", 1485, 1096, "C is the 7th of D7: a chord tone."], ["Basses, bar 46, C", 1595, 1096, "Still a chord tone of D7, and the preparation of what comes next."],
+    ["Basses, bar 46, C", 1705, 1096, "B46"], ["Basses, bar 46, B♮", 1869, 1108, "B♮ is the 3rd of G7: the resolution of the C before it."], ["Basses, bar 46, B♮", 1977, 1108, "A chord tone of G7."]];
   const SUSQ = {
-    B43: { where: "Basses, bar 43", fmt: "notation with chord symbols", sus: "G", res: "F♯", chord: "A°", opts: ["A", "C", "E♭", "G"], bass: "A", ladder: "ABCDEFG", n: 7, r: 6, fig: "7-6",
-      why: "A° has no slash, so the bass is its root, A, below the singing basses (the orchestra plays it). The suspension is in the bass voice, but it is not the lowest note, so measure from A.", note: "Prepared as the root of G minor, held into beat 3, then down to F♯." },
+    B43: { where: "Basses, bar 43", fmt: "notation with chord symbols", sus: "G", res: "F♯", chord: "F♯°7", opts: ["F♯", "A", "C", "E♭"], bass: "F♯", ladder: "FGABCDEFG", n: 9, r: 8, fig: "9-8", ninth: true,
+      why: "F♯°7 has no slash, so the bass is its root, F♯, below the singing basses (the orchestra plays it). The suspension is in the bass voice, but it is not the lowest note, so measure from F♯: the suspended G resolves to F♯, an octave above that bass.", note: "Prepared as the root of G minor, held into beat 3, then down to F♯." },
     B44: { where: "Basses, bar 44", fmt: "notation with chord symbols", sus: "C", res: "B♭", chord: "Gm", opts: ["G", "B♭", "D", "C"], bass: "G", ladder: "GABC", n: 4, r: 3, fig: "4-3",
       why: "Gm has no slash, so the bass is its root, G (played by the orchestra, below the singing basses).", note: "Prepared as the 7th of D7, held into beat 3, then down to B♭." },
     T45: { where: "Tenors, bar 45", fmt: "notation with chord symbols", sus: "D", res: "C♯", chord: "C♯ø7/E", opts: ["C♯", "E", "G", "D"], bass: "E", ladder: "EFGABCD", n: 7, r: 6, fig: "7-6",
@@ -645,12 +645,12 @@ window.FAM = (() => {
       why: "D7 has no slash, so it is in root position: the bass is D.", note: "Prepared as the 7th of A7, repeated over the bar line, then down to F♯." },
     B46: { where: "Basses, bar 46", fmt: "notation with chord symbols", sus: "C", res: "B♮", chord: "G7", opts: ["C", "G", "B", "F"], bass: "G", ladder: "GABC", n: 4, r: 3, fig: "4-3",
       why: "G7 has no slash, so the bass is G: it lies below the singing basses (the orchestra plays it). The suspension is in the bass voice, but it is not the lowest note, so measure from G.", note: "Prepared as the 7th of D7, held into beat 3, then down to B♮." } };
-  const MZPCT = ([, x, y]) => `left:${(x / 2256 * 100).toFixed(2)}%;top:${(y / 1232 * 100).toFixed(2)}%`;
+  const MZPCT = ([, x, y]) => `left:${(x / 2256 * 100).toFixed(2)}%;top:${(y / 1354 * 100).toFixed(2)}%`;
   const mozartFind = () => `<div class="mz" role="group" aria-labelledby="mzH">
       <h3 id="mzH">Find the suspensions</h3>
       <p>W. A. Mozart, Requiem, “Domine Jesu,” bars 43–46 (tenors and basses; the orchestra is not shown). Recording: Les Arts Florissants, conducted by William Christie (Erato). Listen, then tap the notes you think are suspensions. There are <b>five</b>, and the basses have three of them. There is also one <b>passing tone</b>: find it too (hint: look for sixteenth notes in the basses).</p>
       ${AUD("mozart-domine", "Mozart, Requiem, Domine Jesu, bars 43 to 46")}
-      <div class="mz-score">${IMG("mozart-domine.png", "Mozart, Requiem, Domine Jesu, bars 43 to 46 in G minor, tenors and basses with chord symbols: G minor, A diminished, D7, G minor; then C-sharp half-diminished 7 over E, A7, D7, G7. The notes are buttons.")}
+      <div class="mz-score">${IMG("mozart-domine.png", "Mozart, Requiem, Domine Jesu, bars 43 to 46 in G minor, tenors and basses with chord symbols: G minor, F-sharp diminished 7, D7, G minor; then C-sharp half-diminished 7 over E, A7, D7, G7. The notes are buttons.")}
         ${MZ.map((m, i) => `<button class="mz-n" style="${MZPCT(m)}" data-mz="${i}" aria-label="${m[0]}" aria-pressed="false"></button>`).join("")}</div>
       <p class="mz-fb" aria-live="polite">Suspensions found: 0 of 5. Passing tone: not yet.</p>
       <div class="lbtns"><button class="lk" data-mzshow>Show the answers</button></div></div>`;
