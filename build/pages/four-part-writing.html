@@ -116,6 +116,9 @@
     A: { name: "A major", tonic: "A", sig: { F: 1, C: 1, G: 1 }, n: 3, sh: 1, lt: "G#", deg6: null },
     Bb: { name: "B♭ major", tonic: "Bb", sig: { B: -1, E: -1 }, n: 2, sh: 0, lt: "A", deg6: null },
     em: { name: "E minor", tonic: "E", sig: { F: 1 }, n: 1, sh: 1, lt: "D#", deg6: "C" },
+    F: { name: "F major", tonic: "F", sig: { B: -1 }, n: 1, sh: 0, lt: "E", deg6: null },
+    dm: { name: "D minor", tonic: "D", sig: { B: -1 }, n: 1, sh: 0, lt: "C#", deg6: "Bb" },
+    gm: { name: "G minor", tonic: "G", sig: { B: -1, E: -1 }, n: 2, sh: 0, lt: "F#", deg6: "Eb" },
   };
   const CH = (tones, rn) => ({ tones: tones.split(" ").map(tone), rn });
   // a chord column: c(chord, { S, A, T, B } given notes or null)
@@ -162,10 +165,30 @@
       v: { S: T7("B4,B4,C5,E5,F#5,D#5,E5"), A: T7("E4,F#4,E4,E4,D#4,D#4,E4"), T: T7("G3,F#3,A3,G3,B3,A3,G3"), B: T7("E3,D#3,C3,B2,B2,B2,E3") },
       chords: [CH("E G B", "i"), CH("B D# F#", "V⁶"), CH("A C E", "iv⁶"), CH("E G B", "i⁶₄"), CH("B D# F#", "V"), CH("B D# F# A", "V⁷"), CH("E G B", "i")],
       key_: [["k1", "aug2"], ["k1", "lt"], ["k2", "tend"], ["c4", "gap"], ["c5", "dblLT"], ["k5", "par8"]] },
+    // four alternates modeled on the worksheet key (Dec 19 2026); each was checked with chordIssues/connIssues: the checker finds exactly these errors
+    { id: "errD", title: "Progression 3", key: "D", bars: [2, 2, 2, 1], whole: [6],
+      v: { S: T7("A4,B4,C#5,D5,B4,C#5,A4"), A: T7("A3,D4,C#4,D4,G4,G4,F#4"), T: T7("F#3,G3,E3,D3,E3,A3,A3"), B: T7("D3,G2,A2,B2,G2,A2,D3") },
+      chords: [CH("D F# A", "I"), CH("G B D", "IV"), CH("A C# E", "V"), CH("B D F#", "vi"), CH("E G B", "ii⁶"), CH("A C# E G", "V⁷"), CH("D F# A", "I")],
+      key_: [["k0", "par5"], ["c2", "dblLT"], ["k2", "par8"], ["c4", "gap"], ["k5", "lt"]] },
+    { id: "errF", title: "Progression 4", key: "F", bars: [2, 2, 2, 1], whole: [6],
+      v: { S: T7("C5,Bb4,G5,G4,D5,E5,F5"), A: T7("A4,F4,D4,E4,D4,G4,A4"), T: T7("F4,D4,D4,C4,A3,Bb3,C4"), B: T7("F3,Bb2,Bb2,C3,D3,C3,F2") },
+      chords: [CH("F A C", "I"), CH("Bb D F", "IV"), CH("G Bb D", "ii⁶"), CH("C E G", "V"), CH("D F A", "vi"), CH("C E G Bb", "V⁷"), CH("F A C", "I")],
+      key_: [["k0", "same"], ["c2", "gap"], ["k3", "dir"], ["c4", "inc"], ["k5", "tend"]] },
+    { id: "errDm", title: "Progression 5", key: "dm", bars: [2, 2, 2, 1], whole: [6],
+      v: { S: T7("D5,D5,D5,C#5,D5,C#5,F5"), A: T7("F4,G4,F4,E4,D4,E4,D4"), T: T7("A3,Bb3,A3,C#4,Bb3,G3,F3"), B: T7("D3,D3,A2,A2,Bb2,A2,D3") },
+      chords: [CH("D F A", "i"), CH("G Bb D", "iv⁶₄"), CH("D F A", "i⁶₄"), CH("A C# E", "V"), CH("Bb D F", "VI"), CH("A C# E G", "V⁷"), CH("D F A", "i")],
+      key_: [["k1", "six4"], ["c3", "dblLT"], ["k3", "aug2"], ["k5", "lt"], ["c6", "gap"]] },
+    { id: "errGm", title: "Progression 6", key: "gm", bars: [2, 2, 2, 1], whole: [6],
+      v: { S: T7("Bb4,Bb4,C5,C5,F#4,F#4,G4"), A: T7("G4,Eb4,G4,Eb4,D4,C4,D4"), T: T7("G3,G3,G3,A3,F#3,A3,Bb3"), B: T7("G2,Eb3,C3,C3,D3,D3,G2") },
+      chords: [CH("G Bb D", "i"), CH("Eb G Bb", "VI"), CH("C Eb G", "iv"), CH("A C Eb", "ii°⁶"), CH("D F# A", "V"), CH("D F# A C", "V⁷"), CH("G Bb D", "i")],
+      key_: [["k0", "par8"], ["k1", "tend"], ["c2", "inc"], ["c4", "dblLT"], ["k5", "tend"]] },
   ];
+  // Each visitor works on two progressions: one in a major key and one in a minor key, picked once and remembered (ST.pick);
+  // "Try two different progressions" picks again. Finding 80% of the main errors earns full credit.
+  const ERR_SETS = [["errBb", "errD", "errF"], ["errEm", "errDm", "errGm"]], ERR_GOAL = 0.8;
   const ETYPES = {
     chord: [["inc", "Incomplete chord (a needed chord member is missing)"], ["gap", "Gap: more than an octave between neighboring upper voices"], ["dblLT", "Doubled leading tone"], ["cross", "Voice crossing"], ["range", "A voice is out of its range"]],
-    conn: [["par5", "Parallel 5ths"], ["par8", "Parallel octaves or unisons"], ["dir", "Direct (hidden) 5th or octave in the outer voices"], ["same", "All voices move in the same direction"], ["lt", "Leading tone doesn't resolve up by step"], ["tend", "A tendency tone doesn't resolve down (chordal 7th, or 6̂ in minor)"], ["aug2", "Augmented 2nd in a voice"], ["leap", "Leap that is too large (7th or more than an octave)"], ["overlap", "Voice overlap"]],
+    conn: [["six4", "Two second-inversion (⁶₄) chords in a row"], ["par5", "Parallel 5ths"], ["par8", "Parallel octaves or unisons"], ["dir", "Direct (hidden) 5th or octave in the outer voices"], ["same", "All voices move in the same direction"], ["lt", "Leading tone doesn't resolve up by step"], ["tend", "A tendency tone doesn't resolve down (chordal 7th, or 6̂ in minor)"], ["aug2", "Augmented 2nd in a voice"], ["leap", "Leap that is too large (7th or more than an octave)"], ["overlap", "Voice overlap"]],
   };
   const ENAME = Object.fromEntries([...ETYPES.chord, ...ETYPES.conn]);
 
@@ -217,6 +240,8 @@
       if (Math.abs(d[i]) > 12 || (x !== "B" && Math.abs(st) === 6)) add("leap", `the ${VNAME[x]} leaps ${Math.abs(d[i]) > 12 ? "more than an octave" : "a 7th"}`);
     });
     for (let i = 0; i < 3; i++) { if (midi(n2[i + 1]) > midi(n1[i]) || midi(n2[i]) < midi(n1[i + 1])) { add("overlap", `the ${VNAME[VN[i]]} and ${VNAME[VN[i + 1]]} overlap`); break; } }
+    if (c1.tones.length === 3 && c2.tones.length === 3 && memberOf(v1.B, c1) === 2 && memberOf(v2.B, c2) === 2 && !c1.tones.every((t, i) => sameT(t, c2.tones[i])))
+      add("six4", "two second-inversion (⁶₄) chords in a row");
     return out;
   }
   // the special requirement of an exercise (checked on the chord pair it describes)
@@ -243,6 +268,9 @@
   const STORE = "silverapps-fpw-v1";
   let ST = {}; try { ST = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) {}
   ST.w = ST.w || {}; ST.e = ST.e || {};
+  const pickErrs = () => { ST.pick = ERR_SETS.map(g => g[Math.floor(Math.random() * g.length)]); };
+  if (!Array.isArray(ST.pick) || ST.pick.length !== 2 || !ST.pick.every((id, i) => ERR_SETS[i].includes(id))) pickErrs();
+  const SHOWN = () => ST.pick.map(id => ERRS.find(x => x.id === id));
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(ST)); } catch (e) {} };
   const sel = { ex: null, c: 0, v: "S" };   // active exercise / column / voice for keyboard entry
 
@@ -495,7 +523,12 @@
   let errSel = {};
   function renderErr() {
     const list = $("errList"); list.innerHTML = "";
-    ERRS.forEach((ex, ei) => {
+    const again = document.createElement("p"); again.className = "row";
+    again.innerHTML = `<button type="button" class="btn" id="errAgain">Try two different progressions</button> <span class="small">Your goal: label at least 80% of the main errors (that earns full credit). Your labels on the current two are cleared.</span>`;
+    list.appendChild(again);
+    again.querySelector("#errAgain").addEventListener("click", () => { const old = ST.pick.slice(); let n = 0; do { pickErrs(); n++; } while (n < 20 && ST.pick.every((id, i) => id === old[i])); old.forEach(id => delete ST.e[id]); save(); renderErr(); });
+    SHOWN().forEach((ex, ei) => {
+      ex.title = ["Progression 1", "Progression 2"][ei];
       const box = document.createElement("section"); box.className = "ex"; box.id = "ex-" + ex.id;
       const n = ex.v.S.length;
       box.innerHTML = `<h3>${esc(ex.title)} <span class="small">(${K[ex.key].name})</span></h3><div class="score"></div>
@@ -531,11 +564,12 @@
       box.querySelector(".chk").addEventListener("click", () => {
         const g = gradeErr(ex), m = box.querySelector(".msg");
         m.className = "msg " + (g.found === g.total && !g.wrong ? "ok" : "no");
-        m.textContent = `You've labeled ${g.found} of the ${g.total} main errors.` + (g.wrong ? ` ${g.wrong} of your labels ${g.wrong > 1 ? "don't" : "doesn't"} match a problem at that spot.` : "") + (g.found < g.total ? " Keep looking." : "");
+        const goal = Math.ceil(ERR_GOAL * g.total);
+        m.textContent = `You've labeled ${g.found} of the ${g.total} main errors (the goal is ${goal}).` + (g.wrong ? ` ${g.wrong} of your labels ${g.wrong > 1 ? "don't" : "doesn't"} match a problem at that spot.` : "") + (g.found < goal ? " Keep looking." : g.found < g.total ? " Goal reached; can you find the rest?" : "");
       });
     });
   }
-  const SHORT = { inc: "incomplete", gap: "gap", dblLT: "dbl LT", cross: "crossing", range: "range", par5: "par. 5ths", par8: "par. 8ves", dir: "direct", same: "same dir.", lt: "LT", tend: "tend. tone", aug2: "aug2", leap: "leap", overlap: "overlap" };
+  const SHORT = { six4: "two ⁶₄", inc: "incomplete", gap: "gap", dblLT: "dbl LT", cross: "crossing", range: "range", par5: "par. 5ths", par8: "par. 8ves", dir: "direct", same: "same dir.", lt: "LT", tend: "tend. tone", aug2: "aug2", leap: "leap", overlap: "overlap" };
 
   // ---------- tabs ----------
   function tab(which) {
@@ -550,14 +584,14 @@
   // ---------- whole-page score (for the gradebook) ----------
   function pageScore() {
     if (SETQ === "errors") {
-      let found = 0, total = 0, wrong = 0; ERRS.forEach(ex => { const g = gradeErr(ex); found += g.found; total += g.total; wrong += g.wrong; });
-      const raw = Math.max(0, found - .5 * wrong), pts = Math.round(raw / total * 1000) / 100;
-      return { pts, max: 10, summary: `found ${found}/${total}, ${wrong} wrong labels`, parts: ERRS.map(ex => gradeErr(ex)) };
+      let found = 0, total = 0, wrong = 0; SHOWN().forEach(ex => { const g = gradeErr(ex); found += g.found; total += g.total; wrong += g.wrong; });
+      const raw = Math.max(0, found - .5 * wrong), pts = Math.round(Math.min(1, raw / (ERR_GOAL * total)) * 1000) / 100;   // 80% of the errors = full credit
+      return { pts, max: 10, summary: `found ${found}/${total} (${ST.pick.join(", ")}), ${wrong} wrong labels`, parts: SHOWN().map(ex => Object.assign({ id: ex.id }, gradeErr(ex))) };
     }
     let ok = 0, tot = 0; const parts = WRITE.map(ex => { const it = gradeWrite(ex), o = it.filter(x => x.ok).length; ok += o; tot += it.length; return [ex.id, o, it.length]; });
     return { pts: Math.round(ok / tot * 1000) / 100, max: 10, summary: parts.map(p => p[0] + " " + p[1] + "/" + p[2]).join(", "), parts };
   }
-  window.__fpw = { WRITE, ERRS, gradeWrite, gradeErr, pageScore, chordIssues, connIssues, ST, P, notesOf, setNote, detected };
+  window.__fpw = { CH, K, midi, SHOWN, WRITE, ERRS, gradeWrite, gradeErr, pageScore, chordIssues, connIssues, ST, P, notesOf, setNote, detected };
 
   // ---------- inside a course (SCORM assignment package) ----------
   let ASSIGN = null;

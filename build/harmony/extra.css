@@ -1664,3 +1664,38 @@ ul.tx-four { list-style: none; margin: 12px 0; padding: 0 !important; display: g
 .alt-nm { min-width: 2.4em; text-align: center; font: 700 22px var(--body); }
 .alt-note .lk[disabled] { opacity: .35; cursor: default; }
 .alt-note .lk span { font-family: "Noto Music", var(--body); font-size: 20px; }
+
+/* Secondary dominants in a progression (secondary.js progToy, Dec 19 2026) */
+.pt-toy { display: grid; gap: 12px; margin-top: 10px; }
+.pt-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.pt-card { border: 1.5px solid var(--line); background: var(--surface); padding: 10px; display: grid; gap: 8px; align-content: start; }
+.pt-card.sec { border-color: var(--fi-green-dk, #3F7A1E); box-shadow: inset 0 0 0 2px rgba(63,122,30,.25); }
+.pt-head { font: 700 15px var(--body); display: flex; gap: 8px; align-items: baseline; }
+.pt-n { display: inline-grid; place-items: center; min-width: 24px; height: 24px; background: var(--ink, #222); color: #fff; font: 700 13px var(--mono); }
+.pt-card .alt-notes { gap: 6px; }
+.pt-card .alt-note { padding: 4px 6px; }
+.pt-card .alt-nm { font-size: 18px; min-width: 2em; }
+.pt-msg { margin: 0; font-size: 15px; }
+
+/* Glass, Two Pages follow-along (minimal.js) */
+.gl-score { position: relative; max-width: 900px; margin: 8px auto 0; background: #fff; }
+.gl-score img { display: block; width: 100%; height: auto; }
+.gl-bar { position: absolute; border: 2px solid transparent; background: transparent; cursor: pointer; padding: 0; min-height: 0; transition: background-color .15s; }
+.gl-bar:hover, .gl-bar:focus-visible { border-color: var(--ink, #222); }
+.gl-bar.on { border-color: var(--gl); background: color-mix(in srgb, var(--gl) 22%, transparent); }
+.gl-audio { width: 100%; max-width: 520px; display: block; margin: 8px auto 0; }
+.gl-now { text-align: center; font: 700 15px var(--body); margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { .gl-bar { transition: none; } }
+
+/* Harmonic Succession: area bands under a progression (harmsucc.js, Dec 19 2026) */
+.hs-band .hs-areas { list-style: none; display: flex; flex-wrap: wrap; gap: 3px; margin: 4px auto 14px; padding: 0; max-width: 680px; }
+.hs-band .hs-areas li { min-width: 120px; padding: 4px 8px; color: #1C1A16; border: 1px solid #4E483C; font-size: 15px; }
+.hs-band .hs-areas b { display: block; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+.hs-key { display: inline-block; padding: 1px 6px; border: 1px solid #4E483C; color: #1C1A16; font-weight: 700; }
+.hs-find { margin: 6px 0 14px; padding-left: 1.4em; } .hs-find li { margin: 0 0 8px; }
+
+/* Phrases drills: real-music examples (phrases.js makeReal) */
+.ph-real { margin: 8px auto; max-width: 860px; text-align: center; }
+.ph-real img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); }
+.ph-real audio { width: 100%; max-width: 480px; margin: 8px auto 0; display: block; }
+.ph-real figcaption { font-size: 15px; margin-top: 4px; }

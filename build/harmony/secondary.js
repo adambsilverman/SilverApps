@@ -237,6 +237,79 @@ window.FAM = (() => {
         (T.fn === "dom" ? `In a secondary dominant that note is the <b>3rd</b>.` : `In a secondary leading-tone chord that note is the <b>root</b>.`) + ` Which note of ` + R(`{sym:${T.D.sym}}`) + ` can become it?`; };
     load();
   }
+  // ---------- progression toy (Dec 19 2026): turn diatonic chords of a whole progression into secondary dominants, Rhodes sound ----------
+  const PROGS = { major: [[1, 6, 2, 5, 1], [1, 3, 6, 2, 5, 1], [1, 1, 4, 2, 5, 1]], minor: [[1, 1, 4, 2, 5, 1], [1, 3, 6, 4, 5, 1], [1, 6, 2, 5, 1]] };
+  const Q7 = { "0,4,7": "M", "0,3,7": "m", "0,3,6": "d", "0,4,8": "A", "0,4,7,10": "7", "0,4,7,11": "M7", "0,3,7,10": "m7", "0,3,6,10": "h7", "0,3,6,9": "o7" };
+  let RH = null;   // { ctx, ready } for the Rhodes samples (assets/samplers.js, loaded on first use)
+  function rhodes() {
+    if (RH) return RH.p;
+    const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return Promise.reject();
+    RH = { ctx: new Ctx({ latencyHint: "interactive" }) };
+    const script = () => window.SAMP ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "assets/samplers.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    RH.p = script().then(() => window.SAMP.load(RH.ctx, "rhodes")).then(() => RH.ctx);
+    return RH.p;
+  }
+  function rhodesPlay(chords, gap) {   // chords: arrays of MIDI numbers
+    return rhodes().then(C => {
+      if (C.state !== "running") C.resume();
+      const out = C.createGain(); out.gain.value = .9; out.connect(C.destination);
+      const t0 = C.currentTime + .06;
+      chords.forEach((ch, i) => ch.forEach((m, j) => window.SAMP.note(C, "rhodes", m, t0 + i * gap + j * .012, j ? .55 : .62, out, gap * (i === chords.length - 1 ? 1.8 : .96))));
+    });
+  }
+  function progToy(box, H, k, tools) {
+    if (!box) return;
+    const $ = s => box.querySelector(s), R = t => H.rich(t), list = PROGS[k.mode];
+    let pi = 0, prog, off, sev, spec = null;
+    const base = d => H.diat(k, d).tones.concat([H.deg(k, d + 6)]);   // root, 3rd, 5th + the diatonic 7th (used only when "+7th" is on)
+    const load = () => { prog = list[pi]; off = prog.map(() => [0, 0, 0, 0]); sev = prog.map(() => false); draw(); };
+    const tonesOf = i => base(prog[i]).map((n, j) => H.up(n, 0, off[i][j])).slice(0, sev[i] ? 4 : 3);
+    function name(i) {
+      const t = tonesOf(i), d = prog[i], iv = t.map(n => H.mod(H.pc(n) - H.pc(t[0]), 12)).join(","), q = Q7[iv] || null;
+      const moved = off[i].some((x, j) => x && (j < 3 || sev[i]));
+      const c = { tones: t.map(n => H.N(n.l, n.a, 4)), q: q || "M", bass: 0 };
+      c.sym = q ? H.symOf(c) : t.map(H.nm).join("–");
+      const nd = prog[i + 1], last = i === prog.length - 1;
+      if (q && (q === "M" || q === "7") && !last && H.mod(H.pc(t[0]) - H.pc(H.deg(k, nd)), 12) === 7 && (moved || sev[i])) {
+        const tgt = H.rnOf(k, nd), rn = nd === 1 ? (q === "7" ? "V7" : "V") : (q === "7" ? "V7/" : "V/") + tgt;
+        const isDia = !c.tones.some(n => !H.inKey(k, n));
+        return { c, rn, kind: isDia && nd === 1 ? "dia" : "sec", tgt, nd };
+      }
+      if (q && !c.tones.some(n => !H.inKey(k, n))) return { c, rn: H.rnOf(k, d).replace(/°$/, sev[i] ? (q === "h7" ? "ø" : "°") : "°") + (sev[i] ? "7" : ""), kind: "dia" };
+      return { c, rn: "?", kind: q ? "chrom" : "none" };
+    }
+    function draw(playIdx) {
+      const names = prog.map((_, i) => name(i));
+      spec = H.grand({ key: k, chords: names.map(x => x.c), labels: names.map(x => x.rn), syms: names.map(x => x.kind !== "none" ? x.c.sym : ""), hl: names.map((x, i) => x.kind === "sec" ? i : -1).filter(i => i >= 0) });
+      tools.drawStaff($('[data-pt="fig"]'), spec);
+      const nSec = names.filter(x => x.kind === "sec").length;
+      $('[data-pt="sum"]').innerHTML = nSec ? `<b>${nSec}</b> secondary dominant${nSec > 1 ? "s" : ""} so far. Play the progression to hear each one pull toward the chord after it.` : `All diatonic so far. Raise or lower a note (or add a 7th) to aim a chord at the one after it.`;
+      $(".pt-cards").innerHTML = names.map((x, i) => {
+        const t = tonesOf(i), last = i === prog.length - 1;
+        const notes = t.map((n, j) => `<div class="alt-note${off[i][j] ? " moved" : ""}"><span class="alt-mem">${["root", "3rd", "5th", "7th"][j]}</span><button class="lk" data-c="${i}" data-j="${j}" data-d="-1" aria-label="Lower the ${["root", "3rd", "5th", "7th"][j]} of chord ${i + 1}, ${H.esc(H.nmSpoken(n))}"${off[i][j] < 0 || last ? " disabled" : ""}><span aria-hidden="true">♭</span></button><b class="alt-nm">${H.esc(H.nm(n))}</b><button class="lk" data-c="${i}" data-j="${j}" data-d="1" aria-label="Raise the ${["root", "3rd", "5th", "7th"][j]} of chord ${i + 1}, ${H.esc(H.nmSpoken(n))}"${off[i][j] > 0 || last ? " disabled" : ""}><span aria-hidden="true">♯</span></button></div>`).join("");
+        const msg = x.kind === "sec" ? `${R(`{rn:${x.rn}}`)}: its 3rd, ${H.esc(H.nm(t[1]))}, leads up to ${H.esc(H.nm(H.deg(k, x.nd)))}, the root of ${R(`{rn:${x.tgt}}`)}.`
+          : x.kind === "chrom" ? `${R(`{sym:${x.c.sym}}`)} is chromatic here, but it isn't the dominant of the next chord.`
+          : x.kind === "none" ? `These notes don't stack into a triad or seventh chord.`
+          : `Diatonic ${R(`{rn:${x.rn}}`)}${last ? ", where the phrase ends." : "."}`;
+        return `<div class="pt-card${x.kind === "sec" ? " sec" : ""}" role="group" aria-label="Chord ${i + 1}"><div class="pt-head"><span class="pt-n">${i + 1}</span> ${x.kind !== "none" ? R(`{sym:${x.c.sym}}`) : ""}</div>
+          <div class="alt-notes">${notes}</div>
+          ${last ? "" : `<button class="lk pt-7" data-s7="${i}" aria-pressed="${sev[i]}">${sev[i] ? "− 7th" : "+ 7th"}</button>`}
+          <button class="lk" data-pl="${i}">Play ${last ? "" : "with the next chord"}</button>
+          <p class="pt-msg" aria-live="polite">${msg}</p></div>`;
+      }).join("");
+      box.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const i = +b.dataset.c; off[i][+b.dataset.j] += +b.dataset.d; draw(i); });
+      box.querySelectorAll("[data-s7]").forEach(b => b.onclick = () => { const i = +b.dataset.s7; sev[i] = !sev[i]; if (!sev[i]) off[i][3] = 0; draw(i); });
+      box.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => play(+b.dataset.pl));
+      if (playIdx != null) play(playIdx);
+    }
+    const midis = () => { const P = H.playOf(spec); return (P.chords || []).map(ch => ch.slice().sort((a, b) => a - b)); };
+    const fail = () => { if (spec) tools.play(H.playOf(spec)); };
+    function play(i) { const all = midis(); rhodesPlay(i == null ? all : all.slice(i, i + 2), i == null ? 1.1 : .95).catch(fail); }
+    $('[data-pt="play"]').onclick = () => play(null);
+    $('[data-pt="reset"]').onclick = () => load();
+    $('[data-pt="next"]').onclick = () => { pi = (pi + 1) % list.length; load(); };
+    load();
+  }
   // ---------- lesson ----------
   const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
@@ -392,6 +465,16 @@ window.FAM = (() => {
           <div class="sw-tog"><button class="lk" data-alt="play">Play</button><button class="lk" data-alt="hint">Hint</button><button class="lk" data-alt="reset">Start over</button><button class="lk" data-alt="show">Show me</button><button class="lk" data-alt="next">Next prompt →</button></div>
         </div>`,
       after: (root, H, k, tools) => altToy(root.querySelector(".alt-toy"), H, k, tools, KIND) })),
+    { part: "Build them yourself", keyed: "both", title: "Secondary dominants in a progression", kick: "Toy · raise and lower, then listen",
+      render: (H, k, U) => `${BIG("chord", `In a real progression, almost any diatonic chord can become the <b>dominant of the chord that follows it</b>: change its quality (usually by raising the 3rd) or add a minor 7th, and it pulls toward the next chord like V pulls toward I.`)}
+        <p>Each card is one chord of the progression. Use ♯ and ♭ on its notes, or <b>+ 7th</b>, and watch the label: when a chord becomes major (or a dominant 7th) a perfect 5th above the next chord's root, it's a secondary dominant. Play the whole progression after each change and listen for the pull. The sound is an electric piano (Rhodes).</p>
+        <div class="pt-toy">
+          <figure class="lfig"><div class="staff" data-pt="fig"></div><figcaption data-pt="sum" aria-live="polite"></figcaption></figure>
+          <div class="sw-tog"><button class="lk" data-pt="play">Play the progression</button><button class="lk" data-pt="reset">Start over</button><button class="lk" data-pt="next">Another progression →</button></div>
+          <div class="pt-cards"></div>
+        </div>
+        <p class="small">Try: in a major key, raise the 3rd of vi, ii or iii; add a 7th to I and lower it. In minor, raise the 3rd of i before iv, or the 3rd and 5th of ii°.</p>`,
+      after: (root, H, k, tools) => progToy(root.querySelector(".pt-toy"), H, k, tools) },
   ] };
 
   window.SECH = { SX, sec, TGT_RN, diatChord, domOf, okSpell };

@@ -113,6 +113,43 @@ window.FAM = (() => {
       <label class="mn-auto"><input type="checkbox" data-clap="auto" checked> Shift automatically every 4 times through</label></div>
     <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap" aria-live="polite" data-clap="live"></p>
     <p class="ly-cap">Try it yourself in the Clapping Music modes of <a href="rhythm-performance.html">Ear Training – Rhythm</a> (Perform tab).</p></figure>`;
+  // Glass, Two Pages: follow-along score (bar regions in % of the image; repetition times measured from the recording, Dec 19 2026)
+  const GLASS = [
+    { bar: 1, notes: "5", box: [10.5, 13.5, 17.2, 35], t0: 0, per: 0.9667 },
+    { bar: 2, notes: "9 (5 + 4)", box: [27.5, 13.5, 30.6, 35], t0: 18.47, per: 1.6033 },
+    { bar: 3, notes: "12 (5 + 4 + 3)", box: [58.0, 13.5, 40.2, 35], t0: 51.3, per: 2.1333 },
+    { bar: 4, notes: "14 (5 + 4 + 3 + 2)", box: [10.5, 59, 47.6, 37], t0: 94.62, per: 2.5233 }];
+  const GL_COL = ["#E8573F", "#2F6FB0", "#3F8A2E", "#8A4FB0", "#C98A00", "#0E8A8A"];
+  const GLASS_FIG = () => `<figure class="lfig gl-fig"><figcaption><b>Additive rhythm: Philip Glass, <i>Two Pages</i> (1969)</b></figcaption>
+      <div class="gl-score"><img src="assets/img/Glass%20-%20Two%20Pages.jpg" alt="Opening of Two Pages at 160 beats per minute, in four bars of steady eighth notes on G, C, D, E flat and F. Bar 1 is one five-note unit, repeated 34 times in the score. Bar 2 adds a four-note unit (9 notes), repeated 18 times. Bar 3 adds a three-note unit (12 notes), repeated 14 times. Bar 4 adds a two-note unit (14 notes), repeated 15 times." width="1760" height="622">
+        ${GLASS.map(g => `<button type="button" class="gl-bar" data-gl="${g.bar - 1}" style="left:${g.box[0]}%;top:${g.box[1]}%;width:${g.box[2]}%;height:${g.box[3]}%" aria-label="Play from bar ${g.bar}"></button>`).join("")}</div>
+      <audio controls preload="none" src="assets/audio/minimal/glass-two-pages.mp3" class="gl-audio">Your browser can't play this audio clip.</audio>
+      <p class="gl-now" aria-hidden="true">Press play: the bar you're hearing lights up, and its color changes with every repetition.</p>
+      <p class="sr-only gl-live" aria-live="polite"></p>
+      <p class="small lcite">Philip Glass, <i>Two Pages</i> (1969), opening (recording excerpt). Tap a bar to hear it from its first repetition.</p><p class="note lcite fair-use" data-fair-use></p></figure>
+      <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("plus")}</span><div><b>Each bar adds a unit</b><p>Bar 1 is a five-note unit. Bar 2 plays it and adds a four-note unit; bar 3 adds a three-note unit; bar 4 a two-note unit. Every unit starts on the same low G and climbs the same few notes.</p></div></li>
+      <li><span class="pp-cic">${icon("repeat")}</span><div><b>A trance of sameness</b><p>The notes are so alike that the ear stops following a melody. With nothing new in pitch, listening settles into the steady stream, almost a trance.</p></div></li>
+      <li><span class="pp-cic">${icon("pulse")}</span><div><b>Rhythmic bumps</b><p>What you notice is the <b>restart</b> of each unit: a small bump every 5, then 5 + 4, then 5 + 4 + 3 notes. Adding a unit changes the pattern of bumps, so the rhythm keeps shifting while the pitches stay put.</p></div></li></ul>`;
+  function glassWire(root) {
+    const fig = root.querySelector(".gl-fig"); if (!fig) return;
+    const au = fig.querySelector("audio"), bars = [...fig.querySelectorAll(".gl-bar")], now = fig.querySelector(".gl-now"), live = fig.querySelector(".gl-live");
+    let raf = 0, lastBar = -1, lastRep = -1;
+    const at = t => { let b = 0; GLASS.forEach((g, i) => { if (t >= g.t0) b = i; }); return [b, Math.floor((t - GLASS[b].t0) / GLASS[b].per + 1e-6)]; };
+    const paint = () => {
+      const [b, r] = at(au.currentTime || 0);
+      if (b !== lastBar || r !== lastRep) {
+        bars.forEach((el, i) => { el.classList.toggle("on", i === b && !au.paused); el.style.setProperty("--gl", GL_COL[r % GL_COL.length]); });
+        now.innerHTML = `Bar ${b + 1} · repetition ${r + 1} · ${GLASS[b].notes} notes`;
+        if (b !== lastBar && !au.paused) live.textContent = `Bar ${b + 1}: ${GLASS[b].notes} notes`;
+        lastBar = b; lastRep = r;
+      }
+      if (!au.paused) raf = requestAnimationFrame(paint);
+    };
+    au.addEventListener("play", () => { lastBar = -1; cancelAnimationFrame(raf); paint(); });
+    au.addEventListener("pause", () => { cancelAnimationFrame(raf); bars.forEach(el => el.classList.remove("on")); });
+    au.addEventListener("seeked", () => { lastBar = -1; paint(); });
+    bars.forEach(el => el.onclick = () => { au.currentTime = GLASS[+el.dataset.gl].t0; au.play(); });
+  }
   function clapWire(root) {
     const f = root.querySelector(".mn-clap"); if (!f) return;
     const q = k => f.querySelector(`[data-clap="${k}"]`), c1 = f.querySelector('[data-cl="1"]'), c2 = f.querySelector('[data-cl="2"]');
@@ -156,8 +193,9 @@ window.FAM = (() => {
     { title: "Processes", kick: "Cells, adding, phasing, canon", render: (H, k, U) => `${BIG("gear", "Short <b>cells</b> and ostinati take the place of a long melody, and a <b>process</b> decides how they change.")}
       ${CARDS([["cells", "Cells to move through", "In Terry Riley's <i>In C</i>, any number of players work through 53 short cells at their own pace over a pulsing C, so the overlaps keep changing.", "Glass's <i>Two Pages</i> repeats each figure a set number of times; Reich's <i>Nagoya Marimbas</i> repeats figures for open counts."], ["plus", "Additive and subtractive", "A pattern grows one unit at a time, or shrinks.", "Frederic Rzewski's <i>Les Moutons de Panurge</i> (1969): play note 1, then notes 1–2, then 1–2–3, and so on through the whole melody, then drop notes from the front (listen below)."], ["shuffle", "Permutation", "David Lang's <i>Cheating, Lying, Stealing</i> varies a repeated pattern by slipping tiny pauses between its notes."], ["canon", "Very close canon", "In Reich's <i>Clapping Music</i>, one performer shifts the pattern by one eighth note at a time; in Louis Andriessen's <i>Hout</i>, four players each follow one note behind the last."], ["shift", "Phasing", "Two players (or tape loops) play the same pattern while one gradually moves ahead, through every alignment until they meet again.", "Reich's <i>Piano Phase</i>."]])}
       ${DIA("Additive process", "A pattern grows by one note each time: 1 note, 2 notes, 3 notes, 4 notes, 5 notes.", ["x....", "xx...", "xxx..", "xxxx.", "xxxxx"].map((p, i) => ROW(`Time ${i + 1}`, p)).join(""), "Each repetition adds one note.")}
+      ${GLASS_FIG()}
       ${CLAP_TOY()}
-      <figure class="lfig"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/Q4Tm-1Wbe4M?rel=0" title="Frederic Rzewski: Les Moutons de Panurge, audio and score (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption>Additive process: Frederic Rzewski&rsquo;s <i>Les Moutons de Panurge</i> (1969), with the score. Each pass through the melody adds one more note, then, after the full melody, the notes drop away from the front.</figcaption></figure>`, after: root => clapWire(root) },
+      <figure class="lfig"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/Q4Tm-1Wbe4M?rel=0" title="Frederic Rzewski: Les Moutons de Panurge, audio and score (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption>Additive process: Frederic Rzewski&rsquo;s <i>Les Moutons de Panurge</i> (1969), with the score. Each pass through the melody adds one more note, then, after the full melody, the notes drop away from the front.</figcaption></figure>`, after: root => { clapWire(root); glassWire(root); } },
     { title: "Layers, motion and stillness", kick: "Texture, dynamics, instruments", render: () => `${BIG("layers", "With harmony standing still, <b>texture</b> does the storytelling: which layers are playing, how busy they are, and what they sound like.")}
       ${CARDS([["layers", "Layering", "Layers enter and drop out abruptly, as in Michael Gordon's <i>Trance</i>, or fade in and out, as in Reich's <i>Music for 18 Musicians</i>."], ["still", "Stillness…", "David Lang's <i>The Passing Measures</i> is slow and still."], ["motor", "…or motor energy", "John Adams's <i>Shaker Loops</i> never stops moving."], ["volume", "Dynamics", "Usually steady (uniformly loud or soft), or moving in one direction across the whole piece."], ["piano", "Instruments", "Early works were often for the composers' own ensembles: percussion and pianos for Reich; keyboards, voices and saxophones for Glass.", "Some pieces use one family of sounds, like Reich's <i>New York Counterpoint</i> (multi-tracked clarinets) or <i>Different Trains</i> (string quartets with recorded speech). Brian Eno's <i>Music for Airports</i> took the style into ambient electronic music."]])}
       <figure class="lfig"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/MOAS6ik796s?rel=0" title="Steve Reich: Electric Counterpoint, London Sinfonietta (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption>Layering: Steve Reich&rsquo;s <i>Electric Counterpoint</i> (London Sinfonietta). A live guitarist plays against recorded layers of guitars, and the layers enter and drop out one by one.</figcaption></figure>

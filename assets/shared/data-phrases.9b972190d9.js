@@ -181,7 +181,45 @@ window.FAM = (() => {
     ["In a double period, the second phrase can end with an authentic cadence when…", "it's in a contrasting key (like the relative major)", ["it's in the tonic", "it's a plagal cadence", "never"], "The contrasting key provides the needed openness."],
   ];
 
+  // Real music for "On the staff" (Dec 19 2026, at the instructor's request: from the Fall 2026 course quiz; public-domain music only).
+  // ans: accepted answers (first = the one offered as a choice; any other is kept out of the wrong choices and named in the explanation).
+  const RTYPE = { rp: "Repeated phrase", pp: "Parallel period", cp: "Contrasting period", ppg: "Parallel phrase group", cpg: "Contrasting phrase group", sp: "Single phrase", sen: "Sentence", three: "Three-phrase group", dp: "Double period", ppp: "Progressive parallel period", pppg: "Progressive parallel phrase group" };
+  const RTYPEW = { rp: "the second phrase repeats the first.", pp: "two phrases begin alike (a, a′); the first ends open, the second closes in the home key: antecedent and consequent.", cp: "two phrases begin differently (a, b); the first ends open, the second closes: antecedent and consequent.", ppg: "the phrases begin alike but each comes to its own close, so they don't form antecedent and consequent.", cpg: "different phrases that each close, so they belong together without forming a period.", sp: "one phrase, with no inner cadence dividing it.", sen: "a short idea, its repetition (the presentation), then a continuation that drives on to the cadence.", three: "three phrases, the last bringing the strongest close.", dp: "four phrases in two pairs: the first pair ends open, the second pair closes.", ppp: "a parallel period whose consequent closes in a new key (it modulates).", pppg: "phrases that begin alike and move to a new key, without the open-closed pairing of a period." };
+  const REAL = [
+    ["beethoven-ab", "png", "Ludwig van Beethoven, Piano Sonata in A♭ major, Op. 26, mvt. 1 (theme)", ["pp", "dp"]],
+    ["beethoven-bb", "png", "Ludwig van Beethoven, Piano Sonata in B♭ major, Op. 22, Menuetto", ["cp"]],
+    ["beach", "png", "Amy Beach, Mazurka, Op. 40, No. 3", ["sen"]],
+    ["brahms", "png", "Johannes Brahms, “Die Sonne scheint nicht mehr”", ["rp"]],
+    ["lang", "png", "Lang, Arabeske", ["pp"]],
+    ["lawes", "png", "Henry Lawes, “As Spring the Winter Doth Succeed” (1638)", ["dp"]],
+    ["mozart-k377", "png", "Wolfgang Amadeus Mozart, Violin Sonata in F major, K. 377, mvt. 2", ["pp"]],
+    ["go-down-moses", "png", "African American spiritual, “Go Down, Moses”", ["rp"]],
+    ["haydn", "png", "Joseph Haydn, Piano Sonata", ["ppp"]],
+    ["weber", "png", "Carl Maria von Weber, Variations on “Vien qua, Dorina bella”", ["three"]],
+    ["little-brown-jug", "png", "Joseph E. Winner, “Little Brown Jug”", ["rp", "ppg"]],
+    ["mozart-zufriedenheit", "png", "Wolfgang Amadeus Mozart, “Die Zufriedenheit”", ["three"]],
+    ["michael-row", "png", "Spiritual, “Michael, Row the Boat Ashore”", ["pp"]],
+    ["beethoven-d", "png", "Ludwig van Beethoven, Piano Sonata in D major, Op. 28, mvt. 2", ["ppp"]],
+    ["bologne", "jpg", "Joseph Bologne, Chevalier de Saint-Georges, String Quartet", ["pp"]],
+    ["ponce", "jpg", "Esteban Ponce de León, “Veni”", ["cp"]],
+    ["shalom-aleichem", "jpg", "Traditional Hebrew, “Shalom Aleichem”", ["ppg"]],
+    ["chaminade", "png", "Cécile Chaminade, Rigaudon", ["ppg"]],
+    ["burleigh", "png", "H. T. Burleigh, Southland Sketches, No. 4", ["pppg"]],
+    ["landini", "jpg", "Francesco Landini, “Ecco la primavera”", ["sen", "three"]],
+    ["mendelssohn", "png", "Felix Mendelssohn, Song Without Words in G minor", ["ppp", "pppg"]],
+    ["mo-li-hua", "png", "Traditional Chinese, “Mo Li Hua” (Jasmine Flower)", ["sen"]],
+    ["tingue", "jpg", "Children's song from Cameroon, “Tingué Tingué”", ["sen"]],
+  ];
+  function makeReal(H) {
+    const [id, ext, title, ans] = H.rnd(REAL), main = RTYPE[ans[0]], also = ans.slice(1).map(a => RTYPE[a]);
+    const fig = `<figure class="ph-real"><img src="assets/img/phrases-real/${id}.${ext}" alt="Score excerpt: ${H.esc(title)}." loading="lazy"><audio controls preload="none" src="assets/audio/phrases-real/${id}.mp3">Your browser can't play this audio clip.</audio><figcaption>${H.esc(title)}</figcaption><p class="note lcite fair-use" data-fair-use></p></figure>`;
+    const wrong = Object.values(RTYPE).filter(v => v !== main && !also.includes(v));
+    return H.mc("Listen while you follow the score. What formal type is this?", main, wrong,
+      `${main}: ${RTYPEW[ans[0]]}` + (also.length ? ` (It can also be heard as a ${also.join(" or a ").toLowerCase()}.)` : ""),
+      { kicker: "On the staff · real music", fig, nWrong: 4 });
+  }
   function make(mode, H) {
+    if (mode === "staff" && Math.random() < .5) return makeReal(H);
     if (mode === "staff") {
       const type = H.rnd(Object.keys(COMBO)), x = passage(H, type);
       if (!x) return null;

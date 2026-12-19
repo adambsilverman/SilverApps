@@ -4,12 +4,17 @@
 - **This file is the current reference.** The full dated history (z1…z264 and later, ~250 KB) is in **`HANDOFF-LOG.md`**. Don't read it whole: `grep -n "<page or topic>" HANDOFF-LOG.md` and read only the hits. **Append new change-log entries to the end of `HANDOFF-LOG.md`**, not here; update this file only when a standing rule, workflow or structure changes.
 - **Workflow:** edit sources under `build/` only (never the built `.html` pages or `assets/shared/`). On the Mac, `build/watch.sh` ("Edit Mode.command") rebuilds on save; elsewhere run the full `sh build/build_all.sh` (never `externalize.py` alone). Finish with `bash "$HOME/mnt/GitHub Sync/sync.sh"` (from the Linux shell it commits and the Mac pushes; report the result). If git complains about `.lock` files in the desktop app's shell, ask for deletion permission on the GitHub Sync folder, then remove only the stale lock.
 - **Public repo:** no course codes on pages, no passwords, no Power Automate collector URL, no copyrighted song scores; copyrighted melodies are described, not written out.
-- **Standing rules collected from the log:** make pages visual (below); notation never one bar per line on desktop (z245); Test Yourself questions never refer to a specific piece (z181); key buttons only where the key changes an example (2026-12-14); no 8va/8vb clefs; `data-fs` is reserved for the full-screen button; WCAG 2.1 AA on everything.
+- **Standing rules collected from the log:** make pages visual (below); notation never one bar per line on desktop (z245); Test Yourself questions never refer to a specific piece (z181); key buttons only where the key changes an example (2026-12-14); no 8va/8vb clefs; `data-fs` is reserved for the full-screen button; WCAG 2.1 AA on everything; no party or festive emoji anywhere (feedback, celebrations, tips).
+- **Test before publishing:** after any change to a lesson, step through the **whole** lesson in a browser (Playwright: click every "Next:" button, collect page errors), not only the step you changed. A one-line edit once blanked step 9 of Intervals (2026-12-12). For the mic, use Chromium's `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`, or replace `getUserMedia` with an oscillator stream at the target pitch.
+- **Big idea boxes** (`BIG()` in lesvis.js) hold the step's one central principle, never an example, a trivia fact or a song (28 rewritten 2026-12-12).
+- **Cache-busting is automatic:** `build/cachebust.py` adds `?v=<content hash>` to `assets/*.js|css` links on every build. Never add `?v=` by hand, and always rebuild after changing anything in `assets/` (otherwise phones keep the old cached file).
+- **Microphone pages** need nothing special: `assets/audio-unlock.js` (on every page) switches iOS from the "playback" audio session to "play-and-record" while a mic is open (pausing the page's audio contexts for the switch) and back afterwards. Without it iOS refuses the mic with *InvalidStateError: AudioSession category is not compatible with audio capture*.
+- **Course mode** (only when opened from a course: inside an LMS frame, or via a link with `?course=1`): assignment checklists (`build/shared/task-check.js`, `&task=<id>`), a "Course mode" toggle, and course-only extras. The public site never links to a course. Saved reports re-draw themselves through the app (`build/shared/report-view.js`, `?render=1`).
 - **Four-Part Writing (`build/pages/four-part-writing.html`, Dec 2026):** clefs, key signatures and accidentals are SVG paths from the font outlines (`GLY`, `gly()`), positioned by per-glyph anchors `GREF` (sharp 256, natural 242, flat 104 = the bowl) so they render identically on every platform; never switch them back to text glyphs. Organ playback (`organSetup`/`playCols`). Error-finding answer keys are `key_` in `ERRS` (Progression 2 has 6 errors incl. the doubled LT in chord 6).
 - **MTC 501 lesson steps** embedded in D2L have no "Open this step on its own" link (removed Dec 2026). MTC 501's own handoff is `MTC 501 Site 2027/HANDOFF.md` in its OneDrive folder.
 
 
-*Maintained in the `SilverApps` git repository at `~/Documents/GitHub Sync/SilverApps` on Adam's Mac (moved out of OneDrive on 2026-11-18; see `../CLAUDE.md`). When you finish editing, run `../sync.sh` once to commit and push (see `../CLAUDE.md`). Update the "Change log" at the bottom whenever anything changes.*
+*Maintained in the `SilverApps` git repository at `~/Documents/GitHub Sync/SilverApps` on Adam's Mac (moved out of OneDrive on 2026-11-18; see `../CLAUDE.md`). When you finish editing, run `../sync.sh` once to commit and push (see `../CLAUDE.md`). Log every change at the end of `HANDOFF-LOG.md`.*
 
 
 ## Design rule: make pages visual (Adam, Dec 7 2026, standing instruction)
@@ -24,8 +29,9 @@ Adam: "Always make pages like this less boring in their design. Use timelines an
 - **Use the token saver skill** at the start of any session working on these files (long batch work).
 - **Always rebuild with the full `sh build/build_all.sh`.** Never run `externalize.py` on its own after a single builder (e.g. build_pages.py): it empties assets/shared/ and rebuilds it only from the pages that are still inline, which deletes the shared engine/styles/data the other pages link to (all lesson and drill pages lose their layout). This happened on 2026-11-14 and was fixed by a full rebuild.
 - **Never hand-edit the built `.html` pages.** Edit the sources in `build/`, then run `sh build/build_all.sh`. The pages are regenerated from `build/src/` (original sources) + the assemblers' output in `build/gen/` (generated, git-ignored) + the scripts + `assets/`. Never edit `assets/shared/` either: `build/externalize.py` rewrites it on every build.
-- (Before 2026-11-18, when this lived in OneDrive:) Many OneDrive files were "online-only". Reading them through the device bridge fails with *Resource deadlock avoided*; staging them (device_stage_files) downloads them first.
-- After any change: rerun the build, test, then update this file.
+- Course files (D2L pages, MTC course folders) are still in OneDrive. Online-only OneDrive files fail to read through the device bridge with *Resource deadlock avoided*; staging them (device_stage_files) downloads them first.
+- After any change: rerun the build, test (walk the whole lesson), add an entry to the end of `HANDOFF-LOG.md`, then run `sync.sh`.
+- If `sync.sh` or the build stops on `build/.build.lock` and no `build_all` is running, the lock is stale: ask for deletion permission on the GitHub Sync folder and `rmdir` it.
 
 ## What this is
 
@@ -38,49 +44,33 @@ All pages meet **WCAG 2.1 AA** (the standard required by the ADA Title II rule):
 
 ## The apps
 
-| Page | Course | Origin (original kept in `build/src/`) | Class game |
-|---|---|---|---|
-| `chord-figures-and-symbols.html` | MTC 112 | *Chord Lab Live* (renamed). Source `build/chordlab/src.html` | built-in (own engine) |
-| `chord-extension-practicer.html` | MTC 501 | `Chord Extension Practicer.html` | `assets/live.js` |
-| `modes-trainer.html` | MTC 501 | `Modes Trainer.html` | `assets/live.js` |
-| `modulation-trainer.html` | MTC 501 | `Modulation Trainer.html` | `assets/live.js` |
-| `rhythm-notation-trainer.html` | MTC 501 | `Rhythm Notation Trainer.html` | `assets/live.js` |
-| `orchestration-foreign-terms.html` | MTC 341/541 | `Orchestration Foreign Terms.html` | built-in (own engine) |
-| `instrument-transpositions.html` | MTC 341/541 | new, from the *Transposition* page. Parts in `build/transposition/` (`assemble.py` → `build/src/Instrument Transpositions.html`) | `assets/live.js` |
-| `orchestration-strings.html` | MTC 341/541 | new, from *String Instruments* + its Extreme Orchestration readings | `assets/live.js` |
-| `orchestration-winds-brass.html` | MTC 341/541 | new, from *Wind and Brass Instruments* + readings | `assets/live.js` |
-| `orchestration-percussion.html` | MTC 341/541 | new, from *Percussion Instruments* + readings | `assets/live.js` |
-| `score-and-parts.html` | MTC 341/541 | new, from *Score and Parts Preparation* | `assets/live.js` |
-| `secondary-function-chords.html` | MTC 501 | new (replaces the *Distinguishing Secondary Function Chords* page), from the Secondary Harmony pages. `build/harmony/secondary.js` | `assets/live.js` |
-| `chromatic-chords.html` | MTC 501 | new: Mode Mixture + Neapolitan + Augmented Sixth + Chromatic Mediants in one app (mediants from *Chromatic Mediant Chords*, `mediant.js`), from *Mode Mixture and Borrowed Chords*, *Chords with Roots on Chromatic Scale Degrees*, *Augmented Sixth Chords*. Content in `build/harmony/mixture.js`, `neapolitan.js`, `aug6.js` (each registers in `window.FAMS`), combined by `chromatic.js` | `assets/live.js` |
-| `voice-motion-and-polyphony.html` | MTC 501 | new, for module “12. Voice Motion and Polyphony” (*Polyphony*, *Heterophony*, *Voice Ranges and Motion Types*). `build/harmony/voicemotion.js` | `assets/live.js` |
-| `non-chord-tones.html` | MTC 501 | new, from *Non-Chord Tones*, *Suspensions, Retardations and Pedal Tones*, *Locating Non-Chord Tones*. `build/harmony/nct.js` | `assets/live.js` |
-| `cadences.html` | MTC 501 | new, from *Cadences* (and the closure categories of *Phrase Combinations*). `build/harmony/cadences.js` | `assets/live.js` |
-| `harmonic-succession.html` | MTC 501 | new, from *Diatonic Chord Functions*, *Harmonic Succession*, *Structural vs. Embellishing Chords*. `build/harmony/harmsucc.js` | `assets/live.js` |
-| `part-writing.html` | MTC 501 | new, from *Voice-Leading and Part-Writing Introduction*, *Part-Writing Principles*, *Part-Writing Techniques*. `build/harmony/partwriting.js` | `assets/live.js` |
-| `keys-and-scale-degrees.html` | MTC 501 | new, from *Keys*, *Tendency Tones*, *Key Determination*. `build/harmony/keys.js` | `assets/live.js` |
-| `motive-and-sequence.html` | MTC 501 | new, from *Motive* and *Sequence*. `build/harmony/motive.js` | `assets/live.js` |
-| `phrases.html` | MTC 501 | new, from *Phrases* and *Phrase Combinations*. `build/harmony/phrases.js` | `assets/live.js` |
-| `forms.html` | MTC 501 | new, from *Simple Forms*, *Larger Forms*, *Sonata Form*, *Popular Music Forms*. `build/harmony/forms.js` | `assets/live.js` |
-| each of the above `…-lesson.html` | MTC 501 | the matching step-through lesson (same content file) | none — lesson |
-| `extended-and-altered-chords-lesson.html`, `modulation-lesson.html`, `rhythm-notation-lesson.html` | MTC 501 | lesson-only pages (no drills of their own; they link to Chord Extensions, Key Modulation and Rhythm Notation). From *Extended and Altered Chords*; *About Modulation* + *Modulation Techniques*; *Notating Rhythm* + *Rhythm Terminology and Techniques* + *Notation of Lyrics*. `extlesson.js`, `modlesson.js`, `rhythmlesson.js` | none — lesson |
-| `intervals-what-why-how.html` | any | new lesson, from Adam's “How Intervals Work” video script (`build/pages/`) | none — step-through lesson |
-| `modes-the-simple-truth.html` | MTC 501 | new lesson, from the *Diatonic Modes* page and the Modes trainer's non-diatonic material (`build/pages/`) | none — step-through lesson |
-| `rhythm-performance.html` | any | new tool (`build/pages/`): read a generated rhythm, count-in, tap/space bar or clap (mic onsets); per-note timing grading, timeline, latency calibration | none — solo, with progress report |
-| `ear-training.html` | any | new tool (`build/pages/`): sing intervals and patterns (mic, YIN pitch detection), chord quality, melodic dictation | none — solo, with progress report |
-| `metronome.html` | any | new tool (`build/pages/`) | none — solo tool |
-| `drone.html` | any | new tool (`build/pages/`) | none — solo tool |
-| `shadow-tuner.html` | any | `shadow-tuner.html` (was already in Music Apps) | none — solo tool by design |
+**`build/apps.json` is the authoritative list:** the front page (an accordion of sections with one search box), the README and the search index are all built from it. Add, rename or move apps there. As of 2026-12-19 its sections are:
 
-Not converted (by choice, Oct 2026): *Instrument Names Quiz* (older solo version of Foreign Terms), *Diatonic Modes*, *Harp Pedal Practice* (lesson/assignment pages), the D2L "Dusk" template demos.
+| Section | Apps (lesson + drills unless noted) |
+|---|---|
+| Foundations | Pitch, Timbre, Units of Rhythm, Meter and Beaming, Rhythm Notation, Reading Pitch, Articulation/Dynamics/Phrasing, Intervals: Introduction, Intervals (lesson with Interval Lab: `build/harmony/intlab.js`), Major and Minor Scales, Keys and Scale Degrees, Modes, Triads, Seventh Chords, Inversions and Figures, Chord Figures and Symbols drills, Lead Sheets, Non-Chord Tones, Texture, Roman Numeral Analysis, Cadences |
+| Advanced Harmony | Harmonic Succession, Chord Progressions in Real Songs, Secondary Function Chords, Advanced Tonicization, Borrowed Chords (`chromatic-chords*.html`), Neapolitan Chord, Augmented Sixth Chords, Chromatic Mediants (these four were split out of the old combined Chromatic Chords app), Polychords and Slash Chords, Extended and Altered Chords, Modulation, Pitch Sets |
+| Melody, Phrase and Form | Voice Motion and Polyphony, Part-Writing, Four-Part Writing (tool), Motive and Sequence, Phrases, Musical Forms |
+| Analysis, Theory and Philosophy | Musical Expectation |
+| Orchestration | Strings, Winds & Brass, Percussion, Harp, Keyboard Instruments, Plucked Instruments, Instrument Transpositions, Score and Parts, Foreign Terms (drill apps) |
+| Ear Training and Practice Tools | Ear Training: Pitch and Harmony, Ear Training: Rhythm, Metronome, Drone, Shadow Tuner |
+| Musical Craft | Composition, Harmonization, Contemporary Rhythm, Improvisation, Collaboration, Lyrics, Minimalism and Ambient, Piano Accompaniment, Conducting |
+| Creative Tools | Groove Maker, Layer Lab, Multitrack Studio, Minimalist Process Lab, Two-Interval Melody, Game Scoring Lab |
+| Music Technology and Business | Music Software, Pop Production, Film and Game Scoring, Music Distribution and Rights |
+| Audio Tools | Audio Clip Editor, Video Clip Editor, Vocal Tuner |
+| Instructor Tools | Test Maker, Drill Maker, Check Reports, Gradebook Sync, Connecting to Your LMS |
+
+Where the code is: lesson + drill apps in `build/harmony/` (one content file each, shared `engine.js`, `lesvis.js`), orchestration apps in `build/orchestration/`, stand-alone tools and lessons in `build/pages/*.html`, the original hand-made trainers in `build/src/`, shared scripts in `build/shared/` (`task-check.js`, `report-view.js`, `scorm.js`, `skilltest.js`, `samplers.js`, `turntables.js`).
+
+**Courses that use the apps** (mapping kept here only, never on the site): MTC 110 *Making Music* (week pages link apps with `?course=1&task=…`; names and links in `_tools/silverapps_links.py` in the MTC 110 OneDrive folder), MTC 112, MTC 341/541 (orchestration), MTC 501 (harmony, form; its own `HANDOFF.md` in its OneDrive folder).
 
 ## Folder layout
 
 ```
-SilverApps for Music Training/
+SilverApps/                       (~/Documents/GitHub Sync/SilverApps)
   index.html                      front page (generated from build/apps.json)
   verify.html                     professors paste a student report to check it (generated)
-  *.html                          the seven apps (generated)
+  *.html                          every app, lesson and quiz page (generated; ~200)
   assets/
     indie.css                     shared look + class-game panel styles + fonts (@font-face)
     trainer-skin.css              skin for the four MTC 501 trainers
@@ -111,7 +101,8 @@ SilverApps for Music Training/
     build_index.py                front page
     build_verify.py               verify.html
     build_pages.py                stand-alone lessons and tools from build/pages/*.html (header comment gives title, sound, full-screen)
-    pages/                        intervals-what-why-how.html, metronome.html, drone.html
+    pages/                        stand-alone tools and lessons (~40: Multitrack Studio, Game Scoring Lab, Layer Lab, Four-Part Writing, Ear Training, …)
+    shared/                       scripts used across apps (task-check, report-view, scorm, skilltest, samplers, turntables)
     src/                          original sources of the hand-made trainers (Modes, Modulation, Rhythm Notation, Chord Extensions, Chord Lab, Foreign Terms, Shadow Tuner); Modes Trainer.html also supplies the shared head/VexFlow for the assemblers
     gen/                          generated by the three assemble.py scripts during the build (git-ignored; safe to delete)
     externalize.py                last page step: moves code shared by 2+ pages into assets/shared/ (see Shared code)
@@ -127,8 +118,8 @@ SilverApps for Music Training/
 - **README.md is generated** from `build/apps.json` by `build/build_readme.py` (run by `build_all.sh`), so it stays current as apps are added or renamed. Don't edit it by hand; change `apps.json` (names, blurbs, links) or the intro/feature text in `build_readme.py`.
 
 ```sh
-cd "SilverApps for Music Training"
-sh build/build_all.sh          # needs python3 only
+cd "$HOME/mnt/GitHub Sync/SilverApps"   # Linux shell; on the Mac: ~/Documents/GitHub Sync/SilverApps
+timeout 175 sh build/build_all.sh       # needs python3 only
 ```
 `build_all.sh` first runs `transposition/assemble.py`, `orchestration/assemble.py` and `harmony/assemble.py` (which write the new apps' sources into `build/gen/`), then the page builds, then `externalize.py` and `cachebust.py`. To change a question bank, edit the content file (e.g. `build/orchestration/winds.js`) and rebuild.
 The scripts write pages into the folder that contains `build/` (or into `site/` if a `site/` folder exists — that was the original dev layout).
@@ -139,10 +130,7 @@ The builders still produce self-contained pages, then `build/externalize.py` mov
 
 ## Publishing on GitHub
 
-1. Create a repository (e.g. `silverapps`), upload **everything in this folder** (including `assets/`, `build/`, `.nojekyll`).
-2. Settings → Pages → Deploy from branch → `main` / root. The site appears at `https://<user>.github.io/silverapps/`.
-3. Everything uses relative links, so it works under that sub-path. HTTPS is required for the microphone (Shadow Tuner) and is what GitHub Pages provides.
-4. Students join class games from the same URL (QR code on the projector encodes `page#join=CODE`).
+Live at https://adambsilverman.github.io/SilverApps/ (GitHub Pages, `main` branch, root; `.nojekyll`). Publishing = `sync.sh` (see `../CLAUDE.md`). Pages can take up to 10 minutes to refresh after a push; add `?fresh=N` to check. HTTPS is required for the microphone and is what GitHub Pages provides. Students join class games from the same URL (the QR code encodes `page#join=CODE`).
 
 ## How the class game works (trainers, `assets/live.js`)
 
@@ -167,7 +155,7 @@ Chord Figures and Symbols and Orchestration Foreign Terms have their own complet
 
 1. Put its original HTML in `build/src/` (apps made by an assembler write to `build/gen/` instead).
 2. If it follows the trainer design system (`nav.modes`, `main.card`, `S`/`Q`/`newQuestion`/`score`), add an entry to `APPS` in `build_trainers.py` — it gets the skin and class game automatically. Otherwise write a small `build_<name>.py` modelled on `build_tuner.py` (skin + strip + credit) and a skin CSS in `assets/`.
-3. Add it to `build/apps.json`, add the script to `build_all.sh`, rebuild, test (below), update this file.
+3. Add it to `build/apps.json`, add the script to `build_all.sh`, rebuild, test (below), log it in `HANDOFF-LOG.md`.
 
 ## Testing (what was run, Oct 2026)
 
@@ -194,7 +182,7 @@ No logins, so no names or emails: the statistics are anonymous visits with appro
 - Staves use plain treble, alto, tenor and bass clefs only: **no 8va/8vb (“8”) transposing clefs**. Keep written ranges sensible instead.
 - Copyrighted melodies are described, never written out; lessons use original tunes with the same shape.
 - No named repertoire: lessons and drills don't cite specific songs, pieces or recordings as examples; describe the musical feature in general terms instead. Exceptions, all requested by the instructor: the Mercury third in Chromatic Chords keeps its Queen example (the term is named after Freddie Mercury); Rhythm Notation's *Notating lyrics* uses The Supremes' “Baby Love” (image + short audio, cited with a fair-use statement); Rhythm Notation's *Time signatures and bar lines* uses Adam's own *Fantasie Quartet* (cited, used by permission).
-- No festive emoji in feedback. Chord symbols use △ for major 7th; no double sharps/flats in Chord Figures and Symbols.
+- No party or festive emoji anywhere (feedback, celebrations, tips). Chord symbols use △ for major 7th; no double sharps/flats in Chord Figures and Symbols.
 
 ## Harmony lesson + drill apps (build/harmony)
 

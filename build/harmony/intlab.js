@@ -260,7 +260,7 @@
       if (t.closest("[data-check]")) { if (!up) { const m = box.querySelector(".il-msg"); m.className = "il-msg no"; m.textContent = "Place a note on the staff first."; return; }
         const w = need(), ok = up.p === w.p && up.a === w.a, i = iv(lo, up); if (!done) { tries++; if (ok) right++; } done = true;
         const m = box.querySelector(".il-msg"); m.className = "il-msg " + (ok ? "ok" : "no");
-        m.innerHTML = ok ? `✓ ${nm(lo)} up to ${nm(up)} is ${aN(i.name)}. 🎉` : up.p !== w.p ? `✗ Size first: that's ${aN(sz(up.p - lo.p))}. A ${NUM[+tgt.replace(/\D/g, "") - 1]} above ${nm(lo)} needs the letter <b>${LET[mod(w.p, 7)]}</b>.` : `✗ Right letter! Now the quality: ${nm(up)} makes ${aN(i.name)}. Try ${w.a > up.a ? "raising" : "lowering"} it.`;
+        m.innerHTML = ok ? `✓ ${nm(lo)} up to ${nm(up)} is ${aN(i.name)}.` : up.p !== w.p ? `✗ Size first: that's ${aN(sz(up.p - lo.p))}. A ${NUM[+tgt.replace(/\D/g, "") - 1]} above ${nm(lo)} needs the letter <b>${LET[mod(w.p, 7)]}</b>.` : `✗ Right letter! Now the quality: ${nm(up)} makes ${aN(i.name)}. Try ${w.a > up.a ? "raising" : "lowering"} it.`;
         draw(ok ? "good" : "bad"); playPair(lo, up); score(); if (ok) setTimeout(() => { if (done) next(); }, 2200); return; }
       const svg = t.closest(".il-staff"); if (svg) { const r = svg.getBoundingClientRect(), y = (e.clientY - r.top) * 150 / r.height, p = Math.max(-2, Math.min(15, Math.round((Y0 - y) / 5 + 2)));
         if (p <= lo.p) return; up = { p, a: up ? up.a : 0 }; done = false; draw(); tone(midi(up)); } });
@@ -303,7 +303,7 @@
       const meter = box.querySelector(".il-meter"), msg = box.querySelector(".il-msg"), bar = box.querySelector(".il-hold i"), name = SING[k][0];
       bar.style.width = "100%"; box.querySelector(".il-meter b").classList.remove("lock");
       const yay = document.createElement("div"); yay.className = "il-yay";
-      yay.innerHTML = `<div>🎉 ${PRAISE[(Math.random() * PRAISE.length) | 0]}</div><small>That's a ${name}${octOff ? " (an octave away, which counts)" : ""}</small>`; meter.appendChild(yay);
+      yay.innerHTML = `<div>${PRAISE[(Math.random() * PRAISE.length) | 0]}</div><small>That's a ${name}${octOff ? " (an octave away, which counts)" : ""}</small>`; meter.appendChild(yay);
       const COL = ["#F0A35E", "#ffd23f", "#ffffff", "#c2452d", "#7fd1ae", "#9ec5ff"];
       for (let i = 0; i < 26; i++) { const c = document.createElement("i"); c.className = "il-conf"; const a = Math.random() * 6.283, d = 70 + Math.random() * 160;
         c.style.cssText = `background:${COL[i % COL.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d * .55}px;--r:${(Math.random() * 720 - 360) | 0}deg;animation-delay:${Math.random() * .12}s`; meter.appendChild(c); }

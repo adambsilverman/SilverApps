@@ -410,7 +410,7 @@ details.panel[open] summary::after { content: "−"; }
     { id: "oct2", name: "Octatonic (H\u2060–\u2060W)", fam: "sym", tag: "half, whole, half, whole… (mode 2)", deg: [[1, 0], [2, 1], [3, 3], [3, 4], [4, 6], [5, 7], [6, 9], [7, 10]], pcOnly: true },
   ];
   const BY = Object.fromEntries(SCALES.map(s => [s.id, s]));
-  const FAMS = { dia: "Diatonic (PADMIL)", loc: "Locrian", pent: "Pentatonic & blues", aug2: "Augmented-second modes", sym: "Symmetrical" };
+  const FAMS = { dia: "Diatonic", loc: "Locrian", pent: "Pentatonic & blues", aug2: "Augmented-second modes", sym: "Symmetrical" };
   const PADMIL = ["phrygian", "aeolian", "dorian", "mixolydian", "ionian", "lydian"];
   const RAISES = ["2̂ (RA → RE)", "6̂ (LE → LA)", "3̂ (ME → MI)", "7̂ (TE → TI)", "4̂ (FA → FI)"];
   SCALES.forEach(s => {
@@ -524,7 +524,7 @@ details.panel[open] summary::after { content: "−"; }
     if (AC) { if (AC.state === "suspended") AC.resume(); return AC; }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
-    AC = new Ctx();
+    AC = new Ctx({ latencyHint: "interactive" });
     const comp = AC.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 3;
     comp.connect(AC.destination);
@@ -578,9 +578,14 @@ details.panel[open] summary::after { content: "−"; }
     if (!q || !q.notes || !audio()) return;
     const up = placeScale(q).map(midiOf);
     const seq = how === "updown" ? up.concat(up.slice(0, -1).reverse()) : up;
-    const out = newBus(), t = AC.currentTime + 0.05, gap = 0.3;
-    seq.forEach((m, i) => pianoNote(out, m, t + i * gap, i === seq.length - 1 ? 1.6 : 0.55, 0.3));
+    const go = () => {   // schedule from the clock as it is once the context is running (a suspended context made playback lag)
+      const out = newBus(), t = AC.currentTime + 0.03, gap = 0.3;
+      seq.forEach((m, i) => pianoNote(out, m, t + i * gap, i === seq.length - 1 ? 1.6 : 0.55, 0.3));
+    };
+    if (AC.state !== "running") AC.resume().then(go, go); else go();
   }
+  // Warm the audio context on the first touch so the first Play doesn't wait for it to start.
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, function warm() { audio(); document.removeEventListener(ev, warm, true); }, true));
   function autoPlay(q) { if (S.settings.auto !== false && q.notes) playScale(q, "up"); }
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-play]"); if (!b) return;
@@ -829,9 +834,9 @@ details.panel[open] summary::after { content: "−"; }
     let h = "";
     if (S.mode === "name") {
       q.correctValue = q.sc.id;
-      const groups = Object.keys(FAMS).filter(f => S.settings.fam[f]);
+      const groups = Object.keys(FAMS).filter(f => S.settings.fam[f] && !(f === "loc" && S.settings.fam.dia));   // Locrian is diatonic: shown in the Diatonic group
       h = `<div class="choices" role="group" aria-labelledby="qHead">` + groups.map(f =>
-        `<div class="choice-group"><span aria-hidden="true">${FAMS[f]}</span><div class="choice-row">${SCALES.filter(s => s.fam === f).map(s => choiceBtn(s.id, esc(s.name), q)).join("")}</div></div>`).join("") + `</div>`;
+        `<div class="choice-group"><span aria-hidden="true">${FAMS[f]}</span><div class="choice-row">${SCALES.filter(s => s.fam === f || (f === "dia" && s.fam === "loc" && S.settings.fam.loc)).map(s => choiceBtn(s.id, esc(s.name), q)).join("")}</div></div>`).join("") + `</div>`;
     } else if (S.mode === "keysig" && q.type === "sig") {
       q.correctValue = String(q.sig);
       const vals = [-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7];

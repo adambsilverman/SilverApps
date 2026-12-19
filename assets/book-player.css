@@ -14,3 +14,7 @@
 .mp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:16px;margin-top:-6.5px;border:0;border-radius:0;background:#1C1A16}
 .mp-seek::-moz-range-thumb{width:4px;height:16px;border:0;border-radius:0;background:#1C1A16}
 @media (max-width:420px){.mp-t.end{display:none}}
+
+.mp-dl{flex:0 0 44px;margin:-2px -2px -2px 0;display:flex;align-items:center;justify-content:center;border-left:2px solid #1C1A16;color:#1C1A16;text-decoration:none;min-height:44px}
+.mp-dl:hover{background:#F3E3B5}.mp-dl:focus-visible{outline:3px solid #7A4F00;outline-offset:2px}
+.mp-dl svg{width:16px;height:16px;fill:currentColor;display:block}

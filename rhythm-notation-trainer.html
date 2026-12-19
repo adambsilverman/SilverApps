@@ -179,7 +179,7 @@ details.panel[open] summary::after { content: "−"; }
   @keyframes rise { from { transform: translateY(6px); opacity: .4; } to { transform: none; opacity: 1; } }
 }
 </style>
-<link rel="stylesheet" href="assets/indie.css?v=b15f131b">
+<link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
 <link rel="stylesheet" href="assets/trainer-skin.css?v=9e38aecf">
@@ -673,13 +673,29 @@ details.panel[open] summary::after { content: "−"; }
     }
     return out;
   }
+  // A merged (untied) syncopation that many editors accept: in simple meter, a quarter or dotted quarter that starts halfway
+  // through a beat (eighth–quarter–eighth, eighth–dotted quarter), not crossing the middle of a 4/4 bar. Such a version is
+  // not offered as a wrong answer, since it is also acceptable notation (Adam, Dec 19 2026).
+  function acceptedSync(m, ev) {
+    if (m.comp) return false;
+    const st = starts(ev); let any = false;
+    for (let i = 0; i < ev.length; i++) {
+      const e = ev[i], s = st[i], z = s + e.d;
+      if (e.r || e.t) continue;
+      if (Math.floor(s / m.beat) === Math.floor((z - 1) / m.beat)) continue;   // stays inside one beat
+      if (s % m.beat !== m.beat / 2 || (e.d !== m.beat && e.d !== m.beat * 1.5)) return false;
+      if (m.n === 4 && s < m.bar / 2 && z > m.bar / 2) return false;
+      any = true;
+    }
+    return any;
+  }
   function makeFixChoose() {
     const m = M[pickOne(enabledMeters())];
     for (let t = 0; t < 200; t++) {
       const ev = genBar(m, { sync: 1 }); if (!ev) continue;
       const cands = [];
       const merged = mergeTies(ev); autoBeam(m, merged);
-      if (merged.length !== ev.length && isWrong(check(m, merged))) cands.push({ ev: merged, kind: "tie" });
+      if (merged.length !== ev.length && isWrong(check(m, merged)) && !acceptedSync(m, merged)) cands.push({ ev: merged, kind: "tie" });
       shuffle(m.comp ? [8, 16, m.bar, 0] : [12, 16, m.bar, 0]).forEach(c => { const w = beamBy(m, clone(ev), c); if (isWrong(check(m, w))) cands.push({ ev: w, kind: "beam" }); });
       const mb = beamBy(m, clone(merged), m.comp ? 8 : 12);
       if (isWrong(check(m, mb))) cands.push({ ev: mb, kind: "both" });

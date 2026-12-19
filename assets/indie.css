@@ -351,3 +351,7 @@ html.sa-theme-book .ly-bigic{background:#1C1A16;color:#E3B23C}
 html.sa-theme-book .ly-label,html.sa-theme-book .ly-ic20{color:#7A4F00}
 
 html.sa-embed .sa-seen-note { font-style: italic; margin: 8px 0; color: var(--fi-muted, #6B645C); }   /* embed.js: media already shown in an earlier step */
+
+/* Squared corners on every button (Adam, Dec 19 2026). Kept last so it wins over each app's skin. */
+:root:root body :is(button,input[type=button],input[type=submit],input[type=reset],.site-btn,.pr-btn,.lc-btn,.saj-x,.saj-sec a,.btn,.pill,.chip,.tog,
+[class$="-btn"],[class*="-btn "],a[role=button],.play,.opt,.choice){border-radius:0 !important}
