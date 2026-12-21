@@ -157,11 +157,14 @@ html.gp-embed .gp{padding:0;max-width:none}
     <div class="row"><label class="fld" for="expN">Export<select id="expN"><option value="1">once through</option><option value="2" selected>twice through</option><option value="4">four times</option></select></label>
       <label class="fld" for="expFmt">Format<select id="expFmt"><option value="wav">WAV (16-bit)</option><option value="mp3">MP3 (192 kbps)</option></select></label>
       <button class="tb" id="export" type="button">Export audio</button><button class="tb go" id="studio" type="button">Open in Multitrack Studio</button><button class="tb" id="toTT" type="button">Send to turntables</button></div>
+    <div class="row"><label class="fld" for="gmWho">Your name<input type="text" id="gmWho" autocomplete="name" maxlength="80" style="min-width:14em"></label><button class="tb go" id="gmReport" type="button">Export a report for grading</button></div>
+    <p class="note"><b>Handing in your work?</b> Type your name and choose <b>Export a report for grading</b>. It saves a web page (HTML) that shows your progression, your drum beat, what you changed from the presets, and how the groove was made. Hand it in with the audio.</p>
     <p class="note" id="ttNote" hidden>Sent. Open the turntables in the <a href="multitrack-studio.html#from=tt">Multitrack Studio</a> or in <a href="introduction-to-pitch-lesson.html">Introduction to Pitch</a> (the turntables step); your groove is in each deck's Record menu.</p>
     <p class="note" id="gpStudioNote"><b>Multitrack Studio</b> opens this groove as a backing track so you can add a melody or record yourself. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL). Nothing is uploaded: everything runs in your browser.</p>
   </section>
 </main>
 
+<script src="assets/proc-log.js"></script>
 <script src="assets/task-check.js"></script>
 <script>
 (() => {
@@ -773,6 +776,26 @@ html.gp-embed .gp{padding:0;max-width:none}
     } catch (e) { status("Export failed: " + e.message); }
     ({ AC, OUT, BUS, NZ } = save); btn.disabled = false; if (was) start();
   };
+  // ---------- what the student made: facts for the grading report, the checklist and the Multitrack Studio ----------
+  const has7 = c => { const e = entry(c.id); return !!e && !isAug6(e) && ["7", "dom7", "9", "7sus4"].includes(c.ext) && tones(c).length >= 4; };
+  const INVN = ["root position", "1st inversion", "2nd inversion", "3rd inversion", "4th inversion"];
+  const tonicId = () => S.mode === "major" ? "I" : "i";
+  function drumDiff() {   // cells that differ from the chosen drum pattern, and from the closest of all the patterns
+    const cnt = (a, b) => a.reduce((n, r, i) => { const A = new Set(r || []), B = new Set(b[i] || []); let d = 0; A.forEach(x => { if (!B.has(x)) d++; }); B.forEach(x => { if (!A.has(x)) d++; }); return n + d; }, 0);
+    const mine = isBx() ? S.bx : [S.rows[2], S.rows[3], S.rows[4]], of = k => { const d = drumLanes(k, S.meter); return isBx() ? toBx(d[0], d[1], d[2]) : d; };
+    let best = [Infinity, ""]; Object.keys(DR).forEach(k => { try { const n = cnt(mine, of(k)); if (n < best[0]) best = [n, k]; } catch (e) {} });
+    return { vsChosen: cnt(mine, of(S.drums)), closest: best[0], closestName: DR[best[1]] ? DR[best[1]][0] : best[1], cells: mine.reduce((n, r) => n + (r || []).length, 0) };
+  }
+  function gmFacts() {
+    const ch = S.ch.map((c, i) => { const t = tones(c), e = entry(c.id), iv = invOK(c, t); return { i: i + 1, rn: rn(c).text, sym: sym(c), type: EXT[isAug6(e) ? "triad" : c.ext] || c.ext, seventh: has7(c), inv: iv, bass: INVN[iv], beats: c.beats, len: lenLabel(c.beats), root: pcOf(t[0].n), pcs: t.map(x => pcOf(x.n)), id: c.id }; });
+    const roots = new Set(ch.map(c => c.root)).size, invs = new Set(ch.map(c => c.inv)), dd = drumDiff();
+    const same = Object.entries(PRESETS).filter(([, [, p]]) => p.ch.split(" ").map(x => x.split(":")[0]).join(" ") === S.ch.map(c => c.id).join(" ")).map(([, [l]]) => l);
+    return { key: S.tonic + " " + S.mode, meter: S.meter, bpm: S.bpm, style: S.style ? STY[S.style][0] : "", ch, n: ch.length, sevenths: ch.filter(c => c.seventh).length, roots, invs: [...invs].sort(), inverted: ch.filter(c => c.inv > 0).length,
+      tonicStart: !!ch[0] && ch[0].id === tonicId() && ch[0].seventh, tonicEnd: !!ch.length && ch[ch.length - 1].id === tonicId() && ch[ch.length - 1].seventh, sameAsPreset: same,
+      drums: { pattern: DR[S.drums] ? DR[S.drums][0] : S.drums, edited: !!S.edited.D, vsChosen: dd.vsChosen, closest: dd.closest, closestName: dd.closestName, cells: dd.cells, kit: KITS[S.kit] ? KITS[S.kit][0] : S.kit },
+      edited: { rhythm: !!S.edited.C, bass: !!S.edited.B }, sounds: { chords: CI[S.ci], bass: BI[S.bi], rhythm: S.edited.C ? "custom" : (RHY[S.rhythm] || [S.rhythm])[0], bassLine: S.edited.B ? "custom" : (BASS[S.bass] || [S.bass])[0] } };
+  }
+
   // ---------- send to the Multitrack Studio (through IndexedDB, same site) ----------
   const idbPut = (key, val) => new Promise((ok, no) => { const r = indexedDB.open("silverapps-studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("x"); r.onerror = () => no(r.error); r.onsuccess = () => { const tx = r.result.transaction("x", "readwrite"); tx.objectStore("x").put(val, key); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }; });
   $("studio").onclick = async () => {
@@ -784,9 +807,11 @@ html.gp-embed .gp{padding:0;max-width:none}
       const one = events(); AC = new OfflineAudioContext(2, Math.ceil(44100 * (one.len * nPass + 2)), 44100); build(); await sampPrep(S.ci);
       for (let p = 0; p < nPass; p++) one.ev.forEach(e => { try { fire(e, p * one.len + e.t); } catch (x) {} });
       const buf = await AC.startRendering();
-      await idbPut("incoming", { ch: [buf.getChannelData(0), buf.getChannelData(1)], sr: buf.sampleRate, bpm: M().comp ? S.bpm * 2 : S.bpm, meter: M().comp ? M().beats.length : M().n / 4, name: `Backing: ${S.ch.map(c => rn(c).text).join(" ")} in ${S.tonic} ${S.mode}`, swing: S.swing, len: one.len * nPass });
+      const gm = Object.assign(gmFacts(), { pass: one.len, passes: nPass, proc: PRG ? PRG.data() : null, checklist: CKG ? CKG.state() : null });
+      if (PRG) PRG.log("send", "sent to the Multitrack Studio", false);
+      await idbPut("incoming", { ch: [buf.getChannelData(0), buf.getChannelData(1)], sr: buf.sampleRate, bpm: M().comp ? S.bpm * 2 : S.bpm, meter: M().comp ? M().beats.length : M().n / 4, name: `Backing: ${S.ch.map(c => rn(c).text).join(" ")} in ${S.tonic} ${S.mode}`, swing: S.swing, len: one.len * nPass, gm });
       ({ AC, OUT, BUS, NZ } = save);
-      if (EMB) { const x = { type: "sa-groove", ch: [buf.getChannelData(0).slice(), buf.getChannelData(1).slice()], sr: buf.sampleRate, bpm: M().comp ? S.bpm * 2 : S.bpm, meter: M().comp ? M().beats.length : M().n / 4, name: `Groove: ${S.ch.map(c => rn(c).text).join(" ")} in ${S.tonic} ${S.mode}` };
+      if (EMB) { const x = { type: "sa-groove", gm, ch: [buf.getChannelData(0).slice(), buf.getChannelData(1).slice()], sr: buf.sampleRate, bpm: M().comp ? S.bpm * 2 : S.bpm, meter: M().comp ? M().beats.length : M().n / 4, name: `Groove: ${S.ch.map(c => rn(c).text).join(" ")} in ${S.tonic} ${S.mode}` };
         parent.postMessage(x, location.origin); btn.disabled = false; status("Added to the studio as a new track."); if (was) start(); return; }
       location.href = "multitrack-studio.html#from=lab";
     } catch (e) { ({ AC, OUT, BUS, NZ } = save); status("Couldn't send it to the studio: " + e.message); btn.disabled = false; if (was) start(); }
@@ -813,22 +838,77 @@ html.gp-embed .gp{padding:0;max-width:none}
   };
 
   // ---------- start ----------
+  const PRG = window.SAProc ? SAProc.create("groove-maker") : null; let CKG = null;
   if (EMB) { $("studio").textContent = "Add to the studio"; }
-  if (!loadHash()) { S.meter = "4/4"; preset("axis"); } else { tab = 0; syncControls(); drawPalette(); drawProg(); }
+  const startHash = location.hash, fromLink = loadHash();
+  if (!fromLink) { S.meter = "4/4"; preset("axis"); } else { tab = 0; syncControls(); drawPalette(); drawProg(); }
+  if (PRG && fromLink) { const last = PRG.data().marks.last; if (!last || last.d !== startHash.slice(0, 4000)) PRG.mark("link", "a Groove Maker link with a progression in it"); }
+  { let base = null; const snapG = () => ({ c: JSON.stringify(S.ch.map(c => [c.id, c.ext, c.inv, c.beats, c.voicing])), n: S.ch.length, ids: S.ch.map(c => c.id).join(), d: JSON.stringify([S.rows[2], S.rows[3], S.rows[4], S.bx]), p: JSON.stringify([S.rows[0], S.rows[1]]), o: JSON.stringify([S.tonic, S.mode, S.meter, S.bpm, S.ci, S.bi, S.kit, S.style, S.rhythm, S.bass, S.drums, S.voicing, S.swing]) });
+    const chk = () => { if (!PRG) return; const g = snapG(); if (!base) { base = g; return; } let any = false;
+      if (g.c !== base.c) { any = true; PRG.log(g.n > base.n ? "add" : g.n < base.n ? "delete" : g.ids !== base.ids && g.ids.split(",").sort().join() === base.ids.split(",").sort().join() ? "move" : "change", "chords", playing); }
+      if (g.d !== base.d) { any = true; PRG.log("beat", "drum beat", playing); }
+      if (g.p !== base.p) { any = true; PRG.log("pattern", "chord or bass rhythm", playing); }
+      if (g.o !== base.o) { any = true; PRG.log("sound", "key, tempo, style or sounds", playing); }
+      if (any) PRG.mark("last", location.hash.slice(0, 4000)); base = g; };
+    ["click", "change", "input", "keyup", "pointerup"].forEach(ev => document.addEventListener(ev, () => setTimeout(chk, 80), true)); setTimeout(chk, 0); }
+  const PRNAMES = { add: "chords added", delete: "chords removed", move: "chords moved", change: "chords changed (bass tone, 7th, length…)", beat: "drum-beat edits", pattern: "chord/bass rhythm edits", sound: "key, tempo, style or sound changes", send: "sent to the Multitrack Studio", report: "reports exported" };
+  const PROPT = () => ({ title: "How it was made in the Groove Maker", kinds: { add: ["add"], fix: ["change", "delete", "move"] }, addWord: "chords", minActive: 10, wantPlay: true, names: PRNAMES });
+  window.__gmFacts = () => gmFacts(); window.__gmProc = () => ({ data: PRG ? PRG.data() : null, opt: PROPT() });
+  function gmReportHTML() {
+    const F = gmFacts(), h = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), who = $("gmWho").value.trim(), when = new Date(), D = F.drums;
+    const own = D.closest >= 3, extra = [];
+    if (F.sameAsPreset.length) extra.push(`The chords are exactly the ${F.sameAsPreset[0]} preset.`);
+    if (!own) extra.push(D.closest === 0 ? `The drum beat is a ready-made pattern (${D.closestName}), not the student's own.` : `The drum beat is only ${D.closest} box${D.closest === 1 ? "" : "es"} away from a ready-made pattern (${D.closestName}).`);
+    const rows = F.ch.map(c => `<tr><td>${c.i}</td><td><b>${h(c.rn)}</b></td><td>${h(c.sym)}</td><td>${h(c.type)}${c.seventh ? "" : " <span class=\"tag same\">no 7th</span>"}</td><td>${h(c.bass)}</td><td>${h(c.len)}</td></tr>`).join("");
+    const pr = PRG ? SAProc.html(PRG.data(), Object.assign(PROPT(), { extra }), h) : "";
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${h(who || "Student")} · Groove Maker report</title>
+<style>body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1d1d1f;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:1.5rem;margin:0}h2{font-size:1.15rem;margin:26px 0 6px;border-bottom:2px solid #c4242a;padding-bottom:3px}h3{font-size:1rem;margin:16px 0 4px}
+.meta{color:#555;margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:.92rem}th,td{border:1px solid #ccc;padding:3px 7px;text-align:left;vertical-align:top}th{background:#f2f2f2}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.kpis div{border:1px solid #ccc;border-radius:8px;padding:8px 10px}.kpis b{display:block;font-size:1.35rem}
+.tag{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;vertical-align:2px}.tag.new{background:#d9f2dc;color:#17602a}.tag.chg{background:#fdf0cf;color:#7a5200}.tag.same{background:#eee;color:#555}</style></head><body>
+<h1>Groove Maker: report for grading</h1>
+<p class="meta"><b>${h(who || "(no name entered)")}</b> · ${when.toLocaleString()} · ${h(F.key)}, ${h(F.meter)}, ${F.bpm} BPM${F.style ? " · style: " + h(F.style) : ""}</p>
+<div class="kpis"><div><b>${F.n}</b>chords</div><div><b>${F.sevenths} of ${F.n}</b>seventh chords</div><div><b>${F.roots}</b>different roots</div><div><b>${F.inverted}</b>chords in an inversion (${F.invs.length} different bass tones)</div><div><b>${F.tonicStart ? "yes" : "no"} / ${F.tonicEnd ? "yes" : "no"}</b>starts / ends on the tonic 7th chord</div><div><b>${own ? "own" : "preset"}</b>drum beat (${D.closest} box${D.closest === 1 ? "" : "es"} from the nearest pattern)</div></div>
+<h2>Progression</h2><table><tr><th>#</th><th>Numeral</th><th>Symbol</th><th>Type</th><th>Bass tone</th><th>Length</th></tr>${rows || "<tr><td colspan=6>No chords.</td></tr>"}</table>
+${F.sameAsPreset.length ? `<p><span class="tag same">same as a preset</span> These chords are the ${h(F.sameAsPreset.join(", "))} preset.</p>` : `<p><span class="tag new">the student's own</span> This progression isn't one of the Groove Maker's presets.</p>`}
+<h2>What was edited, and what came ready-made</h2><table><tr><th>Part</th><th>Now</th><th>Status</th></tr>
+<tr><td>Drum beat</td><td>${h(D.kit)}, ${D.cells} hits per bar</td><td>${own ? `<span class="tag new">the student's own</span> ${D.closest} boxes differ from the nearest ready-made pattern (${h(D.closestName)})` : `<span class="tag same">ready-made</span> ${D.closest ? D.closest + " box" + (D.closest === 1 ? "" : "es") + " changed from" : "the"} ${h(D.closestName)} pattern`}</td></tr>
+<tr><td>Chord rhythm</td><td>${h(F.sounds.rhythm)}</td><td>${F.edited.rhythm ? '<span class="tag new">edited</span>' : '<span class="tag same">ready-made</span>'}</td></tr>
+<tr><td>Bass line</td><td>${h(F.sounds.bassLine)}</td><td>${F.edited.bass ? '<span class="tag new">edited</span>' : '<span class="tag same">ready-made</span>'}</td></tr>
+<tr><td>Sounds</td><td>${h(F.sounds.chords)} · ${h(F.sounds.bass)}</td><td>${F.style ? "from the " + h(F.style) + " style" : "chosen by the student"}</td></tr></table>
+${CKG ? CKG.reportHTML(h) : ""}
+${pr}
+<p class="meta">Hand this report in with the audio (Export audio, MP3).</p>
+<script type="application/json" id="sa-report-data">${JSON.stringify({ app: "groove-maker", v: 1, who, when: when.toISOString(), facts: F, state: hashState(), proc: PRG ? PRG.data() : null }).replace(/</g, "\\u003c")}<\/script>
+</body></html>`;
+  }
+  $("gmReport").onclick = () => { const who = $("gmWho").value.trim(); if (!who) { status("Type your name first, then export the report."); $("gmWho").focus(); return; }
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([gmReportHTML()], { type: "text/html" })); a.href = url; a.download = `${who} - Groove Maker report.html`.replace(/[\\/:*?"<>|]+/g, ""); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    if (PRG) PRG.log("report", "report exported", false); try { localStorage.setItem("sacheck:groove-maker:report", String(Date.now())); } catch (e) {} if (CKG) CKG.refresh();
+    status("Saved the report for grading (an HTML page) to your Downloads folder. Hand it in with the MP3."); };
   syncControls(); drawKb(null);
 
   // ---------- assignment checklist (course view only: assets/task-check.js) ----------
   { const XK = "sacheck:groove-maker:exports", ex = () => { try { return JSON.parse(localStorage.getItem(XK) || "[]"); } catch (e) { return []; } };
     const sig = () => JSON.stringify(S.ch), sty = () => [S.style, S.rhythm, S.drums, S.bass, S.arp].join("|"), key = () => S.tonic + " " + S.mode;
     const grooves = () => { const x = ex(), A = x.find(g => g.n >= 4); if (!A) return { A: null, B: null }; return { A, B: x.find(g => g !== A && g.n >= 4 && g.key === A.key && g.sig !== A.sig && g.sty !== A.sty) || null }; };
-    const CK = window.SACheck ? SACheck.create({ app: "groove-maker", before: $("export").parentElement, tasks: {
+    const CK = CKG = window.SACheck ? SACheck.create({ app: "groove-maker", before: $("export").parentElement, tasks: {
       w12: { title: "Roman Numeral Grooves", items: [
         { id: "key", label: "A major or minor key chosen", how: "Choose the key (tonic and major/minor) at the top before you build the grooves.", eval: () => ({ part: 1, amt: key(), dt: "Keep the same key for both grooves." }) },
         { id: "a", label: "Groove A: at least 4 chords", how: "Add Roman-numeral chords (for example I–V–vi–IV) and pick a style, meter and instruments you like.", eval: () => ({ part: Math.min(1, S.ch.length / 4), amt: `${S.ch.length} chord${S.ch.length === 1 ? "" : "s"} now`, dt: "" }) },
-        { id: "expA", label: "Groove A exported", how: "Click Export audio (MP3), and take a screenshot of the Groove Maker showing its Roman numerals.", eval: () => { const g = grooves().A; return { part: g ? 1 : 0, amt: g ? "yes" : "not yet", dt: g ? `${g.n} chords in ${g.key}` : "" }; } },
+        { id: "expA", label: "Groove A exported (MP3)", how: "Under Export choose MP3 and click Export audio.", eval: () => { const g = grooves().A; return { part: g ? 1 : 0, amt: g ? "yes" : "not yet", dt: g ? `${g.n} chords in ${g.key}` : "" }; } },
         { id: "b", label: "Groove B: at least one chord changed, and a new style", how: "Change at least one chord (try ii, iii or a borrowed ♭VII) and change the groove style, then Export audio again.", eval: () => { const G = grooves(); return { part: G.B ? 1 : G.A && ex().length > 1 ? .5 : 0, amt: G.B ? "exported" : "not yet", dt: G.A && !G.B ? "Export a version with a different chord AND a different style, in the same key." : "" }; } },
-        { id: "shots", label: "A screenshot of each groove showing the Roman numerals", how: "Take a screenshot after each export (Mac: Shift-Command-4; Windows: Windows-Shift-S).", self: true },
-        { id: "words", label: "2–3 sentences: key, both progressions, how the feel changed", how: "Write them in the D2L submission box.", self: true }] } } }) : null;
+        { id: "rep", label: "Report for grading exported (after Groove B)", how: "Type your name and click Export a report for grading. It records both grooves' chords, so no screenshots are needed.", eval: () => { const t = +(localStorage.getItem("sacheck:groove-maker:report") || 0); return { part: t ? 1 : 0, amt: t ? "yes" : "not yet", dt: t ? new Date(t).toLocaleString() : "" }; } },
+        { id: "words", label: "2–3 sentences: key, both progressions, how the feel changed", how: "Write them in the D2L submission box.", self: true }] },
+      w11: { title: "Seventh-chord progression with inversions", items: [
+        { id: "eight", label: "8 chords (one bar each)", how: "Add eight chords to the progression. Leave each one bar long.", eval: () => ({ part: Math.min(1, S.ch.length / 8), amt: `${S.ch.length} of 8`, dt: S.ch.length > 8 ? "Use exactly 8." : "" }) },
+        { id: "sev", label: "All seventh chords", how: "Turn on Add 7th above the chords before you add them, or select a chord and press Add 7th.", eval: () => { const F = gmFacts(); return { part: F.n ? F.sevenths / F.n : 0, amt: `${F.sevenths} of ${F.n}`, dt: "" }; } },
+        { id: "tonic", label: "Starts and ends on the tonic 7th chord (I△7)", how: "Make chord 1 and chord 8 the tonic, I, with its 7th (I△7).", eval: () => { const F = gmFacts(); return { part: (F.tonicStart ? .5 : 0) + (F.tonicEnd ? .5 : 0), amt: `${F.tonicStart ? "starts ✓" : "start ✗"} · ${F.tonicEnd ? "ends ✓" : "end ✗"}`, dt: S.mode !== "major" ? "Use a major key." : "" }; } },
+        { id: "roots", label: "At least five different roots (Roman numerals)", how: "Use at least five different chords, for example I, ii, IV, V and vi.", eval: () => { const F = gmFacts(); return { part: Math.min(1, F.roots / 5), amt: `${F.roots} of 5`, dt: "" }; } },
+        { id: "inv", label: "A variety of inversions", how: "Select a chord and press 3rd, 5th or 7th under Bass tone. Use at least two different inversions, and keep some chords in root position.", eval: () => { const F = gmFacts(), k = F.invs.filter(x => x > 0).length; return { part: Math.min(1, k / 2), amt: `${F.inverted} inverted chord${F.inverted === 1 ? "" : "s"}, ${k} kind${k === 1 ? "" : "s"}`, dt: "" }; } },
+        { id: "ears", label: "Chords edited while the progression plays", how: "Press ▶ Play with Loop on, then change chords, bass tones and the beat while it plays, and let your ears decide.", eval: () => { const d = PRG ? SAProc.summary(PRG.data()) : { play: 0 }; return { part: Math.min(1, d.play / 6), amt: `${d.play} change${d.play === 1 ? "" : "s"} while playing`, dt: "" }; } },
+        { id: "beat", label: "Your own drum beat", how: "Tap the boxes in Beat to make your own pattern: change at least a few boxes from every ready-made beat.", eval: () => { const d = drumDiff(); return { part: Math.min(1, d.closest / 3), amt: `${d.closest} box${d.closest === 1 ? "" : "es"} from the nearest preset`, dt: d.closest < 3 ? "Still close to " + d.closestName + "." : "" }; } },
+        { id: "studio", label: "Opened in the Multitrack Studio for the melody", how: "Click Open in Multitrack Studio. Add the melody there (Melody Maker), then export the report and MP3 from the studio.", eval: () => { const d = PRG ? PRG.data().ev.filter(e => e.k === "send").length : 0; return { part: d ? 1 : 0, amt: d ? "yes" : "not yet", dt: "" }; } }] } } }) : null;
     $("export").addEventListener("click", () => { const x = ex(); x.push({ t: Date.now(), sig: sig(), sty: sty(), key: key(), n: S.ch.length }); try { localStorage.setItem(XK, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh(); });
     ["input", "change", "click"].forEach(ev => document.addEventListener(ev, () => { if (CK) CK.refresh(); }, { passive: true })); }
   window.__pl = { S, events, voiceAll, rn, sym, tones, preset, applyStyle, setMeter };   // used by automated tests

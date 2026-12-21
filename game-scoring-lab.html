@@ -175,6 +175,7 @@
 .gsl-ck li:hover .how,.gsl-ck li:focus .how,.gsl-ck li.open .how{display:block}.gsl-ck li:focus-visible{outline:3px solid #2b6cd8;outline-offset:2px}
 .gsl-ckn{font-size:.8em;font-weight:700;color:#4f4842;margin-left:6px}
 </style>
+<script src="assets/proc-log.js?v=886eef0d"></script>
 <script src="assets/task-check.js?v=ceef888a"></script>
 <script>
 const RENDER = /[?&]render=1/.test(location.search) && window.parent !== window;   // used by saved reports to re-draw themselves with the current grading view
@@ -1410,6 +1411,18 @@ $("#panel").addEventListener("click", e => { if (e.target.closest("button")) { a
 $("#panel").addEventListener("change", () => { act().edits++; actSave(); ckSoon(); });
 $("#panel").addEventListener("click", ckSoon); $("#panel").addEventListener("pointerup", ckSoon);
 $("#who").addEventListener("input", ckSoon);
+// process record (assets/proc-log.js): notes added/changed while writing, the game running or not, time away from the page, shared links
+const PRS = window.SAProc && !RENDER ? SAProc.create("game-scoring-lab") : null; let procOverride = null;
+const gsNotes = sc => { let n = 0; (sc.cues || []).forEach(c => Object.values(c.ch || {}).forEach(ch => { n += Object.keys(ch.notes || {}).length; })); (sc.stingers || []).forEach(t => { n += Object.keys(t.notes || {}).length; }); return n; };
+if (PRS && /[#&]s=/.test(location.hash)) { const last = PRS.data().marks.last; if (!last || last.d !== location.hash.slice(0, 4000)) PRS.mark("link", "a Game Scoring Lab link with a whole score in it"); }
+{ let base = null; const snap = () => ({ g: GAME.id, n: gsNotes(S), notes: JSON.stringify([(S.cues || []).map(c => Object.values(c.ch || {}).map(x => x.notes)), (S.stingers || []).map(t => t.notes)]), r: JSON.stringify(S.rules), o: JSON.stringify([(S.cues || []).map(c => [c.name, c.bpm, c.root, c.scale, c.bars, c.after, Object.values(c.ch || {}).map(x => [x.snd, x.kit, x.lvl, x.len, x.vol])]), (S.stingers || []).map(t => [t.name, t.snd, t.root, t.scale, t.steps, t.duck])]) });
+  const chk = () => { if (!PRS || RENDER) return; const g = snap(); if (!base || base.g !== g.g) { base = g; return; } let any = false, pl = !!(M.on || RUN);
+    if (g.notes !== base.notes) { any = true; PRS.log(g.n > base.n ? "add" : g.n < base.n ? "delete" : "change", "notes", pl); }
+    if (g.r !== base.r) { any = true; PRS.log("rule", "rules", pl); }
+    if (g.o !== base.o) { any = true; PRS.log("sound", "cues, stingers and sounds", pl); }
+    if (any) PRS.mark("last", location.hash.slice(0, 4000)); base = g; };
+  ["click", "change", "input", "keyup", "pointerup"].forEach(ev => document.addEventListener(ev, () => setTimeout(chk, 80), true)); setTimeout(chk, 300); }
+const GSNAMES = { add: "notes added", delete: "notes removed", change: "notes changed", rule: "rule edits", sound: "cue, stinger and sound edits", report: "reports exported" };
 try { $("#who").value = localStorage.getItem(AK + ":who") || ""; } catch (e) {}
 $("#who").addEventListener("input", () => { try { localStorage.setItem(AK + ":who", $("#who").value); } catch (e) {} });
 function nameMap(sc) { const m = {}; sc.cues.forEach(c => m[c.id] = c.name); sc.stingers.forEach(t => m[t.id] = t.name); return m; }
@@ -1503,14 +1516,15 @@ ${showCk ? `<h2>Checklist</h2><table><tr><th></th><th>Task</th><th>How much</th>
 <h2>Cues (the music that loops)</h2>${cueRows}${goneCues.length ? `<p><b>Starter cues deleted:</b> ${h(goneCues.join(", "))}</p>` : ""}
 <h2>Stingers (short sound effects)</h2>${stRows ? `<table><tr><th>Stinger</th><th>Status</th><th>Notes</th><th>Changes</th></tr>${stRows}</table>` : "<p>No stingers.</p>"}${goneSt.length ? `<p><b>Starter stingers deleted:</b> ${h(goneSt.join(", "))}</p>` : ""}
 <h2>Rules (how the music reacts to the game)</h2><ol>${ruleRows || "<li>No rules.</li>"}</ol>${goneRules ? `<p><b>Starter rules removed or changed:</b></p><ul>${goneRules}</ul>` : ""}${chart}
+${window.SAProc && (procOverride || PRS) ? SAProc.html(procOverride || PRS.data(), { kinds: { add: ["add"], fix: ["change", "delete"] }, addWord: "notes", minActive: 8, wantPlay: true, names: GSNAMES, extra: pct < 20 ? [`Only ${pct}% of the notes were written or changed by the student; the rest is the starter score.`] : [] }, h) : ""}
 <h2>What happened while playing</h2>${evs.length ? `<table><tr><th>Game event</th><th>Times</th></tr>${evs.map(([k, n]) => `<tr><td>${h((GAME.events.find(x => x[0] === k) || [, k])[1])}</td><td>${n}</td></tr>`).join("")}</table>` : "<p>The game hasn't been played yet.</p>"}
-<script type="application/json" id="sa-report-data">${JSON.stringify({ app: "game-scoring-lab", v: 1, game: GAME.id, who, course: showCk, when: when.toISOString(), score: S, activity: A }).replace(/</g, "\\u003c")}<\/script>
+<script type="application/json" id="sa-report-data">${JSON.stringify({ app: "game-scoring-lab", v: 1, game: GAME.id, who, course: showCk, when: when.toISOString(), score: S, activity: A, proc: procOverride || (PRS ? PRS.data() : null) }).replace(/</g, "\\u003c")}<\/script>
 <script src="${h(opt.viewer || new URL("assets/report-view.js?v=daa64915", location.href).href)}"><\/script>
 </body></html>`;
 }
 $("#report").addEventListener("click", () => {
   if (!$("#who").value.trim()) { $("#who").focus(); say("Type your name first, then export the report."); return; }
-  act().exported = Date.now(); actSave(); const html = reportHTML(), a = document.createElement("a"), name = `${$("#who").value.trim()} - ${GAME.name} - report.html`.replace(/[\\/:*?"<>|]+/g, "");
+  act().exported = Date.now(); actSave(); if (PRS) PRS.log("report", "report exported", false); const html = reportHTML(), a = document.createElement("a"), name = `${$("#who").value.trim()} - ${GAME.name} - report.html`.replace(/[\\/:*?"<>|]+/g, "");
   a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   say(`Saved “${name}” to your Downloads folder. Hand it in with your assignment.`); drawChecklist();
 });
@@ -1522,7 +1536,7 @@ load(); chooseGame(GAME.id); drawChecklist();
 if (window.SACheck && !RENDER) SACheck.toggle($("#ckBox"), "a hand-in checklist (what’s done and what’s left, with how-to tips) and puts that checklist in the grading report");
 setInterval(() => { if (!document.hidden && !RUN && !$("#ck").contains(document.activeElement)) drawChecklist(); }, 2500);   // never redraws under keyboard focus   // picks up anything the hooks miss (games played, the Rules tab)
 if (RENDER) { addEventListener("message", e => { const m = e.data; if (!m || m.type !== "sa-report-render" || !m.data || m.data.app !== "game-scoring-lab") return; const x = m.data;
-    try { if (!valid(x.score) || !GAMES.some(g => g.id === x.game)) throw new Error("not a Game Scoring Lab score"); SC[x.game] = x.score; ACT[x.game] = Object.assign({ first: Date.now(), games: 0, playSec: 0, edits: 0, best: 0, ev: {} }, x.activity || {}); chooseGame(x.game); $("#who").value = x.who || "";
+    try { if (!valid(x.score) || !GAMES.some(g => g.id === x.game)) throw new Error("not a Game Scoring Lab score"); SC[x.game] = x.score; ACT[x.game] = Object.assign({ first: Date.now(), games: 0, playSec: 0, edits: 0, best: 0, ev: {} }, x.activity || {}); chooseGame(x.game); $("#who").value = x.who || ""; procOverride = x.proc || null;
       e.source.postMessage({ type: "sa-report-html", id: m.id, html: reportHTML({ when: x.when, viewer: m.viewer, course: !!x.course }) }, "*"); }
     catch (err) { e.source.postMessage({ type: "sa-report-html", id: m.id, error: String(err && err.message || err) }, "*"); } });
   parent.postMessage({ type: "sa-report-ready", app: "game-scoring-lab" }, "*"); }

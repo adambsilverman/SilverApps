@@ -496,6 +496,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
   </div>
 </div>
 
+<script src="assets/proc-log.js?v=886eef0d"></script>
 <script src="assets/task-check.js?v=ceef888a"></script>
 <script src="assets/turntables.js?v=44b4aba2"></script>
 <script>
@@ -1090,7 +1091,9 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
     if (sb === 2) return "&"; if (sb === 3) return ["", "&", "a"][j]; if (sb === 4) return ["", "e", "&", "a"][j];
     if (sb === 6) return ["", "ta", "&", "ta", "a", "ta"][j]; return "";
   }
+  let mmSig = null;
   function mmDraw() {
+    { const sg = MM.notes.map(n => n.m + ":" + n.s + ":" + n.n).join(); if (mmSig !== null && sg !== mmSig && PRM) { const a = mmSig ? mmSig.split(",").length : 0, b = sg ? sg.split(",").length : 0; PRM.log(b > a ? "add" : b < a ? "delete" : "change", "melody", playing); } mmSig = sg; }
     if ($("mm").hidden) return;
     $("mmMeter").value = P.ts; $("mmBars").value = String(MM.bars); $("mmSet").value = MM.set; $("mmRes").value = String(MM.res); $("mmInst").value = MM.inst;
     if (!mmDurOk(MM.dur)) MM.dur = 1;
@@ -1192,7 +1195,20 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   // After each interaction (and once a second, for things that finish later, like a Groove Maker render or a recording),
   // the song is compared with the last snapshot; any change becomes one undo step. Audio clips are shared, not copied.
   const HIST = { u: [], r: [], last: null, sig: "", busy: false, down: false };
-  const ACT = { t0: Date.now(), active: 0, last: 0, edits: 0, plays: 0, recs: 0, undos: 0 };   // this session's activity, for the grading report
+  const ACT = { t0: Date.now(), active: 0, last: 0, edits: 0, plays: 0, recs: 0, undos: 0 };
+  var PRM = window.SAProc && !RENDER ? SAProc.create("multitrack-studio") : null; var procOverride = null;   // var: mmDraw can run before this line
+  const procData = () => procOverride || (PRM ? PRM.data() : null);
+  const PRNAMES = { add: "melody notes added", change: "melody notes changed", delete: "melody notes deleted", edit: "other edits", groove: "Groove Maker tracks added", report: "reports exported" };
+  // the melody against the Groove Maker chords underneath it (the chord timeline comes with the backing track)
+  function melFit() {
+    const g = P.tracks.find(t => t.type === "audio" && t.gm && t.gm.ch && t.gm.ch.length); if (!g) return null;
+    const gm = g.gm, start = (g.start || 0) + (g.nudge || 0) / 1000, len = gm.pass, tot = gm.ch.reduce((a, c) => a + c.beats, 0), end = len * (gm.passes || 1);
+    const rows = []; let n = 0, fit = 0, dur = 0, fitDur = 0;
+    P.tracks.filter(t => t.type === "synth" && (t.notes || []).length).forEach(t => t.notes.forEach(x => { const rel = x.t - start; if (rel < -.02 || rel > end + .02) return;
+      const f = (((rel % len) + len) % len) / len * tot; let acc = 0, ci = 0; for (; ci < gm.ch.length; ci++) { acc += gm.ch[ci].beats; if (f < acc - 1e-6) break; } ci = Math.min(ci, gm.ch.length - 1);
+      const c = gm.ch[ci], ok = c.pcs.includes(((x.m % 12) + 12) % 12); n++; dur += x.d; if (ok) { fit++; fitDur += x.d; } rows.push({ ci, m: x.m, ok }); }));
+    return { gm, n, fit, pct: n ? Math.round(100 * fit / n) : 0, pctDur: dur ? Math.round(100 * fitDur / dur) : 0, rows };
+  }   // this session's activity, for the grading report
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { const n = Date.now(); if (ACT.last && n - ACT.last < 120000) ACT.active += n - ACT.last; ACT.last = n; }, true));
   const BUFID = new WeakMap(); let bufN = 0; const bufId = b => { if (!b) return null; if (!BUFID.has(b)) BUFID.set(b, ++bufN); return "buf" + BUFID.get(b); };
   function cloneTr(t) { const o = {}; for (const k of Object.keys(t)) { const v = t[k]; o[k] = k === "buf" || k === "peaks" ? v : v && typeof v === "object" ? (typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v))) : v; } return o; }
@@ -1203,7 +1219,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   function histCommit() {
     if (HIST.busy || HIST.down || recording) return;
     let s, g; try { s = histSnap(); g = histSig(s); } catch (e) { return; }
-    if (g === HIST.sig) return; ACT.edits++;
+    if (g === HIST.sig) return; ACT.edits++; if (PRM) PRM.log("edit", "project", playing);
     if (HIST.last) { HIST.u.push(HIST.last); if (HIST.u.length > 100) HIST.u.shift(); HIST.r = []; }
     HIST.last = s; HIST.sig = g; histBtns();
   }
@@ -1361,7 +1377,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   window.addEventListener("message", e => { if (e.origin !== location.origin || !e.data || e.data.type !== "sa-groove" || !ac()) return; const x = e.data;
     const buf = AC.createBuffer(2, x.ch[0].length, x.sr); buf.getChannelData(0).set(x.ch[0]); buf.getChannelData(1).set(x.ch[1]);
     if (!P.tracks.some(t => t.buf || (t.notes && t.notes.length) || (t.hits && t.hits.length))) { { const c = x.meter === 6 ? ["6/8", Math.round(x.bpm / 3)] : x.meter === 7 ? ["7/8", x.bpm] : [x.meter + "/4", x.bpm]; P.bpm = c[1]; $("bpm").value = c[1]; setTs(c[0]); } }
-    addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker" }); status(`Added “${x.name}” as a track at ${P.bpm} BPM. Record over it, or add drums and a melody.`); });
+    addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker", gm: x.gm || null }); if (PRM) PRM.log("groove", "Groove Maker backing track", false); status(`Added “${x.name}” as a track at ${P.bpm} BPM. Record over it, or add drums and a melody.`); });
   $("undo").onclick = () => { if (!undoSnap) return; const t = P.tracks.find(x => x.id === undoSnap.id); if (t) { if (undoSnap.takes) t.takes = undoSnap.takes; if (undoSnap.notes) t.notes = undoSnap.notes; if (undoSnap.hits) t.hits = undoSnap.hits; if (undoSnap.grid) t.grid = undoSnap.grid; if ("buf" in undoSnap) { t.buf = undoSnap.buf; t.start = undoSnap.start || 0; t.peaks = null; } } undoSnap = null; $("undo").disabled = true; drawTracks(); draw(); status("Undone."); };
   $("file").onchange = async e => { const f = e.target.files[0]; if (!f || !ac()) return; try { const buf = await AC.decodeAudioData(await f.arrayBuffer()); addTrack("audio", { name: f.name.replace(/\.[^.]+$/, ""), buf, src: "Audio file" }); status(`Opened ${f.name}.`); } catch (x) { status("This browser couldn't read that file."); } e.target.value = ""; };
   // ---------- meter and tempo changes panel ----------
@@ -1731,11 +1747,14 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       { id: "notes", label: "Notes: clip, key, layers and sounds, what happens at the hit (and bar)", how: HOW.notes, eval: () => { const n = ckSent(), bar = /\bbar\s*\d+/i.test($("notes").value); return { part: Math.min(1, n / 3) * (bar ? 1 : .8), amt: `${n} sentence${n === 1 ? "" : "s"}`, dt: bar ? "" : "Name the bar of the hit (for example “bar 9”)." }; } },
       { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) },
       { id: "vid", label: "Video exported (film + music in one file)", how: "File › Export video: film + music (or the ⬇ button in the video window). Keep this tab in front while it records; it takes as long as the clip. Upload the .mp4 to D2L with Insert Stuff › Upload so it plays right in D2L.", eval: () => { const v = ckExports().filter(x => x.vid).length; return ckYes(v > 0, v ? "" : "No video export yet."); } }] },
-    w11: { title: "Lead Sheet Arrangement", items: [
-      { id: "tracks", label: "An arrangement with at least 2 tracks (chords + melody or bass)", how: HOW.track + " One track for the chords, another for the melody or bass line.", eval: () => ckN(Math.min(ckTracks().length, 2), 2, "tracks") },
-      { id: "chart", label: "Follows your lead sheet's chords", how: "Play the chord symbols of your chart in order, with the right number of beats each.", self: true },
-      { id: "notes", label: "Notes on arrangement roles / credits", how: HOW.notes + " Who (or which track) plays what, or how you'd split the work with a partner.", eval: () => ckN(Math.min(ckSent(), 2), 2, "sentences") },
-      { id: "exp", label: "Export for an assignment", how: HOW.exp + " Upload the audio with your seventh-chord PDF.", eval: () => ckExp(1) }] },
+    w11: { title: "Seventh-chord progression with a melody", items: [
+      { id: "groove", label: "Your Groove Maker progression on a track", how: "In the Groove Maker, build the 8 seventh chords and your drum beat, then click Open in Multitrack Studio.", eval: () => { const F = melFit(); return ckYes(!!F, F ? F.gm.ch.map(c => c.rn).join(" – ") : "No Groove Maker track yet (an audio file doesn't count: the chords have to come from the Groove Maker)."); } },
+      { id: "prog", label: "8 seventh chords, I△7 at both ends, 5+ roots, inversions", how: "Fix these in the Groove Maker, then send the groove again.", eval: () => { const F = melFit(); if (!F) return { part: 0, amt: "no groove", dt: "" }; const g = F.gm, ok = [g.n === 8, g.sevenths === g.n, g.tonicStart && g.tonicEnd, g.roots >= 5, g.invs.filter(x => x > 0).length >= 2]; return { part: ok.filter(Boolean).length / ok.length, amt: `${ok.filter(Boolean).length} of 5`, dt: [ok[0] ? "" : "8 chords", ok[1] ? "" : "all 7ths", ok[2] ? "" : "I△7 first and last", ok[3] ? "" : "5 roots", ok[4] ? "" : "2+ kinds of inversion"].filter(Boolean).join(", ") }; } },
+      { id: "beat", label: "Your own drum beat (not a ready-made one)", how: "Tap boxes in the Groove Maker's Beat grid until it's your own pattern.", eval: () => { const F = melFit(); if (!F) return { part: 0, amt: "no groove", dt: "" }; const d = F.gm.drums.closest; return { part: Math.min(1, d / 3), amt: `${d} box${d === 1 ? "" : "es"} from the nearest preset`, dt: "" }; } },
+      { id: "mel", label: "A melody over all 8 bars", how: "Click + Melody Maker, set Bars to 8, choose Notes in your key, write the melody and press Put the melody on a track (starting at bar 1).", eval: () => { const F = melFit(); return F ? { part: Math.min(1, F.n / 12), amt: `${F.n} note${F.n === 1 ? "" : "s"}`, dt: "" } : { part: 0, amt: "no groove", dt: "" }; } },
+      { id: "fit", label: "Most melody notes belong to the chord underneath", how: "Play it back and listen: on each chord, use mostly its own notes (the report shows which notes fit). Passing notes in between are fine.", eval: () => { const F = melFit(); return F && F.n ? { part: Math.min(1, F.pct / 60), amt: `${F.pct}% of the notes`, dt: F.pct < 60 ? "Aim for at least 60%." : "" } : { part: 0, amt: "no melody", dt: "" }; } },
+      { id: "name", label: "Your name typed in", how: "Type your name in the Your name box.", eval: ckName },
+      { id: "exp", label: "MP3 and the report for grading exported", how: "File › Export for an assignment (it saves the MP3), then File › Export a report for grading (HTML). Hand in the MP3 and the report.", eval: () => { const r = +(localStorage.getItem("sacheck:multitrack-studio:report") || 0), m = ckExports().length; return { part: (r ? .5 : 0) + (m ? .5 : 0), amt: `${m ? "MP3 ✓" : "MP3 ✗"} · ${r ? "report ✓" : "report ✗"}`, dt: "" }; } }] },
     w16song: { title: "Final Project: Song", items: [
       { id: "form", label: "A verse and a chorus with your own lyrics", how: "Write both sections; record the vocal on a microphone track or play the melody.", self: true },
       { id: "chords", label: "Triads and at least one seventh chord", how: "Label them with chord symbols and Roman numerals on your lead sheet.", self: true },
@@ -1766,18 +1785,33 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       else pre.push(`instrument: ${(INST[t.inst] || t.inst).replace("…", "")}${arpOn(t) ? ", arpeggiator on" : ""}`); }
     else if (t.type === "drum") { const g = (t.grid || []).reduce((n, r) => n + r.filter(Boolean).length, 0), h = (t.hits || []).length; made.push(`${g} step${g === 1 ? "" : "s"} programmed${h ? `, ${h} hit${h === 1 ? "" : "s"} played in live` : ""} (${t.bars || "?"} bar${t.bars === 1 ? "" : "s"})`); pre.push(`kit: ${(DK[t.kit] || [t.kit])[0]}`); }
     else if (t.type === "theremin") made.push(`${(t.takes || []).length} theremin take${(t.takes || []).length === 1 ? "" : "s"}`);
-    else { const d = t.buf ? mmss(t.buf.duration) : "empty"; if (t.src === "Groove Maker") pre.push(`a ready-made loop from the Groove Maker (${d})`); else made.push(t.src === "Microphone" || !t.src ? `audio recorded by the student (${d})` : `audio file “${t.src}” (${d})`); }
+    else { const d = t.buf ? mmss(t.buf.duration) : "empty"; if (t.src === "Groove Maker" && t.gm) made.push(`the student's own progression and drum beat, built in the Groove Maker (${d}; see “The progression” above)`); else if (t.src === "Groove Maker") pre.push(`a ready-made loop from the Groove Maker (${d})`); else made.push(t.src === "Microphone" || !t.src ? `audio recorded by the student (${d})` : `audio file “${t.src}” (${d})`); }
     const fx = fxNames(t); return { made, pre, fx };
   }
   // the raw work saved inside each report, so the report can be re-drawn later with the current grading view (no audio, just its length)
   const plain = (k, v) => (typeof AudioBuffer !== "undefined" && v instanceof AudioBuffer) ? { duration: v.duration } : v && typeof v === "object" && ((typeof AudioNode !== "undefined" && v instanceof AudioNode) || (typeof Node !== "undefined" && v instanceof Node) || ArrayBuffer.isView(v) || v instanceof ArrayBuffer || (typeof Blob !== "undefined" && v instanceof Blob)) ? undefined : typeof v === "function" ? undefined : v;
-  function reportData(when) { try { return JSON.stringify({ app: "multitrack-studio", v: 1, when: when.toISOString(), who: $("who").value.trim(), notes: $("notes").value, act: ACT, check: CK ? CK.state() : null, exports: ckExports(), vid: { c: VID.c, bar: VID.bar }, mfx: MT.fx,
+  function reportData(when) { try { return JSON.stringify({ app: "multitrack-studio", v: 1, when: when.toISOString(), who: $("who").value.trim(), notes: $("notes").value, act: ACT, proc: procData(), check: CK ? CK.state() : null, exports: ckExports(), vid: { c: VID.c, bar: VID.bar }, mfx: MT.fx,
       project: { bpm: P.bpm, ts: P.ts, map: P.map, tracks: P.tracks } }, plain).replace(/</g, "\\u003c"); } catch (e) { return ""; } }
+  function grooveSection(h) {
+    const F = melFit(); if (!F) return "";
+    const g = F.gm, by = g.ch.map(() => []), nn = m => NOTE12[((m % 12) + 12) % 12];
+    F.rows.forEach(r => by[r.ci].push(r)); const own = g.drums.closest >= 3, extra = [];
+    if (g.sameAsPreset && g.sameAsPreset.length) extra.push(`The chords are exactly the ${g.sameAsPreset[0]} preset.`);
+    if (!own) extra.push(`The drum beat is ${g.drums.closest ? "only " + g.drums.closest + " box" + (g.drums.closest === 1 ? "" : "es") + " away from" : ""} a ready-made pattern (${g.drums.closestName}).`);
+    return `<h2>The progression (from the Groove Maker)</h2>
+<p class="meta">${h(g.key)}, ${h(g.meter)}, ${g.bpm} BPM${g.style ? " · style: " + h(g.style) : ""}. Sent from the Groove Maker; each chord is shown with the melody notes that sound over it.</p>
+<div class="kpis"><div><b>${g.n}</b>chords</div><div><b>${g.sevenths} of ${g.n}</b>seventh chords</div><div><b>${g.roots}</b>different roots</div><div><b>${g.inverted}</b>inverted (${g.invs.filter(x => x > 0).length} kinds)</div><div><b>${g.tonicStart && g.tonicEnd ? "yes" : "no"}</b>tonic 7th first and last</div><div><b>${own ? "own" : "ready-made"}</b>drum beat</div></div>
+<table><tr><th>#</th><th>Numeral</th><th>Symbol</th><th>Bass tone</th><th>Melody notes over it (✗ = not a chord tone)</th></tr>${g.ch.map((c, i) => `<tr><td>${i + 1}</td><td><b>${h(c.rn)}</b></td><td>${h(c.sym)}</td><td>${h(c.bass)}</td><td>${by[i].length ? by[i].map(r => r.ok ? nn(r.m) : `<b>${nn(r.m)}✗</b>`).join(" ") : "–"}</td></tr>`).join("")}</table>
+<h2>Melody and the chords</h2>
+<div class="kpis"><div><b>${F.n}</b>melody notes</div><div><b>${F.pct}%</b>of the notes are chord tones</div><div><b>${F.pctDur}%</b>of the melody's time is on chord tones</div></div>
+<p class="meta">A note counts as a chord tone when its letter (any octave) is in the chord sounding at that moment. Passing and neighbor notes between chord tones are normal; a melody that mostly fits sounds like it belongs to the chords.</p>
+${g.proc && window.SAProc ? SAProc.html(g.proc, { title: "How it was made in the Groove Maker", kinds: { add: ["add"], fix: ["change", "delete", "move"] }, addWord: "chords", minActive: 10, wantPlay: true, names: { add: "chords added", delete: "chords removed", move: "chords moved", change: "chords changed", beat: "drum-beat edits", pattern: "rhythm edits", sound: "key, tempo or sound changes", send: "sent to the studio", report: "reports exported" }, extra }, h) : ""}`;
+  }
   function reportHTML(opt) {
     opt = opt || {}; const when = opt.when ? new Date(opt.when) : new Date(), data = reportData(when);
     const S = summary(), h = esc, rows = P.tracks.map((t, i) => { const r = trackReport(t);
       return `<tr><td>${i + 1}. ${h(t.name)}</td><td>${h(trackKind(t))}</td><td>${h(r.made.join("; ") || "–")}</td><td>${h(r.pre.join("; ") || "–")}</td><td>${h(r.fx.join(", ") || "none")}</td><td>vol ${t.vol}, ${t.pan > 0 ? "R" + t.pan : t.pan < 0 ? "L" + -t.pan : "center"}${t.mute ? ", muted" : ""}</td></tr>`; }).join("");
-    const own = P.tracks.filter(t => !(t.type === "audio" && t.src === "Groove Maker")).length, groove = P.tracks.length - own, notes = P.tracks.reduce((n, t) => n + (t.notes || []).length, 0), steps = P.tracks.reduce((n, t) => n + (t.grid || []).reduce((m, r) => m + r.filter(Boolean).length, 0) + (t.hits || []).length, 0);
+    const own = P.tracks.filter(t => !(t.type === "audio" && t.src === "Groove Maker" && !t.gm)).length, groove = P.tracks.length - own, notes = P.tracks.reduce((n, t) => n + (t.notes || []).length, 0), steps = P.tracks.reduce((n, t) => n + (t.grid || []).reduce((m, r) => m + r.filter(Boolean).length, 0) + (t.hits || []).length, 0);
     const mins = ms => Math.max(1, Math.round(ms / 60000)) + " min", film = VID.c ? `<p><b>Film clip:</b> ${h(VID.c.title)} (hit point: ${h(VID.c.hitLabel || "")}).</p>` : "";
     return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${h(S.who || "Student")} · Multitrack Studio report</title>
 <style>body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1d1d1f;max-width:1000px;margin:24px auto;padding:0 18px}h1{font-size:1.5rem;margin:0}h2{font-size:1.15rem;margin:24px 0 6px;border-bottom:2px solid #c4242a;padding-bottom:3px}
@@ -1788,14 +1822,17 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
 <div class="kpis"><div><b>${own}</b>tracks the student made${groove ? ` (+${groove} ready-made Groove Maker loop${groove === 1 ? "" : "s"})` : ""}</div><div><b>${notes}</b>notes on synth tracks</div><div><b>${steps}</b>drum steps and hits</div><div><b>${ACT.edits}</b>edits this session</div><div><b>${ACT.recs}</b>recordings started</div><div><b>${mins(ACT.active)}</b>active in the studio this session</div></div>
 <p class="meta">“Edits” counts every change to the project (the same changes Undo can step back through). Activity covers this browser session only, since the page was opened at ${new Date(ACT.t0).toLocaleTimeString()}.</p>${film}
 ${CK ? CK.reportHTML(h) : ""}
+${grooveSection(h)}
 <h2>Tracks</h2><table><tr><th>Track</th><th>Kind</th><th>Made by the student</th><th>Presets and built-in material</th><th>Effects</th><th>Mix</th></tr>${rows || "<tr><td colspan=6>No tracks.</td></tr>"}</table>
 <h2>The student's notes</h2><p>${h(S.notes || "(no notes written)").replace(/\n/g, "<br>")}</p>
+${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was made in the Multitrack Studio", kinds: { add: ["add"], fix: ["change", "delete"] }, addWord: "melody notes", minActive: melFit() ? 8 : 0, names: PRNAMES, extra: melFit() && melFit().n && !(procData().ev || []).some(e => e.k === "add") && !ACT.recs ? ["The melody's notes weren't written in the Melody Maker or recorded from the keys in this browser, so they came in some other way."] : [] }, h) : ""}
 <p class="meta">Hand this report in with the song (File › Export for an assignment saves the MP3).</p>${data ? `<script type="application/json" id="sa-report-data">${data}<\/script>
 <script src="${h(opt.viewer || new URL("assets/report-view.js?v=daa64915", location.href).href)}"><\/script>` : ""}</body></html>`;
   }
   $("mReport").onclick = () => {
     if (!$("who").value.trim()) { status("Type your name in the box at the top first, then export the report."); $("who").focus(); return; }
     const S = summary(); save(new Blob([reportHTML()], { type: "text/html" }), slug(`${S.who} - Multitrack Studio report`) + ".html");
+    if (PRM) PRM.log("report", "report exported", false); try { localStorage.setItem("sacheck:multitrack-studio:report", String(Date.now())); } catch (e) {} if (CK) CK.refresh();
     status("Saved the report for grading (an HTML page) to your Downloads folder.");
   };
 
@@ -2010,7 +2047,7 @@ ${CK ? CK.reportHTML(h) : ""}
       }
       const buf = AC.createBuffer(2, x.ch[0].length, x.sr); buf.getChannelData(0).set(x.ch[0]); buf.getChannelData(1).set(x.ch[1]);
       { const c = x.meter === 6 ? ["6/8", Math.round(x.bpm / 3)] : x.meter === 7 ? ["7/8", x.bpm] : [x.meter + "/4", x.bpm]; P.bpm = c[1]; $("bpm").value = c[1]; setTs(c[0]); }
-      addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker" }); addTrack("synth", { name: "Melody", inst: "lead" });
+      addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker", gm: x.gm || null }); addTrack("synth", { name: "Melody", inst: "lead" }); if (PRM) PRM.log("groove", "Groove Maker backing track", false);
       status("Your progression is the backing track. The new Melody track is selected: press Record and play the keyboard, or add a microphone track to sing.");
     } catch (e) { status("Couldn't load the backing track: " + e.message); }
   }
@@ -2018,7 +2055,7 @@ ${CK ? CK.reportHTML(h) : ""}
   if (/from=lab/.test(location.hash)) incoming();
   if (/from=tt/.test(location.hash)) { ttShow(true); if (TTD) TTD.setSource(1, "gm").then(() => TTD.setSource(0, "gm")); }
   if (RENDER) { addEventListener("message", e => { const m = e.data; if (!m || m.type !== "sa-report-render" || !m.data || m.data.app !== "multitrack-studio") return; const x = m.data;
-      try { const pj = x.project || {}; P.tracks = pj.tracks || []; P.bpm = pj.bpm || P.bpm; P.map = pj.map || []; if (pj.ts) P.ts = pj.ts; MT.fx = x.mfx || []; Object.assign(ACT, x.act || {});
+      try { const pj = x.project || {}; P.tracks = pj.tracks || []; P.bpm = pj.bpm || P.bpm; P.map = pj.map || []; if (pj.ts) P.ts = pj.ts; MT.fx = x.mfx || []; Object.assign(ACT, x.act || {}); procOverride = x.proc || null;
         VID.c = x.vid && x.vid.c || null; VID.bar = x.vid && x.vid.bar || 1; if (CK && x.check) { CK.force(x.check.task, x.check.ticks); ckExpOverride = x.exports || []; } $("who").value = x.who || ""; $("notes").value = x.notes || "";
         e.source.postMessage({ type: "sa-report-html", id: m.id, html: reportHTML({ when: x.when, viewer: m.viewer }) }, "*"); }
       catch (err) { e.source.postMessage({ type: "sa-report-html", id: m.id, error: String(err && err.message || err) }, "*"); } });
