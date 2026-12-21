@@ -1247,6 +1247,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .tmfx > summary span { color: var(--muted, #aaa); text-transform: none; letter-spacing: 0; font-weight: 600; }
 /* chord spellers and the chord detective (Triads / Seventh Chords lessons) */
 .spell .sp-btns, #idt .sp-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.spell .sp-btns .sp-row { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
 .spell .sp-btns .play, #idt .sp-btns .play { min-width: 2.8em; justify-content: center; }
 .spell .sp-ok, #idt .sp-ok { color: #1f7a33; margin: 4px 0; }
 .spell .sp-no, #idt .sp-no { color: #b3261e; margin: 4px 0; }

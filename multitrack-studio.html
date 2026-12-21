@@ -282,6 +282,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
           <hr>
           <button role="menuitem" type="button" id="mFilm"><span>Film clips to score…</span><kbd>video + hit point</kbd></button>
           <button role="menuitem" type="button" id="mVid"><span>Open a video file…</span><kbd>your own clip</kbd></button>
+          <button role="menuitem" type="button" id="mVidExp"><span>Export video: film + music</span><kbd>MP4 for D2L</kbd></button>
         </div></div>
       <div class="mnu"><button class="mnubtn" id="mEdit" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="mEditL">Edit</button>
         <div class="mnul" id="mEditL" role="menu" aria-labelledby="mEdit" hidden>
@@ -341,7 +342,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <dialog class="filmpick" id="filmPick" aria-labelledby="filmPickH">
       <form method="dialog">
         <h2 class="dmh" id="filmPickH">Film clips to score</h2>
-        <p class="note">Each clip has a <b>hit point</b>: a moment your music should catch (a sudden chord, a drum hit, a silence, a key change). The video plays in sync with your song, starting at bar 1, and the hit is marked on the timeline. The clips have no sound of their own.</p>
+        <p class="note">Each clip has a <b>hit point</b>: a moment your music should catch (a sudden chord, a drum hit, a silence, a key change). The video plays in sync with your song, starting at bar 1, and the hit is marked on the timeline. The clips have no sound of their own. When your score is done, <b>File › Export video: film + music</b> saves the clip with your music as one video file.</p>
         <fieldset class="fl" id="filmList"><legend class="sr">Clips</legend></fieldset>
         <div class="bar" style="padding:0;background:none;border:0"><button class="tbtn sm primary" value="go" type="submit">Open clip</button><button class="tbtn sm" value="" type="submit">Cancel</button></div>
       </form>
@@ -490,6 +491,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <div class="hit" id="vidHit" aria-live="polite"></div>
     <div class="vrow"><label for="vidBar1">Video starts at bar</label><input type="number" id="vidBar1" min="1" max="64" value="1"><button class="tbtn sm" type="button" id="vidSetHit" hidden>Mark the hit here</button></div>
     <div class="vrow" id="vidFitRow"><span>Fit the tempo so the hit lands on</span><button class="tbtn sm" type="button" id="vidFitBar">a downbeat</button><button class="tbtn sm" type="button" id="vidFitBeat">a beat</button></div>
+    <div class="vrow"><button class="tbtn sm" type="button" id="vidExp" title="Records the clip with your music as one video file (it takes as long as the clip)">⬇ Export video (film + music)</button></div>
     <div class="cred" id="vidCred"></div>
   </div>
 </div>
@@ -502,7 +504,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
 (() => {
   const $ = id => document.getElementById(id);
   const COLORS = ["#2e6db4", "#c0392b", "#2e8b57", "#b8860b", "#7b4ea3", "#d2691e", "#1f8a8a", "#a33b6b"];
-  const INST = { piano: "Piano", epiano: "Electric piano (Rhodes)", wurli: "Electric piano (Wurlitzer)", lead: "Synth lead", flute: "Flute-like", strings: "Strings", organ: "Organ", accordion: "Accordion", trumpet: "Trumpet", trombone: "Trombone", pluck: "Plucked", steel: "Acoustic guitar", nylon: "Nylon guitar", egtr: "Electric guitar", bass: "Bass synth", mini: "Mini synth…" };
+  const INST = { piano: "Piano", epiano: "Electric piano (Rhodes)", wurli: "Electric piano (Wurlitzer)", lead: "Synth lead", flute: "Flute-like", strings: "Strings", swell: "Swelling pad (slow attack, opening filter)", organ: "Organ", accordion: "Accordion", trumpet: "Trumpet", trombone: "Trombone", pluck: "Plucked", steel: "Acoustic guitar", nylon: "Nylon guitar", egtr: "Electric guitar", bass: "Bass synth", mini: "Mini synth…" };
   const P = { recMode: "add", ts: "4/4", bpm: 100, meter: 4, map: [], click: true, countIn: true, pps: 60, pos: 0, tracks: [], sel: -1, oct: 60, lat: 0 };
   let nextId = 1, undoSnap = null;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -567,6 +569,8 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
     if (inst === "lead") { add("sawtooth", f, .5, -6); add("square", f, .3, 6); pre.frequency.setValueAtTime(f * 6, t); pre.frequency.setTargetAtTime(f * 3, t, .2); peak *= .8; sus = .85; }
     if (inst === "flute") { add("sine", f, 1); add("sine", f * 2, .18); const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = 5; lg.gain.value = 8; l.connect(lg); os.forEach(o => lg.connect(o.detune)); os.push(l); A = .06; sus = .9; R = .1; }
     if (inst === "strings") { [-8, 0, 8].forEach(d => add("sawtooth", f, .33, d)); pre.frequency.value = 2600; A = .12; sus = .95; peak *= .7; R = .3; }
+    if (inst === "swell") { [-10, 0, 10].forEach(d => add("sawtooth", f, .3, d)); add("triangle", f / 2, .35); pre.Q.value = 3;   // a pad that swells in: slow attack while the filter opens gradually
+      pre.frequency.setValueAtTime(Math.max(120, f * .9), t); pre.frequency.setTargetAtTime(Math.min(9000, f * 10), t + .15, 1.1); A = 1.6; sus = .95; D = 1.5; R = 1.4; peak *= .75; }
     if (inst === "organ") { [1, 2, 3, 4, 6].forEach((h, i) => add("sine", f * h, [1, .6, .35, .25, .15][i])); peak *= .6; A = .01; sus = 1; R = .05; }
     if (inst === "pluck") { add("sawtooth", f, .6); pre.frequency.setValueAtTime(f * 10, t); pre.frequency.setTargetAtTime(f * 1.5, t, .1); A = .002; sus = 0; D = .5; R = .15; perc = true; }
     if (inst === "bass") { add("sawtooth", f, .6); add("sine", f, .8); pre.frequency.setValueAtTime(900, t); pre.frequency.setTargetAtTime(300, t, .12); A = .006; sus = .55; D = .3; R = .08; peak *= 1.4; }
@@ -1659,6 +1663,8 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   const ckBars = () => { const B = barT(1) - barT(0); return B > 0 ? Math.floor(ckEnd() / B + .01) : 0; };
   const ckEnd = () => { let e = 0; ckTracks().forEach(t => { if (t.type === "synth") (t.notes || []).forEach(n => { e = Math.max(e, n.t + (n.d || 0)); }); else if (t.type === "audio") e = Math.max(e, (t.start || 0) + (t.nudge || 0) / 1000 + t.buf.duration); else if (t.type === "drum") e = Math.max(e, projLen()); else e = Math.max(e, projLen()); }); return e; };
   const ckMMS = () => ckTracks().filter(t => t.mm).length;
+  const ckMel = () => { const B = barT(4); return ckTracks().filter(t => t.mm).flatMap(t => t.notes).filter(n => n.t < B - .01).sort((a, b) => a.t - b.t); };   // first four bars of the Melody Maker melody
+  const ckSyn = () => ckMel().filter(n => { const s = segT(n.t + 1e-6), r = (n.t - s.t0) / s.b, e = (n.t + n.d - s.t0) / s.b; return Math.abs(r - Math.round(r)) > .02 && Math.floor(r + 1e-6) + 1 < e - .02; }).length;   // starts off the beat, lasts through the next beat
   const ckPan = () => ckTracks().filter(t => +t.pan).length;
   const ckLen = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
   const ckN = (n, need, unit) => ({ part: n / need, amt: `${n} of ${need}${unit ? " " + unit : ""}` });
@@ -1682,14 +1688,14 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       { id: "notes", label: "Notes: 4–5 sentences about the tracks and timbre", how: HOW.notes + " Say what each track adds and how the instruments and effects shape the sound.", eval: () => ckN(Math.min(ckSent(), 5), 4, "sentences") },
       { id: "name", label: "Your name typed in", how: "Type your name in the Your name box at the bottom.", eval: ckName },
       { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) }] },
-    w3: { title: "One Hook, Two Meters", items: [
-      { id: "meter", label: "This version's meter", how: "Version A: simple meter (2/4, 3/4 or 4/4). Version B: its compound partner with the same number of beats (6/8, 9/8 or 12/8). " + HOW.meter, eval: () => ({ part: 1, amt: P.ts, dt: ckCompound() ? "Compound: this is Version B (each beat divides in three)." : "Simple: this is Version A (each beat divides in two)." }) },
-      { id: "bars", label: "At least 8 bars", how: "Fill at least 8 bars with music.", eval: () => ckN(Math.min(ckBars(), 8), 8, "bars") },
-      { id: "beat", label: "A beat track", how: "Click + Drums and program or record a beat that fits the meter.", eval: () => ckYes(ckBeat()) },
-      { id: "hook", label: "Your hook on its own track", how: "Sing, rap or speak your lyric on a microphone track, or play/enter your melody on a synth track.", eval: () => ckYes(ckTracks().some(t => t.type !== "drum" && !(t.type === "audio" && t.src === "Groove Maker"))) },
-      { id: "mood", label: "Each version has its own mood or style", how: "Change instruments, tempo or drum pattern so A and B feel different (a march and a jig, a ballad and a lullaby…).", self: true },
-      { id: "notesB", label: "Version B notes: 3–4 sentences", how: HOW.notes + " Beats per bar, how the beat divides in each version, how you changed the hook, and which version you prefer.", eval: () => ckCompound() ? ckN(Math.min(ckSent(), 4), 3, "sentences") : { part: 1, amt: "not needed in A", dt: "" } },
-      { id: "exp", label: "Both versions exported", how: HOW.exp + " Do it once for Version A and once for Version B.", eval: () => { const m = new Set(ckExports().map(x => x.c ? "B" : "A")); return { part: m.size / 2, amt: [...m].sort().join(" + ") || "not yet", dt: !m.has("A") ? "Version A (simple) not exported yet." : !m.has("B") ? "Version B (compound) not exported yet." : "" }; } }] },
+    w3: { title: "Two Meters, Two Syncopated Melodies", items: [
+      { id: "meter", label: "This project's meter: 4/4 (Project 1) or 6/8 (Project 2)", how: "Make two projects: Project 1 in 4/4, Project 2 in 6/8. " + HOW.meter, eval: () => ({ part: P.ts === "4/4" || P.ts === "6/8" ? 1 : 0, amt: P.ts, dt: P.ts === "4/4" ? "This is Project 1 (simple: each beat divides in two)." : P.ts === "6/8" ? "This is Project 2 (compound: each beat divides in three)." : "Use 4/4 or 6/8." }) },
+      { id: "beat", label: "A four-bar drum pattern", how: "Click + Drums, open ▦ Edit, set Repeat for to 4 bars. Kick on beat 1, snare on the other strong beat (beat 3 in 4/4, or 2 and 4; beat 2 in 6/8), hi-hat on every eighth note.", eval: () => { const d = ckTracks().filter(t => t.type === "drum"); return d.length ? ckYes(d.some(t => (t.rep || 0) >= 4), d.some(t => (t.rep || 0) >= 4) ? "" : "Set Repeat for to at least 4 bars.") : ckYes(false); } },
+      { id: "emph", label: "The drums sound like the meter (strong beats emphasized)", how: "Kick on every downbeat, nothing louder than the kick on weak beats. Play it back and count along (1 2 3 4, or 1 2 3 4 5 6 with the stresses on 1 and 4).", self: true },
+      { id: "mm", label: "A four-bar melody from the Melody Maker", how: HOW.mm + " Bars: 4. Put it on a track starting at bar 1.", eval: () => ckYes(ckMMS() > 0) },
+      { id: "mono", label: "One note at a time (no chords)", how: "In the Melody Maker, never put two notes in the same column.", eval: () => { if (!ckMMS()) return { part: 0, amt: "no melody yet", dt: "" }; const n = ckMel(), o = n.filter((x, i) => i && x.t < n[i - 1].t + n[i - 1].d - .01).length; return ckYes(!o, o ? `${o} overlapping note${o === 1 ? "" : "s"}` : ""); } },
+      { id: "sync", label: "Mostly regular, with exactly two syncopations", how: "A syncopation is a note that starts off the beat and lasts through the next beat, so that beat gets no new note (for example eighth–quarter–eighth in 4/4, or a note on the 3rd eighth held over beat 2 in 6/8). Write the rest of the melody on and between the beats.", eval: () => { if (!ckMMS()) return { part: 0, amt: "no melody yet", dt: "" }; const k = ckSyn(); return { part: k === 2 ? 1 : k > 2 ? .7 : k / 2, amt: `${k} found`, dt: k > 2 ? "More than two: make the rest of the melody regular." : "" }; } },
+      { id: "exp", label: "Both projects exported (4/4 and 6/8)", how: HOW.exp + " Do it once for each project.", eval: () => { const m = new Set(ckExports().map(x => x.ts).filter(x => x === "4/4" || x === "6/8")); return { part: m.size / 2, amt: [...m].join(" + ") || "not yet", dt: !m.has("4/4") ? "The 4/4 project isn't exported yet." : !m.has("6/8") ? "The 6/8 project isn't exported yet." : "" }; } }] },
     w4: { title: "Two Melodies: 3/4 and 6/8", items: [
       { id: "meter", label: "Meter set (3/4 for Melody 1, 6/8 for Melody 2)", how: HOW.meter, eval: () => ({ part: P.ts === "3/4" || P.ts === "6/8" ? 1 : 0, amt: P.ts, dt: P.ts === "3/4" ? "This is Melody 1." : P.ts === "6/8" ? "This is Melody 2." : "Use 3/4 or 6/8." }) },
       { id: "beat", label: "A beat track", how: "Click + Drums for a beat track.", eval: () => ckYes(ckBeat()) },
@@ -1719,10 +1725,12 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       { id: "fit", label: "Tempo fitted so the hit lands on a downbeat (before adding music)", how: "Set a tempo, then click Fit the tempo so the hit lands on: a downbeat, in the video window.", self: true },
       { id: "fill", label: "Music fills the whole clip", how: "Keep the music going to the end of the clip, and give it a real ending.", eval: () => { if (!VID.c) return { part: 0, amt: "no clip", dt: "" }; const need = vidEnd(), e = ckEnd(); return { part: e / need, amt: `${ckLen(e)} of ${ckLen(need)}`, dt: "" }; } },
       { id: "tracks", label: "At least 2 tracks", how: HOW.track, eval: () => ckN(Math.min(ckTracks().length, 2), 2, "tracks") },
-      { id: "motif", label: "A leitmotif (2–4 bars) and a tendency tone", how: "Build the cue on a short idea for the character, and use a tendency tone (such as the leading tone) before or after the hit.", self: true },
+      { id: "layers", label: "Layers: bass, middle and treble", how: "Give the cue a low layer, a middle layer and a high layer (for example bass notes, bouncy chords or a growing pad, and a melody or sparkle on top). Change a track's octave with ◀ Oct ▶ for very low or very high sounds.", eval: () => { const rg = ckTracks().filter(t => t.type === "synth" && t.notes.length).map(t => t.notes.reduce((a, n) => a + n.m, 0) / t.notes.length), lo = rg.some(m => m < 52), hi = rg.some(m => m >= 67), mid = rg.some(m => m >= 52 && m < 67); const n = [lo, mid, hi].filter(Boolean).length; return { part: n / 3, amt: `${n} of 3`, dt: [lo ? "" : "no bass layer", mid ? "" : "no middle layer", hi ? "" : "no treble layer"].filter(Boolean).join(", ") }; } },
+      { id: "sound", label: "Sounds chosen for the scene (effects, Mini synth or octave)", how: "Shape the sound to fit the picture: add effects (reverb, delay, distortion…), design an instrument with the Mini synth (⚙), try the Swelling pad, or move very high or very low.", eval: () => { const f = ckFx(), sy = ckTracks().some(t => t.inst === "mini" || t.inst === "swell"); return ckYes(f.length > 0 || sy, [f.length ? "Effects on: " + f.join(", ") : "", sy ? "Mini synth / swelling pad used" : ""].filter(Boolean).join("; ")); } },
       { id: "hit", label: "The music catches the hit", how: "A sudden chord, drum hit, crash, jump in loudness, key change or silence exactly on the yellow line. Press ⏮ and Play to check.", self: true },
-      { id: "notes", label: "Notes: clip, motive, key, instruments, tendency tone, what happens at the hit (and bar)", how: HOW.notes, eval: () => { const n = ckSent(), bar = /\bbar\s*\d+/i.test($("notes").value); return { part: Math.min(1, n / 3) * (bar ? 1 : .8), amt: `${n} sentence${n === 1 ? "" : "s"}`, dt: bar ? "" : "Name the bar of the hit (for example “bar 9”)." }; } },
-      { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) }] },
+      { id: "notes", label: "Notes: clip, key, layers and sounds, what happens at the hit (and bar)", how: HOW.notes, eval: () => { const n = ckSent(), bar = /\bbar\s*\d+/i.test($("notes").value); return { part: Math.min(1, n / 3) * (bar ? 1 : .8), amt: `${n} sentence${n === 1 ? "" : "s"}`, dt: bar ? "" : "Name the bar of the hit (for example “bar 9”)." }; } },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) },
+      { id: "vid", label: "Video exported (film + music in one file)", how: "File › Export video: film + music (or the ⬇ button in the video window). Keep this tab in front while it records; it takes as long as the clip. Upload the .mp4 to D2L with Insert Stuff › Upload so it plays right in D2L.", eval: () => { const v = ckExports().filter(x => x.vid).length; return ckYes(v > 0, v ? "" : "No video export yet."); } }] },
     w11: { title: "Lead Sheet Arrangement", items: [
       { id: "tracks", label: "An arrangement with at least 2 tracks (chords + melody or bass)", how: HOW.track + " One track for the chords, another for the melody or bass line.", eval: () => ckN(Math.min(ckTracks().length, 2), 2, "tracks") },
       { id: "chart", label: "Follows your lead sheet's chords", how: "Play the chord symbols of your chart in order, with the right number of beats each.", self: true },
@@ -1810,6 +1818,15 @@ ${CK ? CK.reportHTML(h) : ""}
     { id: "sintel", title: "The dragon's cave", style: "Animated fantasy / action", src: WMC + "f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm.480p.vp9.webm", in: 535, out: 565, hit: 559.4,
       hitLabel: "the dragon breathes fire", desc: "Sintel creeps into a dark cave, sword drawn, searching for the dragon. The fight comes fast.",
       credit: "Sintel (2010), © Blender Foundation, durian.blender.org. CC BY 3.0, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm" },
+    { id: "gertie", title: "Gertie gets squirted", style: "Hand-drawn animation", src: WMC + "3/3b/Gertie_the_Dinosaur.ogv/Gertie_the_Dinosaur.ogv.480p.vp9.webm", in: 640.5, out: 671, hit: 667,
+      hitLabel: "the mammoth squirts water in Gertie's face", desc: "Gertie the dinosaur dances for her audience, every frame drawn by hand. A little woolly mammoth wanders up behind her, fills his trunk at the lake, and…",
+      credit: "Gertie the Dinosaur (1914), Winsor McCay. Public domain, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv" },
+    { id: "clay", title: "Clay in love", style: "Claymation", src: WMC + "6/65/Clay_in_Love.webm/Clay_in_Love.webm.480p.vp9.webm", in: 38, out: 69.5, hit: 67.9,
+      hitLabel: "the two clay figures finally meet face to face", desc: "A lonely blue clay figure walks, stretches and dances through a world of pencils and paint pots, looking for someone. Far away, a red figure is waiting.",
+      credit: "Clay in Love (2013), Sameen Ajmal. CC BY 3.0, via Wikimedia Commons.", page: "https://commons.wikimedia.org/wiki/File:Clay_in_Love.webm" },
+    { id: "flipbook", title: "The balloon", style: "Flip book", src: "assets/video/flipbook-balloon.webm", in: 0, out: 30, hit: 23.5,
+      hitLabel: "the balloon pops", desc: "A pencil-drawn kid blows up a balloon, bigger and bigger, page after page. A curious bird lands on top of it and starts to peck…",
+      credit: "The Balloon (2026), a pencil flip book made for SilverApps. CC BY-NC-SA 4.0." },
   ];
   const vidOff = () => barT(Math.max(1, VID.bar) - 1);
   function vidEnd() { return VID.c ? vidOff() + VID.c.out - VID.c.in : 0; }
@@ -1847,6 +1864,52 @@ ${CK ? CK.reportHTML(h) : ""}
     const busy = P.tracks.some(x => (x.notes || []).length || (x.takes || []).length || x.buf || (x.hits || []).length);
     $("bpm").value = bpm; $("bpm").dispatchEvent(new Event("change")); vidInfo(); draw();
     status(`Tempo set to ${bpm} BPM: the hit now lands exactly on ${unit === "bar" ? "the downbeat of" : "a beat in"} bar ${vidHitTxt().split("bar ")[1].split(" ")[0]}.${busy ? " Notes and recordings already on tracks didn't move, so check them against the new beat." : ""}`); }
+  // ---------- export the film clip with the music as one video (recorded in real time from a canvas + the mixed song) ----------
+  function vidMime() { const M = window.MediaRecorder; if (!M) return ""; return ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', "video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(t => { try { return M.isTypeSupported(t); } catch (e) { return false; } }) || ""; }
+  let VX = null;
+  async function vidExport() {
+    if (!VID.c) { status("Open a film clip first (File › Film clips to score…), then export the video."); return; }
+    if (VX) return; const mime = vidMime(), c = VID.c;
+    if (!mime || !HTMLCanvasElement.prototype.captureStream) { status("This browser can't record video. Use Chrome, Edge or Safari (up to date) on a computer."); return; }
+    if (!P.tracks.length) { status("Add your music first: there's nothing to put with the film yet."); return; }
+    if (playing) stopAll(true);
+    const box = document.createElement("div"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Exporting the video");
+    box.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center";
+    box.innerHTML = `<div style="background:#fff;color:#1d1d1f;border-radius:6px;padding:18px 22px;max-width:440px;font:15px/1.45 system-ui,sans-serif"><b style="font-size:1.1rem">Exporting the video</b><p id="vxMsg" aria-live="polite" style="margin:8px 0">Mixing your music…</p><div style="height:10px;background:#ddd;border-radius:5px;overflow:hidden"><div id="vxBar" style="height:100%;width:0;background:#c4242a"></div></div><p style="margin:10px 0 12px;font-size:.9rem">Keep this tab open and in front: the video records in real time, so it takes as long as the clip.</p><button type="button" id="vxStop" class="tbtn sm">Cancel</button></div>`;
+    document.body.appendChild(box); const msg = t => { box.querySelector("#vxMsg").textContent = t; }; let cancel = false; box.querySelector("#vxStop").onclick = () => { cancel = true; }; box.querySelector("#vxStop").focus();
+    VX = box; let vctx = null, v = null;
+    try {
+      const buf = await renderMix(), off = vidOff(), len = c.out - c.in;
+      v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; if (!c.own) v.crossOrigin = "anonymous"; v.src = c.src;
+      await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error("the clip couldn't be loaded (check your internet connection)")); });
+      v.currentTime = c.in; await new Promise(ok => { v.onseeked = ok; });
+      const W = v.videoWidth || 854, H = v.videoHeight || 480, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+      const who = $("who").value.trim(), cred = (c.own ? "" : "Film: " + (c.credit || c.title)) + (who ? (c.own ? "" : "   ·   ") + "Music: " + who : "");
+      const frame = () => { g.drawImage(v, 0, 0, W, H); const el = v.currentTime - c.in; if (cred && (el < 4 || el > len - 3)) { const fs = Math.max(13, Math.round(H / 34)); g.font = fs + "px Arial, sans-serif"; g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, H - fs * 1.9, W, fs * 1.9); g.fillStyle = "#fff"; g.fillText(cred, fs * .6, H - fs * .6, W - fs * 1.2); } };
+      frame(); vctx = new (window.AudioContext || window.webkitAudioContext)(); if (vctx.state === "suspended") await vctx.resume();
+      const dst = vctx.createMediaStreamDestination(), src = vctx.createBufferSource(); src.buffer = buf; src.connect(dst); src.connect(vctx.destination);
+      const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dst.stream.getAudioTracks()]);
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 192000 }), parts = [];
+      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      const done = new Promise(ok => { rec.onstop = ok; });
+      msg("Recording the video with your music…"); rec.start(250);
+      await v.play(); src.start(0, Math.max(0, off + (v.currentTime - c.in)));
+      await new Promise(ok => { let fin = false; const end = () => { if (!fin) { fin = true; clearInterval(iv); ok(); } };
+        const tick = () => { if (fin) return; frame(); const el = v.currentTime - c.in; box.querySelector("#vxBar").style.width = Math.min(100, el / len * 100) + "%";
+          if (cancel || el >= len - .06 || v.ended) { end(); return; } (v.requestVideoFrameCallback ? v.requestVideoFrameCallback.bind(v) : requestAnimationFrame)(tick); };
+        const iv = setInterval(() => { if (cancel || v.ended || v.currentTime - c.in >= len - .06) end(); }, 100);   // the last frame may never call back
+        v.addEventListener("ended", end, { once: true }); tick(); });
+      v.pause(); try { src.stop(); } catch (e) {} rec.stop(); await done;
+      if (cancel) { status("Video export cancelled."); return; }
+      const ext = /mp4/.test(mime) ? "mp4" : "webm", blob = new Blob(parts, { type: mime.split(";")[0] });
+      save(blob, slug(`${who || "my"} - ${c.title} - film score`) + "." + ext);
+      const x = ckExports(); x.push({ t: Date.now(), ts: P.ts, c: ckCompound(), vid: ext }); try { localStorage.setItem(CK_EXP, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh();
+      status(`Saved the video (${ext.toUpperCase()}, ${(blob.size / 1048576).toFixed(1)} MB) to your Downloads folder.${ext === "webm" ? " This browser makes WebM files; for an MP4 that plays everywhere (and streams in D2L), export again in Chrome, Edge or Safari." : ""}`);
+      window.__lastVid = { size: blob.size, mime, dur: len };
+    } catch (e) { status("The video export didn't work: " + (e && e.message || e) + ". Try Chrome or Edge, up to date."); }
+    finally { if (v) { v.pause(); v.removeAttribute("src"); v.load(); } if (vctx) vctx.close(); box.remove(); VX = null; }
+  }
+  $("mVidExp").onclick = vidExport; $("vidExp").onclick = vidExport;
   $("vidFitBar").onclick = () => vidFit("bar"); $("vidFitBeat").onclick = () => vidFit("beat");
   { const bar = $("vidBar"), w = $("vid"); let d = null;
     bar.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; const r = w.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top }; bar.setPointerCapture(e.pointerId); });

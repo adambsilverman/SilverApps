@@ -35,6 +35,7 @@ Designed to meet WCAG 2.1 AA, and to work on phones, tablets and computers.
 | **Modes** | The simple truth about modes, PADMIL key signatures and modal pitches. | [Lesson](https://adambsilverman.github.io/SilverApps/modes-the-simple-truth.html) · [Drills](https://adambsilverman.github.io/SilverApps/modes-trainer.html) |
 | **Triads** | Major, minor, diminished and augmented triads, sus4 chords and chord symbols; how melodies use chord tones, and how one melody note fits several chords. With a step-by-step First Steps activity. | [Lesson](https://adambsilverman.github.io/SilverApps/triads-lesson.html) · [First Steps](https://adambsilverman.github.io/SilverApps/triads-first-steps.html) |
 | **Seventh Chords** | All eight kinds of seventh chord and their chord symbols, with a step-by-step First Steps activity. | [Lesson](https://adambsilverman.github.io/SilverApps/seventh-chords-lesson.html) · [First Steps](https://adambsilverman.github.io/SilverApps/seventh-chords-first-steps.html) |
+| **What Chord Is This?** | Click the notes of a chord; it offers only notes that can still make a real triad or seventh chord. Find the root and the bass, and it names the chord symbol. | [Open](https://adambsilverman.github.io/SilverApps/what-chord-is-this.html) |
 | **Inversions and Figures** | Inversions of triads and seventh chords, figures (6, 6-4; 7, 6-5, 4-3, 4-2), accidentals in figures and slash chords. After Triads and Seventh Chords. | [Lesson](https://adambsilverman.github.io/SilverApps/inversions-and-figures-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/chord-figures-and-symbols.html) |
 | **Chord Figures and Symbols Drills** | Drills: spell, name and figure triads and seventh chords, solo or as a class game. (The lessons are Triads, Seventh Chords, and Inversions and Figures.) | [Drills](https://adambsilverman.github.io/SilverApps/chord-figures-and-symbols.html) |
 | **Lead Sheets** | How a lead sheet works: melody, lyrics and chord symbols, what's left to the players, and chords as regions of harmony. | [Lesson](https://adambsilverman.github.io/SilverApps/lead-sheets-lesson.html) |
@@ -154,7 +155,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Gradebook Sync** | Download a SCORM package for any Test Yourself quiz so scores go straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook. | [Open](https://adambsilverman.github.io/SilverApps/gradebook-sync.html) |
 | **Connecting to Your LMS** | Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported. | [Open](https://adambsilverman.github.io/SilverApps/about-this-site.html#lms) |
 
-81 apps in all.
+82 apps in all.
 
 ## For developers
 

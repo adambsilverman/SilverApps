@@ -14,6 +14,80 @@ window.FAM = (() => {
     { t: [[R("q"), N(["G3", "B3", "F4"], "q", "G7"), N(["G3", "B3", "F4"], "q")]], b: [[N(["G2"], "q"), R("q"), R("q")]] },
     { t: [[R("q"), N(["G3", "C4", "E♭4"], "q", "Cm"), N(["G3", "C4", "E♭4"], "q")]], b: [[N(["C3"], "q"), R("q"), R("q")]] }] };
 
+  // ----- Try it: drag right-hand chord tones up or down an octave until the top notes make a smooth line (each move a 3rd or less) -----
+  const VL = "CDEFGAB", VPC = [0, 2, 4, 5, 7, 9, 11], VACC = { "-1": "♭", "0": "", "1": "♯" };
+  const vn = s => { const m = s.match(/^([A-G])(♭|♯)?(\d)$/); return { l: VL.indexOf(m[1]), a: m[2] === "♭" ? -1 : m[2] === "♯" ? 1 : 0, o: +m[3] }; };
+  const vmid = n => (n.o + 1) * 12 + VPC[n.l] + n.a, vdn = n => n.o * 7 + n.l, vname = n => VL[n.l] + VACC[n.a] + n.o;
+  const VPROG = [["Cm", "C3", "C4 E♭4 G4"], ["Fm", "F2", "F4 A♭4 C5"], ["B♭", "B♭2", "B♭3 D4 F4"], ["E♭", "E♭3", "E♭4 G4 B♭4"], ["A♭", "A♭2", "A♭3 C4 E♭4"], ["Fm", "F2", "F4 A♭4 C5"], ["G", "G2", "G3 B3 D4"], ["Cm", "C3", "C4 E♭4 G4"]];
+  const VLO = 52, VHI = 81;   // the right hand stays between E3 and A5
+  const VX = { cols: null, msg: "" };
+  const vxReset = () => { VX.cols = VPROG.map(([s, b, t]) => ({ s, b: vn(b), t: t.split(" ").map(vn) })); VX.msg = ""; };
+  const vtop = c => c.t.reduce((a, n) => vmid(n) > vmid(a) ? n : a);
+  function vint(a, b) {   // interval between two notes, by letters: { gen, name }
+    const d = vdn(b) - vdn(a), s = vmid(b) - vmid(a), gen = Math.abs(d) + 1, st = Math.abs(s), g7 = (gen - 1) % 7, base = [0, 2, 4, 5, 7, 9, 11][g7] + 12 * Math.floor((gen - 1) / 7), dev = (d < 0 ? -s : s) - base;
+    const perf = [0, 3, 4].includes(g7), q = perf ? { "-1": "d", 0: "P", 1: "A" }[dev] : { "-2": "d", "-1": "m", 0: "M", 1: "A" }[dev];
+    const nm = gen === 1 ? (st ? "A1" : "same note") : (q || "?") + (gen === 8 ? "8" : gen);
+    return { gen, name: nm, up: s > 0, st };
+  }
+  // the smoothest solution (for "Show me one"): close-position voicings in range, top-note steps of a 3rd or less, least top-line motion
+  function vxSolve() {
+    const cands = VX.cols.map(c => { const out = [];
+      for (let o = 3; o <= 6; o++) c.t.forEach(tn => { const top = Object.assign({}, tn, { o }), tm = vmid(top); if (tm > VHI || tm < VLO + 7) return;
+        const rest = c.t.filter(x => x !== tn).map(x => { const y = Object.assign({}, x); y.o = 9; while (vmid(y) >= tm) y.o--; return y; });
+        if (rest.some(x => vmid(x) < VLO)) return; out.push([top].concat(rest)); });
+      return out; });
+    let best = cands[0].map(v => ({ v, cost: Math.abs(vmid(v[0]) - 67) * .1, prev: null }));
+    for (let i = 1; i < cands.length; i++) best = cands[i].map(v => { let b = null;
+      best.forEach(p => { const it = vint(p.v[0], v[0]); if (it.gen > 3) return; const c = p.cost + it.st + Math.abs(vmid(v[0]) - 67) * .1; if (!b || c < b.cost) b = { v, cost: c, prev: p }; }); return b; }).filter(Boolean);
+    let e = best.sort((a, b) => a.cost - b.cost)[0], path = []; while (e) { path.unshift(e.v); e = e.prev; } return path.length === VX.cols.length ? path : null;
+  }
+  const vxHTML = () => `<div class="toy vx" id="vxt"><h3>Try it: voice the chords so the top notes make a line</h3>
+      <p class="small">Every right-hand chord starts as a block with its <b>root as the lowest note</b>, so the top notes leap. <b>Drag a note up or down</b> (or select it and press <b>↑</b> / <b>↓</b>) to move it an octave and change the chord's voicing. Goal: from each chord to the next, the <b>top note</b> moves by <b>a 3rd or less</b>. The left hand keeps the roots.</p>
+      <div class="vx-staff"></div>
+      <p class="vx-say" aria-live="polite"></p>
+      <div class="toy-row"><button class="play" type="button" data-vxplay>▶ Play</button><button class="play" type="button" data-vxtop>▶ Play the top line</button><button class="play" type="button" data-vxsol>Show me one solution</button><button class="play" type="button" data-vxreset>Start over</button></div></div>`;
+  function vxDraw(root) { const el = root.querySelector("#vxt"); if (!el) return; if (!VX.cols) vxReset();
+    const X0 = 92, CW = 76, W = X0 + CW * VX.cols.length + 14, TB = 150, BB = 268, yT = dn => TB - (dn - 30) * 5, yB = dn => BB - (dn - 18) * 5;
+    let s = "";
+    for (let i = 0; i < 5; i++) { s += `<line x1="10" x2="${W - 6}" y1="${TB - i * 10}" y2="${TB - i * 10}" stroke="#555" stroke-width="1"/><line x1="10" x2="${W - 6}" y1="${BB - i * 10}" y2="${BB - i * 10}" stroke="#555" stroke-width="1"/>`; }
+    s += `<line x1="10" x2="10" y1="${TB - 40}" y2="${BB}" stroke="#555" stroke-width="1.5"/><text x="16" y="${TB + 3}" font-size="52" fill="#333" aria-hidden="true">𝄞</text><text x="16" y="${BB - 8}" font-size="40" fill="#333" aria-hidden="true">𝄢</text>`;
+    const tops = VX.cols.map(vtop), ok = []; let good = 0;
+    for (let i = 1; i < tops.length; i++) { const it = vint(tops[i - 1], tops[i]); ok.push(it); if (it.gen <= 3) good++; }
+    const hx = i => X0 + CW * i + 20;
+    // the top line, green where the step is a 3rd or less
+    for (let i = 1; i < tops.length; i++) { const it = ok[i - 1], c = it.gen <= 3 ? "#2e8b47" : "#C2381F", x1 = hx(i - 1) + 8, x2 = hx(i) - 8, y1 = yT(vdn(tops[i - 1])), y2 = yT(vdn(tops[i]));
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".75"/><text x="${(x1 + x2) / 2}" y="${Math.min(y1, y2) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${it.name}${it.gen <= 3 ? " ✓" : " ✗"}</text>`; }
+    VX.cols.forEach((c, i) => { const x = hx(i), span = vmid(c.t.reduce((a, n) => vmid(n) > vmid(a) ? n : a)) - vmid(c.t.reduce((a, n) => vmid(n) < vmid(a) ? n : a));
+      s += `<text x="${x}" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#222">${c.s}</text>${span > 12 ? `<text x="${x}" y="56" text-anchor="middle" font-size="11" fill="#C2381F">wider than an octave</text>` : ""}`;
+      const led = (dn, y) => { let t = ""; if (dn <= 28) for (let d = 28; d >= dn; d -= 2) t += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(d)}" y2="${y(d)}" stroke="#555"/>`; if (dn >= 40) for (let d = 40; d <= dn; d += 2) t += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(d)}" y2="${y(d)}" stroke="#555"/>`; return t; };
+      c.t.forEach((n, j) => { const y = yT(vdn(n)), top = n === tops[i];
+        s += led(vdn(n), yT) + `<g class="vx-n" data-c="${i}" data-n="${j}" tabindex="0" role="button" aria-label="${c.s}: ${vname(n).replace("♭", " flat").replace("♯", " sharp")}${top ? ", top note" : ""}. Up or down arrow moves it an octave." style="cursor:ns-resize">
+          <rect x="${x - 22}" y="${y - 9}" width="38" height="18" fill="transparent"/>${n.a ? `<text x="${x - 13}" y="${y + 5}" text-anchor="end" font-size="17" fill="#222">${VACC[n.a]}</text>` : ""}<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.2" transform="rotate(-20 ${x} ${y})" fill="${top ? "#fde3a7" : "#fff"}" stroke="#111" stroke-width="2.4"/></g>`; });
+      const b = c.b, yb = yB(vdn(b)); s += (vdn(b) <= 16 ? `<line x1="${x - 11}" x2="${x + 11}" y1="${yB(16)}" y2="${yB(16)}" stroke="#555"/>` : "") + `${b.a ? `<text x="${x - 13}" y="${yb + 5}" text-anchor="end" font-size="17" fill="#555">${VACC[b.a]}</text>` : ""}<ellipse cx="${x}" cy="${yb}" rx="7.5" ry="5.2" transform="rotate(-20 ${x} ${yb})" fill="#fff" stroke="#666" stroke-width="2.2"/>`; });
+    el.querySelector(".vx-staff").innerHTML = `<svg viewBox="0 0 ${W} 292" style="width:100%;max-width:${W}px;display:block;touch-action:none;user-select:none" role="group" aria-label="Grand staff: right-hand chords you can move, left-hand roots">${s}</svg>`;
+    const all = good === ok.length;
+    el.querySelector(".vx-say").innerHTML = (all ? `<b class="sp-ok">Every top note moves by a 3rd or less: a smooth line.</b> Play it, then compare it with the block chords (Start over). The chords now change their voicing, and the right hand hardly moves.` : `<b>${good} of ${ok.length}</b> moves of the top note are a 3rd or less. Look for a red ✗ and move a note of either chord an octave.`) + (VX.msg ? " " + VX.msg : "");
+    return all; }
+  function vxMove(root, ci, ni, k) { const c = VX.cols[ci], n = c.t[ni], to = Object.assign({}, n, { o: n.o + k }), m = vmid(to);
+    if (m < VLO || m > VHI) { VX.msg = `That would take ${vname(n)} out of the right hand's range.`; return false; }
+    if (c.t.some((x, j) => j !== ni && vmid(x) === m)) { VX.msg = `${vname(to)} is already in the chord.`; return false; }
+    c.t[ni] = to; VX.msg = ""; return true; }
+  function vxWire(root, H, tools) { const el = root.querySelector("#vxt"); if (!el) return; const box = el.querySelector(".vx-staff");
+    const chord = c => c.t.map(vmid).concat([vmid(c.b)]), redraw = () => vxDraw(root), focus = (c, n) => { const g = box.querySelector(`.vx-n[data-c="${c}"][data-n="${n}"]`); if (g) g.focus(); };
+    let drag = null;
+    box.addEventListener("pointerdown", e => { const g = e.target.closest(".vx-n"); if (!g) return; e.preventDefault(); drag = { c: +g.dataset.c, n: +g.dataset.n, y: e.clientY, k: 0 }; });
+    window.addEventListener("pointermove", e => { if (!drag) return; const sv = box.querySelector("svg"), sc = sv.viewBox.baseVal.width / sv.getBoundingClientRect().width, k = Math.round((drag.y - e.clientY) * sc / 30);
+      if (k !== drag.k && vxMove(root, drag.c, drag.n, k - drag.k)) { drag.k = k; redraw(); } });
+    window.addEventListener("pointerup", () => { if (!drag) return; const d = drag; drag = null; if (d.k) { tools.play({ chords: [chord(VX.cols[d.c])], gap: 1, dur: .8 }); } redraw(); focus(d.c, d.n); });
+    box.addEventListener("keydown", e => { const g = e.target.closest(".vx-n"); if (!g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return; e.preventDefault(); const c = +g.dataset.c, n = +g.dataset.n;
+      if (vxMove(root, c, n, e.key === "ArrowUp" ? 1 : -1)) tools.play({ chords: [chord(VX.cols[c])], gap: 1, dur: .8 }); redraw(); focus(c, n); });
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-vxplay")) tools.play({ chords: VX.cols.map(chord), gap: 1.1, dur: 1 });
+      else if (b.hasAttribute("data-vxtop")) tools.play({ chords: VX.cols.map(c => [vmid(vtop(c))]), gap: .7, dur: .65 });
+      else if (b.hasAttribute("data-vxreset")) { vxReset(); redraw(); }
+      else if (b.hasAttribute("data-vxsol")) { const p = vxSolve(); if (p) { p.forEach((v, i) => { VX.cols[i].t = v; }); VX.msg = "This is one answer; others work too."; } redraw(); } });
+    redraw(); }
+
   const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
     { title: "From lead sheet to piano part", kick: "One song, many accompaniments", render: () => `${BIG("lead", "A lead sheet gives melody, lyrics and chord symbols. The accompanist turns each symbol into notes, in a rhythm and texture that suit the song.")}<p>Most songs reach a pianist as a <a href="lead-sheets-lesson.html">lead sheet</a>: a melody, its lyrics, and chord symbols. Nothing on the page says what the piano should actually play. That's the accompanist's job: to turn each chord symbol into notes, in a rhythm and texture that suit the song.</p>
@@ -33,8 +107,10 @@ window.FAM = (() => {
     { title: "Keep the chords in one place", kick: "Inversions instead of leaps", render: (H, k, U) => `${BIG("target", "Choose the <b>nearest inversion</b> for each chord, so the right hand barely moves.")}<p>If you play every chord in <b>root position</b>, the right hand jumps around the keyboard and the harmony sounds disjointed. Instead, choose for each chord the <b>inversion</b> closest to the one before: keep common tones, and move the others by the smallest step. The chord shapes then stay in one comfortable <b>register</b>, and the left hand supplies the roots.</p>
       ${gfig(H, U, [{ t: ["C4", "E♭4", "G4"], b: ["C3"], lab: "Cm" }, { t: ["F4", "A♭4", "C5"], b: ["F2"], lab: "Fm" }, { t: ["G4", "B4", "D5", "F5"], b: ["G2"], lab: "G7" }, { t: ["C4", "E♭4", "G4"], b: ["C3"], lab: "Cm" }], "Root position every time: the right hand leaps.")}
       ${gfig(H, U, [{ t: ["C4", "E♭4", "G4"], b: ["C3"], lab: "Cm" }, { t: ["C4", "F4", "A♭4"], b: ["F2"], lab: "Fm" }, { t: ["B3", "D4", "F4", "G4"], b: ["G2"], lab: "G7" }, { t: ["C4", "E♭4", "G4"], b: ["C3"], lab: "Cm" }], "The nearest inversion each time: the same chords, in one place.")}
-      <p>This is how a pianist accompanies a singer from a lead sheet: right-hand chords in the middle of the keyboard, left-hand bass notes, and the singer carries the melody (there's an example in “Boom-chuck and boom-chuck-chuck”).</p>`
-      + H.check("Why play most right-hand chords in inversions rather than root position?", "so the chords stay in one register and move smoothly", ["because root position is wrong on a lead sheet", "so the bass is always the 3rd", "to make the chords louder"], "Nearest inversions keep common tones and small steps, so the hand barely moves.") },
+      <p>This is how a pianist accompanies a singer from a lead sheet: right-hand chords in the middle of the keyboard, left-hand bass notes, and the singer carries the melody (there's an example in “Boom-chuck and boom-chuck-chuck”).</p>
+      <p>A good way to find those voicings is to listen to the <b>top notes</b> of the right-hand chords: they make a line of their own. When each top note moves by a 3rd or less, the chords connect smoothly.</p>${vxHTML()}`
+      + H.check("Why play most right-hand chords in changing voicings rather than as blocks with the root as lowest note?", "so the top notes make a smooth line and the hand stays in one place", ["because root position is wrong on a lead sheet", "so the bass is always the 3rd", "to make the chords louder"], "Changing the voicing (which chord tone is on top and on the bottom) keeps common tones and small steps, so the top notes move by a 3rd or less and the hand barely moves."),
+      after: (root, H, k, tools) => vxWire(root, H, tools) },
     { title: "The bass doesn't need every beat", kick: "Mark the changes, then get out of the way", render: () => `${BIG("stairs", "The bass marks the <b>chord changes</b> and strong beats, then gets out of the way.")}<p>The bass note tells the listener which chord is sounding. It's strongest on <b>beat 1</b> and on <b>chord changes</b>; after that it can ring, move to another chord tone, or rest. A full chord with its bass on every beat gets heavy fast:</p>
       ${DIME.fig("pulse", "Left-hand chords on every beat: steady, but thick.", { g7d: true })}
       ${DIME.fig("block", "The same chords held for each region: calm, with space for the melody.", { g7d: true })}${SHOW}
