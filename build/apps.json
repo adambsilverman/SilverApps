@@ -169,13 +169,6 @@
           "open_label": "First Steps"
         },
         {
-          "name": "What Chord Is This?",
-          "topic": "Naming chords",
-          "blurb": "Click the notes of a chord; it offers only notes that can still make a real triad or seventh chord. Find the root and the bass, and it names the chord symbol.",
-          "open": "what-chord-is-this.html",
-          "note": "Practice tool"
-        },
-        {
           "name": "Inversions and Figures",
           "topic": "Inversions & figures",
           "blurb": "Inversions of triads and seventh chords, figures (6, 6-4; 7, 6-5, 4-3, 4-2), accidentals in figures and slash chords. After Triads and Seventh Chords.",
@@ -524,6 +517,13 @@
           "topic": "Intonation",
           "blurb": "A tuner that sings back a reference pitch.",
           "open": "shadow-tuner.html",
+          "note": "Practice tool"
+        },
+        {
+          "name": "What Chord Is This?",
+          "topic": "Naming chords",
+          "blurb": "Type or click a chord's notes to check your spelling and see its chord symbol, with every way to name the same notes by root and bass.",
+          "open": "what-chord-is-this.html",
           "note": "Practice tool"
         }
       ]

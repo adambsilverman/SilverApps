@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What Chord Is This? · SilverApps Interactive Music Training</title>
-<meta name="description" content="Click the notes of a chord and work out its root and bass; the tool names the chord symbol. It only offers notes that can still make a real triad or seventh chord.">
+<meta name="description" content="Type or click the notes of a chord and see its chord symbol. Choose which note is the root and which is in the bass: the same notes can often be named more than one way.">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -31,8 +31,17 @@
 .nb{min-height:50px;border-radius:10px;border:1.5px solid var(--fi-line);background:var(--fi-paper);font:400 26px var(--fi-display);cursor:pointer;color:var(--fi-ink)}
 .nb[aria-pressed="true"]{background:var(--fi-ink);color:#fff;border-color:var(--fi-ink)}
 .nb[aria-disabled="true"]{opacity:.32;cursor:not-allowed;text-decoration:line-through}
-.chips .tbtn[aria-pressed="true"]{background:var(--fi-ink);color:#fff;border-color:var(--fi-ink)}
-.nb.ok{background:var(--fi-green);border-color:var(--fi-green-dk)}
+.nb.pick{background:var(--fi-paper)}
+label.typ{display:grid;gap:4px;font:700 14px var(--fi-ui);text-transform:uppercase;letter-spacing:.06em}
+#typed{font:22px var(--fi-serif);padding:8px 12px;border-radius:var(--fi-r-sm);border:1.5px solid var(--fi-line);background:#fff;color:var(--fi-ink);max-width:420px}
+.reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.rd{display:grid;gap:2px;text-align:left;border-radius:12px;border:1.5px solid var(--fi-line);background:var(--fi-paper);color:var(--fi-ink);padding:10px 12px;cursor:pointer}
+.rd b{font:400 34px/1 var(--fi-display)}
+.rd small{font:14px/1.35 var(--fi-serif);color:var(--fi-muted)}
+.rd em{font:700 12px var(--fi-ui);text-transform:uppercase;letter-spacing:.05em;color:var(--fi-green-dk);font-style:normal}
+.rd[aria-pressed="true"]{background:var(--fi-ink);border-color:var(--fi-ink);color:#fff}
+.rd[aria-pressed="true"] small,.rd[aria-pressed="true"] em{color:#E7F2D6}
+.rd:focus-visible,#typed:focus-visible{outline:3px solid var(--fi-red-dk);outline-offset:2px}
 .legend2{font:15px/1.45 var(--fi-serif);margin:0;color:var(--fi-ink)}
 .say{font:16px/1.5 var(--fi-serif);margin:0;min-height:1.5em}
 .say .no{color:#9B2A1B}
@@ -49,120 +58,181 @@ details.more summary{cursor:pointer;font:700 14px var(--fi-ui);text-transform:up
 
 <main class="tool" id="main">
   <h1>What Chord Is This?<span>.</span></h1>
-  <p>Click the notes of a chord, in any order. The tool only lets you pick notes that can still make a <b>real triad or seventh chord</b> (chords built in 3rds), so the choices shrink as you go. Then find the <b>root</b> and choose the <b>bass</b> (the lowest note), and it names the <b>chord symbol</b>.</p>
+  <p>Type or click the notes of a chord, in any order, to check your spelling and see its <b>chord symbol</b>. The same notes can often be named more than one way, depending on which note you hear as the <b>root</b>: C–E♭–F–A♭ is <b>Fm7</b> with F as the root, <b>A♭6</b> with A♭ as the root, or <b>Cm(add4, add♭6)</b> with C. Pick the reading you mean, then the note in the <b>bass</b>.</p>
 
-  <ol class="steps3" id="steps" aria-label="Steps">
-    <li id="st1"><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#2E2E2C" stroke-width="2"><ellipse cx="11" cy="24" rx="6" ry="4.2" transform="rotate(-20 11 24)"/><ellipse cx="23" cy="16" rx="6" ry="4.2" transform="rotate(-20 23 16)"/><path d="M4 9h26M4 14h26M4 19h26M4 29h26"/></svg><span><b>1 · Pick the notes</b>3 notes (triad) or 4 (seventh chord)</span></li>
-    <li id="st2"><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#2E2E2C" stroke-width="2"><ellipse cx="17" cy="27" rx="6" ry="4" transform="rotate(-20 17 27)"/><ellipse cx="17" cy="18" rx="6" ry="4" transform="rotate(-20 17 18)"/><ellipse cx="17" cy="9" rx="6" ry="4" transform="rotate(-20 17 9)" fill="#B8362F"/></svg><span><b>2 · Find the root</b>stack the notes in 3rds</span></li>
-    <li id="st3"><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#2E2E2C" stroke-width="2"><path d="M6 28h22M10 22h14M14 16h6"/><circle cx="17" cy="28" r="2.5" fill="#2E2E2C"/></svg><span><b>3 · Choose the bass</b>root position or an inversion</span></li>
+  <ol class="steps3" aria-label="How it works">
+    <li><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#2E2E2C" stroke-width="2"><ellipse cx="11" cy="24" rx="6" ry="4.2" transform="rotate(-20 11 24)"/><ellipse cx="23" cy="16" rx="6" ry="4.2" transform="rotate(-20 23 16)"/><path d="M4 9h26M4 14h26M4 19h26M4 29h26"/></svg><span><b>1 · The notes</b>type them or click them</span></li>
+    <li><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#2E2E2C" stroke-width="2"><ellipse cx="17" cy="27" rx="6" ry="4" transform="rotate(-20 17 27)"/><ellipse cx="17" cy="18" rx="6" ry="4" transform="rotate(-20 17 18)"/><ellipse cx="17" cy="9" rx="6" ry="4" transform="rotate(-20 17 9)" fill="#B8362F"/></svg><span><b>2 · The root</b>each root can give another name</span></li>
+    <li><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#2E2E2C" stroke-width="2"><path d="M6 28h22M10 22h14M14 16h6"/><circle cx="17" cy="28" r="2.5" fill="#2E2E2C"/></svg><span><b>3 · The bass</b>root position or a slash chord</span></li>
   </ol>
 
   <section class="panel2" aria-labelledby="h1a">
-    <h2 id="h1a">1 · Pick the notes</h2>
+    <h2 id="h1a">1 · The notes</h2>
+    <label class="typ" for="typed">Type the notes <input id="typed" type="text" autocomplete="off" spellcheck="false" placeholder="for example C Eb G Bb" aria-describedby="typHelp"></label>
+    <p class="legend2" id="typHelp">Separate the notes with spaces or commas. Write flats as <b>b</b> or ♭ and sharps as <b>#</b> or ♯ (Bb, F#, Ebb, Fx). Or click them below; faded notes can't make a chord with the ones you have.</p>
     <div class="ngrid" id="grid" role="group" aria-label="Note names"></div>
-    <details class="more" id="moreD"><summary>Double flats and double sharps</summary><div class="ngrid" id="grid2" role="group" aria-label="Double flats and double sharps" style="margin-top:8px"></div></details>
+    <details class="more"><summary>Double flats and double sharps</summary><div class="ngrid" id="grid2" role="group" aria-label="Double flats and double sharps" style="margin-top:8px"></div></details>
     <p class="say" id="say1" aria-live="polite"></p>
-    <div class="row"><button class="tbtn" id="play" type="button">▶ Play</button><button class="tbtn" id="clear" type="button">Start over</button></div>
+    <div class="row"><button class="tbtn" id="play" type="button">▶ Play the notes</button><button class="tbtn" id="clear" type="button">Clear</button></div>
   </section>
 
   <section class="panel2" aria-labelledby="h2a" id="p2" hidden>
     <h2 id="h2a">2 · Which note is the root?</h2>
-    <p class="legend2">Stack the notes in 3rds: from the root, the others are every other letter (root, 3rd, 5th, and 7th). Which note can they all stack on?</p>
-    <div class="chips" id="roots" role="group" aria-label="Choose the root"></div>
-    <p class="say" id="say2" aria-live="polite"></p>
+    <p class="legend2">Each card names the same notes with a different root. The first is the most common reading; choose the one you mean.</p>
+    <div class="reads" id="reads" role="group" aria-label="Names for these notes, by root"></div>
   </section>
 
   <section class="panel2" aria-labelledby="h3a" id="p3" hidden>
     <h2 id="h3a">3 · Which note is in the bass?</h2>
-    <p class="legend2">The bass is the lowest note you hear. If it's the root, the chord is in root position; otherwise it's an inversion, written with a slash (the letter after the slash is the bass).</p>
-    <div class="chips" id="basses" role="group" aria-label="Choose the bass note"></div>
+    <p class="legend2">The bass is the lowest note. If it isn't the root, the symbol gets a slash: the letter after the slash is the bass.</p>
+    <div class="chips" id="basses" role="group" aria-label="Bass note"></div>
   </section>
 
   <section class="panel2" aria-labelledby="h4a" id="p4" hidden>
     <h2 id="h4a" class="sr-only">The chord</h2>
     <div class="result">
-      <div><p class="sym" id="sym"></p><ul class="facts" id="facts"></ul></div>
+      <div><p class="sym" id="sym" aria-live="polite"></p><ul class="facts" id="facts"></ul></div>
       <div class="staffbox" id="staff"></div>
     </div>
-    <div class="row"><button class="tbtn" id="play2" type="button">▶ Play the chord</button><button class="tbtn" id="again" type="button">Another chord</button></div>
+    <div class="row"><button class="tbtn" id="play2" type="button">▶ Play the chord</button></div>
   </section>
 </main>
 
+<style>.chips .tbtn[aria-pressed="true"]{background:var(--fi-ink);color:#fff;border-color:var(--fi-ink)}</style>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const L = "CDEFGAB", PC = [0, 2, 4, 5, 7, 9, 11], ACC = { "-2": "𝄫", "-1": "♭", "0": "", "1": "♯", "2": "𝄪" }, ACCW = { "-2": " double flat", "-1": " flat", "0": "", "1": " sharp", "2": " double sharp" };
   const nm = n => L[n.l] + ACC[n.a], say = n => L[n.l] + ACCW[n.a], key = n => n.l + "," + n.a;
-  // tertian chords: [name, symbol suffix, [steps in letters, half steps above the root]…]
-  const Q = [["major triad", "", [[2, 4], [4, 7]]], ["minor triad", "m", [[2, 3], [4, 7]]], ["diminished triad", "°", [[2, 3], [4, 6]]], ["augmented triad", "+", [[2, 4], [4, 8]]],
-    ["major seventh", "△7", [[2, 4], [4, 7], [6, 11]], "maj7"], ["dominant seventh", "7", [[2, 4], [4, 7], [6, 10]]], ["minor seventh", "m7", [[2, 3], [4, 7], [6, 10]]],
-    ["half-diminished seventh", "ø7", [[2, 3], [4, 6], [6, 10]], "m7♭5"], ["fully diminished seventh", "°7", [[2, 3], [4, 6], [6, 9]]], ["minor-major seventh", "m(△7)", [[2, 3], [4, 7], [6, 11]], "m(maj7)"],
-    ["augmented major seventh", "+△7", [[2, 4], [4, 8], [6, 11]], "+maj7"], ["augmented seventh", "+7", [[2, 4], [4, 8], [6, 10]], "7♯5"]];
-  const tone = (r, st, semi) => { const l = (r.l + st) % 7; let a = semi - (((PC[l] - PC[r.l] - r.a) % 12) + 12) % 12; a = ((a + 18) % 12) - 6; return { l, a }; };
-  const CH = [];
-  for (let l = 0; l < 7; l++) for (let a = -1; a <= 1; a++) { const r = { l, a }; Q.forEach(q => { const t = [r].concat(q[2].map(x => tone(r, x[0], x[1]))); if (t.every(n => Math.abs(n.a) <= 2)) CH.push({ r, q, t, keys: new Set(t.map(key)) }); }); }
-  const S = { sel: [], root: null, bass: null, rootTries: 0 };
-  const fits = sel => CH.filter(c => sel.every(n => c.keys.has(key(n))));
-  const exact = () => CH.find(c => c.t.length === S.sel.length && S.sel.every(n => c.keys.has(key(n))));
-  // ---- sound: a soft electric-piano-ish voice
+  // interval from root r up to n, by letters: generic number (2–7) and size in half steps
+  const ivl = (r, n) => ({ g: ((n.l - r.l) % 7 + 7) % 7 + 1, s: (((PC[n.l] + n.a) - (PC[r.l] + r.a)) % 12 + 12) % 12 });
+  const IV = { "2:1": "m2", "2:2": "M2", "2:3": "A2", "3:3": "m3", "3:4": "M3", "4:5": "P4", "4:6": "A4", "5:6": "d5", "5:7": "P5", "5:8": "A5", "6:8": "m6", "6:9": "M6", "7:9": "d7", "7:10": "m7", "7:11": "M7" };
+  const IVW = { m2: "minor 2nd", M2: "major 2nd", A2: "augmented 2nd", m3: "minor 3rd", M3: "major 3rd", P4: "perfect 4th", A4: "augmented 4th", d5: "diminished 5th", P5: "perfect 5th", A5: "augmented 5th", m6: "minor 6th", M6: "major 6th", d7: "diminished 7th", m7: "minor 7th", M7: "major 7th" };
+  // Name the notes with r as the root. Returns null when a note isn't a chord interval above r.
+  function nameWith(notes, r) {
+    const iv = {};
+    for (const n of notes) { if (n === r) continue; const x = ivl(r, n), k = IV[x.g + ":" + x.s]; if (!k || iv[x.g]) return null; iv[x.g] = k; }
+    const t2 = iv[2], t3 = iv[3], t4 = iv[4], t5 = iv[5], t6 = iv[6], t7 = iv[7];
+    let sus = "", q = "", base = "", alt = [], adds = [], pen = 0;
+    if (!t3) { if (t4 === "P4") sus = "sus4"; else if (t2 === "M2") sus = "sus2"; else return null; pen += 3; }
+    if (!t5) pen += 1;
+    const maj = t3 === "M3", min = t3 === "m3";
+    if (min && t5 === "d5") q = t7 === "m7" ? "ø" : "°";
+    else if (maj && t5 === "A5") q = "+";
+    else if (min) { q = "m"; if (t5 === "A5") alt.push("♯5"); }
+    else { if (t5 === "d5") alt.push("♭5"); if (t5 === "A5") alt.push("♯5"); }
+    if (t7) {
+      if (t7 === "d7") { if (q !== "°") return null; base = "7"; }
+      else if (q === "°") return null;
+      else if (q === "ø") base = "7";
+      else if (q === "m" && t7 === "M7") base = "(△7)";
+      else base = t7 === "M7" ? "△7" : "7";
+    }
+    const free2 = t2 && sus !== "sus2", free4 = t4 && sus !== "sus4";
+    if (t7 && (q === "" || q === "m" || q === "+") && base !== "(△7)") {
+      // natural extensions stack on the 7th: the highest one names the chord (9, 11, 13)
+      const n9 = free2 && t2 === "M2", n11 = free4 && t4 === "P4" && t3, n13 = t6 === "M6", top = n13 ? "13" : n11 ? "11" : n9 ? "9" : "";
+      if (top) { base = base.replace("7", top); pen += .5; }
+      if (free2 && t2 !== "M2") { alt.push(t2 === "m2" ? "♭9" : "♯9"); pen += 1; }
+      if (free4 && t4 === "A4") { alt.push("♯11"); pen += 1; }
+      if (free4 && t4 === "P4" && !t3) { adds.push("add11"); pen += 2; }
+      if (t6 === "m6") { alt.push("♭13"); pen += 1; }
+    } else if (t7) {   // diminished, half-diminished and minor-major sevenths: other notes are added
+      if (free2) { adds.push({ m2: "♭9", M2: "9", A2: "♯9" }[t2]); pen += 1; }
+      if (free4) { adds.push(t4 === "P4" ? "11" : "♯11"); pen += 1; }
+      if (t6) { adds.push(t6 === "M6" ? "13" : "♭13"); pen += 1; }
+    } else {
+      let six9 = false;
+      if (t6 === "M6" && (q === "" || q === "m") && !alt.length) { base = "6"; pen += 1; if (free2 && t2 === "M2") { base = "6/9"; six9 = true; } }
+      else if (t6) { adds.push(t6 === "M6" ? "add6" : "add♭6"); pen += 2; }
+      if (free2 && !six9) { adds.push({ m2: "add♭9", M2: "add9", A2: "add♯9" }[t2]); pen += 2; }
+      if (free4) { adds.push(t4 === "P4" ? "add4" : "add♯11"); pen += 2; }
+    }
+    pen += alt.length * .5 + (q === "+" ? 1.5 : q === "°" && !t7 ? .5 : 0);
+    const deg = x => +x.match(/\d+/)[0], par = alt.concat(adds).sort((a, b) => deg(a) - deg(b)), sym = nm(r) + q + base + sus + (par.length ? "(" + par.join(", ") + ")" : "");
+    const byG = g => notes.find(n => n !== r && ivl(r, n).g === g), gs = Object.keys(iv).map(Number).sort((a, b) => a - b);
+    const desc = gs.map(g => `${nm(byG(g))} ${IVW[iv[g]]}`).join(", ");
+    const kind = notes.length === 3 && t3 && t5 ? "triad" : notes.length === 4 && t3 && t5 && t7 ? "seventh" : null;
+    const order = kind ? [r, byG(3), byG(5), byG(7)].filter(Boolean) : [r].concat(gs.map(byG));
+    return { r, sym, pen, desc, kind, order };
+  }
+  const readings = notes => notes.map(r => nameWith(notes, r)).filter(Boolean).sort((a, b) => a.pen - b.pen);
+  const S = { sel: [], root: null, bass: null };
+  const canAdd = n => !S.sel.some(x => x.l === n.l) && (S.sel.length < 2 || readings(S.sel.concat([n])).length > 0);
+  // ---- sound
   let AC = null; const ac = () => { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; };
   const midi = (n, o) => (o + 1) * 12 + PC[n.l] + n.a;
-  function play(ms, arp) { const C = ac(), t0 = C.currentTime + .05; ms.forEach((m, i) => { const t = t0 + (arp ? i * .28 : 0), f = 440 * Math.pow(2, (m - 69) / 12), o = C.createOscillator(), o2 = C.createOscillator(), g = C.createGain();
-      o.type = "triangle"; o2.type = "sine"; o.frequency.value = f; o2.frequency.value = f * 2; const g2 = C.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(C.destination);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .01); g.gain.setTargetAtTime(.05, t + .02, .5); g.gain.setTargetAtTime(0, t + (arp ? 1.6 : 1.8), .2); o.start(t); o2.start(t); o.stop(t + 2.6); o2.stop(t + 2.6); }); }
-  // close position upward from a starting note
+  function play(ms, arp) { const C = ac(), t0 = C.currentTime + .05; ms.forEach((m, i) => { const t = t0 + (arp ? i * .28 : 0), f = 440 * Math.pow(2, (m - 69) / 12), o = C.createOscillator(), o2 = C.createOscillator(), g = C.createGain(), g2 = C.createGain();
+      o.type = "triangle"; o2.type = "sine"; o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = .25; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(C.destination);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.14, t + .01); g.gain.setTargetAtTime(.04, t + .02, .5); g.gain.setTargetAtTime(0, t + (arp ? 1.6 : 1.8), .2); o.start(t); o2.start(t); o.stop(t + 2.6); o2.stop(t + 2.6); }); }
   function stackUp(notes, startOct) { let prev = -1; return notes.map(n => { let o = startOct; while (o * 7 + n.l <= prev) o++; prev = o * 7 + n.l; return { n, o }; }); }
-  // ---- step 1: the note grid
-  function btn(l, a) { const n = { l, a }, on = S.sel.some(x => key(x) === key(n)), ok = on || (S.sel.length < 4 && fits(S.sel.concat([n])).length > 0) && !S.done;
-    return `<button class="nb" type="button" data-n="${l},${a}" aria-pressed="${on}" aria-disabled="${!ok}" aria-label="${say(n)}"${ok ? "" : ' title="No triad or seventh chord has these notes together"'}>${nm(n)}</button>`; }
+  // ---- typed notes
+  const ACCIN = { "": 0, b: -1, "♭": -1, bb: -2, "♭♭": -2, "𝄫": -2, "#": 1, "♯": 1, "##": 2, "♯♯": 2, x: 2, "𝄪": 2 };
+  function parse(txt) { const out = [], bad = []; txt.split(/[\s,;/]+/).filter(Boolean).forEach(tok => { const m = tok.match(/^([A-Ga-g])(bb|b|##|#|x|♭♭|♭|♯♯|♯|𝄫|𝄪)?$/);
+      if (!m) bad.push(tok); else out.push({ l: L.indexOf(m[1].toUpperCase()), a: ACCIN[m[2] || ""] }); }); return { out, bad }; }
+  const txtOf = n => L[n.l] + { "-2": "bb", "-1": "b", 0: "", 1: "#", 2: "x" }[n.a];
+  function fromTyped() { const { out, bad } = parse($("typed").value), sel = [], dup = [];
+    out.forEach(n => { const o = sel.find(x => x.l === n.l); if (o) { if (key(o) !== key(n)) dup.push(`${nm(n)} and ${nm(o)}`); } else sel.push(n); });
+    S.sel = sel; S.root = S.bass = null; update(bad, dup); }
+  const syncTyped = () => { $("typed").value = S.sel.map(txtOf).join(" "); };
+  // ---- drawing
+  function btn(l, a) { const n = { l, a }, on = S.sel.some(x => key(x) === key(n)), ok = on || canAdd(n);
+    return `<button class="nb" type="button" data-n="${l},${a}" aria-pressed="${on}" aria-disabled="${!ok}" aria-label="${say(n)}"${ok ? "" : ' title="Not a chord with these notes"'}>${nm(n)}</button>`; }
   function drawGrid() {
     $("grid").innerHTML = [[-1, "Flats"], [0, "Naturals"], [1, "Sharps"]].map(([a, t]) => `<span class="rl" aria-hidden="true">${t}</span>` + [0, 1, 2, 3, 4, 5, 6].map(l => btn(l, a)).join("")).join("");
     $("grid2").innerHTML = [[-2, "Double flats"], [2, "Double sharps"]].map(([a, t]) => `<span class="rl" aria-hidden="true">${t}</span>` + [0, 1, 2, 3, 4, 5, 6].map(l => btn(l, a)).join("")).join("");
   }
-  function update() {
-    drawGrid(); const n = S.sel.length, ex = exact(), f = fits(S.sel);
-    let t = "";
-    if (!n) t = "Click any note to begin.";
-    else if (ex && n === 3 && f.length > 1) t = `<b>${S.sel.map(nm).join(", ")}</b> make a complete triad. Go on to step 2, or add a 4th note to make a seventh chord.`;
-    else if (ex) t = `<b>${S.sel.map(nm).join(", ")}</b> make a complete ${n === 3 ? "triad" : "seventh chord"}. Go on to step 2.`;
-    else t = `<b>${S.sel.map(nm).join(", ")}</b>: keep going. ${n < 3 ? `Pick ${3 - n} more (or ${4 - n} for a seventh chord).` : "These notes are part of a seventh chord: pick its 4th note."} The faded notes can't make a triad or seventh chord with these.`;
+  function update(bad, dup) {
+    drawGrid(); const n = S.sel.length, R = n >= 3 ? readings(S.sel) : [], list = S.sel.map(nm).join(", ");
+    let t = !n ? "Type or click the notes of a chord (three or more)." : n < 3 ? `<b>${list}</b>: add at least ${3 - n} more.`
+      : R.length ? `<b>${list}</b> can be named ${R.length === 1 ? "one way" : R.length + " ways"}: choose the root below.`
+      : `<span class="no"><b>${list}</b> don't make a chord this tool can name (chords built in 3rds, with sus, added or extended notes). Check the spelling.</span>`;
+    if (bad && bad.length) t += ` <span class="no">Not a note name: ${bad.join(", ")}.</span>`;
+    if (dup && dup.length) t += ` <span class="no">${dup.join("; ")} share a letter: in a chord, each note needs its own letter, so one of them is misspelled.</span>`;
     $("say1").innerHTML = t;
-    $("st1").className = ex ? "done" : "on"; $("st2").className = ex && !S.root ? "on" : S.root ? "done" : ""; $("st3").className = S.root && !S.bass ? "on" : S.bass ? "done" : "";
-    $("p2").hidden = !ex; if (ex) { $("roots").innerHTML = S.sel.map(x => `<button class="tbtn${S.root && key(S.root) === key(x) ? " ok" : ""}" type="button" data-r="${key(x)}" aria-pressed="${!!(S.root && key(S.root) === key(x))}">${nm(x)}</button>`).join(""); }
-    $("p3").hidden = !S.root; if (S.root) $("basses").innerHTML = S.sel.map(x => `<button class="tbtn" type="button" data-b="${key(x)}" aria-pressed="${!!(S.bass && key(S.bass) === key(x))}">${nm(x)}</button>`).join("");
-    $("p4").hidden = !S.bass; if (S.bass) result(ex);
+    $("p2").hidden = $("p3").hidden = $("p4").hidden = !R.length;
+    if (!R.length) return;
+    if (!S.root || !R.some(x => key(x.r) === key(S.root))) { S.root = R[0].r; S.bass = R[0].r; }
+    if (!S.bass) S.bass = S.root;
+    $("reads").innerHTML = R.map((x, i) => `<button class="rd" type="button" data-r="${key(x.r)}" aria-pressed="${key(x.r) === key(S.root)}"><b>${x.sym}</b><small>Root ${nm(x.r)}; above it ${x.desc}</small>${i === 0 ? "<em>Most common reading</em>" : ""}</button>`).join("");
+    $("basses").innerHTML = S.sel.map(x => `<button class="tbtn" type="button" data-b="${key(x)}" aria-pressed="${key(x) === key(S.bass)}">${nm(x)}</button>`).join("");
+    result(R.find(x => key(x.r) === key(S.root)));
   }
-  $("grid").parentElement.addEventListener("click", e => { const b = e.target.closest(".nb"); if (!b) return; if (b.getAttribute("aria-disabled") === "true") { $("say1").innerHTML = `<span class="no">${b.textContent} can't join ${S.sel.map(nm).join(", ")} in a triad or seventh chord${S.sel.length >= 4 ? " (a seventh chord has only four notes)" : ""}.</span>`; return; }
-    const [l, a] = b.dataset.n.split(",").map(Number), k = l + "," + a, i = S.sel.findIndex(x => key(x) === k);
-    if (i >= 0) S.sel.splice(i, 1); else { S.sel.push({ l, a }); play([midi({ l, a }, 4)]); }
-    S.root = S.bass = null; S.rootTries = 0; $("say2").textContent = ""; update(); });
-  // ---- step 2: the root
-  $("roots").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; const ex = exact(), [l, a] = b.dataset.r.split(",").map(Number);
-    if (key(ex.r) === b.dataset.r) { S.root = ex.r; $("say2").innerHTML = `Yes: from <b>${nm(ex.r)}</b> the notes stack in 3rds, ${ex.t.map(nm).join("–")} (letters ${ex.t.map(n => L[n.l]).join("–")}).`; update(); $("basses").querySelector("button").focus(); return; }
-    S.rootTries++; const r = { l, a }, lets = [0, 2, 4, 6].slice(0, ex.t.length).map(s => L[(l + s) % 7]).join("–"), have = ex.t.map(n => L[n.l]).sort().join(", ");
-    $("say2").innerHTML = `<span class="no">Not ${nm(r)}: every other letter from ${L[l]} is ${lets}, but the letters here are ${have}.${S.rootTries > 1 ? ` Try the note whose letter has the others two, four${ex.t.length > 3 ? " and six" : ""} letters above it.` : ""}</span>`; });
-  // ---- step 3: the bass, and the answer
-  $("basses").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; const [l, a] = b.dataset.b.split(",").map(Number); S.bass = { l, a }; update(); play(voiced().map(v => midi(v.n, v.o))); $("p4").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
-  const POS = ["root position", "first inversion", "second inversion", "third inversion"], MEM = ["root", "3rd", "5th", "7th"], FIG = [["", "6", "6/4"], ["7", "6/5", "4/3", "4/2"]];
-  function voiced() { const ex = exact(), i = ex.t.findIndex(n => key(n) === key(S.bass)), order = ex.t.slice(i).concat(ex.t.slice(0, i)); return stackUp(order, S.bass.l >= 5 ? 3 : 4); }
-  function result(ex) { const i = ex.t.findIndex(n => key(n) === key(S.bass)), sym = nm(ex.r) + ex.q[1] + (i ? "/" + nm(S.bass) : ""), alt = ex.q[3] ? nm(ex.r) + ex.q[3] + (i ? "/" + nm(S.bass) : "") : "";
-    $("sym").textContent = sym;
-    $("facts").innerHTML = `<li><b>${nm(ex.r)} ${ex.q[0]}</b>${alt ? ` (also written ${alt})` : ""}</li><li>Notes from the root: ${ex.t.map((n, k) => `${nm(n)} (${MEM[k]})`).join(", ")}</li><li>Bass: ${nm(S.bass)}, the ${MEM[i]}, so <b>${POS[i]}</b>${FIG[ex.t.length - 3][i] ? `; figure ${FIG[ex.t.length - 3][i]}` : ""}</li>`;
-    $("staff").innerHTML = staffSVG(voiced(), sym); }
-  function staffSVG(vs, sym) { const Y = dn => 150 - (dn - 30) * 6, x = 210; let s = "";
-    for (let k = 0; k < 5; k++) s += `<line x1="20" x2="400" y1="${150 - k * 12}" y2="${150 - k * 12}" stroke="#444" stroke-width="1.2"/>`;
-    s += `<text x="26" y="155" font-size="64" fill="#333">𝄞</text>`;
-    let prevDn = null, shift = 0;
-    vs.forEach(({ n, o }) => { const dn = o * 7 + n.l, y = Y(dn), sec = prevDn != null && dn - prevDn === 1; shift = sec && !shift ? 1 : 0; const cx = x + shift * 17;
-      if (dn <= 28) for (let d = 28; d >= dn; d -= 2) s += `<line x1="${x - 15}" x2="${x + 15 + shift * 17}" y1="${Y(d)}" y2="${Y(d)}" stroke="#444" stroke-width="1.2"/>`;
-      if (dn >= 40) for (let d = 40; d <= dn; d += 2) s += `<line x1="${x - 15}" x2="${x + 15 + shift * 17}" y1="${Y(d)}" y2="${Y(d)}" stroke="#444" stroke-width="1.2"/>`;
+  const POS = ["root position", "first inversion", "second inversion", "third inversion"], MEM = ["root", "3rd", "5th", "7th"], FIG = { triad: ["", "6", "6/4"], seventh: ["7", "6/5", "4/3", "4/2"] };
+  const cur = () => readings(S.sel).find(x => S.root && key(x.r) === key(S.root));
+  function voiced(x) { const i = x.order.findIndex(n => key(n) === key(S.bass)); return stackUp(x.order.slice(i).concat(x.order.slice(0, i)), S.bass.l >= 5 ? 3 : 4); }
+  function result(x) { const i = x.order.findIndex(n => key(n) === key(S.bass)), sym = x.sym + (i ? "/" + nm(S.bass) : "");
+    $("sym").textContent = sym; let f = `<li><b>Root ${nm(x.r)}</b>; above it ${x.desc}.</li>`;
+    if (x.kind) f += `<li>Bass ${nm(S.bass)}, the ${MEM[i]}: <b>${POS[i]}</b>${FIG[x.kind][i] ? `, figure ${FIG[x.kind][i]}` : ""}.</li>`;
+    else f += `<li>Bass ${nm(S.bass)}${i ? `: a slash chord, with ${nm(S.bass)} as the lowest note` : " (the root)"}.</li>`;
+    $("facts").innerHTML = f; $("staff").innerHTML = staffSVG(voiced(x), sym); }
+  function staffSVG(vs, sym) { const Y = dn => 160 - (dn - 30) * 6, x = 210; let s = "", prev = null, shift = 0;
+    for (let k = 0; k < 5; k++) s += `<line x1="20" x2="400" y1="${160 - k * 12}" y2="${160 - k * 12}" stroke="#444" stroke-width="1.2"/>`;
+    s += `<text x="26" y="165" font-size="64" fill="#333">𝄞</text>`;
+    vs.forEach(({ n, o }) => { const dn = o * 7 + n.l, y = Y(dn); shift = prev != null && dn - prev === 1 && !shift ? 1 : 0; const cx = x + shift * 17;
+      if (dn <= 28) for (let d = 28; d >= dn; d -= 2) s += `<line x1="${x - 15}" x2="${x + 32}" y1="${Y(d)}" y2="${Y(d)}" stroke="#444" stroke-width="1.2"/>`;
+      if (dn >= 40) for (let d = 40; d <= dn; d += 2) s += `<line x1="${x - 15}" x2="${x + 32}" y1="${Y(d)}" y2="${Y(d)}" stroke="#444" stroke-width="1.2"/>`;
       if (n.a) s += `<text x="${x - 14}" y="${y + 7}" text-anchor="end" font-size="22" fill="#222">${ACC[n.a]}</text>`;
-      s += `<ellipse cx="${cx}" cy="${y}" rx="9" ry="6.2" transform="rotate(-20 ${cx} ${y})" fill="#fff" stroke="#111" stroke-width="2.8"/>`; prevDn = dn; });
-    return `<svg viewBox="0 0 420 210" role="img" aria-label="${sym} on a treble staff, bass note at the bottom: ${vs.map(v => say(v.n) + v.o).join(", ")}">${s}<text x="${x}" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#222">${sym}</text></svg>`; }
+      s += `<ellipse cx="${cx}" cy="${y}" rx="9" ry="6.2" transform="rotate(-20 ${cx} ${y})" fill="#fff" stroke="#111" stroke-width="2.8"/>`; prev = dn; });
+    return `<svg viewBox="0 0 420 240" role="img" aria-label="${sym} on a treble staff, bass note at the bottom: ${vs.map(v => say(v.n) + v.o).join(", ")}">${s}<text x="${x}" y="28" text-anchor="middle" font-size="26" font-weight="700" fill="#222">${sym}</text></svg>`; }
+  // ---- events
+  document.querySelector("main").addEventListener("click", e => {
+    const b = e.target.closest(".nb");
+    if (b) { const [l, a] = b.dataset.n.split(",").map(Number);
+      if (b.getAttribute("aria-disabled") === "true") { $("say1").innerHTML = `<span class="no">${b.textContent} ${S.sel.some(x => x.l === l) ? "uses a letter that's already in the chord" : "can't make a chord with " + S.sel.map(nm).join(", ")}.</span>`; return; }
+      const i = S.sel.findIndex(x => x.l === l && x.a === a);
+      if (i >= 0) S.sel.splice(i, 1); else { S.sel.push({ l, a }); play([midi({ l, a }, 4)]); }
+      S.root = S.bass = null; syncTyped(); update(); return; }
+    const r = e.target.closest("[data-r]");
+    if (r) { const [l, a] = r.dataset.r.split(",").map(Number); S.root = S.sel.find(x => x.l === l && x.a === a); S.bass = S.root; update(); play(voiced(cur()).map(v => midi(v.n, v.o))); return; }
+    const bs = e.target.closest("[data-b]");
+    if (bs) { const [l, a] = bs.dataset.b.split(",").map(Number); S.bass = S.sel.find(x => x.l === l && x.a === a); update(); play(voiced(cur()).map(v => midi(v.n, v.o))); }
+  });
+  $("typed").addEventListener("input", fromTyped);
   $("play").onclick = () => { if (S.sel.length) play(stackUp(S.sel.slice(), 4).map(v => midi(v.n, v.o)), true); };
-  $("play2").onclick = () => { if (S.bass) { const m = voiced().map(v => midi(v.n, v.o)); play(m, true); setTimeout(() => play(m), 1400); } };
-  const reset = () => { S.sel = []; S.root = S.bass = null; S.rootTries = 0; $("say2").textContent = ""; update(); };
-  $("clear").onclick = reset; $("again").onclick = () => { reset(); $("grid").querySelector(".nb").focus(); };
+  $("play2").onclick = () => { const x = cur(); if (x) { const m = voiced(x).map(v => midi(v.n, v.o)); play(m, true); setTimeout(() => play(m), 1400); } };
+  $("clear").onclick = () => { S.sel = []; S.root = S.bass = null; syncTyped(); update(); $("typed").focus(); };
+  window.__wc = { nameWith, readings, parse };
   update();
 })();
 </script>
