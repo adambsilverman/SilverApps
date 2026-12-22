@@ -855,3 +855,5 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 - secondary.js: the three "Build them yourself" toys merged into one step, **"Build secondary chords"** (step 13): V/x, V7/x (from the diatonic 7th chord: e.g. V7/IV lowers the 7th of I7, V7/iii changes two notes of viiø7) and vii°/x, dealt in rotation. Progression toy is now step 14.
 - minimal.js Clapping Music: small YouTube player (FcFyl8amoEE, enablejsapi) with Pattern 1–12 jump buttons (0:23 … 2:58); buttons set the toy's shift; falls back to reloading with &start= if the player API hasn't answered.
 - voicemotion.js: removed the "Parallel 3rds (forbidden)" option.
+
+- 2026-12-22 (later): Build a phrase: brackets under the Roman numerals mark the T / PD / D areas (pmBrackets, drawn into the staff SVG; the cadence tonic gets its own T bracket).

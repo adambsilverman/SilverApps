@@ -227,6 +227,30 @@ window.FAM = (() => {
     D: "Dominant area: V, V⁷, vii°⁶, or the cadential ⁶₄ that resolves to V.",
     C: "The phrase closes on the tonic: an authentic cadence.",
   };
+  // brackets under the Roman numerals, one per run of chords in the same area (T, PD, D; the cadence tonic gets its own T)
+  function pmBrackets(svg, seq) {
+    if (!svg || !seq.length) return;
+    const NS = "http://www.w3.org/2000/svg", labs = [...svg.querySelectorAll("text")].slice(-seq.length);
+    if (labs.length !== seq.length) return;
+    const xs = labs.map(t => +t.getAttribute("x")), y0 = Math.max(...labs.map(t => +t.getAttribute("y"))) + 12;
+    const runs = []; seq.forEach((s, i) => { const r = runs[runs.length - 1]; if (r && r.a === s.area) r.e = i; else runs.push({ a: s.area, b: i, e: i }); });
+    const step = xs.length > 1 ? (xs[xs.length - 1] - xs[0]) / (xs.length - 1) : 60;
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "pm-brk"); g.setAttribute("aria-hidden", "true");
+    runs.forEach(r => {
+      const x1 = xs[r.b] - step / 2 + 5, x2 = xs[r.e] + step / 2 - 5;
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", `M${x1} ${y0}v8H${x2}v-8`); path.setAttribute("fill", "none"); path.setAttribute("stroke", "#231D19"); path.setAttribute("stroke-width", "1.4");
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", (x1 + x2) / 2); t.setAttribute("y", y0 + 26); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "15");
+      t.setAttribute("font-family", "'Libre Franklin', Arial, sans-serif"); t.setAttribute("font-weight", "700"); t.setAttribute("fill", "#231D19");
+      t.textContent = r.a === "C" ? "T" : r.a;
+      g.append(path, t);
+    });
+    svg.appendChild(g);
+    const vb = (svg.getAttribute("viewBox") || "").split(/[ ,]+/).map(Number);
+    if (vb.length === 4) { const need = y0 + 34 - vb[1]; if (need > vb[3]) { const h = svg.getAttribute("height"); if (h && !/%/.test(h)) svg.setAttribute("height", +h * need / vb[3]); vb[3] = need; svg.setAttribute("viewBox", vb.join(" ")); } }
+    svg.setAttribute("aria-label", (svg.getAttribute("aria-label") || "Phrase") + ". Areas: " + runs.map(r => ({ T: "tonic", PD: "pre-dominant", D: "dominant", C: "tonic" })[r.a]).join(", ") + ".");
+  }
   function pmWire(root, H, k0, tools) {
     const box = root.querySelector(".pm-act"); if (!box) return;
     const $ = s => box.querySelector(s), R = t => H.rich(t);
@@ -245,7 +269,7 @@ window.FAM = (() => {
           <b class="pm-zh">${nm}</b><span class="pm-in">${here.map(([s, i]) => `<span class="pm-ch">${R(`{rn:${x ? x.chords[i].rn : rnOf(s.tok)}}`)}</span>`).join(" ") || (open ? '<span class="pm-hint">drop here</span>' : "")}</span></div>`; }).join("");
       $(".pm-chips").innerHTML = PM[mode].chips.map(t => { const on = ok.has(t);
         return `<button type="button" class="pc-tile pm-chip" data-pm="${t}" draggable="${on}" ${on ? "" : "disabled"} aria-pressed="${sel === t}">${R(`{rn:${rnOf(t)}}`)}</button>`; }).join("");
-      if (x) tools.drawStaff($(".pm-staff"), H.satbSpec(x)); else $(".pm-staff").innerHTML = seq.length ? "" : '<p class="small pm-empty">Your phrase appears here.</p>';
+      if (x) { tools.drawStaff($(".pm-staff"), H.satbSpec(x)); pmBrackets($(".pm-staff svg"), seq); } else $(".pm-staff").innerHTML = seq.length ? "" : '<p class="small pm-empty">Your phrase appears here.</p>';
       const done = seq.length && seq[seq.length - 1].area === "C";
       const hc = seq.length && seq[seq.length - 1].area === "D" && !PM[mode].dreq[seq[seq.length - 1].tok];
       $('[data-pmb="play"]').disabled = !seq.length; $('[data-pmb="undo"]').disabled = !seq.length;
