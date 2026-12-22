@@ -280,7 +280,7 @@
     for (let m = lo; m <= hi; m++) { if (STEP.includes(m % 12)) whites.push(m); else blacks.push(m); }
     const W = 100 / whites.length, nm = m => { const s = spell(m, 1), f = spell(m, -1); return STEP.includes(m % 12) ? pspeak(spell(m, 0)) : `${pspeak(s)} or ${pspeak(f)}`; };
     const cls = m => (bad && midi(bad) === m ? " bad" : last && midi(last) === m ? " last" : "");
-    $("mKbd").innerHTML = whites.map(m => `<button type="button" class="wk${cls(m)}" data-key="${m}" aria-label="${nm(m)}">${m % 12 === 0 ? "C" + (Math.floor(m / 12) - 1) : ""}</button>`).join("")
+    $("mKbd").innerHTML = whites.map(m => `<button type="button" class="wk${cls(m)}" data-key="${m}" aria-label="${m % 12 === 0 ? "C" + (Math.floor(m / 12) - 1) : nm(m)}">${m % 12 === 0 ? "C" + (Math.floor(m / 12) - 1) : ""}</button>`).join("")
       + blacks.map(m => { const i = whites.findIndex(w => w > m); return `<button type="button" class="bk${cls(m)}" data-key="${m}" aria-label="${nm(m)}" style="left:calc(${i * W}% - ${W * .3}%);width:${W * .6}%"></button>`; }).join("");
   }
   function centerKbd() { const wrap = $("mKbd").parentElement; if (wrap.scrollWidth <= wrap.clientWidth) return;

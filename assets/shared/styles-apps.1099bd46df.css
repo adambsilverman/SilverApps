@@ -1683,7 +1683,7 @@ body.pr-dragging,body.pr-dragging *{cursor:grabbing!important;user-select:none}
 .rm-card { width: 100%; height: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border: 1.5px solid var(--line, #ddd); border-radius: 12px; background: var(--surface, #fff); color: var(--ink, #222); cursor: pointer; font: inherit; transition: transform .12s, box-shadow .12s, border-color .12s; }
 .rm-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.08); border-color: var(--fi-red, #E8573F); }
 .rm-card:focus-visible { outline: 3px solid var(--fi-red-dk, #b33); outline-offset: 2px; }
-.rm-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 15px var(--mono, ui-monospace, monospace); background: var(--fi-red, #E8573F); color: #fff; }
+.rm-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 15px var(--mono, ui-monospace, monospace); background: #C2452D; color: #fff; }
 .rm-grid li:nth-child(3n+2) .rm-n { background: #2F7D6D; }
 .rm-grid li:nth-child(3n) .rm-n { background: #3D3938; }
 .rm-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }

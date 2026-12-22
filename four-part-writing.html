@@ -459,7 +459,7 @@
         const V = notesOf(ex), mine = ex.cols.map((c, i) => Object.fromEntries(VN.map(x => [x, editable(ex, i, x)])));
         const act = sel.ex === ex.id ? { c: sel.c, v: sel.v } : null;
         box.querySelector(".score").innerHTML = svgScore({ key: ex.key, bars: ex.bars, cols: V, mine, labels: ex.showRN ? ex.cols.map(c => c.chord.rn) : null, edit: true, active: act ? act.c : null, act, whole: ex.whole, restEnd: ex.restEnd, aria: `${ex.title}. ${describe(V)}` });
-        box.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-pressed", String(act && act.v === b.dataset.v)));
+        box.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-pressed", String(!!(act && act.v === b.dataset.v))));
         box.querySelector(".cnow").textContent = act ? `${act.c + 1} of ${ex.cols.length}` : "";
         // typing table
         let t = `<table class="typed"><tr><th scope="col">Voice</th>${ex.cols.map((c, i) => `<th scope="col">Chord ${i + 1}</th>`).join("")}</tr>`;
@@ -640,6 +640,6 @@
 </script>
 
 <footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>
-<script src="assets/sfx.js?v=b8f71476"></script>
+<script src="assets/sfx.js?v=56bab480"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
 </body></html>

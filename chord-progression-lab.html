@@ -554,7 +554,7 @@
   }
   const lenLabel = b => { const bb = barBeats(); return b === bb ? "1 bar" : b === bb * 2 ? "2 bars" : b === bb / 2 ? "½ bar" : `${b} beat${b === 1 ? "" : "s"}`; };
   function drawProg() {
-    $("prog").innerHTML = S.ch.map((c, i) => { const r = rn(c), e = entry(c.id); return `<button type="button" class="blk${i === cur ? " now" : ""}" style="--w:${c.beats}" data-card="${i}" data-deg="${degOf(e)}" aria-pressed="${i === sel}" aria-label="Chord ${i + 1}: ${r.spoken}, ${sym(c)}, ${lenLabel(c.beats)}" title="${lenLabel(c.beats)}"><span class="no" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${r.html.replace(/role="img" aria-label="[^"]*"/, "")}</span><span class="sym" aria-hidden="true">${sym(c)}</span></button>`; }).join("");
+    $("prog").innerHTML = S.ch.map((c, i) => { const r = rn(c), e = entry(c.id); return `<button type="button" class="blk${i === cur ? " now" : ""}" style="--w:${c.beats}" data-card="${i}" data-deg="${degOf(e)}" aria-pressed="${i === sel}" title="${lenLabel(c.beats)}"><span class="no">${i + 1}</span><span>${r.html.replace(/role="img" aria-label="[^"]*"/, "").replace(/ aria-hidden="true"/g, "")}</span><span class="sym">${sym(c)}</span><span class="sr-only">: chord ${i + 1}, ${r.spoken}, ${lenLabel(c.beats)}</span></button>`; }).join("");
     drawEdit(); drawTable(); saveHash(); refresh();
   }
   function drawEdit() {
@@ -746,6 +746,6 @@
 </script>
 
 <footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>
-<script src="assets/sfx.js?v=b8f71476"></script>
+<script src="assets/sfx.js?v=56bab480"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
 </body></html>

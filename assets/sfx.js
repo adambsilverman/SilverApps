@@ -20,7 +20,7 @@
     const c = ac(); if (!c) return; const t = c.currentTime + 0.01;
     tone(c, 392, t, 0.2, "triangle", 0.13, 370); tone(c, 311, t + 0.2, 0.38, "triangle", 0.13, 277);
   }
-  function sync() { document.querySelectorAll("[data-sfx]").forEach(b => { b.setAttribute("aria-pressed", on); const l = b.querySelector(".lbl"); if (l) l.textContent = on ? "Sound on" : "Sound off"; b.setAttribute("aria-label", on ? "Answer sounds on" : "Answer sounds off"); }); }
+  function sync() { document.querySelectorAll("[data-sfx]").forEach(b => { b.setAttribute("aria-pressed", on); const l = b.querySelector(".lbl"); if (l) l.textContent = on ? "Sound on" : "Sound off"; b.setAttribute("aria-label", on ? "Sound on" : "Sound off"); }); }
   document.addEventListener("click", e => { const b = e.target.closest("[data-sfx]"); if (!b) return; on = !on; try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (er) {} sync(); if (on) chime(); });
   document.addEventListener("DOMContentLoaded", sync); sync();
   window.SFX = { play(ok) { if (!on) return; try { ok ? chime() : beep(); } catch (e) {} }, get on() { return on; } };

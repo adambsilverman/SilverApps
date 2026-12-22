@@ -827,7 +827,7 @@ window.FAM = (() => {
   const widgets = { rnpick: {
     html(c, q, H) {
       const d = q.done ? " disabled" : "", P = (k, v) => q.six ? false : (q[k] || "") === v;
-      const grp = (label, key, items, cls) => `<div class="pick-sec"><span class="pick-lab" aria-hidden="true">${label}</span><div class="pick-row" role="group" aria-label="${label}">${items.map(([v, t]) => `<button type="button" class="pk ${cls || ""}" data-rk="${key}" data-rv="${H.esc(v)}" aria-pressed="${P(key, v)}" aria-label="${H.esc(SPOKEN[v] || t)}"${d}><span aria-hidden="true">${!v ? "–" : v.length === 2 && /\d\d/.test(v) ? `<span class="pkfig"><span>${v[0]}</span><span>${v[1]}</span></span>` : v}</span></button>`).join("")}</div></div>`;
+      const grp = (label, key, items, cls) => `<div class="pick-sec"><span class="pick-lab" aria-hidden="true">${label}</span><div class="pick-row" role="group" aria-label="${label}">${items.map(([v, t]) => `<button type="button" class="pk ${cls || ""}" data-rk="${key}" data-rv="${H.esc(v)}" aria-pressed="${P(key, v)}" ${d}><span>${!v ? "–" : v.length === 2 && /\d\d/.test(v) ? `<span class="pkfig"><span>${v[0]}</span><span>${v[1]}</span></span>` : v}</span><span class="sr-only"> (${H.esc(SPOKEN[v] || t)})</span></button>`).join("")}</div></div>`;
       const nums = (arr) => arr.map(v => [v, v]);
       return `<div class="pick rnpick">
         ${grp("Accidental", "acc", PARTS.acc)}

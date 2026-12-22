@@ -84,7 +84,7 @@
 .kbwrap{background:var(--pn);border-top:1px solid #000;padding:6px 10px 8px;display:grid;gap:6px}
 .kbd{display:flex;position:relative;height:96px;user-select:none;-webkit-user-select:none;touch-action:none;overflow-x:auto;padding-bottom:2px}
 .wk{width:32px;flex:none;height:94px;border:1px solid #222;border-radius:0 0 4px 4px;background:linear-gradient(#f4f4f4,#fff);color:#555;display:flex;align-items:flex-end;justify-content:center;font:600 9px var(--fi-ui);padding-bottom:4px;cursor:pointer}
-.bk{position:absolute;width:22px;height:58px;background:linear-gradient(#333,#111);border-radius:0 0 3px 3px;z-index:2;cursor:pointer;border:1px solid #000}
+.bk{position:absolute;width:24px;margin-left:-1px;height:58px;background:linear-gradient(#333,#111);border-radius:0 0 3px 3px;z-index:2;cursor:pointer;border:1px solid #000}
 .wk.on{background:#ffd27a}.bk.on{background:#c98a00}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* beat the site's global control styles inside the studio */
@@ -318,8 +318,8 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <h2 class="sr">Tracks</h2>
     <div class="bar" role="toolbar" aria-label="Tracks">
       <button class="tbtn sm" id="addSynth" type="button">+ Synth</button><button class="tbtn sm" id="addAudio" type="button">+ Mic</button><button class="tbtn sm" id="addDrum" type="button">+ Drums</button><button class="tbtn sm" id="addMM" type="button" aria-expanded="false" aria-controls="mm">+ Melody Maker</button><button class="tbtn sm" id="addTh" type="button">+ Theremin</button><button class="tbtn sm" id="addTT" type="button" aria-expanded="false" aria-controls="tt">+ Turntables</button><button class="tbtn sm" id="addGroove" type="button" aria-expanded="false" aria-controls="gm">+ Groove Maker</button><button class="tbtn sm" id="mxBtn" type="button" aria-expanded="false" aria-controls="mx">Mixer</button>
-      <input type="file" id="file" accept="audio/*" class="sr" tabindex="-1">
-      <input type="file" id="vidFile" accept="video/*" class="sr" tabindex="-1">
+      <input type="file" id="file" accept="audio/*" class="sr" tabindex="-1" aria-label="Choose an audio file">
+      <input type="file" id="vidFile" accept="video/*" class="sr" tabindex="-1" aria-label="Choose a video file">
       
       <span class="note">● arms a track for recording. Use headphones with the mic.</span>
     </div>
@@ -455,7 +455,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <div class="kbwrap">
       <h2 class="sr">Keyboard</h2>
       <div class="bar" style="padding:0;background:none;border:0" role="toolbar" aria-label="Keyboard">
-        <div class="grp"><button class="tbtn sm" id="octDn" type="button" aria-label="Octave down">◀ Oct</button><span id="octL" class="lbl" style="min-width:5.5em;text-align:center">C4–E5</span><button class="tbtn sm" id="octUp" type="button" aria-label="Octave up">Oct ▶</button></div>
+        <div class="grp"><button class="tbtn sm" id="octDn" type="button" aria-label="Oct: octave down">◀ Oct</button><span id="octL" class="lbl" style="min-width:5.5em;text-align:center">C4–E5</span><button class="tbtn sm" id="octUp" type="button" aria-label="Oct: octave up">Oct ▶</button></div>
         <button class="tbtn sm" id="midi" type="button">MIDI keyboard</button>
         <label for="quant"><span class="lbl">Quantize</span><select id="quant"><option value="0">choose…</option><option value="4">quarters</option><option value="8">eighths</option><option value="16">sixteenths</option><option value="12">eighth triplets</option></select></label>
         <span class="note">Keys <b>A W S E D…</b> play notes; <b>Z</b>/<b>X</b> change octave.</span>
@@ -2065,6 +2065,6 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
 </script>
 
 <footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>
-<script src="assets/sfx.js?v=b8f71476"></script>
+<script src="assets/sfx.js?v=56bab480"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
 </body></html>

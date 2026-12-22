@@ -54,7 +54,7 @@
 .cnt{text-align:center;font:400 11px var(--gs);color:var(--fi-muted)}
 .cnt.bt{font-weight:700;color:var(--fi-ink)}
 .cnt.now{background:var(--fi-ink);color:#fff}
-.cell{height:22px;min-width:15px;padding:0;border:1.5px solid var(--fi-line);background:var(--fi-card);cursor:pointer}
+.cell{height:24px;min-width:15px;padding:0;border:1.5px solid var(--fi-line);background:var(--fi-card);cursor:pointer}
 .cell.ft{border-color:#555}
 .cell[aria-pressed="true"]{background:var(--fi-ink);border-color:var(--fi-ink)}
 .cell.c[aria-pressed="true"]{background:var(--e4);border-color:var(--e4)}
@@ -84,7 +84,7 @@
 .gpbox .ch{min-height:40px;font-size:15px}
 .gpbox .blk{min-height:50px}
 .gpbox .prog{background:#141518;min-height:56px}
-.gpbox .cell{height:20px;background:#3a3c42;border:1px solid #000}
+.gpbox .cell{height:24px;background:#3a3c42;border:1px solid #000}
 .gpbox .cell.ft{background:#4a4d54}
 .gpbox .cell[aria-pressed="true"]{background:#ffb02e;border-color:#000}
 .gpbox .cnt.now{background:#ffb02e;color:#111}
@@ -605,7 +605,7 @@ html.gp-embed .gp{padding:0;max-width:none}
   }
   const lenLabel = b => { const bb = barBeats(); return b === bb ? "1 bar" : b === bb * 2 ? "2 bars" : b === bb / 2 ? "½ bar" : `${b} beat${b === 1 ? "" : "s"}`; };
   function drawProg() {
-    $("prog").innerHTML = S.ch.map((c, i) => { const r = rn(c), e = entry(c.id); return `<button type="button" class="blk${i === cur ? " now" : ""}" style="--w:${c.beats}" data-card="${i}" data-deg="${degOf(e)}" aria-pressed="${i === sel}" aria-label="Chord ${i + 1}: ${r.spoken}, ${sym(c)}, ${lenLabel(c.beats)}" title="${lenLabel(c.beats)}"><span class="no" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${r.html.replace(/role="img" aria-label="[^"]*"/, "")}</span><span class="sym" aria-hidden="true">${sym(c)}</span></button>`; }).join("");
+    $("prog").innerHTML = S.ch.map((c, i) => { const r = rn(c), e = entry(c.id); return `<button type="button" class="blk${i === cur ? " now" : ""}" style="--w:${c.beats}" data-card="${i}" data-deg="${degOf(e)}" aria-pressed="${i === sel}" title="${lenLabel(c.beats)}"><span class="no">${i + 1}</span><span>${r.html.replace(/role="img" aria-label="[^"]*"/, "").replace(/ aria-hidden="true"/g, "")}</span><span class="sym">${sym(c)}</span><span class="sr-only">: chord ${i + 1}, ${r.spoken}, ${lenLabel(c.beats)}</span></button>`; }).join("");
     drawEdit(); drawTable(); saveHash(); refresh();
   }
   function drawEdit() {

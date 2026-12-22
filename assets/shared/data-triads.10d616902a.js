@@ -232,7 +232,7 @@ window.FAM = (() => {
   const kbHTML = id => { const T = KB[id], whites = []; for (let m = TLO; m <= THI; m++) if (!TBL.includes(m % 12)) whites.push(m);
     const w = 100 / whites.length, lab = m => `${TPC[m % 12]}${Math.floor(m / 12) - 1}`; let h = "";
     whites.forEach((m, i) => { h += `<button type="button" class="ik w" data-ck="${m}" style="left:${i * w}%;width:${w}%" aria-label="${lab(m)}"><b></b>${m % 12 === 0 ? `<span>C${Math.floor(m / 12) - 1}</span>` : ""}</button>`; });
-    for (let m = TLO; m <= THI; m++) if (TBL.includes(m % 12)) { const i = whites.indexOf(m - 1); h += `<button type="button" class="ik b" data-ck="${m}" style="left:${(i + 1) * w - w * .3}%;width:${w * .6}%" aria-label="${lab(m)}"><b></b></button>`; }
+    for (let m = TLO; m <= THI; m++) if (TBL.includes(m % 12)) { const i = whites.indexOf(m - 1); h += `<button type="button" class="ik b" data-ck="${m}" style="left:calc(${(i + 1) * w - w * .3}% - max(0px, (24px - ${w * .6}%) / 2));width:max(${w * .6}%, 24px)" aria-label="${lab(m)}"><b></b></button>`; }
     return `<div class="toy ckb" id="${id}"><div class="toy-row" role="group" aria-label="${T.label}">${Object.entries(T.Q).map(([k, v]) => `<button type="button" class="play" data-cq="${k}" aria-pressed="${k === T.q}">${v[0]}</button>`).join("")}</div>
       <p class="small" style="margin:6px 0 0">Click any key. It becomes the root, and the chord above it plays.</p>
       <div class="ikbwrap"><div class="ikb ckbd" role="group" aria-label="Keyboard: click a key to play the chord built on it">${h}</div></div>
@@ -859,4 +859,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("figures");
+figSplit("triads");

@@ -448,7 +448,7 @@
         const V = notesOf(ex), mine = ex.cols.map((c, i) => Object.fromEntries(VN.map(x => [x, editable(ex, i, x)])));
         const act = sel.ex === ex.id ? { c: sel.c, v: sel.v } : null;
         box.querySelector(".score").innerHTML = svgScore({ key: ex.key, bars: ex.bars, cols: V, mine, labels: ex.showRN ? ex.cols.map(c => c.chord.rn) : null, edit: true, active: act ? act.c : null, act, whole: ex.whole, restEnd: ex.restEnd, aria: `${ex.title}. ${describe(V)}` });
-        box.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-pressed", String(act && act.v === b.dataset.v)));
+        box.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-pressed", String(!!(act && act.v === b.dataset.v))));
         box.querySelector(".cnow").textContent = act ? `${act.c + 1} of ${ex.cols.length}` : "";
         // typing table
         let t = `<table class="typed"><tr><th scope="col">Voice</th>${ex.cols.map((c, i) => `<th scope="col">Chord ${i + 1}</th>`).join("")}</tr>`;

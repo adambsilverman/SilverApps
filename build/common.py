@@ -15,7 +15,7 @@ def strip_html(full_screen=True, sound=False, about=False):
     fs = ('<button class="site-btn" data-fs aria-pressed="false" type="button" aria-label="Full screen">'
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
           '<span class="lbl">Full screen</span></button>') if full_screen else ""
-    snd = ('<button class="site-btn" data-sfx aria-pressed="true" type="button" aria-label="Answer sounds on">'
+    snd = ('<button class="site-btn" data-sfx aria-pressed="true" type="button" aria-label="Sound on">'
            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>'
            '<span class="lbl">Sound on</span></button>') if sound else ""
     return ('<header class="site-strip" role="banner"><a class="site-home" href="index.html" aria-label="SilverApps Interactive Music Training — all SilverApps">'
