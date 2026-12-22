@@ -857,3 +857,4 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 - voicemotion.js: removed the "Parallel 3rds (forbidden)" option.
 
 - 2026-12-22 (later): Build a phrase: brackets under the Roman numerals mark the T / PD / D areas (pmBrackets, drawn into the staff SVG; the cadence tonic gets its own T bracket).
+- 2026-12-22 (later): Build a phrase: vi in the tonic area can now go on to I6 or I.
