@@ -864,3 +864,4 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 - 2026-12-22: Seventh Chords > Chord symbols: each chord in the table is a play button (open voicing: root, 5th, 7th, then the 3rd an octave up, e.g. C3–G3–B♭3–E4).
 - 2026-12-22: Seventh Chords > Chord symbols: added C+△7 (augmented major seventh) row; chords now strum on the steel-string guitar sampler (gtrStrum in figsplit.js, SAMP "steel"), falling back to the built-in synth.
 - 2026-12-22: Seventh Chords > Chord symbols: Cm(△7) row moved right after Cm7.
+- 2026-12-22: **MTC 110 now embeds whole SilverApps lessons as its textbook** (mtc110-making-music/_tools/textbook.py, reading-*.html), step by step via ?embed=1#step=N, like MTC 501. When a lesson used in MTC 110 gains/loses/renames steps, refresh mtc110-making-music/_tools/textbook_steps.json and re-run its tools (see its handoff, section 3a).
