@@ -530,7 +530,7 @@
     const again = document.createElement("p"); again.className = "row";
     again.innerHTML = `<button type="button" class="btn" id="errAgain">Try two different progressions</button> <span class="small">Your goal: label at least 80% of the main errors (that earns full credit). Your labels on the current two are cleared.</span>`;
     list.appendChild(again);
-    again.querySelector("#errAgain").addEventListener("click", () => { const old = ST.pick.slice(); let n = 0; do { pickErrs(); n++; } while (n < 20 && ST.pick.every((id, i) => id === old[i])); old.forEach(id => { delete ST.e[id]; delete ST.gu[id]; }); save(); renderErr(); });
+    again.querySelector("#errAgain").addEventListener("click", () => { const old = ST.pick.slice(); let n = 0; do { pickErrs(); n++; } while (n < 20 && ST.pick.every((id, i) => id === old[i])); [...old, ...ST.pick].forEach(id => { delete ST.e[id]; delete ST.gu[id]; }); errSel = {}; save(); renderErr(); });   // new picks start blank too (labels from an earlier visit are cleared)
     SHOWN().forEach((ex, ei) => {
       ex.title = ["Progression 1", "Progression 2"][ei];
       const box = document.createElement("section"); box.className = "ex"; box.id = "ex-" + ex.id;
