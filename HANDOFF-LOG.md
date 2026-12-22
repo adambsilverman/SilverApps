@@ -858,3 +858,5 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 
 - 2026-12-22 (later): Build a phrase: brackets under the Roman numerals mark the T / PD / D areas (pmBrackets, drawn into the staff SVG; the cadence tonic gets its own T bracket).
 - 2026-12-22 (later): Build a phrase: vi in the tonic area can now go on to I6 or I.
+- 2026-12-22 (evening): Seventh Chords lesson opens with the Panopto video "Why Seventh Chords?" (b4c2e89b-…), in figsplit.js sevenths intro.
+- keys.js drills: tendency/stable questions name only the note ("In A minor, where does G♯ tend to resolve?"); the explanation gives its scale degree and syllable. "Which key?" questions end on a half cadence about a third of the time (explanations say so). Key picker in chromatic order from C (majors, then minors). Fixed "an a raised/lowered chromatic note".

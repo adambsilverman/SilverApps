@@ -804,7 +804,7 @@ window.figSplit = function (part) {
         { t: "FIGX", q: "A triad in second inversion is figured…", a: "6/4", w: ["6", "4/3", "nothing"], hint: "Triads: nothing, 6, 6-4.", why: "The 5th is in the bass, so the root is a 4th above it and the 3rd a 6th above it: six-four." },
         { t: "FIGX", q: "F major with C in the bass is written…", a: "F/C", w: ["C/F", "Fsus4", "C7"], hint: "The letter after the slash is the bass.", why: "C is the 5th of F, so F/C is F major in second inversion." },
         { t: "FIGX", q: "A triad with its 5th in the bass is in…", a: "second inversion", w: ["first inversion", "root position", "third inversion"], hint: "Root, 3rd, 5th in the bass: root position, first, second.", why: "5th in the bass: second inversion (C/G)." }] },
-    sevenths: { intro: { kick: "One more 3rd", html: "<p>Add one more 3rd on top of a triad and you get a seventh chord. Sevenths give harmony extra tension and color: the dominant seventh pulls strongly toward home, while major and minor sevenths give jazz and R&amp;B much of their smooth sound.</p><p>This lesson covers the common seventh-chord qualities, their symbols, how to spell them step by step and how to identify them quickly. It builds on Understanding Triads.</p>" }, key: "silverapps-sevenths-v2", steps: [withQC(byTitle("Seventh chords"), "sev"), MORE7, SEVENTH_SYM0, SEVENTH_SPELL, SEVENTH_ID0],
+    sevenths: { intro: { kick: "One more 3rd", html: "<figure class=\"lfig\"><div class=\"lvideo\"><iframe src=\"https://wcupa.hosted.panopto.com/Panopto/Pages/Embed.aspx?id=b4c2e89b-c0fa-472f-8acf-b528015b7cae&amp;autoplay=false&amp;offerviewer=true&amp;showtitle=true&amp;showbrand=false&amp;captions=true&amp;interactivity=all\" title=\"Why Seventh Chords? (video)\" loading=\"lazy\" allow=\"autoplay; fullscreen\" allowfullscreen></iframe></div><figcaption><b>Why seventh chords?</b> Start here: a short video on what a seventh adds to a chord, then work through the steps below.</figcaption></figure><p>Add one more 3rd on top of a triad and you get a seventh chord. Sevenths give harmony extra tension and color: the dominant seventh pulls strongly toward home, while major and minor sevenths give jazz and R&amp;B much of their smooth sound.</p><p>This lesson covers the common seventh-chord qualities, their symbols, how to spell them step by step and how to identify them quickly. It builds on Understanding Triads.</p>" }, key: "silverapps-sevenths-v2", steps: [withQC(byTitle("Seventh chords"), "sev"), MORE7, SEVENTH_SYM0, SEVENTH_SPELL, SEVENTH_ID0],
       from: ["Seventh chords", "Three more seventh chords", "Chord symbols and slash chords", "Spelling seventh chords", "Identifying chords fast"],
       keep: /seventh|7|ø|°7/i,   // from the shared steps, only the questions about seventh chords
       skip: /\/|invers|figure|in the bass/i,
@@ -837,4 +837,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("sevenths");
+figSplit("triads");

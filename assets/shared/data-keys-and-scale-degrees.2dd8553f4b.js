@@ -105,8 +105,8 @@ window.FAM = (() => {
     ["submediant (la) in major", "down to sol, or up through ti to do", "either way, depending on the line"],
     ["submediant (le) in minor", "down to sol", "minor's 6̂ tends downward"],
     ["supertonic (re)", "down to do or up to mi", "either direction"],
-    ["a raised chromatic note", "up", "chromatic tones usually move in the direction of their inflection"],
-    ["a lowered chromatic note", "down", "chromatic tones usually move in the direction of their inflection"],
+    ["raised chromatic note", "up", "chromatic tones usually move in the direction of their inflection"],
+    ["lowered chromatic note", "down", "chromatic tones usually move in the direction of their inflection"],
   ];
 
   function make(mode, H) {
@@ -123,16 +123,17 @@ window.FAM = (() => {
       const r = Math.random();
       if (r < .35) {
         const k = H.key(H.rnd(H.KEYS.major), "major"), i = H.rnd([0, 1, 2, 3, 4, 5, 6]), stable = [0, 2, 4].includes(i);
-        return H.mc(`In ${k.label}, is ${H.nm(k.scale[i])} (${i + 1}̂, ${SOL.major[i]}) a stable tone or a tendency tone?`, stable ? "Stable" : "Tendency tone", ["Stable", "Tendency tone"], `Stable (“anchor”) tones are 1̂, 3̂ and 5̂, in major or minor. All others tend to move.`, { kicker: "Stable or tendency?" });
+        // the question names only the note: working out its scale degree is part of the task; the answer says which degree it is
+        return H.mc(`In ${k.label}, is ${H.nm(k.scale[i])} a stable tone or a tendency tone?`, stable ? "Stable" : "Tendency tone", ["Stable", "Tendency tone"], `In ${k.label}, ${H.nm(k.scale[i])} is ${i + 1}̂ (${SOL.major[i]}), the ${DN[i]}. Stable (“anchor”) tones are 1̂, 3̂ and 5̂, in major or minor. All others tend to move.`, { kicker: "Stable or tendency?" });
       }
       if (r < .75) {
         const k = H.randKey(["major", "minor"]), ask = H.rnd(k.mode === "major" ? ["lt", "fa", "sev"] : ["lt", "fa", "sev", "le"]);
         const lt = H.up(k.scale[6], 0, k.mode === "minor" ? 1 : 0), v7 = H.chord(H.deg(k, 5), "7");
         const Q = {
-          lt: [`In ${k.label}, where does the leading tone ${H.nm(lt)} tend to resolve?`, H.nm(k.scale[0]), "7̂ → 1̂ (ti → do)."],
-          fa: [`In ${k.label}, where does the subdominant ${H.nm(k.scale[3])} tend to resolve?`, H.nm(k.scale[2]), `4̂ → 3̂ (fa → ${SOL[k.mode][2]}).`],
+          lt: [`In ${k.label}, where does ${H.nm(lt)} tend to resolve?`, H.nm(k.scale[0]), `${H.nm(lt)} is the leading tone, ${k.mode === "minor" ? "raised " : ""}7̂ (ti), so it resolves up to the tonic: 7̂ → 1̂ (ti → do).`],
+          fa: [`In ${k.label}, where does ${H.nm(k.scale[3])} tend to resolve?`, H.nm(k.scale[2]), `${H.nm(k.scale[3])} is 4̂, the subdominant (fa), so it tends down by step: 4̂ → 3̂ (fa → ${SOL[k.mode][2]}).`],
           sev: [`In ${k.label}, the 7th of ${v7.sym} is ${H.nm(v7.tones[3])}. Where does it resolve?`, H.nm(k.scale[2]), "Chordal 7ths resolve down by step."],
-          le: [`In ${k.label}, where does the submediant ${H.nm(k.scale[5])} (le) tend to go?`, H.nm(k.scale[4]), "In minor, 6̂ tends down to 5̂."],
+          le: [`In ${k.label}, where does ${H.nm(k.scale[5])} tend to go?`, H.nm(k.scale[4]), `${H.nm(k.scale[5])} is 6̂, the submediant (le). In minor, 6̂ tends down by half step to 5̂.`],
         }[ask];
         return H.mc(Q[0], Q[1], k.scale.concat([lt]).map(H.nm), Q[2], { kicker: "Resolve it" });
       }
@@ -142,16 +143,25 @@ window.FAM = (() => {
     if (mode === "key") {
       const minor = Math.random() < .5, kMaj = H.key(H.rnd(ALLMAJ), "major");
       const rel = H.key(H.nm(kMaj.scale[5]), "minor"), k = minor ? rel : kMaj;
-      const toks = H.rnd(minor ? [["1", "4", "5", "1"], ["1", "26", "57", "1"], ["1", "6", "4", "5", "1"], ["1", "4", "164", "57", "1"]] : [["1", "4", "5", "1"], ["1", "26", "57", "1"], ["1", "6", "2", "5", "1"], ["1", "4", "164", "57", "1"]]);
+      // about a third end on a half cadence (V), so the last chord isn't always the tonic
+      const half = Math.random() < .35;
+      const toks = half ? H.rnd(minor ? [["1", "4", "5"], ["1", "6", "46", "5"], ["1", "16", "26", "5"], ["1", "4", "164", "5"]] : [["1", "4", "5"], ["1", "6", "2", "5"], ["1", "16", "26", "5"], ["1", "4", "164", "5"]])
+        : H.rnd(minor ? [["1", "4", "5", "1"], ["1", "26", "57", "1"], ["1", "6", "4", "5", "1"], ["1", "4", "164", "57", "1"]] : [["1", "4", "5", "1"], ["1", "26", "57", "1"], ["1", "6", "2", "5", "1"], ["1", "4", "164", "57", "1"]]);
       const x = H.voiceToks(k, toks, { sop: 0 });
       if (!x) return null;
       const spec = Object.assign(H.satbSpec(x, { labels: false }), { vf: kMaj.vf, sig: kMaj.sig });
       const lt = H.nm(H.up(rel.scale[6], 0, 1));
-      const why = minor ? `It begins and ends on ${rel.scale[0] && H.nm(rel.scale[0])} minor chords, with a V–i cadence, and the raised leading tone ${lt} appears as an accidental: ${rel.label}.` : `It begins and ends on ${H.nm(kMaj.scale[0])} major chords with a V–I cadence, and there's no ${lt} (the raised 7th of ${rel.label}): ${kMaj.label}.`;
+      const V = H.nm(H.deg(k, 5));
+      const why = half ? (minor ? `It begins on ${H.nm(rel.scale[0])} minor and stops on a half cadence on ${V} major, whose raised leading tone ${lt} appears as an accidental: ${rel.label}. A phrase can end on V, so look at the opening and the accidentals too.`
+          : `It begins on ${H.nm(kMaj.scale[0])} major and stops on a half cadence on ${V} major (V), and there's no ${lt} (the raised 7th of ${rel.label}): ${kMaj.label}. A phrase can end on V, so the last chord isn't always the tonic.`)
+        : minor ? `It begins and ends on ${rel.scale[0] && H.nm(rel.scale[0])} minor chords, with a V–i cadence, and the raised leading tone ${lt} appears as an accidental: ${rel.label}.` : `It begins and ends on ${H.nm(kMaj.scale[0])} major chords with a V–I cadence, and there's no ${lt} (the raised 7th of ${rel.label}): ${kMaj.label}.`;
       const other = H.key(H.nm(kMaj.scale[4]), "major");
       void other;
-      // every major and minor key is a choice: majors around the circle of fifths, then their relative minors
-      const allKeys = ALLMAJ.map(n => n + " major").concat(ALLMAJ.map(n => H.nm(H.key(n, "major").scale[5]) + " minor"));
+      // every major and minor key is a choice, in chromatic order from C (majors, then minors)
+      const chrom = names => names.map(n => [n, H.pc(H.key(n, "major").scale[0])]).sort((a, b) => a[1] - b[1] || (a[0].includes("♯") ? -1 : 1)).map(x => x[0]);
+      const minorRoots = ALLMAJ.map(n => H.nm(H.key(n, "major").scale[5]));
+      const pcOf = n => H.pc(H.key(n, "minor").scale[0]);
+      const allKeys = chrom(ALLMAJ).map(n => n + " major").concat(minorRoots.map(n => [n, pcOf(n)]).sort((a, b) => a[1] - b[1] || (a[0].includes("♯") ? -1 : 1)).map(x => x[0] + " minor"));
       return Object.assign(H.mc(`Same key signature, two possible keys. What key is this in?`, k.label, [], why, { kicker: "Which key?", staff: spec, staffAns: Object.assign(H.satbSpec(x), { vf: kMaj.vf, sig: kMaj.sig }), playQ: H.satbPlay(x.vs, .85), playQLabel: "Play" }), { choices: allKeys });
     }
     const [q, a, w, y] = H.rnd(FACTS);
