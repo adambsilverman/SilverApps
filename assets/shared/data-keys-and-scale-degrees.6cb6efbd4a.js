@@ -115,8 +115,9 @@ window.FAM = (() => {
       const n = H.nm(noteOf(H, k, idx)), nm = nameOf(k, idx);
       const all = (k.mode === "minor" ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6]);
       const why = `${cap(nm)} = ${idx === 7 ? "raised 7̂" : (idx + 1) + "̂"} in ${k.label}: ${n}.${idx === 6 && k.mode === "minor" ? " The 7th degree as in the key signature is the subtonic." : idx === 7 ? " Raised a half step (as in harmonic minor), the 7th degree is the leading tone." : ""}`;
-      // every pitch (or degree name) of the key is a choice, in scale order
-      if (mode === "pitch") return Object.assign(H.mc(`What pitch is the ${nm} in ${k.label}?`, n, [], why, { kicker: "Name the pitch" }), { choices: all.map(i => H.nm(noteOf(H, k, i))) });
+      // Name the pitch: any spelling of any pitch is a choice (C♭ C C♯ … B♭ B B♯), not only the notes of the key; degree names stay in scale order
+      if (mode === "pitch") { const anyPitch = ["C", "D", "E", "F", "G", "A", "B"].flatMap(l => [l + "♭", l, l + "♯"]); if (!anyPitch.includes(n)) anyPitch.push(n);
+        return Object.assign(H.mc(`What pitch is the ${nm} in ${k.label}?`, n, [], why, { kicker: "Name the pitch" }), { choices: anyPitch }); }
       return Object.assign(H.mc(`In ${k.label}, ${n} is the…`, nm, [], why, { kicker: "Name the degree" }), { choices: all.map(i => nameOf(k, i)) });
     }
     if (mode === "tend") {
@@ -138,7 +139,11 @@ window.FAM = (() => {
         return H.mc(Q[0], Q[1], k.scale.concat([lt]).map(H.nm), Q[2], { kicker: "Resolve it" });
       }
       const [t, a, w] = H.rnd(TEND);
-      return H.mc(`Where does ${art(t)} tend to resolve?`, a, TEND.map(x => x[1]), cap(w) + ".", { kicker: "Tendency tones" });
+      // leave out answers that would also be right for this tone (a chordal 7th does go "down"; fa goes "down by step"; …)
+      const ALSO = { "leading tone (ti)": ["up"], "subdominant (fa)": ["down", "down by step"], "chordal 7th (e.g., the 7th of V⁷)": ["down", "down to the mediant (mi)"],
+        "submediant (la) in major": ["down to sol"], "submediant (le) in minor": ["down", "down by step", "down to sol, or up through ti to do"],
+        "supertonic (re)": ["down", "up", "down by step"], "lowered chromatic note": ["down by step", "down to sol"], "raised chromatic note": ["up to the tonic (do)"] };
+      return H.mc(`Where does ${art(t)} tend to resolve?`, a, TEND.map(x => x[1]).filter(x => !(ALSO[t] || []).includes(x)), cap(w) + ".", { kicker: "Tendency tones" });
     }
     if (mode === "key") {
       const minor = Math.random() < .5, kMaj = H.key(H.rnd(ALLMAJ), "major");
