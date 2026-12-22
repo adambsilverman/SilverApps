@@ -534,9 +534,19 @@ window.figSplit = function (part) {
     after: (root, H, k, tools) => idWire(root, H, tools) };
   // ----- Seventh Chords lesson, without inversions -----
   const SEVENTH_SYM0 = { title: "Chord symbols", kick: "Lead-sheet style", render: (H, k, U) => `<p>Seventh-chord symbols add the type of 7th after the root:</p>
-      ${tbl("Seventh-chord symbols", ["Symbol", "Means", "Notes"], [[`${C("C△7")} (or ${C("Cmaj7")})`, "C major seventh", "C–E–G–B"], [C("C7"), "C dominant seventh", "C–E–G–B♭"], [`${C("Cm7")} (or ${C("C–7")})`, "C minor seventh", "C–E♭–G–B♭"], [`${C("Cø7")} (or ${C("Cm7♭5")})`, "C half-diminished seventh", "C–E♭–G♭–B♭"], [`${C("C°7")} (or ${C("Cdim7")})`, "C fully diminished seventh", "C–E♭–G♭–B𝄫"], [C("Cm(△7)"), "C minor-major seventh", "C–E♭–G–B"], [C("C+7"), "C augmented seventh", "C–E–G♯–B♭"]])}
+      ${tbl("Seventh-chord symbols (click a chord to hear it)", ["Symbol", "Means", "Notes"], [["△7", `${C("C△7")} (or ${C("Cmaj7")})`, "C major seventh", "C–E–G–B"], ["7", C("C7"), "C dominant seventh", "C–E–G–B♭"], ["m7", `${C("Cm7")} (or ${C("C–7")})`, "C minor seventh", "C–E♭–G–B♭"], ["ø7", `${C("Cø7")} (or ${C("Cm7♭5")})`, "C half-diminished seventh", "C–E♭–G♭–B♭"], ["°7", `${C("C°7")} (or ${C("Cdim7")})`, "C fully diminished seventh", "C–E♭–G♭–B𝄫"], ["mM7", C("Cm(△7)"), "C minor-major seventh", "C–E♭–G–B"], ["+7", C("C+7"), "C augmented seventh", "C–E–G♯–B♭"]].map(([q, sym, means, notes]) =>
+        [`<button type="button" class="s7-play" data-s7="${q}" aria-label="Play ${means}"><span aria-hidden="true">▶</span> ${sym}</button>`, means, notes]))}
       <p>Watch the difference between ${C("C7")} (a <i>minor</i> 7th, B♭) and ${C("C△7")} (a <i>major</i> 7th, B): a plain 7 always means the dominant seventh. Inversions, written with a slash (${C("G7/B")}), come in the <a href="inversions-and-figures-lesson.html">Inversions and Figures</a> lesson; 9ths, 11ths and 13ths are in <a href="extended-and-altered-chords-lesson.html">Extended and Altered Chords</a>.</p>`
-      + H.check("What notes are in Gm7?", "G–B♭–D–F", ["G–B–D–F", "G–B♭–D–F♯", "G–B♭–D♭–F"], "A minor triad (G–B♭–D) plus a minor 7th (F).") };
+      + H.check("What notes are in Gm7?", "G–B♭–D–F", ["G–B–D–F", "G–B♭–D–F♯", "G–B♭–D♭–F"], "A minor triad (G–B♭–D) plus a minor 7th (F).") ,
+    // click a chord in the table to hear it in an open voicing: root low, then 5th and 7th, with the 3rd on top (C3–G3–B♭3–E4 for C7)
+    after: (root, H, k, tools) => {
+      const IV = { "△7": [4, 7, 11], "7": [4, 7, 10], "m7": [3, 7, 10], "ø7": [3, 6, 10], "°7": [3, 6, 9], "mM7": [3, 7, 11], "+7": [4, 8, 10] };
+      root.querySelectorAll("[data-s7]").forEach(b => b.addEventListener("click", () => {
+        const [t3, t5, t7] = IV[b.dataset.s7], r = 48;
+        tools.play({ chords: [[r, r + t5, r + t7, r + 12 + t3]], gap: 2.2 });
+        root.querySelectorAll("[data-s7]").forEach(x => x.classList.toggle("on", x === b));
+      }));
+    } };
   const SEVENTH_ID0 = { title: "Identifying seventh chords fast", kick: "A routine", render: (H, k, U) => `<ol><li><b>Stack the notes in 3rds</b> (ignore octaves and doublings).</li>
       <li>The bottom of the stack is the <b>root</b>.</li>
       <li>Name the <b>triad</b> (root, 3rd, 5th), then measure the <b>7th</b> above the root: major 7th, minor 7th or diminished 7th.</li>
@@ -837,4 +847,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("triads");
+figSplit("sevenths");
