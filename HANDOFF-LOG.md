@@ -863,3 +863,4 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 - 2026-12-22: keys.js: Name the pitch offers every spelling C♭…B♯ (21 buttons), not only the key's notes. Tendency-tone concept questions drop distractors that are also true for the asked tone (e.g. chordal 7th no longer offers "down" or "down to mi").
 - 2026-12-22: Seventh Chords > Chord symbols: each chord in the table is a play button (open voicing: root, 5th, 7th, then the 3rd an octave up, e.g. C3–G3–B♭3–E4).
 - 2026-12-22: Seventh Chords > Chord symbols: added C+△7 (augmented major seventh) row; chords now strum on the steel-string guitar sampler (gtrStrum in figsplit.js, SAMP "steel"), falling back to the built-in synth.
+- 2026-12-22: Seventh Chords > Chord symbols: Cm(△7) row moved right after Cm7.
