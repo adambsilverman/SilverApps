@@ -236,55 +236,70 @@ window.FAM = (() => {
   const SWAP = [[3, "iii7", "V7/vi"], [6, "vi7", "V7/ii"], [2, "ii7", "V7/V"]], DEG_AFTER = { 3: 6, 6: 2, 2: 5 }, SWON = [false, false, false];
   // ---------- alteration toys (used by the "Build them yourself" steps) ----------
   const SRC_RN = { major: ["I", "ii", "iii", "IV", "V", "vi", "vii°"], minor: ["i", "ii°", "III", "iv", "v", "VI", "VII"] };
-  const IVQ = { "0,4,7": "M", "0,3,7": "m", "0,3,6": "d", "0,4,8": "A" };
-  const MEM = ["root", "3rd", "5th"];
-  // triad from spelled tones (root, 3rd, 5th); q is null when the stack isn't major, minor, diminished or augmented
+  const MEM = ["root", "3rd", "5th", "7th"];
+  const IVQ = { "0,4,7": "M", "0,3,7": "m", "0,3,6": "d", "0,4,8": "A", "0,4,7,10": "7", "0,4,7,11": "M7", "0,3,7,10": "m7", "0,3,6,10": "h7", "0,3,6,9": "o7", "0,3,7,11": "mM7" };
+  // chord from spelled tones (root, 3rd, 5th[, 7th]); q is null when the stack isn't a triad or seventh chord the toy knows
   function triadOf(H, t) {
     const iv = t.map(n => H.mod(H.pc(n) - H.pc(t[0]), 12)).join(","), q = IVQ[iv] || null;
     const c = { tones: t.map(n => H.N(n.l, n.a, 4)), q: q || "M", bass: 0 };
     c.sym = q ? H.symOf(c) : ""; c.real = q; return c;
   }
-  // diatonic triad on degree d (minor: natural minor, so v and VII; raising the leading tone is itself a chromatic step here)
-  const srcChord = (H, k, d) => triadOf(H, [0, 2, 4].map(s => H.deg(k, d + s)));
+  // diatonic triad or seventh chord (n = 3 or 4) on degree d (minor: natural minor, so v and VII; raising the leading tone is itself a chromatic step here)
+  const srcChord = (H, k, d, n) => triadOf(H, [0, 2, 4, 6].slice(0, n || 3).map(s => H.deg(k, d + s)));
+  const SRC7_RN = { major: ["I7", "ii7", "iii7", "IV7", "V7", "vi7", "viiø7"], minor: ["i7", "iiø7", "III7", "iv7", "v7", "VI7", "VII7"] };
+  const srcRN = (k, sd, n) => (n === 4 ? SRC7_RN : SRC_RN)[k.mode][sd - 1];
   const same = (a, b) => a.l === b.l && a.a === b.a;
-  // every prompt in key k: a target, the secondary chord, the diatonic chord with the same letters, and which members change
-  function altTasks(H, k, KIND) {
+  // the secondary chords the toy asks for: V/x (raise the 3rd, usually), V7/x (from the diatonic 7th chord: raise the 3rd, lower the 7th,
+  // or change two notes), vii°/x (raise the root). Each prompt starts from the diatonic chord with the same letters.
+  const ALT_KINDS = [["dom", "M"], ["dom", "7"], ["lt", "d"]];
+  function altTasks(H, k) {
     const out = [];
-    (KIND === "mix" ? ["dom", "lt"] : [KIND]).forEach(fn => TARGETS[k.mode].forEach(d => {
-      const S = sec(H, k, fn, d, 0, fn === "dom" ? "M" : "d");
+    ALT_KINDS.forEach(([fn, q]) => TARGETS[k.mode].forEach(d => {
+      const S = sec(H, k, fn, d, 0, q), n = S.c.tones.length;
       for (let sd = 1; sd <= 7; sd++) {
-        const D = srcChord(H, k, sd);
+        const D = srcChord(H, k, sd, n);
         if (D.tones[0].l !== S.c.tones[0].l) continue;
-        const ch = [0, 1, 2].filter(i => !same(D.tones[i], S.c.tones[i]));
-        if (!ch.length || S.c.tones.some(n => Math.abs(n.a) > 1)) continue;   // already diatonic, or would need a double sharp
-        // single-kind toys: only prompts that the kind's move (raise the 3rd / raise the root) solves on its own
-        if (KIND === "dom" && !(ch.length === 1 && ch[0] === 1)) continue;
-        if (KIND === "lt" && !(ch.length === 1 && ch[0] === 0)) continue;
-        out.push({ fn, d, sd, S, D, ch, src: SRC_RN[k.mode][sd - 1] });
+        const ch = S.c.tones.map((t, i) => i).filter(i => !same(D.tones[i], S.c.tones[i]));
+        if (!ch.length || S.c.tones.some(t => Math.abs(t.a) > 1)) continue;   // already diatonic, or would need a double sharp
+        if (fn === "lt" && !(ch.length === 1 && ch[0] === 0)) continue;       // leading-tone prompts: the one-note root move only
+        out.push({ fn, q, d, sd, S, D, ch, src: srcRN(k, sd, n) });
       }
     }));
     return out;
   }
-  // what is this triad in key k? → { rn, kind } (kind: dia | dom | lt | other)
+  // what is this chord in key k? → { rn, kind } (kind: dia | dom | lt | other | none)
   function altName(H, k, c) {
     if (!c.real) return { rn: null, kind: "none" };
-    for (let sd = 1; sd <= 7; sd++) { const D = srcChord(H, k, sd); if (D.tones.every((n, i) => same(n, c.tones[i]))) return { rn: SRC_RN[k.mode][sd - 1], kind: "dia" }; }
-    const V = H.diat(k, 5), vii = H.diat(k, 7);
-    if (V.tones.every((n, i) => same(n, c.tones[i]))) return { rn: "V", kind: "dia" };
-    if (k.mode === "minor" && vii.tones.every((n, i) => same(n, c.tones[i]))) return { rn: "vii°", kind: "dia" };
-    for (const fn of ["dom", "lt"]) for (const d of TARGETS[k.mode]) { const S = sec(H, k, fn, d, 0, fn === "dom" ? "M" : "d"); if (S.c.tones.every((n, i) => same(n, c.tones[i]))) return { rn: S.rn, kind: fn, S }; }
+    const n = c.tones.length, eq = X => X.tones.length === n && X.tones.every((t, i) => same(t, c.tones[i]));
+    for (let sd = 1; sd <= 7; sd++) if (eq(srcChord(H, k, sd, n))) return { rn: srcRN(k, sd, n), kind: "dia" };
+    if (k.mode === "minor") {   // harmonic-minor V, V7, vii°, vii°7
+      const V = H.chord(H.deg(k, 5), n === 4 ? "7" : "M", 0), vii = H.chord(H.up(H.deg(k, 1), -1, -1), n === 4 ? "o7" : "d", 0);
+      if (eq(V)) return { rn: n === 4 ? "V7" : "V", kind: "dia" };
+      if (eq(vii)) return { rn: n === 4 ? "vii°7" : "vii°", kind: "dia" };
+    }
+    for (const [fn, q] of [["dom", "M"], ["dom", "7"], ["lt", "d"], ["lt", "o7"]]) for (const d of TARGETS[k.mode]) {
+      const S = sec(H, k, fn, d, 0, q); if (eq(S.c)) return { rn: S.rn, kind: fn, S }; }
     return { rn: null, kind: "other" };
   }
   const tgtChord = (H, k, d) => k.mode === "minor" && d === 7 ? srcChord(H, k, 7) : H.diat(k, d);
-  function altToy(box, H, k, tools, KIND) {
+  // One toy for all three moves (Dec 22 2026; it replaces the separate raise-the-3rd / raise-the-root / mixed toys)
+  function altToy(box, H, k, tools) {
     if (!box) return;
-    const $ = s => box.querySelector(s), tasks = H.shuffle(altTasks(H, k, KIND));
-    let ti = 0, cur = null, off = [0, 0, 0], done = false, tried = false, spec = null;
+    const $ = s => box.querySelector(s);
+    // deal the prompts so the kinds alternate: triad V/x, V7/x, vii°/x, ... (each kind shuffled), with every V7 that needs two changes or a lowered 7th kept in
+    const all = altTasks(H, k), pile = ALT_KINDS.map(([fn, q]) => H.shuffle(all.filter(T => T.fn === fn && T.q === q)));
+    const tasks = []; for (let r = 0; pile.some(p => p.length); r++) pile.forEach(p => { if (p.length) tasks.push(p.shift()); });
+    let ti = 0, off = [], done = false, spec = null;
     const R = t => H.rich(t);
+    const how = T => {
+      const moves = T.ch.map(i => (H.midi(T.S.c.tones[i]) - H.midi(T.D.tones[i]) + 18) % 12 - 6 > 0 ? "up" : "down");
+      if (T.ch.length > 1) return `: this one takes <b>${T.ch.length === 2 ? "two" : "three"}</b> notes.`;
+      if (moves[0] === "down") return ": one note goes <b>down</b> this time.";
+      return ": which note do you change, and which way?";
+    };
     const prompt = () => {
       const T = tasks[ti];
-      return `<b>${ti + 1} of ${tasks.length}.</b> In ${H.esc(k.label)}, make ` + R(`{rn:${T.S.rn}}`) + ` (it leads to ` + R(`{rn:${T.S.target}}`) + `). Start from ` + R(`{rn:${T.src}}`) + ` (` + R(`{sym:${T.D.sym}}`) + `)` +
-        (KIND === "dom" ? ": change its quality by raising one note." : KIND === "lt" ? ": give it a new root by raising one note." : T.ch.length > 1 ? ": this one takes <b>two</b> notes." : ": which note do you change, and which way?");
+      return `<b>${ti + 1} of ${tasks.length}.</b> In ${H.esc(k.label)}, make ` + R(`{rn:${T.S.rn}}`) + ` (it leads to ` + R(`{rn:${T.S.target}}`) + `). Start from ` + R(`{rn:${T.src}}`) + ` (` + R(`{sym:${T.D.sym}}`) + `)` + how(T);
     };
     const tones = () => tasks[ti].D.tones.map((n, i) => H.up(n, 0, off[i]));
     const draw = (andPlay) => {
@@ -293,38 +308,39 @@ window.FAM = (() => {
       const chords = win ? [c, tgtChord(H, k, T.d)] : [c], labels = win ? [T.S.rn, T.S.target] : [lab];
       spec = H.grand({ key: k, chords, labels, syms: chords.map(x => x.sym || ""), hl: off.some(x => x) ? 0 : -1 });
       tools.drawStaff($('[data-alt="fig"]'), spec);
-      const name = c.tones.map(H.nm).join("–");
+      const name = c.tones.map(H.nm).join("–"), root = H.nm(H.deg(k, T.d)), tgt = R(`{rn:${T.S.target}}`);
       let cap;
       if (win) {
-        const lt = H.up(H.deg(k, T.d), 0, -1), ltn = c.tones.find(n => H.samePC(n, lt));
         cap = `✓ <b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, ` + R(`{rn:${T.S.rn}}`) + `. ` +
-          (T.fn === "dom" ? `Its 3rd, ${H.nm(c.tones[1])}, is the secondary leading tone: a half step below ${H.nm(H.deg(k, T.d))}, the root of ` + R(`{rn:${T.S.target}}`) + `.`
-                          : `Its new root, ${H.nm(c.tones[0])}, is the secondary leading tone: a half step below ${H.nm(H.deg(k, T.d))}, the root of ` + R(`{rn:${T.S.target}}`) + `.`) +
-          ` Hear it resolve.`; void ltn;
+          (T.fn === "dom" ? `Its 3rd, ${H.nm(c.tones[1])}, is the secondary leading tone: a half step below ${root}, the root of ${tgt}.` +
+              (T.q === "7" ? ` Its 7th, ${H.nm(c.tones[3])}, is a minor 7th above the root, and it falls by step as the chord resolves.` : "")
+            : `Its new root, ${H.nm(c.tones[0])}, is the secondary leading tone: a half step below ${root}, the root of ${tgt}.`) + ` Hear it resolve.`;
         done = true;
       } else if (!off.some(x => x)) cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, diatonic ` + R(`{rn:${lab}}`) + ` in ${H.esc(k.label)}.`;
-      else if (!c.real) cap = `<b>${name}</b> doesn't stack into a major, minor or diminished triad. Try another note.`;
+      else if (!c.real) cap = `<b>${name}</b> doesn't stack into a triad or seventh chord. Try another note.`;
       else if (who.kind === "dom" || who.kind === "lt") cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, that's ` + R(`{rn:${who.rn}}`) + `, a secondary chord, but not the one asked for.`;
       else if (who.kind === "dia") cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, still diatonic (` + R(`{rn:${lab}}`) + `).`;
-      else cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + ` (${H.QNAME[c.q]}), but it isn't a secondary dominant or leading-tone chord in ${H.esc(k.label)}. Try another note.`;
+      else if (T.q === "7" && c.q === "M7" && T.D.q === "M7") cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `: a major 7th chord. A dominant 7th needs a <b>minor</b> 7th above the root.`;
+      else cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + ` (${H.QNAME[c.q] || "chromatic"}), but it isn't a secondary dominant or leading-tone chord in ${H.esc(k.label)}. Try another note.`;
+      if (!win && T.q === "7" && c.real && c.q === "M" ) cap += "";
       $('[data-alt="cap"]').innerHTML = cap;
-      // note buttons
       const ns = tones();
-      $(".alt-notes").innerHTML = ns.map((n, i) => `<div class="alt-note${off[i] ? " moved" : ""}"><span class="alt-mem">${MEM[i]}</span><button class="lk" data-dn="${i}" aria-label="Lower the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] < 0 || done ? " disabled" : ""}><span aria-hidden="true">♭</span></button><b class="alt-nm">${R(H.nm(n))}</b><button class="lk" data-upn="${i}" aria-label="Raise the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] > 0 || done ? " disabled" : ""}><span aria-hidden="true">♯</span></button></div>`).join("");
-      box.querySelectorAll("[data-upn]").forEach(b => b.onclick = () => { off[+b.dataset.upn]++; tried = true; draw(true); });
-      box.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { off[+b.dataset.dn]--; tried = true; draw(true); });
+      $(".alt-notes").innerHTML = ns.map((n, i) => `<div class="alt-note${off[i] ? " moved" : ""}"><span class="alt-mem">${MEM[i]}</span><button class="lk" data-dn="${i}" aria-label="Lower the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] < 0 || done ? " disabled" : ""}>♭</button><b class="alt-nm">${H.esc(H.nm(n))}</b><button class="lk" data-upn="${i}" aria-label="Raise the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] > 0 || done ? " disabled" : ""}>♯</button></div>`).join("");
+      box.querySelectorAll("[data-upn]").forEach(b => b.onclick = () => { off[+b.dataset.upn]++; draw(true); });
+      box.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { off[+b.dataset.dn]--; draw(true); });
       $('[data-alt="next"]').hidden = !done;
       $('[data-alt="show"]').hidden = done;
       if (andPlay) tools.play(H.playOf(spec));
     };
-    const load = () => { off = [0, 0, 0]; done = false; tried = false; $(".alt-prompt").innerHTML = tasks.length ? prompt() : "No prompts in this key."; if (tasks.length) draw(false); };
+    const load = () => { off = tasks.length ? tasks[ti].D.tones.map(() => 0) : []; done = false; $(".alt-prompt").innerHTML = tasks.length ? prompt() : "No prompts in this key."; if (tasks.length) draw(false); };
     $('[data-alt="play"]').onclick = () => spec && tools.play(H.playOf(spec));
-    $('[data-alt="reset"]').onclick = () => { off = [0, 0, 0]; done = false; draw(true); };
+    $('[data-alt="reset"]').onclick = () => { off = off.map(() => 0); done = false; draw(true); };
     $('[data-alt="next"]').onclick = () => { ti = (ti + 1) % tasks.length; load(); };
-    $('[data-alt="show"]').onclick = () => { const T = tasks[ti]; off = [0, 1, 2].map(i => H.midi(T.S.c.tones[i]) - H.midi(T.D.tones[i])); off = off.map(x => ((x + 18) % 12) - 6); draw(true); };
-    $('[data-alt="hint"]').onclick = () => { const T = tasks[ti];
-      $('[data-alt="cap"]').innerHTML = `Hint: ` + R(`{rn:${T.S.target}}`) + ` has its root on ${H.nm(H.deg(k, T.d))}, so the secondary leading tone is a half step below it: <b>${H.nm(H.up(H.deg(k, T.d), -1, -1))}</b>. ` +
-        (T.fn === "dom" ? `In a secondary dominant that note is the <b>3rd</b>.` : `In a secondary leading-tone chord that note is the <b>root</b>.`) + ` Which note of ` + R(`{sym:${T.D.sym}}`) + ` can become it?`; };
+    $('[data-alt="show"]').onclick = () => { const T = tasks[ti]; off = T.S.c.tones.map((t, i) => ((H.midi(t) - H.midi(T.D.tones[i])) + 18) % 12 - 6); draw(true); };
+    $('[data-alt="hint"]').onclick = () => { const T = tasks[ti], lt = H.nm(H.up(H.deg(k, T.d), -1, -1));
+      $('[data-alt="cap"]').innerHTML = `Hint: ` + R(`{rn:${T.S.target}}`) + ` has its root on ${H.nm(H.deg(k, T.d))}, so the secondary leading tone is a half step below it: <b>${lt}</b>. ` +
+        (T.fn === "dom" ? `In a secondary dominant that note is the <b>3rd</b>` + (T.q === "7" ? `, the 5th is a perfect 5th above the root, and the 7th is a <b>minor</b> 7th above the root (${H.nm(T.S.c.tones[3])}).` : `, and the 5th is a perfect 5th above the root.`)
+                        : `In a secondary leading-tone chord that note is the <b>root</b>.`) + ` Which notes of ` + R(`{sym:${T.D.sym}}`) + ` have to change?`; };
     load();
   }
   // ---------- progression toy (Dec 19 2026): turn diatonic chords of a whole progression into secondary dominants, Rhodes sound ----------
@@ -540,21 +556,16 @@ window.FAM = (() => {
     // ---------- Build them yourself: alteration toys (z-toys). A diatonic triad is shown; the student raises or lowers
     // its notes a half step until it becomes the asked-for secondary chord. dom = raise the 3rd (quality change),
     // lt = raise the root (new root a half step below the target's root), mix = either; the student decides which note. ----------
-    ...["dom", "lt", "mix"].map(KIND => ({ part: "Build them yourself", keyed: "both",
-      title: { dom: "Raise the 3rd: make a secondary dominant", lt: "Raise the root: make a leading-tone chord", mix: "Which note? Mixed challenge" }[KIND],
-      kick: { dom: "Toy · chord quality", lt: "Toy · new root", mix: "Toy · your call" }[KIND],
-      render: (H, k, U) => `${BIG("chord", {
-          dom: `Change a chord's <b>quality</b>: raise the 3rd of a diatonic minor triad a half step and it becomes a major triad, the secondary dominant of the chord a 4th above.`,
-          lt: `Change a chord's <b>root</b>: raise the root of a diatonic triad a half step and, when the result is diminished, it's the secondary leading-tone chord of the chord a half step above.`,
-          mix: `Now you decide. Each prompt names a secondary chord and a diatonic chord to start from. Raise the 3rd? Raise the root? Maybe both?` }[KIND])}
-        <p>${KIND === "mix" ? "Use the ♯ and ♭ buttons on any note. The label under the staff updates as you go." : "Use the ♯ (raise) and ♭ (lower) buttons on the chord's notes. The label under the staff tells you what you've made."} Pick a key above to try it everywhere.</p>
-        <div class="alt-toy" data-kind="${KIND}">
+    { part: "Build them yourself", keyed: "both", title: "Build secondary chords", kick: "Toy · raise, lower, listen",
+      render: (H, k, U) => `${BIG("chord", `Turn a diatonic chord into a secondary chord by changing its notes. Usually one note does it: raise the <b>3rd</b> of a minor triad and it becomes a secondary dominant; raise the <b>root</b> and it can become a secondary leading-tone chord. Seventh chords can take more: ${H.rich("{rn:V7/IV}")} <b>lowers</b> the 7th of ${H.rich("{rn:I7}")}, and ${H.rich("{rn:V7/iii}")} changes two notes of ${H.rich("{rn:viiø7}")}.`)}
+        <p>Each prompt names the secondary chord to make and the diatonic chord to start from. Use the ♯ (raise) and ♭ (lower) buttons on its notes: the label under the staff tells you what you've made, and you hear each change. Pick a key above to try it everywhere.</p>
+        <div class="alt-toy">
           <p class="alt-prompt" aria-live="polite"></p>
           <figure class="lfig"><div class="staff" data-alt="fig"></div><figcaption data-alt="cap" aria-live="polite"></figcaption></figure>
           <div class="alt-notes" role="group" aria-label="Raise or lower the chord's notes"></div>
           <div class="sw-tog"><button class="lk" data-alt="play">Play</button><button class="lk" data-alt="hint">Hint</button><button class="lk" data-alt="reset">Start over</button><button class="lk" data-alt="show">Show me</button><button class="lk" data-alt="next">Next prompt →</button></div>
         </div>`,
-      after: (root, H, k, tools) => altToy(root.querySelector(".alt-toy"), H, k, tools, KIND) })),
+      after: (root, H, k, tools) => altToy(root.querySelector(".alt-toy"), H, k, tools) },
     { part: "Build them yourself", keyed: "both", title: "Secondary dominants in a progression", kick: "Toy · raise and lower, then listen",
       render: (H, k, U) => `${BIG("chord", `In a real progression, almost any diatonic chord can become the <b>dominant of the chord that follows it</b>: change its quality (usually by raising the 3rd) or add a minor 7th, and it pulls toward the next chord like V pulls toward I.`)}
         <p>Each card is one chord of the progression. Use ♯ and ♭ on its notes, or <b>+ 7th</b>, and watch the label: when a chord becomes major (or a dominant 7th) a perfect 5th above the next chord's root, it's a secondary dominant. Play the whole progression after each change and listen for the pull. The sound is an electric piano (Rhodes).</p>
@@ -577,59 +588,3 @@ window.FAM = (() => {
 })();
 // ===== Test yourself quiz (engine adds it as the step before Practice; s = step to look back at) =====
 window.FAM.quiz = [{"s": 1, "q": "What is tonicization?", "a": "briefly treating a chord other than the tonic as if it were the tonic", "w": ["changing to a new key with a cadence", "playing the tonic chord twice", "raising every note a half step"], "hint": "It doesn't change the key.", "why": "Tonicization is brief; only a cadence confirms a new key."}, {"s": 2, "q": "Stack B, D, E, G♯ in 3rds. What chord is it?", "a": "E7 with B in the bass (E7/B)", "w": ["B minor 7th", "G♯ diminished", "E minor"], "hint": "Try each note as the root until the others fall into 3rds above it.", "why": "E–G♯–B–D is a dominant 7th on E; B is the bass, so E7/B."}, {"s": 3, "q": "A fully diminished 7th chord turns up outside the key. What is it most likely?", "a": "a secondary leading-tone chord", "w": ["a secondary dominant", "a secondary pre-dominant", "the key's own V⁷"], "hint": "Check the quality → function table.", "why": "dim7 → secondary leading-tone chord (vii°7/x)."}, {"s": 3, "q": "In G major, the chord G7 appears. What is it?", "a": "{rn:V7/IV}", "w": ["{rn:I7}", "{rn:V7}", "{rn:V7/V}"], "hint": "Any dominant 7th other than the key's own V7 is a secondary dominant.", "why": "G7 is the dominant 7th of C, which is IV in G major."}, {"s": 4, "q": "For a secondary dominant, where is the target's root?", "a": "a perfect 4th above (5th below) it", "w": ["a minor 2nd above", "a major 2nd below", "a major 3rd above"], "hint": "Think of V going to I.", "why": "V's root is a 5th above I's, so the target sits a P4 above the secondary dominant's root."}, {"s": 4, "q": "In G major, A7 is…", "a": "{rn:V7/V}", "w": ["{rn:V7/ii}", "{rn:ii7}", "{rn:V7/vi}"], "hint": "A is a 5th above which chord root in G major?", "why": "A7 resolves to D, the V chord of G major: V7/V."}, {"s": 5, "q": "In G major, A7 with C♯ in the bass is labeled…", "a": "{rn:V65/V}", "w": ["{rn:V43/V}", "{rn:V42/V}", "{rn:V7/V}"], "hint": "C♯ is the chord's 3rd. Seventh chords: root 7, 3rd 6/5, 5th 4/3, 7th 4/2.", "why": "3rd in the bass is first inversion: V65/V."}, {"s": 7, "q": "In G major, which chord is {rn:vii°7/V}?", "a": "C♯°7", "w": ["D♭°7", "F♯°7", "A7"], "hint": "Find V's root, then the note a half step below it, spelled with the letter below.", "why": "V is D. A half step below, spelled as its lower neighbor: C♯. C♯–E–G–B♭."}, {"s": 7, "q": "Why spell the secondary leading tone as a lower neighbor (F♯, not G♭, below G)?", "a": "It shows the note rises by half step to the target's root", "w": ["Sharps are easier to read", "G♭ is not a real note", "It makes the chord minor"], "hint": "Each note's spelling shows where it's going.", "why": "F♯ rises to G; an enharmonic G♭ would hide that."}, {"s": 1, "q": "Does a secondary chord change the key?", "a": "no: only a cadence can confirm a new key", "w": ["yes, always", "only if it's a seventh chord", "only in minor"], "hint": "Tonicization is brief.", "why": "A secondary chord treats a chord as a temporary tonic without modulating."}, {"s": 1, "q": "In V/x, what is x?", "a": "the target: the chord being tonicized", "w": ["the bass note", "the key", "the inversion"], "hint": "V of what?", "why": "x is the chord the secondary chord points to."}, {"s": 2, "q": "Stack A, C, F♯, E♭ in 3rds. What chord is it?", "a": "F♯°7 (fully diminished seventh) over A", "w": ["Am6", "A7", "Cm7"], "hint": "Start from F♯.", "why": "F♯–A–C–E♭ is a fully diminished seventh on F♯; A in the bass makes it inverted."}, {"s": 2, "q": "After stacking a chord in 3rds, how do you show that it's inverted?", "a": "add a slash and the bass note", "w": ["circle it", "write it in lowercase", "add a ♯"], "hint": "Check the bass.", "why": "If the lowest note isn't the root, write a slash chord."}, {"s": 3, "q": "In C major, what does a D major chord (instead of D minor) suggest?", "a": "a secondary dominant", "w": ["a borrowed chord", "a secondary pre-dominant", "a Picardy third"], "hint": "Major where the key gives minor.", "why": "A major triad where the key has another quality points to a secondary dominant."}, {"s": 3, "q": "A half-diminished 7th outside the key usually signals…", "a": "a secondary pre-dominant with a minor target (iiø7/x)", "w": ["a secondary dominant", "a secondary leading-tone chord", "a Neapolitan"], "hint": "ø7 points to a minor target.", "why": "Half-diminished secondary chords are pre-dominants of minor chords."}, {"s": 4, "q": "For a secondary leading-tone chord, where is the target's root?", "a": "a minor 2nd above it", "w": ["a perfect 4th above", "a major 2nd below", "a perfect 5th below"], "hint": "Leading tone to tonic.", "why": "The chord's root is the target's leading tone, a half step below it."}, {"s": 4, "q": "In C major, Gm7 going to F is…", "a": "{rn:ii7/IV}", "w": ["{rn:V7/IV}", "{rn:vii°7/IV}", "{rn:iv7}"], "hint": "A major 2nd below the target's root.", "why": "Gm7 is the pre-dominant of F: ii7/IV."}, {"s": 5, "q": "In C major, which label fits D7/A?", "a": "{rn:V43/V}", "w": ["{rn:V65/V}", "{rn:V42/V}", "{rn:V7/V}"], "hint": "A is the 5th of D7.", "why": "Second-inversion seventh chords take 4/3."}, {"s": 5, "q": "Where does the inversion figure go in a secondary label?", "a": "after the numeral, before the slash", "w": ["after the slash", "before the numeral", "under the bass note only"], "hint": "V6/5/V.", "why": "Figures attach to the first numeral: V⁶₅/V."}, {"s": 6, "q": "A secondary leading-tone chord or pre-dominant usually leads next to…", "a": "V⁷ of that same target, and then the target", "w": ["the home tonic", "nothing: it ends the piece", "a chord a tritone away"], "hint": "A chain toward the target.", "why": "E7 → C7 → F, or Gm7 → C7 → F."}, {"s": 7, "q": "In C major, the leading tone of V (G) is spelled…", "a": "F♯, not G♭", "w": ["G♭, not F♯", "either way", "E♯"], "hint": "The target's lower neighbor.", "why": "The secondary leading tone uses the letter below the target's root."}, {"s": 7, "q": "How do you start spelling a secondary pre-dominant?", "a": "a whole step above the target's root", "w": ["a half step below the target's root", "a 5th above the target's root", "on the tonic"], "hint": "Gm = ii/IV.", "why": "Pre-dominants sit a step above the target's root."}, {"s": 9, "q": "In C major, which chord is V⁷/ii?", "a": "A7", "w": ["D7", "Am7", "G7"], "hint": "ii is D minor. What is the V⁷ of D?", "why": "The dominant of D is A; A7 (A–C♯–E–G) is V⁷/ii. The C♯ is the chromatic note."}, {"s": 10, "q": "Why is there no secondary dominant of vii° in a major key?", "a": "a diminished chord can't act as a temporary tonic", "w": ["its root is already chromatic", "it has no 5th", "it's always in first inversion"], "hint": "Could you end a phrase on it as if it were home?", "why": "Only major and minor chords are tonicized; diminished chords (vii° in major, ii° in minor) aren't."}, {"s": 11, "q": "In G major, V/vi (B) moves to C instead of Em. What still resolves as expected?", "a": "D♯ rises to E, the 3rd of C", "w": ["B falls to E", "nothing: it's a mistake", "F♯ rises to G"], "hint": "Follow the secondary leading tone.", "why": "V/vi's leading tone D♯ goes up to E; E just belongs to a C chord instead of Em."}, {"s": 12, "q": "Which quality does a secondary leading-tone chord almost always have?", "a": "diminished or fully diminished", "w": ["half-diminished", "major", "dominant 7th"], "hint": "Like vii° in the home key, often with a diminished 7th.", "why": "vii°/x or vii°⁷/x: the root is the raised note a half step below the target."}, {"s": 12, "q": "In C major, what is vii°⁷/V?", "a": "F♯°7 (F♯–A–C–E♭)", "w": ["G♭°7 (G♭–B𝄫–D𝄫–F𝄫)", "D7 (D–F♯–A–C)", "F°7 (F–A♭–C♭–E♭♭)"], "hint": "Start a half step below G, spelled as its lower neighbor.", "why": "The secondary leading tone is F♯, not G♭; stack minor 3rds above it."}];
-
-// ===== Advanced Tonicization: continues Secondary Function Chords (loaded after secondary.js, which provides window.SECH) =====
-window.FAM = (() => {
-  const base = window.FAM, { SX, okSpell } = window.SECH;
-  const { icon, BIG, CARDS, TIP } = window.LV;
-  // a chromatic target in a major key: [numeral, letter steps above the tonic, semitones above the tonic]
-  const CT = { "♭VI": [5, 8], "♭VII": [6, 10], "♭III": [2, 3], "♭II": [1, 1] };
-  const tRoot = (H, k, rn) => H.up(H.deg(k, 1), CT[rn][0], CT[rn][1]);
-  const V7of = (H, root) => H.chord(H.up(root, 4, 7), "7");
-  const ii7of = (H, root) => H.chord(H.up(root, 1, 2), "m7");
-  const vii7of = (H, root) => H.chord(H.down(root, 1, 1), "o7");
-  const TBL = (H, k, U) => `<div class="ltable-wrap" tabindex="0" role="region" aria-label="Tonicizing chromatic chords in ${H.esc(k.label)}"><table class="ltable"><caption>Tonicizing chromatic chords in ${H.esc(k.label)}</caption><thead><tr><th scope="col">Target</th><th scope="col">Its V⁷</th><th scope="col">Its ii⁷</th><th scope="col">Its vii°⁷</th></tr></thead><tbody>${Object.keys(CT).map(rn => {
-      const r = tRoot(H, k, rn), T = H.chord(r, "M"), cells = [V7of(H, r), ii7of(H, r), vii7of(H, r)].map(c => okSpell(c) ? U.sym(c.sym) : "—");
-      return `<tr><td>${U.rn(rn)} = ${okSpell(T) ? U.sym(T.sym) : "—"}</td>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
-  const lesson = { intro: { kick: "Continuing Secondary Function Chords", html: "<p>The <a href=\"secondary-function-chords-lesson.html\">Secondary Function Chords</a> lesson showed how to read a secondary chord and how secondary dominants and secondary leading-tone chords work. This lesson goes further: diminished 7ths that aren't leading-tone chords at all, secondary pre-dominants (a whole ii–V aimed at another chord), chains of tonicizations, and tonicizing chords that aren't in the key in the first place, like ♭VI, ♭VII, ♭III and the Neapolitan ♭II.</p>" }, steps: [
-    { part: "Common-tone diminished 7ths", title: "Common-tone diminished 7ths", kick: "Same chord, different job", render: () => `<p>Not every chromatic dim7 is a leading-tone chord. A <b>common-tone dim7</b> (CT°⁷) shares a note with the chord it goes to, and that shared note ties them together. A secondary leading-tone chord shares no notes with its target. Romantic music and jazz use both.</p>`
-      + SX("common-tone-dim7.png", 1336, 396, "F-sharp dim7 over C going to C major, with C circled as a common tone; then the same F-sharp dim7 over C resolving to G, with arrows showing each note's resolution.", "The same F♯°7/C: a common-tone dim7 when it goes to C, a secondary leading-tone chord when it goes to G.", 720)
-      + `<p>Randy Newman puts both in the first bars of “Almost There” from <i>The Princess and the Frog</i>.</p>`
-      + SX("almost-there.png", 2312, 997, "Voice and piano in C major: C, F-sharp dim7 over C, C, then F-sharp dim7 over A, G7 sus, C. Labels: I, vii° 4 3 of V marked common-tone dim7, I, vii° 6 5 of V marked secondary leading-tone, V7, I.", "Randy Newman, “Almost There” (lyrics removed). F♯°7/C between two C chords is a common-tone dim7; F♯°7/A going to G7 is a secondary leading-tone chord.", ["almost-there", "Almost There, excerpt"]) },
-    { part: "Secondary pre-dominants", title: "ii–V of another chord", kick: "ii/x and iiø⁷/x", render: () => `<p>A <b>secondary pre-dominant</b> prepares a secondary dominant, the way ii or IV prepares V. Together they make a ii–V–I (or iiø–V–i) aimed at a chord other than the tonic. To spell one, go a whole step <i>above</i> the target's root: minor (or m7) for a major target, half-diminished for a minor target.</p>
-      <p>Look at bar 5 of this middle section from “Have Yourself a Merry Little Christmas.” A half-diminished 7th usually means the supertonic of a minor key. Cø7 is iiø⁷ of B♭ minor, F7 is its V⁷, and B♭ minor is iii in G♭ major: a two-chord tonicization of iii. The bracket shows the same thing as {rn:iiø7/iii} – {rn:V7/iii}.</p>`
-      + SX("have-yourself.png", 2112, 755, "Lead sheet in G-flat major with Roman numerals. First line: C-flat (IV), B-flat minor (iii), A-flat minor (ii), D-flat 7 (V7), G-flat (I). Second line: C half-diminished 7, F7, bracketed as ii°7 V7 of iii; B-flat minor (iii), E-flat 7 (V7 of ii); D-flat over A-flat and A-flat 7, bracketed as I 6 4, V7 of V; A-flat minor (ii), D-flat 7 (V7).", "Hugh Martin and Ralph Blane, “Have Yourself a Merry Little Christmas,” middle eight (lyrics removed). D♭/A♭ isn't chromatic, but the bracket shows it working as I⁶₄ of D♭, setting up A♭7 (V⁷/V).", ["have-yourself", "Have Yourself a Merry Little Christmas, middle eight"]) },
-    { part: "Secondary pre-dominants", title: "Following a chain", kick: "One tonicization after another", render: () => `<p>“Where Is Love?” from Lionel Bart's <i>Oliver!</i> sets up C major with I, ii⁷ and V⁷ in bars 1–4. Then, in the middle of bar 5, Cm7 appears. It isn't diatonic in C, so ask two questions. Could it be the ii of some other key? And do the next two chords finish a ii–V–I there? Cm7 – F7 – B♭maj7 is ii⁷ – V⁷ – I in B♭, and B♭ is ♭VII in C (mode mixture): {rn:ii7/♭VII} – {rn:V7/♭VII} – {rn:♭VII}. Then B♭maj7 turns into B♭m7, and the same question gets the same answer. B♭m7 – E♭7 – A♭ is {rn:ii7/♭VI} – {rn:V7/♭VI} – {rn:♭VI}.</p>`
-      + SX("where-is-love.png", 2224, 691, "Lead sheet in C major: C, Dm7, G7, C twice; then Dm7, G7, Cm7, F7, B-flat major 7, B-flat minor 7, E-flat 7, A-flat, Dm7, G7.", "Lionel Bart, “Where Is Love?” from <i>Oliver!</i> (lyrics removed).", ["where-is-love", "Where Is Love?, excerpt"])
-      + `<p>A tonicization can also use a secondary subdominant: IV/x or IV⁷/x for a major target, iv/x or iv⁷/x for a minor one. Or it can stretch over several chords. In the Beach Boys' “God Only Knows,” bars 6–7 spend a long time on ii, vii°⁷ turns up in a major key, and II ({rn:V7/V}) moves to IV instead of V in bars 13–14.</p>`
-      + SX("god-only-knows.png", 2920, 1247, "Lead sheet in E major, bars 6 to 17, with Roman numerals: D over A (VI 6 4 of ii), B minor 6 (iv of ii), F-sharp minor (ii), B7 over A (V 4 2), E over B (I 6 4), D-sharp dim7 over C (vii° 4 2), E over B (I 6 4), F-sharp 9 (V7 of V), A (IV), E over G-sharp (I6), F-sharp minor 7 (ii7), E (I).", "Brian Wilson and Tony Asher, “God Only Knows” (lyrics removed).", ["god-only-knows", "God Only Knows, excerpt"]) },
-    { part: "Tonicizing chromatic chords", title: "Tonicizing chromatic chords", kick: "♭VI, ♭VII, ♭III and ♭II", keyed: "major", render: (H, k, U) => {
-      const r = tRoot(H, k, "♭VI"), V = V7of(H, r), T = H.chord(r, "M");
-      return `${BIG("target", "Any <b>major or minor chord</b> can be a temporary tonic, including chords that aren't in the key: borrowed chords like ♭VI, ♭VII and ♭III, and the Neapolitan ♭II.")}
-      <p>“Where Is Love?” already did this: its chains landed on ♭VII and ♭VI, chords borrowed from the parallel minor. Because these chords are major triads, they can sound like a tonic for a moment, so they can have their own V⁷, ii⁷ and vii°⁷.</p>
-      ${CARDS([["tag", "Label the target as it is", `Name the target with its own numeral, flat and all: ${U.rn("V7/♭VI")}, ${U.rn("ii7/♭VII")}, ${U.rn("V7/♭II")}.`], ["search", "Find the target first", "A dom7 chord that isn't V⁷ or a diatonic secondary dominant: go up a P4 from its root. If that note is a lowered scale degree, the target is chromatic."], ["stairs", "Flats lead down", `The half-step pull usually comes from a <i>diatonic</i> note: in ${H.esc(k.label)}, ${U.sym(V.sym)} → ${U.sym(T.sym)}. The chromatic notes are the flats, and they tend to fall.`]])}
-      ${TBL(H, k, U)}
-      ${TIP("bulb", "<b>In minor keys,</b> ♭III, ♭VI and ♭VII are the key's own III, VI and VII, so their secondary dominants are ordinary ones. The Neapolitan is still chromatic in minor, and it can be tonicized there too: in C minor, A♭7 → D♭ is " + U.rn("V7/♭II") + " → " + U.rn("♭II") + ".")}`
-      + H.check(`In ${k.label}, which chord is ${"{rn:V7/♭VI}"}?`, V.sym, [V7of(H, H.deg(k, 6)).sym, H.chord(r, "7").sym, V7of(H, H.deg(k, 4)).sym].filter((x, i, a) => x !== V.sym && a.indexOf(x) === i), `♭VI in ${k.label} is ${T.sym}; its dominant is a P5 above: ${V.sym}.`, "sym");
-    } },
-    { part: "Tonicizing chromatic chords", title: "Hear them in any key", kick: "Examples to play", keyed: "major", render: (H, k, U) => {
-      const I = H.diat(k, 1), IV = H.diat(k, 4), V7 = H.diat(k, 5, true);
-      const ex = (rn, kind) => { const r = tRoot(H, k, rn), T = H.chord(r, "M"), V = V7of(H, r), ii = ii7of(H, r), vii = vii7of(H, r);
-        let ch, lb, d;
-        if (kind === "V") { ch = [I, V, T]; lb = ["I", `V7/${rn}`, rn]; d = `${V.sym} → ${T.sym}`; }
-        else if (kind === "iiV") { ch = [I, ii, V, T]; lb = ["I", `ii7/${rn}`, `V7/${rn}`, rn]; d = `${ii.sym} – ${V.sym} → ${T.sym}`; }
-        else { ch = [I, vii, T]; lb = ["I", `vii°7/${rn}`, rn]; d = `${vii.sym} → ${T.sym}`; }
-        if (!ch.every(okSpell)) return null;
-        if (rn === "♭VII" || rn === "♭III") { ch.push(IV); lb.push("IV"); }
-        ch.push(V7, I); lb.push("V7", "I");
-        return U.fig(H.grand({ key: k, chords: ch, labels: lb, syms: ch.map(c => c.sym), hl: 1 }), `${H.esc(k.label)}: ${d}, then home with V⁷–I.`); };
-      const list = [["♭VI", "V"], ["♭VI", "iiV"], ["♭VII", "V"], ["♭III", "V"], ["♭II", "V"], ["♭VI", "vii"]].map(([rn, kind]) => ex(rn, kind));
-      const shown = list.filter(Boolean), skipped = list.length - shown.length;
-      return `${BIG("headphones", "A chromatic chord can be tonicized just like a diatonic one, and the music still finds its way home.")}<p>Each example starts on the tonic, tonicizes a chromatic chord, and comes home with V⁷–I. Listen for the music tipping toward a flat-side chord and finding its way back.</p>
-      <div class="lfigs one">${shown.join("")}</div>${skipped ? `<p class="note">In ${H.esc(k.label)}, ${skipped === 1 ? "one example would need" : skipped + " examples would need"} double flats, so ${skipped === 1 ? "it's" : "they're"} left out. Try another key.</p>` : ""}`;
-    } },
-  ] };
-  const F = Object.assign({}, base, { key: "silverapps-advtonic-v1", lesson });
-  F.quiz = [{"s": 2, "q": "What separates a common-tone dim7 from a secondary leading-tone chord?", "a": "it shares a note with its resolution", "w": ["it's half-diminished", "it's always in root position", "it only appears in minor keys"], "hint": "Look at F♯°7/C going to C.", "why": "A CT°⁷ shares a note with its resolution; a secondary leading-tone chord shares none with its target."}, {"s": 3, "q": "To spell ii/V in A major, where do you start?", "a": "a whole step above E (F♯), building a minor chord: F♯–A–C♯", "w": ["a half step below E (D♯)", "a 5th above E (B)", "on A itself"], "hint": "Secondary pre-dominants sit a whole step above the target's root.", "why": "V in A is E. A whole step above is F♯; for a major target the chord is minor: F♯m."}, {"s": 4, "q": "In C major, Cm7 – F7 – B♭maj7 is best labeled…", "a": "ii⁷/♭VII – V⁷/♭VII – ♭VII", "w": ["i⁷ – IV⁷ – ♭VII", "ii⁷/V – V⁷/V – V", "iv⁷ – ♭VII⁷ – ♭III"], "hint": "Is it a ii–V–I in some other key?", "why": "Cm7–F7–B♭ is ii⁷–V⁷–I in B♭, and B♭ is ♭VII (mode mixture) in C."}, {"s": 4, "q": "In C major, E♭7 going to A♭ is labeled…", "a": "{rn:V7/♭VI} → {rn:♭VI}", "w": ["{rn:V7/vi} → {rn:vi}", "{rn:♭III7} → {rn:♭VI}", "{rn:V7/IV} → {rn:IV}"], "hint": "Find the target first: E♭7 resolves to A♭.", "why": "A♭ is ♭VI in C major (borrowed from C minor), and E♭7 is its dominant 7th."}, {"s": 4, "q": "Which chord could be tonicized in a major key?", "a": "♭VI, a major triad borrowed from the parallel minor", "w": ["vii°, a diminished triad", "no chord outside the key", "only V"], "hint": "A temporary tonic has to sound stable: major or minor.", "why": "Any major or minor triad can sound like a tonic for a moment, including borrowed chords such as ♭VI, ♭VII and ♭III and the Neapolitan ♭II."}, {"s": 4, "q": "In C major, which chord is {rn:V7/♭II}?", "a": "A♭7", "w": ["D♭7", "G7", "E♭7"], "hint": "♭II is D♭. Its dominant is a 5th above.", "why": "♭II in C is D♭ (the Neapolitan). A perfect 5th above D♭ is A♭, so V⁷/♭II is A♭7."}, {"s": 4, "q": "In C major, F7 → B♭ is…", "a": "{rn:V7/♭VII} → {rn:♭VII}", "w": ["{rn:V7/IV} → {rn:IV}", "{rn:IV7} → {rn:♭VII}", "{rn:V7/vii} → {rn:vii°}"], "hint": "B♭ is a lowered 7th degree in C.", "why": "B♭ is ♭VII, borrowed from C minor, and F7 is its V⁷."}, {"s": 5, "q": "In E♭7 → A♭ (V⁷/♭VI → ♭VI in C major), which note rises a half step to the target's root?", "a": "G", "w": ["E♭", "B♭", "D♭"], "hint": "Look for the 3rd of E♭7.", "why": "G, the 3rd of E♭7, rises to A♭. G is diatonic in C; the chromatic notes of E♭7 are E♭, B♭ and D♭."}];
-  return F;
-})();

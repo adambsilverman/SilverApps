@@ -174,6 +174,126 @@ window.FAM = (() => {
       <div class="pc-tiles" id="pcTiles" role="group" aria-label="Chords to place"></div>
       <div class="toy-row"><button type="button" class="play" id="pcCheck">Check</button><button type="button" class="play" id="pcHint">Hint</button><button type="button" class="play" id="pcReset">Start over</button></div>
       <p class="pc-say" id="pcSay" aria-live="polite">Drag each chord into a box, or tap a chord and then tap a box.</p></div>`;
+  // ---------- phrase-model builder (Dec 22 2026): drag chords into the T, PD and D areas; only moves the phrase model allows are offered ----------
+  // Each chord: the area(s) it can sit in, what may follow it inside its area, and (req) chords it must be followed by (a passing or neighbor chord inside the tonic area).
+  const PM_AREAS = [["T", "Tonic", "#CFE0F3"], ["PD", "Pre-dominant", "#F3E3B5"], ["D", "Dominant", "#F4D3CC"], ["C", "Tonic (cadence)", "#CFE0F3"]];
+  const PM = {
+    major: {
+      T: { "1": ["16", "6", "543", "76", "56", "4"], "16": ["1", "6", "543", "76"], "6": [], "543": [], "76": [], "56": [], "4": [] },
+      req: { "543": ["1", "16"], "76": ["1", "16"], "56": ["1"], "4": ["1", "16"] },
+      // from the last tonic-area chord into PD or straight to D
+      toPD: { "1": ["4", "2", "26", "27"], "16": ["4", "2", "26", "27"], "6": ["4", "2", "26", "27"] },
+      toD: { "1": ["5", "57"], "16": ["5", "57"], "6": ["5"] },
+      PD: { "4": ["2", "26", "27", "265"], "2": ["26"], "26": [], "27": [], "265": [] },
+      PDtoD: { "4": ["5", "57", "164", "76"], "2": ["5", "57", "164"], "26": ["5", "57", "164", "76"], "27": ["5", "57"], "265": ["5", "57"] },
+      D: { "164": ["5", "57"], "5": ["57"], "57": [], "76": [] },
+      dreq: { "164": ["5", "57"] },
+      toC: { "5": ["1"], "57": ["1"], "76": ["1"] },
+      chips: ["1", "16", "6", "543", "56", "76", "4", "2", "26", "27", "265", "164", "5", "57"],
+    },
+    minor: {
+      T: { "1": ["16", "6", "543", "76", "56", "4"], "16": ["1", "6", "543", "76"], "6": [], "543": [], "76": [], "56": [], "4": [] },
+      req: { "543": ["1", "16"], "76": ["1", "16"], "56": ["1"], "4": ["1", "16"] },
+      toPD: { "1": ["4", "26", "27"], "16": ["4", "26", "27"], "6": ["4", "26", "27"] },
+      toD: { "1": ["5", "57"], "16": ["5", "57"], "6": ["5"] },
+      PD: { "4": ["26", "27", "265"], "26": [], "27": [], "265": [] },
+      PDtoD: { "4": ["5", "57", "164", "76"], "26": ["5", "57", "164", "76"], "27": ["5", "57"], "265": ["5", "57"] },
+      D: { "164": ["5", "57"], "5": ["57"], "57": [], "76": [] },
+      dreq: { "164": ["5", "57"] },
+      toC: { "5": ["1"], "57": ["1"], "76": ["1"] },
+      chips: ["1", "16", "6", "543", "56", "76", "4", "26", "27", "265", "164", "5", "57"],
+    },
+  };
+  const PM_ORDER = { T: 0, PD: 1, D: 2, C: 3 };
+  // legal next moves from the phrase so far: [{ tok, area, why? }]
+  function pmMoves(mode, seq) {
+    const R = PM[mode], out = [], add = (toks, area) => (toks || []).forEach(t => out.push({ tok: t, area }));
+    if (!seq.length) { add(["1"], "T"); return out; }
+    const last = seq[seq.length - 1];
+    if (last.area === "C") return out;
+    if (last.area === "T") {
+      if (R.req[last.tok]) { add(R.req[last.tok], "T"); return out; }
+      add(R.T[last.tok], "T"); add(R.toPD[last.tok], "PD"); add(R.toD[last.tok], "D");
+    } else if (last.area === "PD") { add(R.PD[last.tok], "PD"); add(R.PDtoD[last.tok], "D"); }
+    else if (last.area === "D") {
+      if (R.dreq[last.tok]) { add(R.dreq[last.tok], "D"); return out; }
+      add(R.D[last.tok], "D"); add(R.toC[last.tok], "C");
+    }
+    return out;
+  }
+  const PM_WHY = {
+    T: "Tonic area: the tonic in another position, vi (shares two tones with I), or a chord that passes or neighbors between two tonic chords.",
+    PD: "Pre-dominant area: IV, ii and their inversions lead toward the dominant. IV often moves up to ii.",
+    D: "Dominant area: V, V⁷, vii°⁶, or the cadential ⁶₄ that resolves to V.",
+    C: "The phrase closes on the tonic: an authentic cadence.",
+  };
+  function pmWire(root, H, k0, tools) {
+    const box = root.querySelector(".pm-act"); if (!box) return;
+    const $ = s => box.querySelector(s), R = t => H.rich(t);
+    let mode = k0 && k0.mode === "minor" ? "minor" : "major", seq = [], sel = null, x = null;
+    const key = () => H.key("C", mode);
+    const rnOf = t => { const v = H.voiceToks(key(), [t]); return v ? v.chords[0].rn : t; };
+    const say = t => { $(".pm-say").innerHTML = t; };
+    const voiced = () => seq.length ? H.voiceToks(key(), seq.map(s => s.tok)) : null;
+    function draw() {
+      const moves = pmMoves(mode, seq), ok = new Set(moves.map(m => m.tok));
+      x = voiced();
+      // areas with the chords placed in them
+      $(".pm-zones").innerHTML = PM_AREAS.map(([a, nm, col]) => {
+        const here = seq.map((s, i) => [s, i]).filter(([s]) => s.area === a), open = moves.some(m => m.area === a);
+        return `<div class="pm-zone${open ? " open" : ""}" data-zone="${a}" style="--pm:${col}" role="button" tabindex="0" aria-label="${nm} area${open ? ", accepts the selected chord" : ""}">
+          <b class="pm-zh">${nm}</b><span class="pm-in">${here.map(([s, i]) => `<span class="pm-ch">${R(`{rn:${x ? x.chords[i].rn : rnOf(s.tok)}}`)}</span>`).join(" ") || (open ? '<span class="pm-hint">drop here</span>' : "")}</span></div>`; }).join("");
+      $(".pm-chips").innerHTML = PM[mode].chips.map(t => { const on = ok.has(t);
+        return `<button type="button" class="pc-tile pm-chip" data-pm="${t}" draggable="${on}" ${on ? "" : "disabled"} aria-pressed="${sel === t}">${R(`{rn:${rnOf(t)}}`)}</button>`; }).join("");
+      if (x) tools.drawStaff($(".pm-staff"), H.satbSpec(x)); else $(".pm-staff").innerHTML = seq.length ? "" : '<p class="small pm-empty">Your phrase appears here.</p>';
+      const done = seq.length && seq[seq.length - 1].area === "C";
+      const hc = seq.length && seq[seq.length - 1].area === "D" && !PM[mode].dreq[seq[seq.length - 1].tok];
+      $('[data-pmb="play"]').disabled = !seq.length; $('[data-pmb="undo"]').disabled = !seq.length;
+      $(".pm-status").innerHTML = done ? "✓ A complete phrase: T → " + (seq.some(s => s.area === "PD") ? "PD → " : "") + "D → T. Play it, or start another."
+        : hc ? "You could stop here: ending on the dominant makes a <b>half cadence</b>. Or add the tonic for an authentic cadence."
+        : moves.length ? `Lit chords can come next. ${seq.length ? "" : "Every phrase starts on the tonic."}` : "";
+    }
+    const playAll = () => { if (x) tools.play(H.satbPlay(x.vs, .9)); };
+    function place(t, area) {
+      const m = pmMoves(mode, seq).find(m => m.tok === t && (!area || m.area === area));
+      if (!m) { const any = pmMoves(mode, seq).find(m => m.tok === t); say(any ? `That chord belongs in the ${PM_AREAS.find(a => a[0] === any.area)[1].toLowerCase()} area here.` : "That chord can't come next."); return; }
+      seq.push({ tok: t, area: m.area }); sel = null; draw();
+      if (x) tools.play(H.satbPlay(x.vs.slice(-2), .9));
+      const prev = seq[seq.length - 2], req = PM[mode].req[t] || (m.area === "D" && PM[mode].dreq[t]);
+      say(`${R(`{rn:${x ? x.chords[seq.length - 1].rn : rnOf(t)}}`)} in the ${PM_AREAS.find(a => a[0] === m.area)[1].toLowerCase()} area. ` +
+        (req ? (m.area === "D" ? "A cadential ⁶₄ must resolve to V." : `It only decorates the tonic, so the tonic has to come back next.`) : PM_WHY[m.area]) +
+        (prev && PM_ORDER[m.area] > PM_ORDER[prev.area] ? "" : ""));
+    }
+    box.addEventListener("click", e => {
+      const md = e.target.closest("[data-pmm]"); if (md) { mode = md.dataset.pmm; seq = []; sel = null; box.querySelectorAll("[data-pmm]").forEach(b => b.setAttribute("aria-pressed", b === md)); draw(); say(""); return; }
+      const c = e.target.closest("[data-pm]"); if (c && !c.disabled) {
+        const t = c.dataset.pm, areas = [...new Set(pmMoves(mode, seq).filter(m => m.tok === t).map(m => m.area))];
+        if (areas.length === 1) { place(t, areas[0]); return; }   // only one place it can go: put it there
+        sel = sel === t ? null : t; draw(); if (sel) say("Now tap the area it belongs in."); return; }
+      const z = e.target.closest("[data-zone]"); if (z && sel) { place(sel, z.dataset.zone); return; }
+      const b = e.target.closest("[data-pmb]"); if (!b) return;
+      if (b.dataset.pmb === "play") playAll();
+      if (b.dataset.pmb === "undo") { seq.pop(); draw(); say(""); }
+      if (b.dataset.pmb === "clear") { seq = []; draw(); say(""); }
+    });
+    box.addEventListener("keydown", e => { const z = e.target.closest("[data-zone]"); if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); z.click(); } });
+    box.addEventListener("dragstart", e => { const c = e.target.closest("[data-pm]"); if (c) { e.dataTransfer.setData("text/plain", c.dataset.pm); e.dataTransfer.effectAllowed = "move";
+      const zs = new Set(pmMoves(mode, seq).filter(m => m.tok === c.dataset.pm).map(m => m.area)); box.querySelectorAll("[data-zone]").forEach(z => z.classList.toggle("target", zs.has(z.dataset.zone))); } });
+    box.addEventListener("dragend", () => box.querySelectorAll("[data-zone]").forEach(z => z.classList.remove("target", "over")));
+    box.addEventListener("dragover", e => { const z = e.target.closest("[data-zone]"); if (z && z.classList.contains("target")) { e.preventDefault(); z.classList.add("over"); } });
+    box.addEventListener("dragleave", e => { const z = e.target.closest("[data-zone]"); if (z) z.classList.remove("over"); });
+    box.addEventListener("drop", e => { const z = e.target.closest("[data-zone]"); if (!z) return; e.preventDefault(); const t = e.dataTransfer.getData("text/plain"); if (t) place(t, z.dataset.zone); });
+    draw();
+  }
+  const PM_HTML = () => `<h3>Build a phrase</h3><div class="pm-act">
+      <p>Drag a chord into an area (or tap it). Only chords that can come next are lit, so every phrase you build follows the model. You hear each new chord with the one before it.</p>
+      <div class="sw-tog" role="group" aria-label="Mode"><button class="lk" data-pmm="major" aria-pressed="true">C major</button><button class="lk" data-pmm="minor" aria-pressed="false">C minor</button></div>
+      <div class="pm-zones"></div>
+      <div class="pm-chips" role="group" aria-label="Chords"></div>
+      <p class="pm-status small" aria-live="polite"></p>
+      <div class="pm-staff staff"></div>
+      <p class="pm-say" aria-live="polite"></p>
+      <div class="sw-tog"><button class="lk" data-pmb="play">Play the phrase</button><button class="lk" data-pmb="undo">Undo</button><button class="lk" data-pmb="clear">Start over</button></div></div>`;
   function pcWire(root, tools) {
     const act = root.querySelector("#pcAct"); if (!act) return;
     const ans = () => CHART[PC.mode], say = t => { act.querySelector("#pcSay").textContent = t; };
@@ -249,9 +369,11 @@ window.FAM = (() => {
       <div class="lfigs one">${band([["1", "T"], ["4", "T"], ["16", "T"], ["543", "T"], ["1", "T"], ["26", "PD"], ["5", "D"]], "IV and V⁴₃ appear early, but each sits between tonic chords: the whole first half is one tonic prolongation. ii⁶ starts the drive to the cadence.")}
       ${band([["1", "T"], ["56", "T"], ["46", "T"], ["164", "T"], ["4", "PD"], ["2", "PD"], ["164", "D"], ["57", "D"], ["1", "T"]], "Two I⁶₄ chords with different jobs: the first passes inside the tonic area; the second, on the way to V⁷, is cadential. V⁶ and IV⁶ in the opening are passing chords in the tonic area.")}</div>
       <p class="small">Areas: <span class="hs-key" style="background:#CFE0F3">T tonic</span> <span class="hs-key" style="background:#F3E3B5">PD pre-dominant</span> <span class="hs-key" style="background:#F4D3CC">D dominant</span></p>
+      ${PM_HTML()}
       <p>The tonic area can change position ({rn:I}–{rn:I6}), move to a chord sharing two tones ({rn:vi} or {rn:iii}), or insert ornamental chords between tonics. The pre-dominant area can include {rn:IV}, {rn:ii} and {rn:iii}, and substitutes for them (secondary chords, augmented sixths, the Neapolitan). The dominant area most often uses the cadential ⁶₄, or {rn:V}–{rn:V7}, or {rn:vii°6}–{rn:V7}.</p>`
       + H.check("In I – IV – I⁶ – ii⁶ – V – I, which area is the IV in?", "the tonic area: it sits between two tonic chords", ["the pre-dominant area: IV is always a pre-dominant", "the dominant area", "no area: it's a non-chord tone"], "I returns (as I⁶) after the IV, so the IV decorates the tonic. The pre-dominant area starts with ii⁶.")
-      + H.check("A I⁶₄ on a strong beat, followed by V⁷ at the cadence, belongs to…", "the dominant area (a cadential ⁶₄)", ["the tonic area", "the pre-dominant area", "no area"], "The cadential ⁶₄ embellishes V: its 6th and 4th resolve to V's 5th and 3rd."); } },
+      + H.check("A I⁶₄ on a strong beat, followed by V⁷ at the cadence, belongs to…", "the dominant area (a cadential ⁶₄)", ["the tonic area", "the pre-dominant area", "no area"], "The cadential ⁶₄ embellishes V: its 6th and 4th resolve to V's 5th and 3rd."); },
+      after: (root, H, k, tools) => pmWire(root, H, k, tools) },
     { title: "Circle progressions", kick: "Down by 5ths", render: (H) => {
       const k = H.key("C", "major");
       const circ = [1, 4, 7, 3, 6, 2, 5, 1].map(d => H.diat(k, d).sym).map(s => `{sym:${s}}`).join(" – ");

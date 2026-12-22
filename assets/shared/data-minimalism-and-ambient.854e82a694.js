@@ -104,6 +104,8 @@ window.FAM = (() => {
     return `<figure class="ly-fig"><figcaption>Two loops that don't divide evenly</figcaption><div role="img" aria-label="A 7-second loop repeats 9 times and a 9-second loop repeats 7 times; they start together again only after 63 seconds."><div class="mn-loop"><span class="mn-lab">7-second loop</span><span class="mn-segs a">${seg(7, 9)}</span></div><div class="mn-loop"><span class="mn-lab">9-second loop</span><span class="mn-segs b">${seg(9, 7)}</span></div><div class="mn-axis"><span>0 s</span><span>start together again at 63 s</span></div></div><p class="ly-cap">Because 7 and 9 share no factor, the two loops line up only every 63 seconds, so the combined texture keeps changing.</p></figure>`; };
 
   // Clapping Music (Steve Reich, 1972): player 1 keeps the 12-beat pattern; player 2 shifts it one beat at a time
+  // the performance on YouTube: start of each of the 12 patterns (seconds), as Adam timed it (Dec 22 2026); it ends at 3:14
+  const CLAP_T = [23, 37, 51, 63, 74, 87, 103, 115, 143, 154, 169, 178];
   const CLAP_TOY = () => `<figure class="ly-fig mn-clap"><figcaption>Clapping Music: shifting one beat at a time</figcaption>
     <p class="ly-cap" style="margin:0 0 10px">Player 1 claps the same 12-beat pattern the whole time. Player 2 claps it too, but shifted one more beat to the left in each section, until after 12 shifts the two line up again. Press Play (it runs at 300 eighth notes a minute), then change the shift or let it move automatically.</p>
     <div class="mn-row p1"><span class="mn-lab">Player 1 (low clap)</span><span class="mn-cells" data-cl="1">${[...CLAP].map(c => `<i class="${c === "x" ? "on" : ""}"></i>`).join("")}</span></div>
@@ -112,6 +114,9 @@ window.FAM = (() => {
       <span class="mn-shift"><button class="lk" data-clap="-" aria-label="Shift back one beat">−</button><span><b data-clap="n">Shift 0</b> of 12</span><button class="lk" data-clap="+" aria-label="Shift ahead one beat">+</button></span>
       <label class="mn-auto"><input type="checkbox" data-clap="auto" checked> Shift automatically every 4 times through</label></div>
     <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap" aria-live="polite" data-clap="live"></p>
+    <div class="mn-yt"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/FcFyl8amoEE?rel=0&amp;enablejsapi=1" title="Steve Reich, Clapping Music, performance (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <div class="mn-pats" role="group" aria-label="Jump the video to a pattern"><span class="mn-lab">Jump to pattern</span>${CLAP_T.map((t, i) => `<button type="button" class="lk" data-pat="${i}" title="${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}">${i + 1}</button>`).join("")}</div>
+      <p class="ly-cap" style="margin:4px 0 0">Each button jumps the performance to the start of that pattern and shows its shift above. The piece ends at 3:14, back in unison.</p></div>
     <p class="ly-cap">Try it yourself in the Clapping Music modes of <a href="rhythm-performance.html">Ear Training – Rhythm</a> (Perform tab).</p></figure>`;
   // Glass, Two Pages: follow-along score (bar regions in % of the image; repetition times measured from the recording, Dec 19 2026)
   const GLASS = [
@@ -179,6 +184,28 @@ window.FAM = (() => {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume();
       if (!clapBuf) { try { clapBuf = await ac.decodeAudioData(await (await fetch("assets/audio/drums/clap.mp3")).arrayBuffer()); } catch (e) {} if (timer) return; }
       beat = 0; rep = 0; next = ac.currentTime + .25; timer = setInterval(sched, 25); sched(); raf = requestAnimationFrame(paint); q("play").innerHTML = '<span aria-hidden="true">■ </span>Stop'; });
+    // pattern buttons: seek the YouTube player through its postMessage API (enablejsapi=1), and follow along as it plays
+    const yt = f.querySelector(".mn-yt iframe"), pats = [...f.querySelectorAll("[data-pat]")];
+    const ytCmd = (func, args) => { try { yt.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: args || [] }), "*"); } catch (e) {} };
+    const mark = i => pats.forEach((b, j) => { b.classList.toggle("on", j === i); b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+    let ytPat = -1, ytAlive = false;
+    pats.forEach((b, i) => b.addEventListener("click", () => {
+      if (timer) stop(); ytPat = i; mark(i); setShift(i, true);
+      // the player answers once its API is up; until then (or if it never does) load the video at that time instead
+      if (ytAlive) { ytCmd("seekTo", [CLAP_T[i], true]); ytCmd("playVideo"); }
+      else yt.src = "https://www.youtube-nocookie.com/embed/FcFyl8amoEE?rel=0&enablejsapi=1&autoplay=1&start=" + CLAP_T[i]; }));
+    if (yt) {
+      const listen = () => { try { yt.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "mn-yt" }), "*"); } catch (e) {} };
+      yt.addEventListener("load", () => { listen(); setTimeout(listen, 800); });
+      window.addEventListener("message", e => {
+        if (!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname) || e.source !== yt.contentWindow) return;
+        let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+        ytAlive = true;
+        const t = d && d.info && d.info.currentTime; if (typeof t !== "number") return;
+        let i = -1; CLAP_T.forEach((s, j) => { if (t >= s - .3) i = j; }); if (t >= 194) i = -1;
+        if (i !== ytPat) { ytPat = i; mark(i); if (i >= 0 && !timer) setShift(i, false); }
+      });
+    }
     q("-").addEventListener("click", () => setShift(shift - 1, true)); q("+").addEventListener("click", () => setShift(shift + 1, true));
     new MutationObserver(() => { if (!document.body.contains(f)) stop(); }).observe(document.body, { childList: true, subtree: true });
     draw();

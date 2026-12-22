@@ -146,55 +146,70 @@ window.FAM = (() => {
   const SWAP = [[3, "iii7", "V7/vi"], [6, "vi7", "V7/ii"], [2, "ii7", "V7/V"]], DEG_AFTER = { 3: 6, 6: 2, 2: 5 }, SWON = [false, false, false];
   // ---------- alteration toys (used by the "Build them yourself" steps) ----------
   const SRC_RN = { major: ["I", "ii", "iii", "IV", "V", "vi", "vii°"], minor: ["i", "ii°", "III", "iv", "v", "VI", "VII"] };
-  const IVQ = { "0,4,7": "M", "0,3,7": "m", "0,3,6": "d", "0,4,8": "A" };
-  const MEM = ["root", "3rd", "5th"];
-  // triad from spelled tones (root, 3rd, 5th); q is null when the stack isn't major, minor, diminished or augmented
+  const MEM = ["root", "3rd", "5th", "7th"];
+  const IVQ = { "0,4,7": "M", "0,3,7": "m", "0,3,6": "d", "0,4,8": "A", "0,4,7,10": "7", "0,4,7,11": "M7", "0,3,7,10": "m7", "0,3,6,10": "h7", "0,3,6,9": "o7", "0,3,7,11": "mM7" };
+  // chord from spelled tones (root, 3rd, 5th[, 7th]); q is null when the stack isn't a triad or seventh chord the toy knows
   function triadOf(H, t) {
     const iv = t.map(n => H.mod(H.pc(n) - H.pc(t[0]), 12)).join(","), q = IVQ[iv] || null;
     const c = { tones: t.map(n => H.N(n.l, n.a, 4)), q: q || "M", bass: 0 };
     c.sym = q ? H.symOf(c) : ""; c.real = q; return c;
   }
-  // diatonic triad on degree d (minor: natural minor, so v and VII; raising the leading tone is itself a chromatic step here)
-  const srcChord = (H, k, d) => triadOf(H, [0, 2, 4].map(s => H.deg(k, d + s)));
+  // diatonic triad or seventh chord (n = 3 or 4) on degree d (minor: natural minor, so v and VII; raising the leading tone is itself a chromatic step here)
+  const srcChord = (H, k, d, n) => triadOf(H, [0, 2, 4, 6].slice(0, n || 3).map(s => H.deg(k, d + s)));
+  const SRC7_RN = { major: ["I7", "ii7", "iii7", "IV7", "V7", "vi7", "viiø7"], minor: ["i7", "iiø7", "III7", "iv7", "v7", "VI7", "VII7"] };
+  const srcRN = (k, sd, n) => (n === 4 ? SRC7_RN : SRC_RN)[k.mode][sd - 1];
   const same = (a, b) => a.l === b.l && a.a === b.a;
-  // every prompt in key k: a target, the secondary chord, the diatonic chord with the same letters, and which members change
-  function altTasks(H, k, KIND) {
+  // the secondary chords the toy asks for: V/x (raise the 3rd, usually), V7/x (from the diatonic 7th chord: raise the 3rd, lower the 7th,
+  // or change two notes), vii°/x (raise the root). Each prompt starts from the diatonic chord with the same letters.
+  const ALT_KINDS = [["dom", "M"], ["dom", "7"], ["lt", "d"]];
+  function altTasks(H, k) {
     const out = [];
-    (KIND === "mix" ? ["dom", "lt"] : [KIND]).forEach(fn => TARGETS[k.mode].forEach(d => {
-      const S = sec(H, k, fn, d, 0, fn === "dom" ? "M" : "d");
+    ALT_KINDS.forEach(([fn, q]) => TARGETS[k.mode].forEach(d => {
+      const S = sec(H, k, fn, d, 0, q), n = S.c.tones.length;
       for (let sd = 1; sd <= 7; sd++) {
-        const D = srcChord(H, k, sd);
+        const D = srcChord(H, k, sd, n);
         if (D.tones[0].l !== S.c.tones[0].l) continue;
-        const ch = [0, 1, 2].filter(i => !same(D.tones[i], S.c.tones[i]));
-        if (!ch.length || S.c.tones.some(n => Math.abs(n.a) > 1)) continue;   // already diatonic, or would need a double sharp
-        // single-kind toys: only prompts that the kind's move (raise the 3rd / raise the root) solves on its own
-        if (KIND === "dom" && !(ch.length === 1 && ch[0] === 1)) continue;
-        if (KIND === "lt" && !(ch.length === 1 && ch[0] === 0)) continue;
-        out.push({ fn, d, sd, S, D, ch, src: SRC_RN[k.mode][sd - 1] });
+        const ch = S.c.tones.map((t, i) => i).filter(i => !same(D.tones[i], S.c.tones[i]));
+        if (!ch.length || S.c.tones.some(t => Math.abs(t.a) > 1)) continue;   // already diatonic, or would need a double sharp
+        if (fn === "lt" && !(ch.length === 1 && ch[0] === 0)) continue;       // leading-tone prompts: the one-note root move only
+        out.push({ fn, q, d, sd, S, D, ch, src: srcRN(k, sd, n) });
       }
     }));
     return out;
   }
-  // what is this triad in key k? → { rn, kind } (kind: dia | dom | lt | other)
+  // what is this chord in key k? → { rn, kind } (kind: dia | dom | lt | other | none)
   function altName(H, k, c) {
     if (!c.real) return { rn: null, kind: "none" };
-    for (let sd = 1; sd <= 7; sd++) { const D = srcChord(H, k, sd); if (D.tones.every((n, i) => same(n, c.tones[i]))) return { rn: SRC_RN[k.mode][sd - 1], kind: "dia" }; }
-    const V = H.diat(k, 5), vii = H.diat(k, 7);
-    if (V.tones.every((n, i) => same(n, c.tones[i]))) return { rn: "V", kind: "dia" };
-    if (k.mode === "minor" && vii.tones.every((n, i) => same(n, c.tones[i]))) return { rn: "vii°", kind: "dia" };
-    for (const fn of ["dom", "lt"]) for (const d of TARGETS[k.mode]) { const S = sec(H, k, fn, d, 0, fn === "dom" ? "M" : "d"); if (S.c.tones.every((n, i) => same(n, c.tones[i]))) return { rn: S.rn, kind: fn, S }; }
+    const n = c.tones.length, eq = X => X.tones.length === n && X.tones.every((t, i) => same(t, c.tones[i]));
+    for (let sd = 1; sd <= 7; sd++) if (eq(srcChord(H, k, sd, n))) return { rn: srcRN(k, sd, n), kind: "dia" };
+    if (k.mode === "minor") {   // harmonic-minor V, V7, vii°, vii°7
+      const V = H.chord(H.deg(k, 5), n === 4 ? "7" : "M", 0), vii = H.chord(H.up(H.deg(k, 1), -1, -1), n === 4 ? "o7" : "d", 0);
+      if (eq(V)) return { rn: n === 4 ? "V7" : "V", kind: "dia" };
+      if (eq(vii)) return { rn: n === 4 ? "vii°7" : "vii°", kind: "dia" };
+    }
+    for (const [fn, q] of [["dom", "M"], ["dom", "7"], ["lt", "d"], ["lt", "o7"]]) for (const d of TARGETS[k.mode]) {
+      const S = sec(H, k, fn, d, 0, q); if (eq(S.c)) return { rn: S.rn, kind: fn, S }; }
     return { rn: null, kind: "other" };
   }
   const tgtChord = (H, k, d) => k.mode === "minor" && d === 7 ? srcChord(H, k, 7) : H.diat(k, d);
-  function altToy(box, H, k, tools, KIND) {
+  // One toy for all three moves (Dec 22 2026; it replaces the separate raise-the-3rd / raise-the-root / mixed toys)
+  function altToy(box, H, k, tools) {
     if (!box) return;
-    const $ = s => box.querySelector(s), tasks = H.shuffle(altTasks(H, k, KIND));
-    let ti = 0, cur = null, off = [0, 0, 0], done = false, tried = false, spec = null;
+    const $ = s => box.querySelector(s);
+    // deal the prompts so the kinds alternate: triad V/x, V7/x, vii°/x, ... (each kind shuffled), with every V7 that needs two changes or a lowered 7th kept in
+    const all = altTasks(H, k), pile = ALT_KINDS.map(([fn, q]) => H.shuffle(all.filter(T => T.fn === fn && T.q === q)));
+    const tasks = []; for (let r = 0; pile.some(p => p.length); r++) pile.forEach(p => { if (p.length) tasks.push(p.shift()); });
+    let ti = 0, off = [], done = false, spec = null;
     const R = t => H.rich(t);
+    const how = T => {
+      const moves = T.ch.map(i => (H.midi(T.S.c.tones[i]) - H.midi(T.D.tones[i]) + 18) % 12 - 6 > 0 ? "up" : "down");
+      if (T.ch.length > 1) return `: this one takes <b>${T.ch.length === 2 ? "two" : "three"}</b> notes.`;
+      if (moves[0] === "down") return ": one note goes <b>down</b> this time.";
+      return ": which note do you change, and which way?";
+    };
     const prompt = () => {
       const T = tasks[ti];
-      return `<b>${ti + 1} of ${tasks.length}.</b> In ${H.esc(k.label)}, make ` + R(`{rn:${T.S.rn}}`) + ` (it leads to ` + R(`{rn:${T.S.target}}`) + `). Start from ` + R(`{rn:${T.src}}`) + ` (` + R(`{sym:${T.D.sym}}`) + `)` +
-        (KIND === "dom" ? ": change its quality by raising one note." : KIND === "lt" ? ": give it a new root by raising one note." : T.ch.length > 1 ? ": this one takes <b>two</b> notes." : ": which note do you change, and which way?");
+      return `<b>${ti + 1} of ${tasks.length}.</b> In ${H.esc(k.label)}, make ` + R(`{rn:${T.S.rn}}`) + ` (it leads to ` + R(`{rn:${T.S.target}}`) + `). Start from ` + R(`{rn:${T.src}}`) + ` (` + R(`{sym:${T.D.sym}}`) + `)` + how(T);
     };
     const tones = () => tasks[ti].D.tones.map((n, i) => H.up(n, 0, off[i]));
     const draw = (andPlay) => {
@@ -203,38 +218,39 @@ window.FAM = (() => {
       const chords = win ? [c, tgtChord(H, k, T.d)] : [c], labels = win ? [T.S.rn, T.S.target] : [lab];
       spec = H.grand({ key: k, chords, labels, syms: chords.map(x => x.sym || ""), hl: off.some(x => x) ? 0 : -1 });
       tools.drawStaff($('[data-alt="fig"]'), spec);
-      const name = c.tones.map(H.nm).join("–");
+      const name = c.tones.map(H.nm).join("–"), root = H.nm(H.deg(k, T.d)), tgt = R(`{rn:${T.S.target}}`);
       let cap;
       if (win) {
-        const lt = H.up(H.deg(k, T.d), 0, -1), ltn = c.tones.find(n => H.samePC(n, lt));
         cap = `✓ <b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, ` + R(`{rn:${T.S.rn}}`) + `. ` +
-          (T.fn === "dom" ? `Its 3rd, ${H.nm(c.tones[1])}, is the secondary leading tone: a half step below ${H.nm(H.deg(k, T.d))}, the root of ` + R(`{rn:${T.S.target}}`) + `.`
-                          : `Its new root, ${H.nm(c.tones[0])}, is the secondary leading tone: a half step below ${H.nm(H.deg(k, T.d))}, the root of ` + R(`{rn:${T.S.target}}`) + `.`) +
-          ` Hear it resolve.`; void ltn;
+          (T.fn === "dom" ? `Its 3rd, ${H.nm(c.tones[1])}, is the secondary leading tone: a half step below ${root}, the root of ${tgt}.` +
+              (T.q === "7" ? ` Its 7th, ${H.nm(c.tones[3])}, is a minor 7th above the root, and it falls by step as the chord resolves.` : "")
+            : `Its new root, ${H.nm(c.tones[0])}, is the secondary leading tone: a half step below ${root}, the root of ${tgt}.`) + ` Hear it resolve.`;
         done = true;
       } else if (!off.some(x => x)) cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, diatonic ` + R(`{rn:${lab}}`) + ` in ${H.esc(k.label)}.`;
-      else if (!c.real) cap = `<b>${name}</b> doesn't stack into a major, minor or diminished triad. Try another note.`;
+      else if (!c.real) cap = `<b>${name}</b> doesn't stack into a triad or seventh chord. Try another note.`;
       else if (who.kind === "dom" || who.kind === "lt") cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, that's ` + R(`{rn:${who.rn}}`) + `, a secondary chord, but not the one asked for.`;
       else if (who.kind === "dia") cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `, still diatonic (` + R(`{rn:${lab}}`) + `).`;
-      else cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + ` (${H.QNAME[c.q]}), but it isn't a secondary dominant or leading-tone chord in ${H.esc(k.label)}. Try another note.`;
+      else if (T.q === "7" && c.q === "M7" && T.D.q === "M7") cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + `: a major 7th chord. A dominant 7th needs a <b>minor</b> 7th above the root.`;
+      else cap = `<b>${name}</b> = ` + R(`{sym:${c.sym}}`) + ` (${H.QNAME[c.q] || "chromatic"}), but it isn't a secondary dominant or leading-tone chord in ${H.esc(k.label)}. Try another note.`;
+      if (!win && T.q === "7" && c.real && c.q === "M" ) cap += "";
       $('[data-alt="cap"]').innerHTML = cap;
-      // note buttons
       const ns = tones();
-      $(".alt-notes").innerHTML = ns.map((n, i) => `<div class="alt-note${off[i] ? " moved" : ""}"><span class="alt-mem">${MEM[i]}</span><button class="lk" data-dn="${i}" aria-label="Lower the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] < 0 || done ? " disabled" : ""}><span aria-hidden="true">♭</span></button><b class="alt-nm">${R(H.nm(n))}</b><button class="lk" data-upn="${i}" aria-label="Raise the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] > 0 || done ? " disabled" : ""}><span aria-hidden="true">♯</span></button></div>`).join("");
-      box.querySelectorAll("[data-upn]").forEach(b => b.onclick = () => { off[+b.dataset.upn]++; tried = true; draw(true); });
-      box.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { off[+b.dataset.dn]--; tried = true; draw(true); });
+      $(".alt-notes").innerHTML = ns.map((n, i) => `<div class="alt-note${off[i] ? " moved" : ""}"><span class="alt-mem">${MEM[i]}</span><button class="lk" data-dn="${i}" aria-label="Lower the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] < 0 || done ? " disabled" : ""}>♭</button><b class="alt-nm">${H.esc(H.nm(n))}</b><button class="lk" data-upn="${i}" aria-label="Raise the ${MEM[i]}, ${H.esc(H.nmSpoken(n))}"${off[i] > 0 || done ? " disabled" : ""}>♯</button></div>`).join("");
+      box.querySelectorAll("[data-upn]").forEach(b => b.onclick = () => { off[+b.dataset.upn]++; draw(true); });
+      box.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { off[+b.dataset.dn]--; draw(true); });
       $('[data-alt="next"]').hidden = !done;
       $('[data-alt="show"]').hidden = done;
       if (andPlay) tools.play(H.playOf(spec));
     };
-    const load = () => { off = [0, 0, 0]; done = false; tried = false; $(".alt-prompt").innerHTML = tasks.length ? prompt() : "No prompts in this key."; if (tasks.length) draw(false); };
+    const load = () => { off = tasks.length ? tasks[ti].D.tones.map(() => 0) : []; done = false; $(".alt-prompt").innerHTML = tasks.length ? prompt() : "No prompts in this key."; if (tasks.length) draw(false); };
     $('[data-alt="play"]').onclick = () => spec && tools.play(H.playOf(spec));
-    $('[data-alt="reset"]').onclick = () => { off = [0, 0, 0]; done = false; draw(true); };
+    $('[data-alt="reset"]').onclick = () => { off = off.map(() => 0); done = false; draw(true); };
     $('[data-alt="next"]').onclick = () => { ti = (ti + 1) % tasks.length; load(); };
-    $('[data-alt="show"]').onclick = () => { const T = tasks[ti]; off = [0, 1, 2].map(i => H.midi(T.S.c.tones[i]) - H.midi(T.D.tones[i])); off = off.map(x => ((x + 18) % 12) - 6); draw(true); };
-    $('[data-alt="hint"]').onclick = () => { const T = tasks[ti];
-      $('[data-alt="cap"]').innerHTML = `Hint: ` + R(`{rn:${T.S.target}}`) + ` has its root on ${H.nm(H.deg(k, T.d))}, so the secondary leading tone is a half step below it: <b>${H.nm(H.up(H.deg(k, T.d), -1, -1))}</b>. ` +
-        (T.fn === "dom" ? `In a secondary dominant that note is the <b>3rd</b>.` : `In a secondary leading-tone chord that note is the <b>root</b>.`) + ` Which note of ` + R(`{sym:${T.D.sym}}`) + ` can become it?`; };
+    $('[data-alt="show"]').onclick = () => { const T = tasks[ti]; off = T.S.c.tones.map((t, i) => ((H.midi(t) - H.midi(T.D.tones[i])) + 18) % 12 - 6); draw(true); };
+    $('[data-alt="hint"]').onclick = () => { const T = tasks[ti], lt = H.nm(H.up(H.deg(k, T.d), -1, -1));
+      $('[data-alt="cap"]').innerHTML = `Hint: ` + R(`{rn:${T.S.target}}`) + ` has its root on ${H.nm(H.deg(k, T.d))}, so the secondary leading tone is a half step below it: <b>${lt}</b>. ` +
+        (T.fn === "dom" ? `In a secondary dominant that note is the <b>3rd</b>` + (T.q === "7" ? `, the 5th is a perfect 5th above the root, and the 7th is a <b>minor</b> 7th above the root (${H.nm(T.S.c.tones[3])}).` : `, and the 5th is a perfect 5th above the root.`)
+                        : `In a secondary leading-tone chord that note is the <b>root</b>.`) + ` Which notes of ` + R(`{sym:${T.D.sym}}`) + ` have to change?`; };
     load();
   }
   // ---------- progression toy (Dec 19 2026): turn diatonic chords of a whole progression into secondary dominants, Rhodes sound ----------
@@ -450,21 +466,16 @@ window.FAM = (() => {
     // ---------- Build them yourself: alteration toys (z-toys). A diatonic triad is shown; the student raises or lowers
     // its notes a half step until it becomes the asked-for secondary chord. dom = raise the 3rd (quality change),
     // lt = raise the root (new root a half step below the target's root), mix = either; the student decides which note. ----------
-    ...["dom", "lt", "mix"].map(KIND => ({ part: "Build them yourself", keyed: "both",
-      title: { dom: "Raise the 3rd: make a secondary dominant", lt: "Raise the root: make a leading-tone chord", mix: "Which note? Mixed challenge" }[KIND],
-      kick: { dom: "Toy · chord quality", lt: "Toy · new root", mix: "Toy · your call" }[KIND],
-      render: (H, k, U) => `${BIG("chord", {
-          dom: `Change a chord's <b>quality</b>: raise the 3rd of a diatonic minor triad a half step and it becomes a major triad, the secondary dominant of the chord a 4th above.`,
-          lt: `Change a chord's <b>root</b>: raise the root of a diatonic triad a half step and, when the result is diminished, it's the secondary leading-tone chord of the chord a half step above.`,
-          mix: `Now you decide. Each prompt names a secondary chord and a diatonic chord to start from. Raise the 3rd? Raise the root? Maybe both?` }[KIND])}
-        <p>${KIND === "mix" ? "Use the ♯ and ♭ buttons on any note. The label under the staff updates as you go." : "Use the ♯ (raise) and ♭ (lower) buttons on the chord's notes. The label under the staff tells you what you've made."} Pick a key above to try it everywhere.</p>
-        <div class="alt-toy" data-kind="${KIND}">
+    { part: "Build them yourself", keyed: "both", title: "Build secondary chords", kick: "Toy · raise, lower, listen",
+      render: (H, k, U) => `${BIG("chord", `Turn a diatonic chord into a secondary chord by changing its notes. Usually one note does it: raise the <b>3rd</b> of a minor triad and it becomes a secondary dominant; raise the <b>root</b> and it can become a secondary leading-tone chord. Seventh chords can take more: ${H.rich("{rn:V7/IV}")} <b>lowers</b> the 7th of ${H.rich("{rn:I7}")}, and ${H.rich("{rn:V7/iii}")} changes two notes of ${H.rich("{rn:viiø7}")}.`)}
+        <p>Each prompt names the secondary chord to make and the diatonic chord to start from. Use the ♯ (raise) and ♭ (lower) buttons on its notes: the label under the staff tells you what you've made, and you hear each change. Pick a key above to try it everywhere.</p>
+        <div class="alt-toy">
           <p class="alt-prompt" aria-live="polite"></p>
           <figure class="lfig"><div class="staff" data-alt="fig"></div><figcaption data-alt="cap" aria-live="polite"></figcaption></figure>
           <div class="alt-notes" role="group" aria-label="Raise or lower the chord's notes"></div>
           <div class="sw-tog"><button class="lk" data-alt="play">Play</button><button class="lk" data-alt="hint">Hint</button><button class="lk" data-alt="reset">Start over</button><button class="lk" data-alt="show">Show me</button><button class="lk" data-alt="next">Next prompt →</button></div>
         </div>`,
-      after: (root, H, k, tools) => altToy(root.querySelector(".alt-toy"), H, k, tools, KIND) })),
+      after: (root, H, k, tools) => altToy(root.querySelector(".alt-toy"), H, k, tools) },
     { part: "Build them yourself", keyed: "both", title: "Secondary dominants in a progression", kick: "Toy · raise and lower, then listen",
       render: (H, k, U) => `${BIG("chord", `In a real progression, almost any diatonic chord can become the <b>dominant of the chord that follows it</b>: change its quality (usually by raising the 3rd) or add a minor 7th, and it pulls toward the next chord like V pulls toward I.`)}
         <p>Each card is one chord of the progression. Use ♯ and ♭ on its notes, or <b>+ 7th</b>, and watch the label: when a chord becomes major (or a dominant 7th) a perfect 5th above the next chord's root, it's a secondary dominant. Play the whole progression after each change and listen for the pull. The sound is an electric piano (Rhodes).</p>

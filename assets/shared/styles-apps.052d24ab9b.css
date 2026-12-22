@@ -1934,5 +1934,27 @@ ul.tx-four { list-style: none; margin: 12px 0; padding: 0 !important; display: g
 .ph-real audio { width: 100%; max-width: 480px; margin: 8px auto 0; display: block; }
 .ph-real figcaption { font-size: 15px; margin-top: 4px; }
 
+/* Clapping Music: performance video with pattern buttons (Dec 22) */
+.mn-yt{margin:14px 0 6px;max-width:400px}
+.mn-pats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.mn-pats .mn-lab{margin-right:4px}
+.mn-pats button{min-width:2.4em;padding:4px 8px}
+.mn-pats button.on{background:var(--accent,#2F6FB0);color:#fff;border-color:transparent}
+
+/* phrase-model builder (Dec 22) */
+.pm-act { display: grid; gap: 10px; margin: 8px 0 16px; }
+.pm-zones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 640px) { .pm-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pm-zone { background: var(--pm); padding: 8px 10px; min-height: 84px; border: 2px dashed transparent; display: flex; flex-direction: column; gap: 6px; color: #1d2430; opacity: .55; }
+.pm-zone.open { opacity: 1; border-color: rgba(0,0,0,.25); }
+.pm-zone.target { border-color: #e0a020; }
+.pm-zone.over { outline: 3px solid #e0a020; }
+.pm-zh { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+.pm-in { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 600 20px/1.2 Literata, 'Noto Music', serif; }
+.pm-hint { font: italic 400 .85rem/1 inherit; opacity: .7; }
+.pm-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pm-chip:disabled { opacity: .28; cursor: not-allowed; }
+.pm-status, .pm-say { margin: 0; min-height: 1.2em; }
+
 @media (min-width: 640px) { .modes.m6 { grid-template-columns: repeat(3, 1fr); } .modes.m4 { grid-template-columns: repeat(4, 1fr); } .modes.m3 { grid-template-columns: repeat(3, 1fr); } .modes.m7 { grid-template-columns: repeat(4, 1fr); } .modes.m5 { grid-template-columns: repeat(3, 1fr); } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; } }
 
