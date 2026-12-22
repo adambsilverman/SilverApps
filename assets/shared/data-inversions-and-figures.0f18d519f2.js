@@ -533,17 +533,29 @@ window.figSplit = function (part) {
       + H.check("The notes A, F and C, in any order. What triad is it?", "F major", ["A minor", "C major", "F minor"], "Stacked in 3rds: F–A–C. F to A is a major 3rd, so F major."),
     after: (root, H, k, tools) => idWire(root, H, tools) };
   // ----- Seventh Chords lesson, without inversions -----
+  // steel-string guitar for the seventh-chord table: loads assets/samplers.js on first use, then strums low to high
+  let GTR = null;
+  function gtrStrum(ch) {
+    if (!GTR) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return Promise.reject();
+      const ctx = new Ctx({ latencyHint: "interactive" });
+      const script = () => window.SAMP ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "assets/samplers.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+      GTR = script().then(() => window.SAMP.load(ctx, "steel")).then(() => ctx); GTR.catch(() => { GTR = null; }); }
+    return GTR.then(C => { if (C.state !== "running") C.resume();
+      const out = C.createGain(); out.gain.value = .95; out.connect(C.destination); const t0 = C.currentTime + .05;
+      ch.forEach((m, i) => window.SAMP.note(C, "steel", m, t0 + i * .035, .7 - i * .03, out, 2.6)); });
+  }
   const SEVENTH_SYM0 = { title: "Chord symbols", kick: "Lead-sheet style", render: (H, k, U) => `<p>Seventh-chord symbols add the type of 7th after the root:</p>
-      ${tbl("Seventh-chord symbols (click a chord to hear it)", ["Symbol", "Means", "Notes"], [["△7", `${C("C△7")} (or ${C("Cmaj7")})`, "C major seventh", "C–E–G–B"], ["7", C("C7"), "C dominant seventh", "C–E–G–B♭"], ["m7", `${C("Cm7")} (or ${C("C–7")})`, "C minor seventh", "C–E♭–G–B♭"], ["ø7", `${C("Cø7")} (or ${C("Cm7♭5")})`, "C half-diminished seventh", "C–E♭–G♭–B♭"], ["°7", `${C("C°7")} (or ${C("Cdim7")})`, "C fully diminished seventh", "C–E♭–G♭–B𝄫"], ["mM7", C("Cm(△7)"), "C minor-major seventh", "C–E♭–G–B"], ["+7", C("C+7"), "C augmented seventh", "C–E–G♯–B♭"]].map(([q, sym, means, notes]) =>
+      ${tbl("Seventh-chord symbols (click a chord to hear it)", ["Symbol", "Means", "Notes"], [["△7", `${C("C△7")} (or ${C("Cmaj7")})`, "C major seventh", "C–E–G–B"], ["7", C("C7"), "C dominant seventh", "C–E–G–B♭"], ["m7", `${C("Cm7")} (or ${C("C–7")})`, "C minor seventh", "C–E♭–G–B♭"], ["ø7", `${C("Cø7")} (or ${C("Cm7♭5")})`, "C half-diminished seventh", "C–E♭–G♭–B♭"], ["°7", `${C("C°7")} (or ${C("Cdim7")})`, "C fully diminished seventh", "C–E♭–G♭–B𝄫"], ["mM7", C("Cm(△7)"), "C minor-major seventh", "C–E♭–G–B"], ["+7", C("C+7"), "C augmented seventh", "C–E–G♯–B♭"], ["+△7", `${C("C+△7")} (or ${C("C+maj7")})`, "C augmented major seventh", "C–E–G♯–B"]].map(([q, sym, means, notes]) =>
         [`<button type="button" class="s7-play" data-s7="${q}" aria-label="Play ${means}"><span aria-hidden="true">▶</span> ${sym}</button>`, means, notes]))}
       <p>Watch the difference between ${C("C7")} (a <i>minor</i> 7th, B♭) and ${C("C△7")} (a <i>major</i> 7th, B): a plain 7 always means the dominant seventh. Inversions, written with a slash (${C("G7/B")}), come in the <a href="inversions-and-figures-lesson.html">Inversions and Figures</a> lesson; 9ths, 11ths and 13ths are in <a href="extended-and-altered-chords-lesson.html">Extended and Altered Chords</a>.</p>`
       + H.check("What notes are in Gm7?", "G–B♭–D–F", ["G–B–D–F", "G–B♭–D–F♯", "G–B♭–D♭–F"], "A minor triad (G–B♭–D) plus a minor 7th (F).") ,
-    // click a chord in the table to hear it in an open voicing: root low, then 5th and 7th, with the 3rd on top (C3–G3–B♭3–E4 for C7)
+    // click a chord in the table to hear it in an open voicing, strummed on a steel-string guitar (assets/samplers.js):
+    // root low, then 5th and 7th, with the 3rd on top (C3–G3–B♭3–E4 for C7)
     after: (root, H, k, tools) => {
-      const IV = { "△7": [4, 7, 11], "7": [4, 7, 10], "m7": [3, 7, 10], "ø7": [3, 6, 10], "°7": [3, 6, 9], "mM7": [3, 7, 11], "+7": [4, 8, 10] };
+      const IV = { "△7": [4, 7, 11], "7": [4, 7, 10], "m7": [3, 7, 10], "ø7": [3, 6, 10], "°7": [3, 6, 9], "mM7": [3, 7, 11], "+7": [4, 8, 10], "+△7": [4, 8, 11] };
       root.querySelectorAll("[data-s7]").forEach(b => b.addEventListener("click", () => {
-        const [t3, t5, t7] = IV[b.dataset.s7], r = 48;
-        tools.play({ chords: [[r, r + t5, r + t7, r + 12 + t3]], gap: 2.2 });
+        const [t3, t5, t7] = IV[b.dataset.s7], r = 48, ch = [r, r + t5, r + t7, r + 12 + t3];
+        gtrStrum(ch).catch(() => tools.play({ chords: [ch], gap: 2.2 }));
         root.querySelectorAll("[data-s7]").forEach(x => x.classList.toggle("on", x === b));
       }));
     } };
