@@ -7,8 +7,8 @@ window.FAM = (() => {
   function fresh() { if (bus) { const o = bus; o.gain.setTargetAtTime(0, AC.currentTime, .03); setTimeout(() => o.disconnect(), 400); } bus = AC.createGain(); bus.gain.value = .9; bus.connect(AC.destination); return bus; }
   const noise = () => { if (!NZ) { NZ = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NZ.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return NZ; };
   const pwave = amps => { const re = new Float32Array(amps.length + 1), im = new Float32Array(amps.length + 1); amps.forEach((a, i) => im[i + 1] = a); return AC.createPeriodicWave(re, im, { disableNormalization: false }); };
-  // envelope on a gain node: a, d (s), s (0–1), r (s)
-  function envG(g, t, dur, A, D, Sus, R, peak) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + A); g.gain.setTargetAtTime(peak * Sus, t + A, Math.max(.001, D / 3)); g.gain.setValueAtTime(g.gain.value, t + dur); g.gain.setTargetAtTime(0, t + Math.max(A, dur), Math.max(.005, R / 4)); return t + Math.max(A, dur) + R + .1; }
+  // envelope on a gain node: a, d (s), s (0–1), r (s). The held level at the note's end is computed (Dec 22: reading g.gain.value there gave the node's default 1, a loud blip)
+  function envG(g, t, dur, A, D, Sus, R, peak) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + A); const tc = Math.max(.001, D / 3), h = Math.max(A, dur) - A; g.gain.setTargetAtTime(peak * Sus, t + A, tc); g.gain.setValueAtTime(peak * Sus + (peak - peak * Sus) * Math.exp(-h / tc), t + Math.max(A, dur)); g.gain.setTargetAtTime(0, t + Math.max(A, dur), Math.max(.005, R / 4)); return t + Math.max(A, dur) + R + .1; }
   // a note from an amplitude spectrum (partials 1…n) with an envelope
   function specNote(amps, f, t, dur, env = [.02, .2, .85, .15], amp = .22, dest = bus, vib = 0) {
     const o = AC.createOscillator(), g = AC.createGain(); o.setPeriodicWave(pwave(amps)); o.frequency.value = f; o.connect(g); g.connect(dest);
@@ -44,12 +44,14 @@ window.FAM = (() => {
   function brightNote(cut, f, t, dur, dest = bus) { const o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(); o.type = "sawtooth"; o.frequency.value = f; lp.type = "lowpass"; lp.frequency.value = cut; lp.Q.value = .7; o.connect(lp); lp.connect(g); g.connect(dest); const e = envG(g, t, dur, .02, .2, .9, .1, .25); o.start(t); o.stop(e); }
 
   // ---------- toys ----------
-  const TS = { amps: [1, .5, .33, .25, .2, .17, .14, .12, .11, .1], env: [.02, .3, .7, .3], cut: 1500, f: 220, live: null };
+  const TS = { amps: [1, .5, .33, .25, .2, .17, .14, .12, .11, .1], env: [.02, .3, .7, .3], cut: 1500, f: 220, live: null, vol: .7 };
+  const VM = () => TS.vol / .7;   // volume slider: 70% = the original level
+  const volRow = () => `<div class="toy-row"><label>Volume <input type="range" min="0" max="1" step="0.01" value="${TS.vol}" data-tvol="1"><output data-tvolo="1">${Math.round(TS.vol * 100)}%</output></label></div>`;
   try { const q = new URLSearchParams(location.search).get("tb"); if (q) { const v = q.split(",").map(Number).filter(x => !isNaN(x)).slice(0, 10); if (v.length) TS.amps = Array.from({ length: 10 }, (_, i) => Math.max(0, Math.min(1, v[i] || 0))); } } catch (e) {}
   // Tone Builder: a held tone (no set length), changed live by the sliders, ended by Stop (or by any other example, or leaving the step)
   function holdStart(t) {
     const o = AC.createOscillator(), g = AC.createGain(); o.setPeriodicWave(pwave(TS.amps)); o.frequency.value = TS.f;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .03); o.connect(g); g.connect(bus); o.start(t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22 * VM(), t + .03); o.connect(g); g.connect(bus); o.start(t);
     TS.hold = { o, g }; TS.live = o;
     if (!window.__tmHoldObs) { window.__tmHoldObs = new MutationObserver(() => { if (TS.hold && !document.getElementById("tmBuild")) holdStop(); }); window.__tmHoldObs.observe(document.body, { childList: true, subtree: true }); }
   }
@@ -72,7 +74,7 @@ window.FAM = (() => {
     if (k === "bright") brightNote(+b.dataset.c, f, t, 1.3);
     if (k === "ab") { brightNote(+b.dataset.a, f, t, 1); brightNote(+b.dataset.b, f, t + 1.4, 1); }
     if (k === "build") holdStart(t);   // Dec 22: the Tone Builder holds its tone until Stop
-    if (k === "adsr") specNote(SPEC.sawtooth.slice(0, 12), TS.f, t, 1.2, TS.env, .2);
+    if (k === "adsr") specNote(SPEC.sawtooth.slice(0, 12), TS.f, t, 1.2, TS.env, .2 * VM());
     if (k === "sweep") { const o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(); o.type = "sawtooth"; o.frequency.value = f; lp.type = "lowpass"; lp.frequency.setValueAtTime(150, t); lp.frequency.exponentialRampToValueAtTime(8000, t + 3); lp.frequency.exponentialRampToValueAtTime(150, t + 6); o.connect(lp); lp.connect(g); g.connect(bus); envG(g, t, 6, .05, .1, 1, .2, .25); o.start(t); o.stop(t + 6.5); }
     if (k === "cut") { const n = b.dataset.i; instr(n, f, t, 1.4); const g = AC.createGain(); g.connect(bus); g.gain.setValueAtTime(0, t + 2); g.gain.linearRampToValueAtTime(1, t + 2.35); instr(n, f, t + 2, 1.4, g); }
     if (k === "harm") { specNote([1, .5, .3, .2, .15, .1], f, t, 1.5, undefined, .25); }
@@ -87,6 +89,7 @@ window.FAM = (() => {
     document.addEventListener("click", e => { const b = e.target.closest("[data-tm]"); if (b) play(b); });
     document.addEventListener("input", e => {
       const s = e.target.closest("[data-tp]"); if (s) { TS.amps[+s.dataset.tp] = +s.value; const o = document.querySelector(`[data-tpo="${s.dataset.tp}"]`); if (o) o.textContent = (+s.value).toFixed(2); if (TS.live) try { TS.live.setPeriodicWave(pwave(TS.amps)); } catch (x) {} const sv = document.getElementById("tmSpec"); if (sv) sv.outerHTML = specSVG(TS.amps, "Your spectrum", "tmSpec"); return; }
+      const vv = e.target.closest("[data-tvol]"); if (vv) { TS.vol = +vv.value; document.querySelectorAll("[data-tvol]").forEach(x => { if (x !== vv) x.value = vv.value; }); document.querySelectorAll("[data-tvolo]").forEach(o => o.textContent = Math.round(TS.vol * 100) + "%"); if (TS.hold) try { TS.hold.g.gain.setTargetAtTime(.22 * VM(), AC.currentTime, .03); } catch (x) {} return; }
       const a = e.target.closest("[data-te]"); if (a) { TS.env[+a.dataset.te] = +a.value; const o = document.querySelector(`[data-teo="${a.dataset.te}"]`); if (o) o.textContent = a.value + (a.dataset.te === "2" ? "" : " s"); return; }
     });
     document.addEventListener("change", e => { const p = e.target.closest("#tmPre"); if (!p) return; const v = SPEC[p.value]; if (!v) return; TS.amps = Array.from({ length: 10 }, (_, i) => Math.abs(v[i] || 0)); if (TS.live) try { TS.live.setPeriodicWave(pwave(TS.amps)); } catch (x) {} const w = document.getElementById("tmBuild"); if (w) w.outerHTML = buildToy(); });
@@ -140,11 +143,11 @@ window.FAM = (() => {
     const pts = []; for (let i = 0; i <= 200; i++) { const x = i / 200 * 2, ph = x % 1; const y = type === "sine" ? Math.sin(2 * Math.PI * x) : type === "square" ? (ph < .5 ? 1 : -1) : type === "sawtooth" ? 1 - 2 * ph : (ph < .25 ? 4 * ph : ph < .75 ? 2 - 4 * ph : 4 * ph - 4); pts.push(`${(i * 1.5).toFixed(1)},${(40 - y * 30).toFixed(1)}`); }
     return `<svg class="tmwave" viewBox="0 0 300 80" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="0" y1="40" x2="300" y2="40" stroke="currentColor" stroke-opacity=".3"/></svg>`;
   }
-  const buildToy = () => `<div class="toy hw" id="tmBuild" style="--hwc:#14B8A6;--hwt:#111;--hwf:'hw-zen-dots'"><div class="hwplate"><span class="hwname">Tone Builder</span><span class="hwmodel">TB-9</span></div><div class="toy-row"><label>Start from <select id="tmPre"><option value="">choose…</option>${Object.keys(SPEC).map(k => `<option>${k}</option>`).join("")}</select></label>${btn("Play", { tm: "build" })}<button class="play" data-tm="buildstop"><span aria-hidden="true">■ </span>Stop</button><button class="play" data-tmshare="1">Copy link to this timbre</button><span class="lnote" id="tmShareMsg" aria-live="polite"></span></div>
+  const buildToy = () => `<div class="toy hw" id="tmBuild" style="--hwc:#14B8A6;--hwt:#111;--hwf:'hw-zen-dots'"><div class="hwplate"><span class="hwname">Tone Builder</span><span class="hwmodel">TB-9</span></div><div class="toy-row"><label>Start from <select id="tmPre"><option value="">choose…</option>${Object.keys(SPEC).map(k => `<option>${k}</option>`).join("")}</select></label>${btn("Play", { tm: "build" })}<button class="play" data-tm="buildstop"><span aria-hidden="true">■ </span>Stop</button><button class="play" data-tmshare="1">Copy link to this timbre</button><span class="lnote" id="tmShareMsg" aria-live="polite"></span></div>${volRow()}
     <p class="lnote">Press Play: the tone keeps sounding until you press Stop. Move sliders while it plays to hear the color change. The pitch never changes: only the levels of partials.</p>
     <div class="sygrid">${TS.amps.map((a, i) => `<label class="syk">Partial ${i + 1}<input type="range" min="0" max="1" step=".01" value="${a}" data-tp="${i}"><output data-tpo="${i}">${a.toFixed(2)}</output></label>`).join("")}</div>
     ${specSVG(TS.amps, "Your spectrum", "tmSpec")}</div>`;
-  const adsrToy = () => `<div class="toy hw" style="--hwc:#FFD23F;--hwt:#111;--hwf:'hw-wallpoet'"><div class="hwplate"><span class="hwname">Envelope Shaper</span><span class="hwmodel">EG-4</span></div><div class="sygrid">${[["Attack", 0, 0, 2, .005], ["Decay", 1, .01, 2, .01], ["Sustain level", 2, 0, 1, .01], ["Release", 3, .01, 3, .01]].map(([l, i, mn, mx, st]) => `<label class="syk">${l}<input type="range" min="${mn}" max="${mx}" step="${st}" value="${TS.env[i]}" data-te="${i}"><output data-teo="${i}">${TS.env[i]}${i === 2 ? "" : " s"}</output></label>`).join("")}</div>${row(btn("Play the same tone with this envelope", { tm: "adsr" }))}</div>`;
+  const adsrToy = () => `<div class="toy hw" style="--hwc:#FFD23F;--hwt:#111;--hwf:'hw-wallpoet'"><div class="hwplate"><span class="hwname">Envelope Shaper</span><span class="hwmodel">EG-4</span></div><div class="sygrid">${[["Attack", 0, 0, 2, .005], ["Decay", 1, .01, 2, .01], ["Sustain level", 2, 0, 1, .01], ["Release", 3, .01, 3, .01]].map(([l, i, mn, mx, st]) => `<label class="syk">${l}<input type="range" min="${mn}" max="${mx}" step="${st}" value="${TS.env[i]}" data-te="${i}"><output data-teo="${i}">${TS.env[i]}${i === 2 ? "" : " s"}</output></label>`).join("")}</div>${row(btn("Play the same tone with this envelope", { tm: "adsr" }))}${volRow()}</div>`;
 
   // ---------- drills ----------
   const FACTS = [
