@@ -707,9 +707,9 @@
         {
           "name": "Practice Player",
           "topic": "Slow down & loop",
-          "blurb": "Slow down or speed up a recording without changing its pitch, transpose it, loop a passage, and let the speed trainer bring the tempo up a little each pass.",
+          "blurb": "Slow down or transpose a recording, loop a passage, ramp up with the speed trainer, tap the tempo, play a drone, and record yourself along with it.",
           "open": "practice-player.html",
-          "note": "Practice tool"
+          "note": "Practice tool · uses the microphone if you record"
         },
         {
           "name": "Video Clip Editor",
