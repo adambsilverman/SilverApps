@@ -138,9 +138,14 @@ window.FAM = (() => {
     <div class="toy-row"><button type="button" class="stp-auto">Build it for me (one layer every 2 bars)</button><button type="button" class="stp-all">All out</button></div>
     <p class="stp-now" aria-live="polite">Press Play, then bring in the drums.</p></div>`;
   const STP = { ctx: null, buf: null, src: [], g: {}, t0: 0, on: false, want: {}, live: {}, at: {}, raf: 0, L: 0 };
+  // the stems' bytes are fetched as soon as the player is on screen, so pressing Play only has to decode them
+  const stemFetch = () => STP.bytes || (STP.bytes = Promise.all(ST_L.map(([id]) => fetch(BJ + id + ".wav").then(r => { if (!r.ok) throw new Error(id + " " + r.status); return r.arrayBuffer(); }))).catch(e => { STP.bytes = null; throw e; }));
+  // iPhone/iPad: the audio context has to be created and resumed during the tap itself, before anything is awaited
+  const stemCtx = () => { const C = window.AudioContext || window.webkitAudioContext; if (!STP.ctx) STP.ctx = new C(); const c = STP.ctx;
+    try { if (c.state !== "running") { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {} return c; };
   async function stemLoad() {
-    if (STP.buf) return STP.buf; const AC = window.AudioContext || window.webkitAudioContext; STP.ctx = STP.ctx || new AC();
-    const raw = await Promise.all(ST_L.map(([id]) => fetch(BJ + id + ".wav").then(r => { if (!r.ok) throw new Error(id); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => STP.ctx.decodeAudioData(b, ok, no)))));
+    if (STP.buf) return STP.buf;
+    const raw = await Promise.all((await stemFetch()).map(b => new Promise((ok, no) => STP.ctx.decodeAudioData(b.slice(0), ok, no))));
     // every loop becomes exactly two bars long (one-bar stems are copied twice), so they all stay in step
     const sr = raw[0].sampleRate, N = Math.max(...raw.map(b => b.length)), half = Math.round(N / 2), out = {};
     raw.forEach((b, i) => { const nb = STP.ctx.createBuffer(b.numberOfChannels, N, sr); for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c), o = nb.getChannelData(c);
@@ -149,7 +154,9 @@ window.FAM = (() => {
     STP.L = N / sr / 2; STP.buf = out; return out;
   }
   function stemWire(root) {
-    const box = root.querySelector(".stp"); if (!box) return; const $ = s => box.querySelector(s), go = $(".stp-go"), now = $(".stp-now"), barEl = $(".stp-bar"), beats = [...box.querySelectorAll(".stp-beats i")], chans = [...box.querySelectorAll(".stp-l")];
+    const box = root.querySelector(".stp"); if (!box) return;
+    if (STP.on) { STP.on = false; cancelAnimationFrame(STP.raf); STP.src.forEach(s => { try { s.stop(); } catch (e) {} }); STP.src = []; }   // still playing from an earlier visit to this step
+    stemFetch().catch(() => {}); const $ = s => box.querySelector(s), go = $(".stp-go"), now = $(".stp-now"), barEl = $(".stp-bar"), beats = [...box.querySelectorAll(".stp-beats i")], chans = [...box.querySelectorAll(".stp-l")];
     ST_L.forEach(([id]) => { STP.want[id] = false; STP.live[id] = false; STP.at[id] = null; });
     const Q = () => +$(".stp-qs").value, barNow = () => (STP.ctx.currentTime - STP.t0) / STP.L;
     const nextLine = q => { const b = barNow(); return Math.max(0, Math.ceil((b + .02) / q) * q); };   // the next bar number (from 0) on a q-bar grid
@@ -165,13 +172,15 @@ window.FAM = (() => {
       STP.raf = requestAnimationFrame(tick); };
     const stop = () => { STP.on = false; cancelAnimationFrame(STP.raf); STP.src.forEach(s => { try { s.stop(); } catch (e) {} }); STP.src = []; go.textContent = "▶ Play"; barEl.textContent = "Bar –"; beats.forEach(x => x.classList.remove("on"));
       ST_L.forEach(([id]) => { STP.live[id] = STP.want[id]; STP.at[id] = null; }); draw(); };
-    const start = async () => { go.disabled = true; now.textContent = "Loading the stems…";
-      try { const B = await stemLoad(); if (STP.ctx.state === "suspended") await STP.ctx.resume();
+    const start = async () => { go.disabled = true; now.textContent = "Loading the stems…"; stemCtx();
+      try { const B = await stemLoad();
+        if (STP.ctx.state !== "running") await Promise.race([STP.ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
+        if (STP.ctx.state !== "running") { go.disabled = false; now.textContent = "The stems are loaded. Press Play again to start the sound."; return; }
         const t0 = STP.ctx.currentTime + .15; STP.t0 = t0; STP.src = ST_L.map(([id]) => { const g = STP.g[id] = STP.ctx.createGain(); g.gain.value = STP.want[id] ? 1 : 0; g.connect(STP.ctx.destination);
           const s = STP.ctx.createBufferSource(); s.buffer = B[id]; s.loop = true; s.connect(g); s.start(t0); return s; });
         ST_L.forEach(([id]) => { STP.live[id] = STP.want[id]; STP.at[id] = null; });
         STP.on = true; go.textContent = "■ Stop"; now.textContent = ST_L.some(([id]) => STP.want[id]) ? "Playing." : "Playing (silently). Bring in a layer: the drums are a good start."; draw(); tick();
-      } catch (e) { now.textContent = "The stems couldn't load. Check your connection and try again."; } go.disabled = false; };
+      } catch (e) { now.textContent = "The stems couldn't load (" + ((e && (e.message || e.name)) || "error") + "). Check your connection and press Play again."; } go.disabled = false; };
     go.addEventListener("click", () => STP.on ? stop() : start());
     chans.forEach(c => c.addEventListener("click", () => { const id = c.dataset.s; setLayer(id, !STP.want[id]); if (STP.on) now.textContent = `${ST_L.find(l => l[0] === id)[1]} ${STP.want[id] ? "comes in" : "drops out"} at bar ${STP.at[id] + 1}.`; }));
     $(".stp-all").addEventListener("click", () => { ST_L.forEach(([id]) => { if (STP.want[id]) setLayer(id, false); }); now.textContent = STP.on ? "Everything drops out at the next line: subtraction all at once." : "All layers out."; });
