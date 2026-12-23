@@ -98,6 +98,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 |---|---|---|
 | **Ear Training – Pitch and Harmony** | Sing intervals and patterns, chord qualities, melodic dictation. | [Test Yourself](https://adambsilverman.github.io/SilverApps/ear-training-quiz.html) · [Open](https://adambsilverman.github.io/SilverApps/ear-training.html) |
 | **Ear Training – Rhythm** | Rhythmic dictation (hear it, write it), plus performing written rhythms: tap or clap generated, world and classical rhythms, rudiments, cues and phasing, with note-by-note timing. | [Test Yourself](https://adambsilverman.github.io/SilverApps/rhythm-performance-quiz.html) · [Open](https://adambsilverman.github.io/SilverApps/rhythm-performance.html) |
+| **Practice Player** | Slow down or transpose a recording, loop a passage, ramp up with the speed trainer, tap the tempo, play a drone, and record yourself along with it. | [Open](https://adambsilverman.github.io/SilverApps/practice-player.html) |
 | **Metronome** | Tap tempo, meters, accents, drum grooves and practice trainers. | [Open](https://adambsilverman.github.io/SilverApps/metronome.html) |
 | **Drone** | Drone notes and chords in equal temperament or just intonation. | [Open](https://adambsilverman.github.io/SilverApps/drone.html) |
 | **Shadow Tuner** | A tuner that sings back a reference pitch. | [Open](https://adambsilverman.github.io/SilverApps/shadow-tuner.html) |
@@ -142,7 +143,6 @@ Much of the content in these modules comes from Extreme Orchestration.
 | App | What it covers | Open |
 |---|---|---|
 | **Audio Clip Editor** | Trim, normalize, fade, add reverb, convert sample rate and channels, and export WAV or MP3. Files stay on your device. | [Open](https://adambsilverman.github.io/SilverApps/audio-clip-editor.html) |
-| **Practice Player** | Slow down or transpose a recording, loop a passage, ramp up with the speed trainer, tap the tempo, play a drone, and record yourself along with it. | [Open](https://adambsilverman.github.io/SilverApps/practice-player.html) |
 | **Video Clip Editor** | Trim, crop and split a video, normalize and master its sound, make a vertical Instagram version, and save the files. | [Open](https://adambsilverman.github.io/SilverApps/video-clip-editor.html) |
 | **Vocal Tuner** | Auto-tune your own recording to a key, transpose it, shift formants, add harmonies, or make chipmunk, giant and robot voices; export WAV or MP3. | [Open](https://adambsilverman.github.io/SilverApps/vocal-tuner.html) |
 
