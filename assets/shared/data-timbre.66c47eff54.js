@@ -136,8 +136,23 @@ window.FAM = (() => {
   // ---------- toys ----------
   const TS = { amps: [1, .5, .33, .25, .2, .17, .14, .12, .11, .1], env: [.02, .3, .7, .3], cut: 1500, f: 220, live: null };
   try { const q = new URLSearchParams(location.search).get("tb"); if (q) { const v = q.split(",").map(Number).filter(x => !isNaN(x)).slice(0, 10); if (v.length) TS.amps = Array.from({ length: 10 }, (_, i) => Math.max(0, Math.min(1, v[i] || 0))); } } catch (e) {}
+  // Tone Builder: a held tone (no set length), changed live by the sliders, ended by Stop (or by any other example, or leaving the step)
+  function holdStart(t) {
+    const o = AC.createOscillator(), g = AC.createGain(); o.setPeriodicWave(pwave(TS.amps)); o.frequency.value = TS.f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .03); o.connect(g); g.connect(bus); o.start(t);
+    TS.hold = { o, g }; TS.live = o;
+    if (!window.__tmHoldObs) { window.__tmHoldObs = new MutationObserver(() => { if (TS.hold && !document.getElementById("tmBuild")) holdStop(); }); window.__tmHoldObs.observe(document.body, { childList: true, subtree: true }); }
+  }
+  function holdStop() {
+    if (!TS.hold) return; const { o, g } = TS.hold, n = AC.currentTime;
+    try { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + .15); o.stop(n + .2); } catch (x) {}
+    TS.hold = null; TS.live = null;
+  }
   function play(b) {
-    if (!ac()) return; const k = b.dataset.tm, f = +b.dataset.f || 220, t = AC.currentTime + .05; fresh();
+    if (!ac()) return; const k = b.dataset.tm, f = +b.dataset.f || 220, t = AC.currentTime + .05;
+    if (k === "buildstop") { holdStop(); return; }
+    if (k === "build" && TS.hold) return;   // already sounding: Stop ends it
+    fresh(); TS.hold = null; TS.live = null;
     if (k === "wave") specNote(SPEC[b.dataset.w], f, t, 1.4, undefined, .22);
     if (k === "inst") instr(b.dataset.i, f, t, 1.6);
     if (k === "install") Object.keys(INSTR).forEach((n, i) => instr(n, f, t + i * 1.3, 1));
@@ -146,7 +161,7 @@ window.FAM = (() => {
     if (k === "env") envNote(b.dataset.e, f, t);
     if (k === "bright") brightNote(+b.dataset.c, f, t, 1.3);
     if (k === "ab") { brightNote(+b.dataset.a, f, t, 1); brightNote(+b.dataset.b, f, t + 1.4, 1); }
-    if (k === "build") { const o = specNote(TS.amps, TS.f, t, 2.5, [.02, .2, .9, .2], .22); TS.live = o; }
+    if (k === "build") holdStart(t);   // Dec 22: the Tone Builder holds its tone until Stop
     if (k === "adsr") specNote(SPEC.sawtooth.slice(0, 12), TS.f, t, 1.2, TS.env, .2);
     if (k === "sweep") { const o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(); o.type = "sawtooth"; o.frequency.value = f; lp.type = "lowpass"; lp.frequency.setValueAtTime(150, t); lp.frequency.exponentialRampToValueAtTime(8000, t + 3); lp.frequency.exponentialRampToValueAtTime(150, t + 6); o.connect(lp); lp.connect(g); g.connect(bus); envG(g, t, 6, .05, .1, 1, .2, .25); o.start(t); o.stop(t + 6.5); }
     if (k === "cut") { const n = b.dataset.i; instr(n, f, t, 1.4); const g = AC.createGain(); g.connect(bus); g.gain.setValueAtTime(0, t + 2); g.gain.linearRampToValueAtTime(1, t + 2.35); instr(n, f, t + 2, 1.4, g); }
@@ -164,7 +179,7 @@ window.FAM = (() => {
       const s = e.target.closest("[data-tp]"); if (s) { TS.amps[+s.dataset.tp] = +s.value; const o = document.querySelector(`[data-tpo="${s.dataset.tp}"]`); if (o) o.textContent = (+s.value).toFixed(2); if (TS.live) try { TS.live.setPeriodicWave(pwave(TS.amps)); } catch (x) {} const sv = document.getElementById("tmSpec"); if (sv) sv.outerHTML = specSVG(TS.amps, "Your spectrum", "tmSpec"); return; }
       const a = e.target.closest("[data-te]"); if (a) { TS.env[+a.dataset.te] = +a.value; const o = document.querySelector(`[data-teo="${a.dataset.te}"]`); if (o) o.textContent = a.value + (a.dataset.te === "2" ? "" : " s"); return; }
     });
-    document.addEventListener("change", e => { const p = e.target.closest("#tmPre"); if (!p) return; const v = SPEC[p.value]; if (!v) return; TS.amps = Array.from({ length: 10 }, (_, i) => Math.abs(v[i] || 0)); const w = document.getElementById("tmBuild"); if (w) w.outerHTML = buildToy(); });
+    document.addEventListener("change", e => { const p = e.target.closest("#tmPre"); if (!p) return; const v = SPEC[p.value]; if (!v) return; TS.amps = Array.from({ length: 10 }, (_, i) => Math.abs(v[i] || 0)); if (TS.live) try { TS.live.setPeriodicWave(pwave(TS.amps)); } catch (x) {} const w = document.getElementById("tmBuild"); if (w) w.outerHTML = buildToy(); });
   }
   // ---------- harmonic → inharmonic slider ----------
   const BAR = [1, 2.756, 5.404, 8.933, 13.345, 18.638, 24.81, 31.87];   // free–free bar (glockenspiel-like) partial ratios
@@ -215,8 +230,8 @@ window.FAM = (() => {
     const pts = []; for (let i = 0; i <= 200; i++) { const x = i / 200 * 2, ph = x % 1; const y = type === "sine" ? Math.sin(2 * Math.PI * x) : type === "square" ? (ph < .5 ? 1 : -1) : type === "sawtooth" ? 1 - 2 * ph : (ph < .25 ? 4 * ph : ph < .75 ? 2 - 4 * ph : 4 * ph - 4); pts.push(`${(i * 1.5).toFixed(1)},${(40 - y * 30).toFixed(1)}`); }
     return `<svg class="tmwave" viewBox="0 0 300 80" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="0" y1="40" x2="300" y2="40" stroke="currentColor" stroke-opacity=".3"/></svg>`;
   }
-  const buildToy = () => `<div class="toy hw" id="tmBuild" style="--hwc:#14B8A6;--hwt:#111;--hwf:'hw-zen-dots'"><div class="hwplate"><span class="hwname">Tone Builder</span><span class="hwmodel">TB-9</span></div><div class="toy-row"><label>Start from <select id="tmPre"><option value="">choose…</option>${Object.keys(SPEC).map(k => `<option>${k}</option>`).join("")}</select></label>${btn("Play (2.5 s)", { tm: "build" })}<button class="play" data-tmshare="1">Copy link to this timbre</button><span class="lnote" id="tmShareMsg" aria-live="polite"></span></div>
-    <p class="lnote">Move sliders while it plays to hear the color change. The pitch never changes: only the levels of partials.</p>
+  const buildToy = () => `<div class="toy hw" id="tmBuild" style="--hwc:#14B8A6;--hwt:#111;--hwf:'hw-zen-dots'"><div class="hwplate"><span class="hwname">Tone Builder</span><span class="hwmodel">TB-9</span></div><div class="toy-row"><label>Start from <select id="tmPre"><option value="">choose…</option>${Object.keys(SPEC).map(k => `<option>${k}</option>`).join("")}</select></label>${btn("Play", { tm: "build" })}<button class="play" data-tm="buildstop"><span aria-hidden="true">■ </span>Stop</button><button class="play" data-tmshare="1">Copy link to this timbre</button><span class="lnote" id="tmShareMsg" aria-live="polite"></span></div>
+    <p class="lnote">Press Play: the tone keeps sounding until you press Stop. Move sliders while it plays to hear the color change. The pitch never changes: only the levels of partials.</p>
     <div class="sygrid">${TS.amps.map((a, i) => `<label class="syk">Partial ${i + 1}<input type="range" min="0" max="1" step=".01" value="${a}" data-tp="${i}"><output data-tpo="${i}">${a.toFixed(2)}</output></label>`).join("")}</div>
     ${specSVG(TS.amps, "Your spectrum", "tmSpec")}</div>`;
   const adsrToy = () => `<div class="toy hw" style="--hwc:#FFD23F;--hwt:#111;--hwf:'hw-wallpoet'"><div class="hwplate"><span class="hwname">Envelope Shaper</span><span class="hwmodel">EG-4</span></div><div class="sygrid">${[["Attack", 0, 0, 2, .005], ["Decay", 1, .01, 2, .01], ["Sustain level", 2, 0, 1, .01], ["Release", 3, .01, 3, .01]].map(([l, i, mn, mx, st]) => `<label class="syk">${l}<input type="range" min="${mn}" max="${mx}" step="${st}" value="${TS.env[i]}" data-te="${i}"><output data-teo="${i}">${TS.env[i]}${i === 2 ? "" : " s"}</output></label>`).join("")}</div>${row(btn("Play the same tone with this envelope", { tm: "adsr" }))}</div>`;
