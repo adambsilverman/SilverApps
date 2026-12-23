@@ -142,6 +142,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | App | What it covers | Open |
 |---|---|---|
 | **Audio Clip Editor** | Trim, normalize, fade, add reverb, convert sample rate and channels, and export WAV or MP3. Files stay on your device. | [Open](https://adambsilverman.github.io/SilverApps/audio-clip-editor.html) |
+| **Practice Player** | Slow down or speed up a recording without changing its pitch, transpose it, loop a passage, and let the speed trainer bring the tempo up a little each pass. | [Open](https://adambsilverman.github.io/SilverApps/practice-player.html) |
 | **Video Clip Editor** | Trim, crop and split a video, normalize and master its sound, make a vertical Instagram version, and save the files. | [Open](https://adambsilverman.github.io/SilverApps/video-clip-editor.html) |
 | **Vocal Tuner** | Auto-tune your own recording to a key, transpose it, shift formants, add harmonies, or make chipmunk, giant and robot voices; export WAV or MP3. | [Open](https://adambsilverman.github.io/SilverApps/vocal-tuner.html) |
 
@@ -155,7 +156,7 @@ Much of the content in these modules comes from Extreme Orchestration.
 | **Gradebook Sync** | Download a SCORM package for any Test Yourself quiz so scores go straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook. | [Open](https://adambsilverman.github.io/SilverApps/gradebook-sync.html) |
 | **Connecting to Your LMS** | Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported. | [Open](https://adambsilverman.github.io/SilverApps/about-this-site.html#lms) |
 
-82 apps in all.
+83 apps in all.
 
 ## For developers
 

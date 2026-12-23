@@ -1,0 +1,373 @@
+<!-- title: Practice Player | desc: Slow down or speed up any recording without changing its pitch, transpose it, loop a passage, and practice with a speed trainer, saved sections and a bass or melody focus. Everything stays on your device. -->
+<style>
+.tool{max-width:1040px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:16px}
+.tool h1{font:400 clamp(44px,8vw,76px)/.92 var(--fi-display);margin:0;border-top:2px solid var(--fi-red);padding-top:12px}
+.tool h1 span{color:var(--fi-red-dk)}
+.tool > header p{max-width:70ch;margin:10px 0 0}
+.panel2{background:var(--fi-card);border:1.5px solid var(--fi-line);border-radius:var(--fi-r);box-shadow:var(--fi-shadow);padding:16px 18px;display:grid;gap:12px;min-width:0}
+.panel2 h2{font:400 28px/1 var(--fi-display);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}
+.tbtn{font:700 15px var(--fi-ui);text-transform:uppercase;letter-spacing:.03em;border-radius:var(--fi-pill);border:1.5px solid var(--fi-line);background:var(--fi-card);color:var(--fi-ink);padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer}
+.tbtn.primary{background:var(--fi-red);border-color:var(--fi-red-dk)}
+.tbtn.sm{font-size:13px;padding:6px 10px;min-height:36px}
+.tbtn[aria-pressed="true"]{background:var(--fi-ink);color:#fff}
+.tbtn:disabled{opacity:.45;cursor:not-allowed}
+.tbtn:focus-visible,#wave:focus-visible{outline:3px solid var(--fi-red-dk);outline-offset:2px}
+label.fld{display:grid;gap:4px;font:700 12px var(--fi-ui);text-transform:uppercase;letter-spacing:.06em}
+label.fld output{font:600 15px var(--fi-serif);text-transform:none;letter-spacing:0}
+label.chk{display:flex;gap:8px;align-items:center;font:600 15px var(--fi-serif);min-height:36px}
+label.chk input{width:20px;height:20px;accent-color:var(--fi-red-dk)}
+select,input[type=number],input[type=text]{font:15px var(--fi-serif);padding:6px 8px;border-radius:var(--fi-r-sm);border:1.5px solid var(--fi-line);background:var(--fi-card);color:var(--fi-ink);min-height:42px}
+input[type=number]{width:5.5em}
+input[type=range]{accent-color:var(--fi-red-dk);width:240px;max-width:70vw}
+.drop{border:2px dashed var(--fi-line);border-radius:var(--fi-r);padding:18px;text-align:center;background:var(--fi-paper)}
+.drop.over{background:#FFF2C2}
+.drop input{display:block;margin:10px auto 0;max-width:100%}
+.note{font-size:.92rem;color:var(--fi-muted);margin:0}
+.status{font:600 15px var(--fi-serif);margin:0;min-height:1.3em}
+.wavebox{position:relative}
+#wave{width:100%;height:170px;display:block;background:var(--fi-paper);border:1.5px solid var(--fi-soft);border-radius:var(--fi-r-sm);cursor:crosshair;touch-action:none}
+#over{width:100%;height:46px;display:block;margin-top:6px;background:var(--fi-paper);border:1.5px solid var(--fi-soft);border-radius:var(--fi-r-sm);cursor:pointer;touch-action:none}
+.clock{font:600 22px/1 var(--fi-serif);font-variant-numeric:tabular-nums;min-width:9ch}
+.big{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.secs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.secs li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border:1.5px solid var(--fi-soft);border-radius:var(--fi-r-sm);padding:6px 10px;background:var(--fi-paper)}
+.secs li b{font:600 16px var(--fi-serif);min-width:8em}
+.secs li span{font-variant-numeric:tabular-nums;color:var(--fi-muted);font-size:.92rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+kbd{font:600 12px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--fi-card)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92rem;margin:0}
+.keys dt{white-space:nowrap}.keys dd{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<main class="tool" id="main">
+  <header>
+    <h1>Practice <span>Player</span></h1>
+    <p>Slow down a recording without changing its pitch, move it to another key, and loop the passage you're learning. A speed trainer brings the tempo up a little on every pass. The sound is processed in your browser; your file never leaves your device. Time-stretching and pitch-shifting by <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener">Signalsmith Stretch</a><span class="sr"> (opens in a new tab)</span>.</p>
+  </header>
+
+  <section class="panel2" aria-labelledby="h-in">
+    <h2 id="h-in">1. A recording</h2>
+    <div class="drop" id="drop"><p><b>Drop an audio or video file here</b> or choose one (MP3, WAV, M4A, AAC, FLAC, OGG, MP4, MOV…). Up to 20 minutes.</p>
+      <label class="sr" for="file">Audio or video file</label><input type="file" id="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.aif,.aiff,.webm,.mp4,.mov"></div>
+    <p class="status" id="info" aria-live="polite">No recording loaded.</p>
+  </section>
+
+  <section class="panel2" aria-labelledby="h-pl" id="plBox" hidden>
+    <h2 id="h-pl">2. Play, slow down, transpose</h2>
+    <div class="wavebox">
+      <canvas id="wave" tabindex="0" role="slider" aria-label="Playback position and loop. Drag to choose a loop; click to move the playhead. Left and Right arrows move 5 seconds." aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00"></canvas>
+      <canvas id="over" aria-hidden="true"></canvas>
+      <p class="note">Drag on the waveform to mark a loop, or drag its edges to adjust it. The strip below shows the whole recording: click it to move there. Zoom with the buttons or the mouse wheel.</p>
+    </div>
+    <div class="big">
+      <button class="tbtn primary" id="play" type="button" aria-keyshortcuts="Space">▶ Play</button>
+      <button class="tbtn" id="back" type="button">⟲ Back 5 s</button>
+      <button class="tbtn" id="fwd" type="button">Forward 5 s ⟳</button>
+      <button class="tbtn" id="toStart" type="button">To loop start</button>
+      <span class="clock" id="clock" aria-live="off">0:00.0</span>
+      <button class="tbtn sm" id="zin" type="button">Zoom in</button><button class="tbtn sm" id="zout" type="button">Zoom out</button><button class="tbtn sm" id="zloop" type="button">Zoom to loop</button><button class="tbtn sm" id="zall" type="button">Whole file</button>
+    </div>
+    <div class="row">
+      <label class="fld" for="speed">Speed <output id="speedO">100%</output><input type="range" id="speed" min="25" max="200" step="1" value="100"></label>
+      <div class="row" role="group" aria-label="Speed presets"><button class="tbtn sm" data-sp="50">50%</button><button class="tbtn sm" data-sp="60">60%</button><button class="tbtn sm" data-sp="75">75%</button><button class="tbtn sm" data-sp="90">90%</button><button class="tbtn sm" data-sp="100">100%</button></div>
+    </div>
+    <div class="row">
+      <label class="fld" for="semi">Transpose <output id="semiO">0 semitones</output><input type="range" id="semi" min="-12" max="12" step="1" value="0"></label>
+      <label class="fld" for="cents">Fine tune <output id="centsO">0 cents</output><input type="range" id="cents" min="-50" max="50" step="1" value="0"></label>
+      <label class="chk"><input type="checkbox" id="formant" checked> Keep voices natural when transposing</label>
+    </div>
+    <p class="note" id="keyNote"></p>
+  </section>
+
+  <div class="cols" id="toolsBox" hidden>
+  <section class="panel2" aria-labelledby="h-lp">
+    <h2 id="h-lp">3. Loop and sections</h2>
+    <div class="row">
+      <button class="tbtn" id="loopT" type="button" aria-pressed="false" aria-keyshortcuts="L">Loop off</button>
+      <button class="tbtn sm" id="setA" type="button" aria-keyshortcuts="[">Set A here</button><button class="tbtn sm" id="setB" type="button" aria-keyshortcuts="]">Set B here</button>
+      <button class="tbtn sm" id="clearL" type="button">Clear loop</button>
+    </div>
+    <div class="row">
+      <label class="fld" for="la">Loop start (s)<input type="number" id="la" step="0.05" min="0" value="0"></label>
+      <label class="fld" for="lb">Loop end (s)<input type="number" id="lb" step="0.05" min="0" value="0"></label>
+      <label class="fld" for="gap">Pause between passes<select id="gap"><option value="0">none</option><option value="1">1 second</option><option value="2">2 seconds</option><option value="4">4 seconds</option></select></label>
+    </div>
+    <div class="row"><label class="fld" for="secName">Save this loop as a section<input type="text" id="secName" placeholder="Verse 1, solo, bars 9–12…" maxlength="40"></label><button class="tbtn sm" id="secAdd" type="button">Save section</button></div>
+    <ul class="secs" id="secs" aria-label="Saved sections"></ul>
+    <p class="note">Sections are saved in this browser for this recording, so they're here the next time you open the same file.</p>
+  </section>
+
+  <section class="panel2" aria-labelledby="h-tr">
+    <h2 id="h-tr">4. Practice tools</h2>
+    <h3 class="sr">Speed trainer</h3>
+    <label class="chk"><input type="checkbox" id="trOn"> <b>Speed trainer:</b>&nbsp;start slow and speed up on each pass of the loop</label>
+    <div class="row">
+      <label class="fld" for="trFrom">From %<input type="number" id="trFrom" min="25" max="200" value="60"></label>
+      <label class="fld" for="trTo">To %<input type="number" id="trTo" min="25" max="200" value="100"></label>
+      <label class="fld" for="trStep">Step %<input type="number" id="trStep" min="1" max="50" value="5"></label>
+      <label class="fld" for="trEvery">Every<select id="trEvery"><option value="1">pass</option><option value="2">2 passes</option><option value="3">3 passes</option><option value="4">4 passes</option></select></label>
+    </div>
+    <p class="status" id="trInfo" aria-live="polite"></p>
+    <label class="fld" for="focus">Listen for<select id="focus"><option value="mix">the whole mix</option><option value="bass">the bass line (low end only)</option><option value="mid">the melody and chords (middle range)</option><option value="side">less of the center (lead vocal and bass softer)</option></select></label>
+    <p class="note">"Less of the center" subtracts what's identical in both channels, which is usually the lead vocal, bass and kick, so the parts panned left and right stand out. It only works on stereo recordings.</p>
+    <dl class="keys" aria-label="Keyboard shortcuts">
+      <dt><kbd>Space</kbd></dt><dd>play or pause</dd>
+      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>set loop start (A) or end (B) at the playhead</dd>
+      <dt><kbd>L</kbd></dt><dd>loop on or off</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>back or forward 5 seconds (on the waveform)</dd>
+      <dt><kbd>−</kbd> <kbd>=</kbd></dt><dd>speed down or up 5%</dd>
+      <dt><kbd>Home</kbd></dt><dd>back to the loop start</dd>
+    </dl>
+  </section>
+  </div>
+
+  <section class="panel2" aria-labelledby="h-ex" id="exBox" hidden>
+    <h2 id="h-ex">5. Save what you hear</h2>
+    <div class="row">
+      <label class="fld" for="exWhat">Save<select id="exWhat"><option value="loop">the loop</option><option value="all">the whole recording</option></select></label>
+      <label class="fld" for="fmt">As<select id="fmt"><option value="wav">WAV</option><option value="mp3">MP3</option></select></label>
+      <button class="tbtn" id="export" type="button">Save at this speed and key</button>
+    </div>
+    <p class="status" id="exInfo" aria-live="polite"></p>
+    <p class="note">MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL). For trimming or fades, use the <a href="audio-clip-editor.html">Audio Clip Editor</a>.</p>
+  </section>
+</main>
+
+<script src="assets/signalsmith-stretch.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let AC = null, ST = null, OUT = null, FX = {}, BUF = null, NAME = "recording", KEY = "", DUR = 0, SR = 44100;
+  let playing = false, pos = 0, loopOn = false, A = 0, B = 0, view = [0, 0], passes = 0, lastT = 0, gapTimer = 0, speed = 1, semi = 0, cents = 0;
+  const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
+  const ac = () => { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; AC = new C({ latencyHint: "playback" }); } if (AC.state === "suspended") AC.resume(); return AC; };
+
+  // ---------- audio graph: stretch -> focus filters -> out ----------
+  async function graph() {
+    ac(); if (ST) return;
+    ST = await SignalsmithStretch(AC);
+    ST.setUpdateInterval(0.05, t => onTime(t));
+    const sp = AC.createChannelSplitter(2), mg = AC.createChannelMerger(2), gL = AC.createGain(), gR = AC.createGain(), gRn = AC.createGain(), gLn = AC.createGain();
+    // "side": L' = (L-R)/2, R' = (R-L)/2
+    sp.connect(gL, 0); sp.connect(gRn, 1); gL.gain.value = .5; gRn.gain.value = -.5; gL.connect(mg, 0, 0); gRn.connect(mg, 0, 0);
+    sp.connect(gR, 1); sp.connect(gLn, 0); gR.gain.value = .5; gLn.gain.value = -.5; gR.connect(mg, 0, 1); gLn.connect(mg, 0, 1);
+    const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 250; lp.Q.value = .7;
+    const lp2 = AC.createBiquadFilter(); lp2.type = "lowpass"; lp2.frequency.value = 250; lp2.Q.value = .7;
+    const hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 250; const lpm = AC.createBiquadFilter(); lpm.type = "lowpass"; lpm.frequency.value = 3500;
+    const bassGain = AC.createGain(); bassGain.gain.value = 1.8;
+    OUT = AC.createGain(); OUT.connect(AC.destination);
+    lp.connect(lp2); lp2.connect(bassGain); bassGain.connect(OUT); hp.connect(lpm); lpm.connect(OUT); mg.connect(OUT);
+    FX = { sp, lp, hp };
+    route();
+  }
+  function route() {
+    if (!ST) return; try { ST.disconnect(); } catch (e) {}
+    const f = $("focus").value; ST.connect(f === "bass" ? FX.lp : f === "mid" ? FX.hp : f === "side" ? FX.sp : OUT);
+  }
+  $("focus").onchange = route;
+
+  // ---------- loading ----------
+  async function load(file) {
+    stop(); $("info").textContent = "Opening " + file.name + "…";
+    try {
+      const data = await file.arrayBuffer();
+      const b = await new Promise((ok, no) => ac().decodeAudioData(data, ok, no));
+      if (b.duration > 20 * 60) { $("info").textContent = "That recording is longer than 20 minutes. Trim it first (for example in the Audio Clip Editor)."; return; }
+      BUF = b; SR = b.sampleRate; DUR = b.duration; NAME = file.name.replace(/\.[^.]+$/, "") || "recording"; KEY = "pp:" + file.name + ":" + Math.round(DUR * 10);
+      await graph();
+      ST.dropBuffers();
+      const L = b.getChannelData(0), R = b.numberOfChannels > 1 ? b.getChannelData(1) : L;
+      await ST.addBuffers([L.slice(), R.slice()]);
+      pos = 0; A = 0; B = 0; loopOn = false; view = [0, DUR]; passes = 0;
+      peaks(); setLoopUI(); secRender(); draw();
+      $("plBox").hidden = $("toolsBox").hidden = $("exBox").hidden = false;
+      $("wave").setAttribute("aria-valuemax", DUR.toFixed(1));
+      $("info").textContent = `${file.name}: ${fmt(DUR)}, ${b.numberOfChannels === 1 ? "mono" : "stereo"}, ${(SR / 1000).toFixed(1)} kHz.`;
+      $("focus").querySelector('[value=side]').disabled = b.numberOfChannels < 2;
+    } catch (e) { console.error(e); $("info").textContent = "This browser couldn't read that file. Try MP3, WAV or M4A."; }
+  }
+  $("file").onchange = e => { if (e.target.files[0]) load(e.target.files[0]); };
+  const drop = $("drop");
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+
+  // ---------- transport ----------
+  const params = () => ({ rate: speed, semitones: semi + cents / 100, formantCompensation: $("formant").checked, formantBaseHz: 0 });
+  function loopParams() { return loopOn && B > A + 0.05 ? { loopStart: A, loopEnd: B } : { loopStart: 0, loopEnd: 0 }; }
+  function play(from) {
+    if (!BUF || !ST) return; clearTimeout(gapTimer); ac();
+    if (from === undefined) from = pos; if (loopOn && B > A && (from < A || from >= B)) from = A; if (from >= DUR - 0.02) from = loopOn ? A : 0;
+    pos = from; lastT = from;
+    ST.start(Object.assign({ input: from, output: AC.currentTime + 0.02, active: true }, params(), loopParams()));
+    playing = true; $("play").textContent = "❚❚ Pause"; tick();
+  }
+  function stop() { clearTimeout(gapTimer); if (ST && playing) ST.stop(); playing = false; $("play") && ($("play").textContent = "▶ Play"); }
+  function update() { if (playing && ST) ST.schedule(Object.assign({ output: AC.currentTime + 0.02 }, params(), loopParams())); }
+  $("play").onclick = () => playing ? (stop(), draw()) : play();
+  $("back").onclick = () => seek(pos - 5); $("fwd").onclick = () => seek(pos + 5);
+  $("toStart").onclick = () => seek(loopOn ? A : 0);
+  function seek(t) { pos = Math.max(0, Math.min(DUR - 0.01, t)); if (playing) play(pos); draw(); }
+  function onTime(t) {
+    if (!playing) return;
+    // a loop pass ended when the input time jumps backwards to the loop start
+    if (loopOn && B > A && t < lastT - (B - A) / 2) {   // a real wrap, not jitter after a speed change
+      passes++;
+      if ($("trOn").checked) trainerStep();
+      const g = +$("gap").value;
+      if (g > 0) { ST.stop(); playing = false; pos = A; draw(); gapTimer = setTimeout(() => play(A), g * 1000); lastT = t; return; }
+    }
+    lastT = t; pos = t;
+    if (!loopOn && t >= DUR - 0.01) { stop(); pos = 0; }
+  }
+  function tick() { if (!playing) { draw(); return; } draw(); requestAnimationFrame(tick); }
+
+  // ---------- speed and pitch ----------
+  function setSpeed(p, quiet) { p = Math.max(25, Math.min(200, Math.round(p))); speed = p / 100; $("speed").value = p; $("speedO").textContent = p + "%"; update(); if (!quiet) $("trInfo").textContent = ""; }
+  $("speed").oninput = e => setSpeed(+e.target.value);
+  document.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => setSpeed(+b.dataset.sp));
+  const ITV = ["unison", "minor 2nd", "major 2nd", "minor 3rd", "major 3rd", "perfect 4th", "tritone", "perfect 5th", "minor 6th", "major 6th", "minor 7th", "major 7th", "octave"];
+  function setPitch() {
+    semi = +$("semi").value; cents = +$("cents").value;
+    $("semiO").textContent = (semi > 0 ? "+" : "") + semi + (Math.abs(semi) === 1 ? " semitone" : " semitones");
+    $("centsO").textContent = (cents > 0 ? "+" : "") + cents + " cents";
+    $("keyNote").textContent = semi ? `Transposed ${semi > 0 ? "up" : "down"} a ${ITV[Math.abs(semi)]}: a song in C now sounds in ${["C","D♭","D","E♭","E","F","F♯","G","A♭","A","B♭","B"][((semi % 12) + 12) % 12]}.` : "";
+    update();
+  }
+  $("semi").oninput = setPitch; $("cents").oninput = setPitch; $("formant").onchange = update;
+
+  // ---------- speed trainer ----------
+  function trainerStep() {
+    const every = +$("trEvery").value; if (passes % every) return;
+    const to = +$("trTo").value, st = Math.max(1, +$("trStep").value), cur = Math.round(speed * 100);
+    if (cur >= to) { $("trInfo").textContent = `Pass ${passes}: you've reached ${to}%.`; return; }
+    setSpeed(Math.min(to, cur + st), true); $("trInfo").textContent = `Pass ${passes}: speed now ${Math.round(speed * 100)}%.`;
+  }
+  $("trOn").onchange = () => { if ($("trOn").checked) { passes = 0; setSpeed(+$("trFrom").value, true); if (!loopOn && B > A) toggleLoop(true); $("trInfo").textContent = B > A ? `Starting at ${Math.round(speed * 100)}%. The speed goes up after each pass of the loop.` : "Mark a loop first: drag across the waveform."; } else $("trInfo").textContent = ""; };
+
+  // ---------- loop ----------
+  function setLoopUI() {
+    $("la").value = A.toFixed(2); $("lb").value = B.toFixed(2); $("la").max = $("lb").max = DUR.toFixed(2);
+    $("loopT").setAttribute("aria-pressed", String(loopOn)); $("loopT").textContent = loopOn ? "Loop on" : "Loop off";
+  }
+  function toggleLoop(v) { loopOn = v === undefined ? !loopOn : v; if (loopOn && !(B > A + 0.05)) { loopOn = false; $("info").textContent = "Mark a loop first: drag across the waveform, or use Set A and Set B."; } setLoopUI(); update(); draw(); }
+  $("loopT").onclick = () => toggleLoop();
+  $("setA").onclick = () => { A = pos; if (B <= A) B = Math.min(DUR, A + 4); setLoopUI(); update(); draw(); };
+  $("setB").onclick = () => { B = pos; if (B <= A) A = Math.max(0, B - 4); loopOn = true; setLoopUI(); update(); draw(); };
+  $("clearL").onclick = () => { A = B = 0; loopOn = false; setLoopUI(); update(); draw(); };
+  $("la").onchange = () => { A = Math.max(0, Math.min(+$("la").value || 0, DUR)); if (B < A) B = A; setLoopUI(); update(); draw(); };
+  $("lb").onchange = () => { B = Math.max(0, Math.min(+$("lb").value || 0, DUR)); if (A > B) A = B; setLoopUI(); update(); draw(); };
+
+  // ---------- sections (saved per file in this browser) ----------
+  const secLoad = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
+  const secSave = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+  function secRender() {
+    const a = secLoad(), esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    $("secs").innerHTML = a.length ? a.map((s, i) => `<li><b>${esc(s.n)}</b><span>${fmt(s.a)}–${fmt(s.b)}</span><button class="tbtn sm" data-go="${i}" type="button">Loop this</button><button class="tbtn sm" data-del="${i}" type="button" aria-label="Delete section ${esc(s.n)}">Delete</button></li>`).join("") : '<li><span>No saved sections yet.</span></li>';
+  }
+  $("secAdd").onclick = () => { if (!(B > A + 0.05)) { $("info").textContent = "Mark a loop first."; return; } const a = secLoad(); a.push({ n: ($("secName").value || "Section " + (a.length + 1)).slice(0, 40), a: A, b: B }); a.sort((x, y) => x.a - y.a); secSave(a); $("secName").value = ""; secRender(); };
+  $("secs").onclick = e => { const g = e.target.closest("[data-go]"), d = e.target.closest("[data-del]"), a = secLoad();
+    if (g) { const s = a[+g.dataset.go]; A = s.a; B = s.b; loopOn = true; setLoopUI(); zoomTo(A, B); play(A); }
+    if (d) { a.splice(+d.dataset.del, 1); secSave(a); secRender(); } };
+
+  // ---------- waveform ----------
+  let PK = null;   // min/max peaks at ~2 ms resolution
+  function peaks() {
+    const L = BUF.getChannelData(0), R = BUF.numberOfChannels > 1 ? BUF.getChannelData(1) : L, hop = Math.max(1, Math.round(SR / 500)), n = Math.ceil(L.length / hop);
+    PK = { hop, mn: new Float32Array(n), mx: new Float32Array(n) };
+    for (let i = 0; i < n; i++) { let lo = 1, hi = -1; for (let j = i * hop, e = Math.min(L.length, j + hop); j < e; j++) { const x = (L[j] + R[j]) / 2; if (x < lo) lo = x; if (x > hi) hi = x; } PK.mn[i] = lo; PK.mx[i] = hi; }
+  }
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#333";
+  function drawWave(cv, v0, v1, withLoop) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+    const X = t => (t - v0) / (v1 - v0) * w;
+    if (B > A) { g.fillStyle = loopOn ? "rgba(255,200,40,.45)" : "rgba(160,160,160,.25)"; g.fillRect(X(A), 0, X(B) - X(A), h); }
+    g.fillStyle = css("--fi-ink"); const mid = h / 2;
+    for (let x = 0; x < w; x++) { const t0 = v0 + x / w * (v1 - v0), t1 = v0 + (x + 1) / w * (v1 - v0); let i0 = Math.floor(t0 * SR / PK.hop), i1 = Math.max(i0 + 1, Math.floor(t1 * SR / PK.hop)); let lo = 0, hi = 0;
+      for (let i = i0; i < i1 && i < PK.mn.length; i++) { if (PK.mn[i] < lo) lo = PK.mn[i]; if (PK.mx[i] > hi) hi = PK.mx[i]; } g.fillRect(x, mid - hi * mid * .95, 1, Math.max(1, (hi - lo) * mid * .95)); }
+    if (withLoop && B > A) { g.fillStyle = css("--fi-red-dk"); [A, B].forEach(t => g.fillRect(X(t) - 1, 0, 3, h)); g.font = "700 12px sans-serif"; g.fillText("A", X(A) + 4, 13); g.fillText("B", X(B) - 12, 13); }
+    if (withLoop) { // time ruler
+      g.fillStyle = css("--fi-muted"); g.font = "11px sans-serif"; const span = v1 - v0, stepS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120][[0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120].findIndex(s => span / s < 12)] || 120;
+      for (let t = Math.ceil(v0 / stepS) * stepS; t < v1; t += stepS) { g.fillRect(X(t), h - 6, 1, 6); g.fillText(fmt(t).replace(/\.0$/, ""), X(t) + 2, h - 8); } }
+    g.fillStyle = "#C0392B"; g.fillRect(X(pos) - 1, 0, 2, h);
+    if (!withLoop) { g.strokeStyle = css("--fi-red-dk"); g.lineWidth = 2; g.strokeRect(X(view[0]), 1, Math.max(3, X(view[1]) - X(view[0])), h - 2); }
+  }
+  function draw() {
+    if (!PK) return;
+    if (playing && (pos > view[1] || pos < view[0]) && view[1] - view[0] < DUR) { const s = view[1] - view[0]; view = [Math.max(0, Math.min(DUR - s, pos - s * 0.1)), 0]; view[1] = view[0] + s; }
+    drawWave($("wave"), view[0], view[1], true); drawWave($("over"), 0, DUR, false);
+    $("clock").textContent = fmt(pos) + " / " + fmt(DUR);
+    $("wave").setAttribute("aria-valuenow", pos.toFixed(1)); $("wave").setAttribute("aria-valuetext", fmt(pos) + (B > A ? `; loop ${fmt(A)} to ${fmt(B)}${loopOn ? ", on" : ", off"}` : ""));
+  }
+  function zoomTo(a, b) { const pad = (b - a) * 0.08; view = [Math.max(0, a - pad), Math.min(DUR, b + pad)]; draw(); }
+  function zoom(f, c) { const s = view[1] - view[0], ns = Math.max(0.5, Math.min(DUR, s * f)); c = c === undefined ? (pos >= view[0] && pos <= view[1] ? pos : (view[0] + view[1]) / 2) : c; const k = (c - view[0]) / s; view[0] = Math.max(0, Math.min(DUR - ns, c - k * ns)); view[1] = view[0] + ns; draw(); }
+  $("zin").onclick = () => zoom(0.5); $("zout").onclick = () => zoom(2); $("zall").onclick = () => { view = [0, DUR]; draw(); }; $("zloop").onclick = () => { if (B > A) zoomTo(A, B); };
+  // pointer: drag to make a loop, drag near an edge to move it, click to seek
+  const wave = $("wave"); let drag = null;
+  const tAt = (cv, e, v0, v1) => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(DUR, v0 + (e.clientX - r.left) / r.width * (v1 - v0))); };
+  wave.addEventListener("pointerdown", e => { if (!PK) return; wave.setPointerCapture(e.pointerId); const t = tAt(wave, e, view[0], view[1]), px = (view[1] - view[0]) / wave.clientWidth * 8;
+    drag = B > A && Math.abs(t - A) < px ? { m: "A" } : B > A && Math.abs(t - B) < px ? { m: "B" } : { m: "new", t0: t, moved: false }; });
+  wave.addEventListener("pointermove", e => { if (!drag) return; const t = tAt(wave, e, view[0], view[1]);
+    if (drag.m === "A") A = Math.min(t, B - 0.05); else if (drag.m === "B") B = Math.max(t, A + 0.05);
+    else if (Math.abs(t - drag.t0) > (view[1] - view[0]) / wave.clientWidth * 4) { drag.moved = true; A = Math.min(drag.t0, t); B = Math.max(drag.t0, t); }
+    setLoopUI(); draw(); });
+  wave.addEventListener("pointerup", e => { if (!drag) return; const d = drag; drag = null;
+    if (d.m === "new" && !d.moved) { seek(tAt(wave, e, view[0], view[1])); return; }
+    if (d.m === "new") { loopOn = true; setLoopUI(); if (playing) play(A); }
+    update(); draw(); });
+  wave.addEventListener("wheel", e => { if (!PK) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.25 : 0.8, tAt(wave, e, view[0], view[1])); }, { passive: false });
+  $("over").addEventListener("pointerdown", e => { if (!PK) return; const t = tAt($("over"), e, 0, DUR), s = view[1] - view[0]; view = [Math.max(0, Math.min(DUR - s, t - s / 2)), 0]; view[1] = view[0] + s; seek(t); });
+  window.addEventListener("resize", draw);
+
+  // ---------- keyboard ----------
+  document.addEventListener("keydown", e => {
+    if (!BUF || e.target.closest("input[type=text],input[type=number],select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === " " && !e.target.closest("button")) { e.preventDefault(); $("play").click(); }
+    else if (k === "[") $("setA").click(); else if (k === "]") $("setB").click();
+    else if (k === "l" || k === "L") toggleLoop();
+    else if (k === "-" || k === "_") setSpeed(speed * 100 - 5); else if (k === "=" || k === "+") setSpeed(speed * 100 + 5);
+    else if (k === "Home") { e.preventDefault(); seek(loopOn ? A : 0); }
+    else if ((k === "ArrowLeft" || k === "ArrowRight") && e.target === wave) { e.preventDefault(); seek(pos + (k === "ArrowLeft" ? -5 : 5)); }
+  });
+
+  // ---------- export (offline render at the current speed and pitch) ----------
+  function wav(b) {
+    const ch = b.numberOfChannels, n = b.length, ab = new ArrayBuffer(44 + n * ch * 2), v = new DataView(ab), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * ch * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * ch * 2, true);
+    const cs = Array.from({ length: ch }, (_, c) => b.getChannelData(c)); let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const x = Math.max(-1, Math.min(1, cs[c][i])); v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2; }
+    return new Blob([ab], { type: "audio/wav" });
+  }
+  async function mp3(b) {
+    if (!window.lamejs) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "assets/lame.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const rate = [32000, 44100, 48000].includes(b.sampleRate) ? b.sampleRate : 44100;
+    if (rate !== b.sampleRate) { const off = new OfflineAudioContext(2, Math.ceil(b.duration * rate), rate), s = off.createBufferSource(); s.buffer = b; s.connect(off.destination); s.start(); b = await off.startRendering(); }
+    const enc = new lamejs.Mp3Encoder(2, rate, 192), I = d => Int16Array.from(d, x => Math.max(-32768, Math.min(32767, x * 32767))), L = I(b.getChannelData(0)), R = I(b.getChannelData(1)), parts = [];
+    for (let i = 0; i < L.length; i += 1152) { const x = enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152)); if (x.length) parts.push(new Uint8Array(x)); }
+    const e = enc.flush(); if (e.length) parts.push(new Uint8Array(e)); return new Blob(parts, { type: "audio/mpeg" });
+  }
+  async function render() {
+    const all = $("exWhat").value === "all" || !(B > A + 0.05), a = all ? 0 : A, b = all ? DUR : B, len = (b - a) / speed, tail = 0.3;
+    const off = new OfflineAudioContext(2, Math.ceil((len + tail + 0.5) * SR), SR), st = await SignalsmithStretch(off);
+    const L = BUF.getChannelData(0), R = BUF.numberOfChannels > 1 ? BUF.getChannelData(1) : L, i0 = Math.floor(a * SR), i1 = Math.ceil(b * SR);
+    await st.addBuffers([L.slice(i0, i1), R.slice(i0, i1)]); st.connect(off.destination);
+    const lat = Math.max(0, +(await st.latency()) || 0) + 0.02;
+    await st.start(Object.assign({ input: 0, output: lat, active: true }, params(), { loopStart: 0, loopEnd: 0 }));
+    const out = await off.startRendering();
+    // drop the node's start-up latency so the file starts on the music
+    const skip = Math.min(out.length - 1, Math.round(Math.max(0, lat) * SR)), n = Math.min(out.length - skip, Math.ceil(len * SR)), res = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: SR });
+    for (let c = 0; c < 2; c++) res.copyToChannel(out.getChannelData(c).subarray(skip, skip + n), c);
+    return res;
+  }
+  $("export").onclick = async () => {
+    if (!BUF) return; $("exInfo").textContent = "Rendering…"; $("export").disabled = true;
+    try { const b = await render(), f = $("fmt").value, blob = f === "mp3" ? await mp3(b) : wav(b), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `${NAME}-${Math.round(speed * 100)}pct${semi ? (semi > 0 ? "-up" : "-down") + Math.abs(semi) : ""}.${f}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); $("exInfo").textContent = `Saved ${a.download}.`;
+    } catch (e) { console.error(e); $("exInfo").textContent = "Saving didn't work in this browser."; }
+    $("export").disabled = false;
+  };
+  window.__pp = { get pos() { return pos; }, get speed() { return speed; }, get passes() { return passes; }, get playing() { return playing; }, get A() { return A; }, get B() { return B; }, get loopOn() { return loopOn; }, render, load, setSpeed, toggleLoop, setAB: (a, b) => { A = a; B = b; setLoopUI(); update(); draw(); } };   // used by automated tests
+})();
+</script>
