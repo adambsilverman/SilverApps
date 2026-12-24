@@ -186,17 +186,58 @@ window.FAM = (() => {
   if (!window.__pxWired) { window.__pxWired = true; document.addEventListener("click", e => { const b = e.target.closest("[data-px]"); if (b) px(b); }); }
   // ---------- illustrations ----------
   const NAMES = ["A", "", "B", "C", "", "D", "", "E", "F", "", "G", "", "A"];   // naturals only: the lesson's rich-text pass would turn sharps into HTML inside the SVG
-  function etFig() {
-    const W = 640, L = 40, R = 600, xC = c => L + (R - L) * c / 1200, xHz = f => L + (R - L) * (f - 220) / 220;
-    let g = `<text x="${L}" y="16" font-size="13" font-weight="700" fill="currentColor">In hertz, the 12 steps from A3 to A4 grow wider…</text><line x1="${L}" x2="${R}" y1="44" y2="44" stroke="currentColor"/>`;
-    for (let i = 0; i <= 12; i++) { const f = 220 * Math.pow(2, i / 12), x = xHz(f); g += `<circle cx="${x}" cy="44" r="4.5" fill="var(--fi-red, #E8573F)"/>`; if (i % 3 === 0) g += `<text x="${x}" y="66" text-anchor="middle" font-size="11" fill="currentColor">${Math.round(f)} Hz</text>`; }
-    g += `<text x="${L}" y="98" font-size="13" font-weight="700" fill="currentColor">…but each one is the same ×1.0595, so in cents (how we hear) they're all 100 apart</text><line x1="${L}" x2="${R}" y1="128" y2="128" stroke="currentColor"/>`;
-    for (let i = 0; i <= 12; i++) { const x = xC(i * 100); g += `<line x1="${x}" x2="${x}" y1="120" y2="136" stroke="currentColor" stroke-width="2"/><text x="${x}" y="114" text-anchor="middle" font-size="10" fill="currentColor">${NAMES[i]}</text>`; if (i % 3 === 0) g += `<text x="${x}" y="150" text-anchor="middle" font-size="10" fill="currentColor">${i * 100}¢</text>`; }
-    const J = [["m3", 315.6, "6:5"], ["M3", 386.3, "5:4"], ["P4", 498, "4:3"], ["P5", 702, "3:2"], ["M6", 884.4, "5:3"]];
-    g += `<text x="${L}" y="178" font-size="13" font-weight="700" fill="currentColor">Pure (just) intervals, ▲, fall between: equal temperament is a little off each one</text>`;
-    J.forEach(([n, c, r]) => { const x = xC(c), et = Math.round(c / 100) * 100, d = et - c; g += `<path d="M${x} 194 l-6 10 h12z" fill="var(--fi-green-dk, #2d6a1f)"/><text x="${x + (n === "m3" ? 6 : n === "M3" ? -6 : 0)}" y="218" text-anchor="${n === "m3" ? "end" : n === "M3" ? "start" : "middle"}" font-size="11" font-weight="700" fill="currentColor">${n} ${r}</text><text x="${x + (n === "m3" ? 6 : n === "M3" ? -6 : 0)}" y="232" text-anchor="${n === "m3" ? "end" : n === "M3" ? "start" : "middle"}" font-size="10" fill="currentColor">ET ${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(d > 3 || d < -3 ? 0 : 1)}¢</text><line x1="${x}" x2="${x}" y1="136" y2="192" stroke="var(--fi-green-dk, #2d6a1f)" stroke-dasharray="2 3"/>`; });
-    return `<figure class="lfig"><svg viewBox="0 0 ${W} 242" role="img" aria-label="Equal temperament. Top: the 13 notes from A3 (220 Hz) to A4 (440 Hz) on a hertz scale; the gaps grow from about 13 Hz to about 25 Hz. Middle: the same notes on a cents scale, evenly spaced 100 cents apart. Bottom: pure intervals fall between the equal-tempered notes: the minor 3rd (6:5) is 316 cents, so equal temperament is 16 cents flat; the major 3rd (5:4) is 386 cents, 14 cents sharp; the 4th (4:3) is 498 cents, 2 cents sharp; the 5th (3:2) is 702 cents, 2 cents flat; the major 6th (5:3) is 884 cents, 16 cents sharp." style="width:100%;max-width:${W}px">${g}</svg><figcaption>Equal temperament makes every semitone the same <i>ratio</i>. The 4ths and 5ths land within 2 cents of pure; the 3rds and 6ths are 14 to 16 cents off, enough to beat.</figcaption></figure>`;
+  // Equal temperament three ways (toggle): hertz, equal steps (cents, as on a piano), guitar frets. Each view marks the pure intervals (▲) against the tempered notes.
+  const ETJ = [["m3", 6 / 5, "6:5", 3], ["M3", 5 / 4, "5:4", 4], ["P4", 4 / 3, "4:3", 5], ["P5", 3 / 2, "3:2", 7], ["M6", 5 / 3, "5:3", 9]];
+  const ETBLACK = [1, 4, 6, 9, 11];
+  function etView(kind) {
+    const W = 640, L = 40, R = 600, cents = r => 1200 * Math.log2(r);
+    const X = { hz: f => L + (R - L) * (f / 220 - 1), steps: f => L + (R - L) * cents(f / 220) / 1200, frets: f => L + (R - L) * 2 * (1 - 220 / f) }[kind];
+    const top = { hz: "In hertz, the 12 steps from A3 to A4 grow wider: about 13 Hz at the bottom, 25 Hz at the top", steps: "In equal steps (cents, as on a piano) they're all the same: 100¢, a ×1.0595 each", frets: "On a guitar's A string the frets get closer together: the 12th fret is halfway to the bridge" }[kind];
+    let g = `<text x="${L}" y="16" font-size="13" font-weight="700" fill="currentColor">${top}</text>`;
+    const y0 = 62;
+    if (kind === "steps") {
+      const w = (R - L) / 12;
+      for (let i = 0; i < 12; i++) { const blk = ETBLACK.includes(i); g += `<rect x="${(L + i * w).toFixed(1)}" y="${y0 - 22}" width="${w.toFixed(1)}" height="44" fill="${blk ? "currentColor" : "none"}" stroke="currentColor" opacity="${blk ? .85 : 1}"/>`; }
+    } else if (kind === "frets") {
+      g += `<rect x="${L - 6}" y="${y0 - 24}" width="6" height="48" fill="currentColor"/><line x1="${L}" x2="${R + 20}" y1="${y0}" y2="${y0}" stroke="currentColor" stroke-width="2"/>`;
+      [3, 5, 7, 9].forEach(n => { const a = X(220 * Math.pow(2, (n - .5) / 12)); g += `<circle cx="${a.toFixed(1)}" cy="${y0 - 14}" r="3" fill="currentColor" opacity=".35"/>`; });
+    } else g += `<line x1="${L}" x2="${R}" y1="${y0}" y2="${y0}" stroke="currentColor"/>`;
+    for (let i = 0; i <= 12; i++) {
+      const f = 220 * Math.pow(2, i / 12), x = X(f);
+      if (kind === "frets") g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 - 22}" y2="${y0 + 22}" stroke="currentColor" stroke-width="${i ? 2.5 : 0}"/>`;
+      else if (kind === "hz") g += `<circle cx="${x.toFixed(1)}" cy="${y0}" r="4.5" fill="var(--fi-red, #E8573F)"/>`;
+      if (NAMES[i] && (kind !== "steps")) g += `<text x="${x.toFixed(1)}" y="${y0 - 28}" text-anchor="middle" font-size="10" fill="currentColor">${NAMES[i]}</text>`;
+      if (kind === "steps" && i < 12 && NAMES[i]) g += `<text x="${(L + (i + .5) * (R - L) / 12).toFixed(1)}" y="${y0 - 28}" text-anchor="middle" font-size="10" fill="currentColor">${NAMES[i]}</text>`;
+      const lab = kind === "hz" ? (i % 3 === 0 ? Math.round(f) + " Hz" : "") : kind === "steps" ? (i % 3 === 0 ? i * 100 + "¢" : "") : (i % 3 === 0 && i ? "fret " + i : "");
+      if (lab) g += `<text x="${x.toFixed(1)}" y="${y0 + 36}" text-anchor="middle" font-size="10" fill="currentColor">${lab}</text>`;
+    }
+    if (kind === "frets") g += `<text x="${L}" y="${y0 + 36}" text-anchor="middle" font-size="10" fill="currentColor">nut</text>`;
+    const unit = kind === "hz" ? "Hz" : kind === "frets" ? "mm" : "¢";
+    g += `<text x="${L}" y="${y0 + 66}" font-size="13" font-weight="700" fill="currentColor">Pure (just) intervals (green ▲ and ticks) against the tempered notes: ET is a little off each one</text>`;
+    ETJ.forEach(([n, r, rs, k]) => {
+      const fp = 220 * r, fe = 220 * Math.pow(2, k / 12), x = X(fp), dc = 100 * k - cents(r);
+      const d = kind === "hz" ? fe - fp : kind === "frets" ? 648 * ((1 - 220 / fe) - (1 - 220 / fp)) : dc;
+      const fmt = v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(Math.abs(v) >= 3 ? 0 : 1);
+      const row = n === "M3" ? 1 : 0, anc = n === "m3" ? "end" : n === "P4" ? "start" : "middle", dx = n === "m3" ? 6 : n === "P4" ? -6 : 0, yt = y0 + 84 + row * 52;
+      g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 - 10}" y2="${y0 + 10}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-width="3"/><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 + 42}" y2="${yt - 2}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-dasharray="2 3"/><path d="M${x.toFixed(1)} ${yt} l-6 10 h12z" fill="var(--fi-green-dk, #2d6a1f)"/>
+        <text x="${(x + dx).toFixed(1)}" y="${yt + 24}" text-anchor="${anc}" font-size="11" font-weight="700" fill="currentColor">${n} ${rs}</text>
+        <text x="${(x + dx).toFixed(1)}" y="${yt + 38}" text-anchor="${anc}" font-size="10" fill="currentColor">ET ${fmt(d)} ${unit}${kind !== "steps" ? ` (${fmt(dc)}¢)` : ""}</text>`;
+    });
+    const aria = { hz: "On a hertz scale from A3 (220 Hz) to A4 (440 Hz), the 12 equal-tempered steps grow from about 13 Hz to about 25 Hz. Pure intervals compared with equal temperament: minor 3rd 264 Hz, ET 2.4 Hz (16 cents) flat; major 3rd 275 Hz, ET 2.2 Hz (14 cents) sharp; 4th 293.3 Hz, ET 0.3 Hz (2 cents) sharp; 5th 330 Hz, ET 0.4 Hz (2 cents) flat; major 6th 366.7 Hz, ET 3.3 Hz (16 cents) sharp.",
+      steps: "On a cents scale, like the keys of a piano, the 12 semitones from A3 to A4 are evenly spaced, 100 cents each. Pure intervals fall between: minor 3rd 316 cents (ET 16 cents flat), major 3rd 386 (ET 14 sharp), 4th 498 (ET 2 sharp), 5th 702 (ET 2 flat), major 6th 884 (ET 16 sharp).",
+      frets: "A guitar's A string from the nut to the 12th fret, halfway to the bridge; the frets get closer together going up. The pure intervals' places on a 648 mm string sit a few millimeters from the frets: minor 3rd about 5 mm beyond fret 3, major 3rd about 4 mm short of fret 4, 4th and 5th under 1 mm from frets 5 and 7, major 6th about 4 mm short of fret 9." }[kind];
+    return `<svg viewBox="0 0 ${W} 286" role="img" aria-label="${aria}" style="width:100%;max-width:${W}px">${g}</svg>`;
   }
+  function etFig() {
+    const V = [["steps", "Equal steps (piano)"], ["frets", "Guitar frets"], ["hz", "Hertz"]];
+    const CAP = { steps: "Equal temperament makes every semitone the same <i>ratio</i>, so on a cents scale (like a piano's keys) the steps are equal. The 4ths and 5ths land within 2 cents of pure; the 3rds and 6ths are 14 to 16 cents off, enough to beat.",
+      frets: "A fret shortens the string by the same <i>ratio</i> each time, so the frets crowd together toward the bridge. A pure interval's spot is a few millimeters from its fret on a 648 mm (25.5-inch) scale: under 1 mm for the 4th and 5th, about 4 to 5 mm for the 3rds and the 6th. (+ means the fret sits closer to the bridge than the pure spot, making the note sharp.)",
+      hz: "The same steps measured in hertz: each is ×1.0595, so they grow wider as the pitch rises. Pure intervals miss the tempered notes by only a few hertz here (in parentheses: the same gap in cents)." };
+    return `<figure class="lfig et-fig"><div class="tagrow" role="group" aria-label="Show the octave as">${V.map(([k, t], i) => `<button type="button" data-etv="${k}" aria-pressed="${!i}">${t}</button>`).join("")}</div>
+      ${V.map(([k], i) => `<div data-etp="${k}"${i ? " hidden" : ""}>${etView(k)}</div>`).join("")}<figcaption>${V.map(([k], i) => `<span data-etp="${k}"${i ? " hidden" : ""}>${CAP[k]}</span>`).join("")}</figcaption></figure>`;
+  }
+  if (!window.__etWired) { window.__etWired = true; document.addEventListener("click", e => { const b = e.target.closest("[data-etv]"); if (!b) return; const f = b.closest(".et-fig"); if (!f) return;
+    f.querySelectorAll("[data-etv]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); f.querySelectorAll("[data-etp]").forEach(p => { p.hidden = p.dataset.etp !== b.dataset.etv; }); }); }
   function wavesFig() {
     const W = 640, L = 70, R = 620, N = 400, a = 14, c1 = 20, c2 = 22, y = [36, 96, 176];
     const path = (fn, y0) => { let d = ""; for (let i = 0; i <= N; i++) { const t = i / N, x = L + (R - L) * t; d += (i ? "L" : "M") + x.toFixed(1) + " " + (y0 - fn(t)).toFixed(1); } return d; };
@@ -927,7 +968,7 @@ window.FAM = (() => {
       <p>Pianos and most fixed-pitch instruments use <b>equal temperament</b>: the octave is split into 12 equal semitones, each multiplying the frequency by the 12th root of 2 (about 1.0595). Equal-tempered 5ths and 3rds are a little off the simple ratios, so every key sounds equally (slightly) impure. Small pitch differences are measured in <b>cents</b>: 100 cents to an equal-tempered semitone, 1200 to the octave.</p>
       ${etFig()}
       ${row(btn("Pure major 3rd: 200 + 250 Hz", { px: "hpair", hz: "200 250" }), btn("Equal-tempered major 3rd: 200 + 252 Hz", { px: "hpair", hz: "200 251.98" }))}` },
-    { title: "Beats and the chorus effect", kick: "Almost in tune", render: () => `${BIG("wave", `When two tones are <b>almost</b> the same frequency, their waves drift in and out of step.`)}<p>When the peaks line up they reinforce each other; half a cycle later they cancel. You hear the loudness pulse: <b>beats</b>. The number of beats per second equals the <b>difference</b> between the two frequencies.</p>
+    { title: "Beats and the chorus effect", kick: "Almost in tune", render: () => `${BIG("wave", `When two tones are <b>almost</b> the same frequency, their waves drift in and out of phase.`)}<p>When the peaks align, they reinforce each other; half a cycle later they cancel. This pulsation of loudness is called <b>beats</b>, and the number of beats per second equals the <b>difference</b> between the two frequencies.</p>
       ${wavesFig()}
       ${row(btn("440 + 440 Hz (no beats)", { px: "beats", f: 440, df: 0 }), btn("440 + 441 (1 per second)", { px: "beats", f: 440, df: 1 }), btn("440 + 443 (3 per second)", { px: "beats", f: 440, df: 3 }), btn("440 + 447 (7 per second)", { px: "beats", f: 440, df: 7 }))}
       <p>Musicians use beats to tune: slow beats mean nearly in tune, and the beats vanish when the pitches match. Beats also appear between <b>overtones</b>: in a slightly mistuned 5th (200 and 302 Hz), the 3rd partial of the lower note (600) and the 2nd partial of the upper (604) beat 4 times a second. That is why piano tuners and string players can tune 5ths, 4ths and octaves so precisely by ear, and why equal-tempered 3rds and 5ths beat slightly on a piano.</p>
