@@ -123,9 +123,25 @@ window.FAM = (() => {
     document.querySelectorAll(".shv-helix .shv-dot").forEach(d => { d.setAttribute("cx", (470 + 74 * Math.cos(ang)).toFixed(1)); d.setAttribute("cy", (132 + 74 * Math.sin(ang)).toFixed(1)); });
   }
   function shvPole(y) { document.querySelectorAll("#shvStr").forEach(p => p.setAttribute("patternTransform", `translate(0 ${(-(((y % 40) + 40) % 40)).toFixed(1)})`)); }
-  SHV.stop = () => { cancelAnimationFrame(SHV.raf); SHV.raf = 0; };
-  SHV.start = (mode, pc) => {
-    SHV.stop(); if (!AC) return;
+  SHV.stop = () => { cancelAnimationFrame(SHV.raf); SHV.raf = 0; clearTimeout(SHV.seqT); if (SHV.seqOn) document.querySelectorAll(".shv-q").forEach(q => q.textContent += " (Stopped: you can still answer this one.)"); SHV.seqOn = false; document.querySelectorAll("[data-mode=pair].now").forEach(b => b.classList.remove("now")); };
+  // all twelve tritone pairs in turn (random order): the next one starts a moment after you answer, or after a few seconds if you don't
+  SHV.seq = () => {
+    const order = [...Array(12).keys()].sort(() => Math.random() - .5); let i = 0; SHV.seqOn = true;
+    const next = () => {
+      document.querySelectorAll("[data-mode=pair].now").forEach(b => b.classList.remove("now"));
+      if (i >= 12) { SHV.seqOn = false; SHV.pending = null; document.querySelectorAll("[data-shans=up],[data-shans=down]").forEach(x => x.disabled = true);
+        document.querySelectorAll(".shv-q").forEach(q => q.textContent = "That's all twelve pairs. Look for where your colors switch: those are your turning points."); return; }
+      const pc = order[i++]; fresh(); shepard("pair", pc); SHV.anim("pair", pc);
+      document.querySelectorAll(`[data-mode=pair][data-pc="${pc}"]`).forEach(b => b.classList.add("now"));
+      document.querySelectorAll(".shv-q").forEach(q => q.textContent = `Pair ${i} of 12: ${SPC[pc]} → ${SPC[(pc + 6) % 12]}. Up or down?`);
+      SHV.seqT = setTimeout(next, 4500);
+    };
+    SHV.next = () => { clearTimeout(SHV.seqT); SHV.seqT = setTimeout(next, 900); };
+    next();
+  };
+  SHV.start = (mode, pc) => { SHV.stop(); if (mode === "pairs") return SHV.seq(); SHV.anim(mode, pc); };
+  SHV.anim = (mode, pc) => {
+    cancelAnimationFrame(SHV.raf); if (!AC) return;
     const t0 = AC.currentTime + .05, D = { up: 36 * .35, down: 36 * .35, gliss: 32, rhythm: 30, pair: 1.5 }[mode] || 0, still = reduceMo();
     if (mode === "pair") { shvSet(pc / 12); SHV.pending = pc; document.querySelectorAll("[data-shans=up],[data-shans=down]").forEach(b => b.disabled = false);
       document.querySelectorAll(".shv-q").forEach(q => q.textContent = `${SPC[pc]} → ${SPC[(pc + 6) % 12]}: which way did it go?`); }
@@ -152,7 +168,7 @@ window.FAM = (() => {
   if (!window.__shvWired) { window.__shvWired = true; document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-shans]"); if (!b) return;
     if (b.dataset.shans === "clear") { SHV.ans = {}; SHV.pending = null; document.querySelectorAll(".shv-q").forEach(q => q.textContent = "Play a pair above, then say which way it went."); }
-    else if (SHV.pending != null) { SHV.ans[SHV.pending] = b.dataset.shans; document.querySelectorAll(".shv-q").forEach(q => q.textContent = `Noted: ${SPC[SHV.pending]} → ${SPC[(SHV.pending + 6) % 12]} went ${b.dataset.shans}. Play another pair.`); SHV.pending = null; }
+    else if (SHV.pending != null) { SHV.ans[SHV.pending] = b.dataset.shans; document.querySelectorAll(".shv-q").forEach(q => q.textContent = `Noted: ${SPC[SHV.pending]} → ${SPC[(SHV.pending + 6) % 12]} went ${b.dataset.shans}.` + (SHV.seqOn ? " Next pair coming…" : " Play another pair.")); SHV.pending = null; if (SHV.seqOn) SHV.next(); }
     document.querySelectorAll("[data-shans=up],[data-shans=down]").forEach(x => x.disabled = SHV.pending == null);
     shvMap(); }); }
   function px(b) {
@@ -183,7 +199,7 @@ window.FAM = (() => {
       const t0 = AC.currentTime + .05, T = +b.dataset.t || 12, f2 = f * (+b.dataset.r || 1.5);
       [[f, f], [f, f2]].forEach(([a, z], i) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(a, t0); if (i) o.frequency.exponentialRampToValueAtTime(z, t0 + T); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.14, t0 + .1); g.gain.setValueAtTime(.14, t0 + T); g.gain.linearRampToValueAtTime(0, t0 + T + .3); o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + T + .4); });
     }
-    if (k === "shep") { shepard(b.dataset.mode, +b.dataset.pc || 0); SHV.start(b.dataset.mode, +b.dataset.pc || 0); }
+    if (k === "shep") { if (b.dataset.mode !== "pairs") shepard(b.dataset.mode, +b.dataset.pc || 0); SHV.start(b.dataset.mode, +b.dataset.pc || 0); }
     if (k === "stop") { /* fresh() already silenced */ }
   }
   const TRI = { "major (just 4:5:6)": [1, 5 / 4, 3 / 2], "minor (just 10:12:15)": [1, 6 / 5, 3 / 2], "major (equal-tempered)": [1, Math.pow(2, 4 / 12), Math.pow(2, 7 / 12)], "minor (equal-tempered)": [1, Math.pow(2, 3 / 12), Math.pow(2, 7 / 12)], "diminished": [1, Math.pow(2, 3 / 12), Math.pow(2, 6 / 12)], "augmented": [1, Math.pow(2, 4 / 12), Math.pow(2, 8 / 12)] };
@@ -1084,7 +1100,8 @@ window.FAM = (() => {
       <p class="lnote">The illusion works because pitch has two dimensions: <b>pitch class</b> (which note: C, D, E…) circles round, while <b>pitch height</b> (how high) is kept ambiguous by the fading octaves. Film and game composers use the same trick to build endless tension.</p>
       <h3>The tritone paradox</h3>
       <p>Play two Shepard tones a <b>tritone</b> apart (half an octave, such as C then F♯). Because each tone is an ambiguous stack of octaves, the second is exactly as far "up" as "down" from the first. Yet most people hear a clear direction, and the psychologist <b>Diana Deutsch</b> discovered in 1986 that the direction depends on <b>which</b> notes are played, and differs between listeners. People who grew up with different speech patterns (for example, in different regions or countries) tend to hear the pairs differently.</p>
-      <p>Listen to each pair and note whether it seems to go up or down:</p>
+      <p>Play all twelve pairs in turn (in a random order), or pick one at a time, and note whether each seems to go up or down. In the all-twelve run, answer with the buttons under the pairs and the next pair follows; if you don't answer, it moves on after a few seconds.</p>
+      ${row(btn("Play all 12 pairs in turn", { px: "shep", mode: "pairs" }), stopBtn)}
       <div class="lbtns">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(pc => btn(["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][pc] + " → " + ["F♯", "G", "A♭", "A", "B♭", "B", "C", "C♯", "D", "E♭", "E", "F"][pc], { px: "shep", mode: "pair", pc })).join("")}</div>
       ${shepFigs().tri}
       <p>Most listeners hear some pairs rising and others falling, with a turning point somewhere around the circle of pitch classes. Compare your answers with a classmate's: you may find your turning points are in different places.</p>` },

@@ -1739,3 +1739,4 @@ ul.tx-four { list-style: none; margin: 12px 0; padding: 0 !important; display: g
 .shv-ask .shv-q { margin: 4px 0; font-weight: 700; }
 .shv-ask button[disabled] { opacity: .45; cursor: default; }
 .shv svg .shv-bar { transition: none; }
+.lbtns button[data-mode=pair].now { outline: 3px solid var(--fi-red, #E8573F); outline-offset: 2px; }
