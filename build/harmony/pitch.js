@@ -56,8 +56,107 @@ window.FAM = (() => {
       const src = AC.createBufferSource(); src.buffer = buf; src.connect(bus); src.start(t0);
     }
   }
+  // ---------- Shepard tones: visual analogs (spectrum, pitch helix vs circle, barber pole, Necker cube, tritone answers) ----------
+  // The spectrum, circle and pole follow whatever Shepard sound is playing (SHV.start/stop, called from px); the tritone circle records the listener's answers.
+  const SPC = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], SPC_A = ["C", "C sharp", "D", "E flat", "E", "F", "F sharp", "G", "A flat", "A", "B flat", "B"];
+  const SHV = { raf: 0, ans: {} };
+  const SPCE = SPC.map(n => n.replace("♯", "&#9839;").replace("♭", "&#9837;"));   // entities: the lesson's rich-text pass would wrap the characters in HTML inside the SVG
+  const reduceMo = () => document.documentElement.hasAttribute("data-reduce-motion") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function shepSpecSVG() {
+    const W = 640, L = 30, R = 610, base = 170, top = 40, X = x => L + (R - L) * x, Y = a => base - (base - top) * a;
+    let d = ""; for (let i = 0; i <= 120; i++) { const x = i / 120; d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(bell(x)).toFixed(1); }
+    let g = `<path d="${d}" fill="none" stroke="currentColor" stroke-dasharray="4 4"/><line x1="${L}" x2="${R}" y1="${base}" y2="${base}" stroke="currentColor"/>`;
+    for (let o = 0; o <= 9; o++) g += `<text x="${X(o / 9).toFixed(1)}" y="${base + 16}" text-anchor="middle" font-size="11" fill="currentColor">C${o}</text>`;
+    for (let o = 0; o < 9; o++) { const x = o / 9, a = bell(x); g += `<line class="shv-bar" x1="${X(x).toFixed(1)}" x2="${X(x).toFixed(1)}" y1="${base}" y2="${Y(a).toFixed(1)}" stroke="var(--fi-red, #E8573F)" stroke-width="7" stroke-linecap="round"${a < .02 ? ' style="opacity:0"' : ""}/>`; }
+    g += `<text x="${X(.5)}" y="28" text-anchor="middle" font-size="12" fill="currentColor">loudest in the middle</text><text x="${L}" y="${top + 10}" font-size="12" fill="currentColor">silent</text><text x="${R}" y="${top + 10}" text-anchor="end" font-size="12" fill="currentColor">silent</text>
+      <text x="${X(.5)}" y="${base + 36}" text-anchor="middle" font-size="12" fill="currentColor">frequency (octaves) →</text>`;
+    return `<svg class="shv-spec" viewBox="0 0 ${W} 214" role="img" aria-label="One Shepard tone: nine sine waves an octave apart, as bars on a frequency axis from C0 to C9, under a bell-shaped loudness curve that is loudest in the middle and silent at both ends. As the tone steps up, every bar slides right; the top bar fades out as a new one fades in at the bottom." style="width:100%;max-width:${W}px">${g}</svg>`;
+  }
+  function shepHelixSVG() {
+    const W = 640, cx = 150, cy = 222, rx = 90, ry = 24, hgt = 46;
+    let back = "", front = "", dots = "";
+    const p = kk => { const a = 2 * Math.PI * kk / 12 - Math.PI / 2; return [cx + rx * Math.cos(a), cy - (kk / 12) * hgt + ry * Math.sin(a), Math.sin(a) > 0]; };
+    for (let j = 1; j <= 144; j++) { const [x0, y0] = p((j - 1) / 4), [x1, y1, fr] = p(j / 4);
+      const seg = `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="currentColor" stroke-linecap="round" stroke-width="${fr ? 2.4 : 1.2}" opacity="${fr ? 1 : .4}"/>`;
+      if (fr) front += seg; else back += seg; }
+    for (let o = 0; o <= 3; o++) { const [x, y] = p(o * 12); dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--fi-red, #E8573F)"/><text x="${(x + 8).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" fill="currentColor">C${2 + o}</text>`; }
+    const ccx = 470, ccy = 132, cr = 74;
+    let circ = `<circle cx="${ccx}" cy="${ccy}" r="${cr}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+    SPC.forEach((n, i) => { const a = 2 * Math.PI * i / 12 - Math.PI / 2, x = ccx + (cr + 16) * Math.cos(a), y = ccy + (cr + 16) * Math.sin(a) + 4; circ += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="11" fill="currentColor">${SPCE[i]}</text>`; });
+    circ += `<circle class="shv-dot" cx="${ccx}" cy="${ccy - cr}" r="7" fill="var(--fi-red, #E8573F)"/>`;
+    const txt = `<text x="${cx}" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Ordinary tones: a helix</text><text x="${cx}" y="40" text-anchor="middle" font-size="11" fill="currentColor">note name goes around, height goes up</text>
+      <text x="${ccx}" y="14" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Shepard tones: only the circle</text><text x="${ccx}" y="240" text-anchor="middle" font-size="11" fill="currentColor">height is ambiguous, so the climb never ends</text>`;
+    return `<svg class="shv-helix" viewBox="0 0 ${W} 256" role="img" aria-label="Left: pitch drawn as a helix, the note name going around and the height rising each octave, from C2 to C5. Right: for Shepard tones the height is ambiguous, so only a circle of the twelve note names is left; a dot moves around it as the Shepard scale plays, and after twelve steps it is back at C." style="width:100%;max-width:${W}px">${back}${front}${dots}${circ}${txt}</svg>`;
+  }
+  function shepPoleSVG() {
+    return `<svg class="shv-pole" viewBox="0 0 150 230" role="img" aria-label="A barber pole: diagonal red stripes on a turning cylinder seem to climb forever, though nothing moves up. It moves while the glissando or the accelerando plays." style="width:150px;max-width:40%">
+      <defs><clipPath id="shvClip"><rect x="45" y="20" width="60" height="190" rx="10"/></clipPath><pattern id="shvStr" width="60" height="40" patternUnits="userSpaceOnUse"><rect width="60" height="40" fill="#fff"/><path d="M-20 40 L40 -20 L60 -20 L0 40Z M20 40 L80 -20 L100 -20 L40 40Z" fill="var(--fi-red, #E8573F)"/></pattern></defs>
+      <g clip-path="url(#shvClip)"><rect class="shv-stripes" x="45" y="-60" width="60" height="330" fill="url(#shvStr)"/></g>
+      <rect x="45" y="20" width="60" height="190" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><rect x="38" y="6" width="74" height="16" rx="6" fill="currentColor"/><rect x="38" y="208" width="74" height="16" rx="6" fill="currentColor"/></svg>`;
+  }
+  function neckerSVG() {
+    const a = [[30, 60], [110, 60], [110, 140], [30, 140]], o = [36, -36], b = a.map(([x, y]) => [x + o[0], y + o[1]]);
+    let g = ""; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; g += `<line x1="${a[i][0]}" y1="${a[i][1]}" x2="${a[j][0]}" y2="${a[j][1]}"/><line x1="${b[i][0]}" y1="${b[i][1]}" x2="${b[j][0]}" y2="${b[j][1]}"/><line x1="${a[i][0]}" y1="${a[i][1]}" x2="${b[i][0]}" y2="${b[i][1]}"/>`; }
+    return `<svg viewBox="0 0 180 160" role="img" aria-label="A Necker cube: a wire-frame cube that can be seen with either square face in front; the drawing fits both, and your eyes choose one." style="width:170px;max-width:45%"><g stroke="currentColor" stroke-width="2.5" fill="none">${g}</g></svg>`;
+  }
+  function tritoneCircleSVG() {
+    const c = 120, r = 82;
+    let g = `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" opacity=".4"/><g class="shv-turns"></g>`;
+    SPC.forEach((n, i) => { const a = 2 * Math.PI * i / 12 - Math.PI / 2, x = c + r * Math.cos(a), y = c + r * Math.sin(a);
+      g += `<g class="shv-pc" data-pc="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="var(--fi-card, #fff)" stroke="currentColor" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${SPCE[i]}</text></g>`; });
+    g += `<text class="shv-sum" x="${c}" y="${c + 4}" text-anchor="middle" font-size="12" fill="currentColor">your answers</text>`;
+    return `<svg class="shv-tri" viewBox="0 0 240 240" role="img" aria-label="A circle of the twelve note names. Each note turns green if you heard the pair starting on it go up, red if down." style="width:240px;max-width:60%">${g}</svg>`;
+  }
+  function shepFigs() {
+    return {
+      mech: `<figure class="lfig shv">${shepSpecSVG()}${shepHelixSVG()}<figcaption>Play the Shepard scale or the glissando above and watch: every component slides up, the top one fades out as a new one fades in at the bottom, and the note name just goes round the circle. A <b>barber pole</b> does the same thing for the eyes (below).</figcaption></figure>`,
+      pole: `<figure class="lfig shv"><div class="shv-row">${shepPoleSVG()}<p>The visual Shepard tone: a turning <b>barber pole</b>. The stripes seem to climb forever, but each one only goes around; as one leaves the top, another enters at the bottom. It turns while the glissando or the accelerando plays.</p></div></figure>`,
+      tri: `<figure class="lfig shv"><div class="shv-row">${neckerSVG()}<p>The tritone paradox is an <b>ambiguous figure for the ears</b>, like this <b>Necker cube</b>: the drawing fits two readings equally (either square can be the front), and your brain picks one. Each tritone pair fits "up" and "down" equally, and your ears pick one.</p></div>
+        <div class="shv-ask" aria-live="polite"><p class="shv-q">Play a pair above, then say which way it went.</p><div class="lbtns"><button type="button" class="play" data-shans="up" disabled>It went up</button><button type="button" class="play" data-shans="down" disabled>It went down</button><button type="button" class="play" data-shans="clear">Clear my answers</button></div></div>
+        ${tritoneCircleSVG()}<figcaption>Your map: <b style="color:var(--fi-green-dk,#2d6a1f)">green</b> = heard going up, <b style="color:var(--fi-red-dk,#b33a26)">red</b> = going down. Answer all twelve and look for where the colors switch: those are your turning points. Deutsch found that most people's map splits the circle roughly in half, and that where it splits differs from person to person.</figcaption></figure>`
+    };
+  }
+  function shvSet(u) {   // u: how far the stack has risen, in octaves (any real number)
+    document.querySelectorAll(".shv-spec").forEach(svg => { const bars = svg.querySelectorAll(".shv-bar"), L = 30, R = 610, base = 170, top = 40;
+      bars.forEach((b, o) => { const x = (((o + u) % 9) + 9) % 9 / 9, X = L + (R - L) * x, a = bell(x); b.setAttribute("x1", X.toFixed(1)); b.setAttribute("x2", X.toFixed(1)); b.setAttribute("y2", (base - (base - top) * a).toFixed(1)); b.style.opacity = a < .02 ? 0 : 1; }); });
+    const pcf = ((u % 1) + 1) % 1, ang = 2 * Math.PI * pcf - Math.PI / 2;
+    document.querySelectorAll(".shv-helix .shv-dot").forEach(d => { d.setAttribute("cx", (470 + 74 * Math.cos(ang)).toFixed(1)); d.setAttribute("cy", (132 + 74 * Math.sin(ang)).toFixed(1)); });
+  }
+  function shvPole(y) { document.querySelectorAll("#shvStr").forEach(p => p.setAttribute("patternTransform", `translate(0 ${(-(((y % 40) + 40) % 40)).toFixed(1)})`)); }
+  SHV.stop = () => { cancelAnimationFrame(SHV.raf); SHV.raf = 0; };
+  SHV.start = (mode, pc) => {
+    SHV.stop(); if (!AC) return;
+    const t0 = AC.currentTime + .05, D = { up: 36 * .35, down: 36 * .35, gliss: 32, rhythm: 30, pair: 1.5 }[mode] || 0, still = reduceMo();
+    if (mode === "pair") { shvSet(pc / 12); SHV.pending = pc; document.querySelectorAll("[data-shans=up],[data-shans=down]").forEach(b => b.disabled = false);
+      document.querySelectorAll(".shv-q").forEach(q => q.textContent = `${SPC[pc]} → ${SPC[(pc + 6) % 12]}: which way did it go?`); }
+    const tick = () => { const t = AC.currentTime - t0; if (t > D + .3) { SHV.raf = 0; return; }
+      if (t >= 0) {
+        if (mode === "up" || mode === "down") { const i = Math.min(35, Math.floor(t / .35)); shvSet((mode === "up" ? i : -i) / 12); }
+        if (mode === "gliss" && !still) { shvSet(t / 8); shvPole(t * 30); }
+        if (mode === "rhythm" && !still) shvPole(t * 30 * Math.pow(2, (t % 10) / 10));
+        if (mode === "pair") shvSet((pc + (t > .8 ? 6 : 0)) / 12);
+      }
+      SHV.raf = requestAnimationFrame(tick); };
+    tick();
+  };
+  function shvMap() {
+    const A = SHV.ans, n = Object.keys(A).length, up = Object.values(A).filter(v => v === "up").length;
+    document.querySelectorAll(".shv-tri").forEach(svg => {
+      svg.querySelectorAll(".shv-pc").forEach(g => { const v = A[g.dataset.pc], c = g.querySelector("circle"); c.setAttribute("fill", v === "up" ? "var(--fi-green-dk, #2d6a1f)" : v === "down" ? "var(--fi-red-dk, #b33a26)" : "var(--fi-card, #fff)"); g.querySelector("text").setAttribute("fill", v ? "#fff" : "currentColor"); });
+      let t = ""; for (let i = 0; i < 12; i++) { const a = A[i], b = A[(i + 1) % 12]; if (a && b && a !== b) { const ang = 2 * Math.PI * (i + .5) / 12 - Math.PI / 2; t += `<line x1="${(120 + 50 * Math.cos(ang)).toFixed(1)}" y1="${(120 + 50 * Math.sin(ang)).toFixed(1)}" x2="${(120 + 110 * Math.cos(ang)).toFixed(1)}" y2="${(120 + 110 * Math.sin(ang)).toFixed(1)}" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>`; } }
+      svg.querySelector(".shv-turns").innerHTML = t;
+      svg.querySelector(".shv-sum").textContent = n ? `${up} up, ${n - up} down` : "your answers";
+      svg.setAttribute("aria-label", "Your tritone answers: " + (n ? SPC_A.map((nm, i) => A[i] ? nm + " " + A[i] : "").filter(Boolean).join(", ") : "none yet") + ".");
+    });
+  }
+  if (!window.__shvWired) { window.__shvWired = true; document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-shans]"); if (!b) return;
+    if (b.dataset.shans === "clear") { SHV.ans = {}; SHV.pending = null; document.querySelectorAll(".shv-q").forEach(q => q.textContent = "Play a pair above, then say which way it went."); }
+    else if (SHV.pending != null) { SHV.ans[SHV.pending] = b.dataset.shans; document.querySelectorAll(".shv-q").forEach(q => q.textContent = `Noted: ${SPC[SHV.pending]} → ${SPC[(SHV.pending + 6) % 12]} went ${b.dataset.shans}. Play another pair.`); SHV.pending = null; }
+    document.querySelectorAll("[data-shans=up],[data-shans=down]").forEach(x => x.disabled = SHV.pending == null);
+    shvMap(); }); }
   function px(b) {
-    if (!ac()) return; fresh();
+    if (!ac()) return; fresh(); SHV.stop();
     const k = b.dataset.px, f = +b.dataset.f || 220;
     if (k === "tone") tone(f, +b.dataset.d || 1.6, b.dataset.w || "sine", +b.dataset.a || .2);
     if (k === "pair") { const [x, y] = b.dataset.hz.split(" ").map(Number); tone(x, 2.4, "sine", .15); tone(y, 2.4, "sine", .15); }   // both tones at once, as a dyad
@@ -84,7 +183,7 @@ window.FAM = (() => {
       const t0 = AC.currentTime + .05, T = +b.dataset.t || 12, f2 = f * (+b.dataset.r || 1.5);
       [[f, f], [f, f2]].forEach(([a, z], i) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(a, t0); if (i) o.frequency.exponentialRampToValueAtTime(z, t0 + T); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.14, t0 + .1); g.gain.setValueAtTime(.14, t0 + T); g.gain.linearRampToValueAtTime(0, t0 + T + .3); o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + T + .4); });
     }
-    if (k === "shep") shepard(b.dataset.mode, +b.dataset.pc || 0);
+    if (k === "shep") { shepard(b.dataset.mode, +b.dataset.pc || 0); SHV.start(b.dataset.mode, +b.dataset.pc || 0); }
     if (k === "stop") { /* fresh() already silenced */ }
   }
   const TRI = { "major (just 4:5:6)": [1, 5 / 4, 3 / 2], "minor (just 10:12:15)": [1, 6 / 5, 3 / 2], "major (equal-tempered)": [1, Math.pow(2, 4 / 12), Math.pow(2, 7 / 12)], "minor (equal-tempered)": [1, Math.pow(2, 3 / 12), Math.pow(2, 7 / 12)], "diminished": [1, Math.pow(2, 3 / 12), Math.pow(2, 6 / 12)], "augmented": [1, Math.pow(2, 4 / 12), Math.pow(2, 8 / 12)] };
@@ -978,13 +1077,16 @@ window.FAM = (() => {
       <p>So the dyads are intervals, but odd ones. Try the keys on a diagonal (1, 5, 9): they share the same ratio, about 1.735, so they sound like the same interval moved up. The 3 key is almost exactly an equal-tempered minor 9th, but that isn't a simple ratio either (about 2.12 : 1). Turn off the low or the high tone to hear each half of the dyad alone.</p>` },
     { title: "Shepard tones and the tritone paradox", kick: "Endlessly rising; up or down?", render: () => `${BIG("wave", `We hear pitch two ways at once, as height and as note name (pitch class), and a sound can be built to pull the two apart.`)}<p>In 1964 the psychologist <b>Roger Shepard</b> built a tone that seems to rise forever. Each <b>Shepard tone</b> is a stack of sine waves an octave apart, with the loudest ones in the middle of the range and the highest and lowest fading to silence. Step the whole stack up a semitone at a time: the top octaves fade out while new ones fade in at the bottom, so after twelve steps you are back where you started, yet every step sounds higher.</p>
       ${row(btn("Shepard scale: endlessly rising", { px: "shep", mode: "up" }), btn("Endlessly falling", { px: "shep", mode: "down" }), stopBtn)}
+      ${shepFigs().mech}
       <p>The composer and physicist <b>Jean-Claude Risset</b> extended the idea into a continuous glide, the <b>Shepard–Risset glissando</b>, and applied the same trick to tempo: a rhythm that seems to <b>accelerate forever</b> (Risset's rhythm, sometimes called the endless accelerando). Pulse layers at tempos an octave apart (each twice as fast as the last) all speed up together; the fastest layer fades out as a new slow one fades in.</p>
       ${row(btn("Shepard–Risset glissando (30 s)", { px: "shep", mode: "gliss" }), btn("Risset's endless accelerando (30 s)", { px: "shep", mode: "rhythm" }), stopBtn)}
+      ${shepFigs().pole}
       <p class="lnote">The illusion works because pitch has two dimensions: <b>pitch class</b> (which note: C, D, E…) circles round, while <b>pitch height</b> (how high) is kept ambiguous by the fading octaves. Film and game composers use the same trick to build endless tension.</p>
       <h3>The tritone paradox</h3>
       <p>Play two Shepard tones a <b>tritone</b> apart (half an octave, such as C then F♯). Because each tone is an ambiguous stack of octaves, the second is exactly as far "up" as "down" from the first. Yet most people hear a clear direction, and the psychologist <b>Diana Deutsch</b> discovered in 1986 that the direction depends on <b>which</b> notes are played, and differs between listeners. People who grew up with different speech patterns (for example, in different regions or countries) tend to hear the pairs differently.</p>
       <p>Listen to each pair and note whether it seems to go up or down:</p>
       <div class="lbtns">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(pc => btn(["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][pc] + " → " + ["F♯", "G", "A♭", "A", "B♭", "B", "C", "C♯", "D", "E♭", "E", "F"][pc], { px: "shep", mode: "pair", pc })).join("")}</div>
+      ${shepFigs().tri}
       <p>Most listeners hear some pairs rising and others falling, with a turning point somewhere around the circle of pitch classes. Compare your answers with a classmate's: you may find your turning points are in different places.</p>` },
     { title: "Absolute and relative pitch", kick: "Naming notes, hearing relationships", render: () => `${BIG("stairs", `<b>Absolute pitch</b> (often called perfect pitch) is the ability to name a note, or sing a named note, with no reference tone.`)}<p>It's rare: a figure often quoted is about 1 person in 10,000 in Western countries. It's much more common among musicians who began training in early childhood, and some studies find it more often among speakers of tone languages such as Mandarin or Cantonese, where pitch distinguishes words.</p>
       <p>Absolute pitch is a <b>labeling</b> skill. People with it hear an A as "A" the way most people see red as "red". It doesn't mean singing perfectly in tune, and it can be a nuisance with transposing instruments or music tuned to A = 415 Hz.</p>
