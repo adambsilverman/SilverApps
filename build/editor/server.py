@@ -521,12 +521,172 @@ def apply_edits(d):
             except ValueError as e:
                 r.update(ok=False, error=str(e)[:1].upper() + str(e)[1:] + ".")
             results.append(r)
+        okids = {r["id"] for r in results if r.get("ok")}
+        newtext = {it.get("id"): norm_keep(it.get("new", "")) for it in items if it.get("id") in okids}
+        if d.get("ops"): results += structure_ops(d["ops"], d.get("refs", {}), newtext, page, batch, seen)
         if batch:
             UNDO.append(batch)
             BUILDER.snap = BUILDER.scan()
             if publish: BUILDER.publish = True
             BUILDER.kick()
     return {"ok": any(r.get("ok") for r in results), "results": results, "gen": BUILDER.gen}
+
+
+# ---------------------------------------------------------------- paragraphs: add / delete / move (split editor)
+# A paragraph is either an element in markup (<p>…</p>, <li>…</li> in HTML, a template literal or a
+# Python page string) or a string that is one item of a list in code (["…", "…"]). Ops find each
+# paragraph by its text (locate), work on its whole source, and every changed file is syntax-checked.
+FAMILY = {"li": "li", "dt": "dl", "dd": "dl"}
+def _fam(tag): return FAMILY.get(tag, "flow")
+NO_STRUCT = {"td", "th", "caption", "summary", "legend", "figcaption"}
+
+def _prev_ns(s, i):
+    i -= 1
+    while i >= 0 and s[i].isspace(): i -= 1
+    return i
+def _next_ns(s, i):
+    while i < len(s) and s[i].isspace(): i += 1
+    return i
+def _own_line(s, o, e):
+    ls = s.rfind("\n", 0, o) + 1
+    le = s.find("\n", e); le = len(s) if le < 0 else le
+    return (s[ls:o].strip() == "" and s[e:le].strip() == ""), ls, le
+
+def _prime(path, s):
+    """Make locate() see s as the text of path (a change not yet written)."""
+    segs = scan_file(path, s); proj, idx = [], []
+    for k, sa, sb, la, lb in segs:
+        t, m = project(s, sa, sb, k); proj.append(t); idx += m; proj.append("\uffff"); idx.append(sb)
+    _cache[path] = (os.path.getmtime(path), s, segs, "".join(proj), idx)
+
+def _element(text, tag, page, override=None):
+    """(path, s, info) for the paragraph whose text is `text`; info = dict(t='el'|'lit', o, e, kind, open).
+    override=(path, text): look in that unsaved text of path instead of the file."""
+    if override: _prime(*override)
+    if tag in NO_STRUCT: raise ValueError("table cells, captions and summaries can't be added, deleted or moved here")
+    hits = locate(text, tag, page)
+    if not hits: raise ValueError("this paragraph is made by the page's code as it runs, so it can't be changed here")
+    h = hits[0]
+    path = os.path.realpath(os.path.join(ROOT, h["file"]))
+    if not path.startswith(BUILD + os.sep) or "/gen/" in path: raise ValueError("that file can't be edited here")
+    s = override[1] if override and override[0] == path else open(path, encoding="utf-8").read()
+    if override and override[0] != path: raise ValueError("a paragraph can only be moved within its own part of the site (it and that spot come from different source files)")
+    a, b, kind = h["start"], h["end"], h["kind"]
+    if s[a:b] != h["raw"]: raise ValueError("the source changed while saving; try again")
+    if kind in ("tpl", "html", "py3") and tag:
+        o = s.lower().rfind("<" + tag, 0, a)
+        m = re.match(r"<%s\b[^<>]*>$" % re.escape(tag), s[o:a], re.I) if o >= 0 else None
+        c = re.match(r"</%s\s*>" % re.escape(tag), s[b:], re.I)
+        inner = s[a:b]
+        if m and c and len(re.findall(r"<%s[\s>]" % tag, inner, re.I)) == len(re.findall(r"</%s\s*>" % tag, inner, re.I)):
+            return path, s, {"t": "el", "o": o, "e": b + c.end(), "kind": kind, "open": s[o:a]}
+    for r, s2, segs, proj, idx in sources():
+        if os.path.realpath(os.path.join(ROOT, r)) == path:
+            segs = scan_file(path, s)
+            sg = seg_at(segs, a)
+            if sg and sg[0] in ("dq", "sq", "tpl") and sg[1] == a and sg[2] == b:
+                la, lb = sg[3], sg[4]
+                if s[la:la + 1] == s[lb - 1:lb] and s[la] in "\"'`" and s[_prev_ns(s, la)] in "[," and s[_next_ns(s, lb):][:1] in (",", "]"):
+                    return path, s, {"t": "lit", "o": la, "e": lb, "kind": sg[0], "open": s[la]}
+            break
+    raise ValueError("this paragraph is put together by the page's code, so it can't be added to, deleted or moved here")
+
+def _cut(s, el):
+    o, e = el["o"], el["e"]
+    if el["t"] == "el":
+        own, ls, le = _own_line(s, o, e)
+        if own: return s[:ls] + s[min(le + 1, len(s)):], ls
+        return s[:o] + s[e:], o
+    n = _next_ns(s, e)
+    if s[n:n + 1] == ",":
+        own, ls, le = _own_line(s, o, n + 1)
+        if own: return s[:ls] + s[min(le + 1, len(s)):], ls
+        return s[:o] + s[_next_ns(s, n + 1):], o
+    p = _prev_ns(s, o)
+    if s[p] == ",": return s[:p] + s[e:], p
+    return s[:o] + s[e:], o
+
+def _put_near(s, el, where, pieces):
+    """Insert the source pieces (whole elements, or whole literals) before or after paragraph el."""
+    o, e = el["o"], el["e"]
+    if el["t"] == "el":
+        own, ls, le = _own_line(s, o, e)
+        if own:
+            ind = s[ls:o]; blob = "\n".join(ind + p for p in pieces)
+            return s[:le] + "\n" + blob + s[le:] if where == "after" else s[:ls] + blob + "\n" + s[ls:]
+        blob = "".join(pieces)
+        return s[:e] + blob + s[e:] if where == "after" else s[:o] + blob + s[o:]
+    n = _next_ns(s, e)
+    own, ls, le = _own_line(s, o, n + 1 if s[n:n + 1] == "," else e)
+    sep = (",\n" + s[ls:o]) if own and s[ls:o].strip() == "" else ", "
+    blob = sep.join(pieces)
+    return s[:e] + sep + blob + s[e:] if where == "after" else s[:o] + blob + sep + s[o:]
+
+def _plain(h):
+    return html.unescape(re.sub(r"<br\s*/?>", " ", re.sub(r"<(?!br)[^>]*>", "", h)))
+
+def _new_piece(el, anchor_tag, html_in):
+    h = to_src_html(html_in or "").strip()
+    if not _plain(h).strip(): return None
+    kind = el["kind"]
+    if el["t"] == "lit":
+        q = el["open"]
+        body = _plain(h) if not re.search(r"<(?!br)", h) else h
+        return q + esc(body, "dq" if q == '"' else "sq" if q == "'" else "tpl") + q
+    tag = anchor_tag if anchor_tag in ("p", "li", "dt", "dd") else "p"
+    if tag == "dt": tag = "dd"
+    op = re.sub(r'\s+id="[^"]*"', "", el["open"]) if tag == anchor_tag else "<p>"
+    if kind == "tpl": h = h.replace("`", "\\`").replace("${", "\\${")
+    if kind == "py3" and re.search(r"[{}]", h): raise ValueError("please leave out { and } in a new paragraph on this page")
+    return op + h + "</%s>" % tag
+
+def structure_ops(ops, refs, newtext, page, batch, seen):
+    """Run add/delete/move ops (see split.html) after the text edits. refs: id -> {text, tag}; newtext: id -> saved new text."""
+    res = []
+    def ref(i):
+        r = refs[str(i)]
+        return newtext.get(int(i), r["text"]), (r.get("tag") or "").lower()
+    def write(path, s, s2):
+        tmp = path + ".sa-edit.tmp"
+        open(tmp, "w", encoding="utf-8").write(s2)
+        err = js_check(tmp, path)
+        if err: os.remove(tmp); raise ValueError("that change would break the page's code (" + err + ")")
+        if path not in seen:
+            os.makedirs(BACKUPS, exist_ok=True)
+            bk = os.path.join(BACKUPS, time.strftime("%Y%m%d-%H%M%S-") + os.path.relpath(path, ROOT).replace(os.sep, "__"))
+            shutil.copy2(path, bk); batch.append((path, bk)); seen.add(path)
+        os.replace(tmp, path); _cache.pop(path, None)
+    for op in ops:
+        r = {"op": op.get("op"), "id": op.get("id"), "rid": op.get("rid")}
+        try:
+            kind = op.get("op")
+            if kind == "delete":
+                t, tag = ref(op["id"]); path, s, el = _element(t, tag, page)
+                write(path, s, _cut(s, el)[0])
+            elif kind == "move":
+                t, tag = ref(op["id"]); path, s, el = _element(t, tag, page)
+                aid = op.get("before", op.get("after")); where = "before" if "before" in op else "after"
+                at, atag = ref(aid)
+                if _fam(tag) != _fam(atag): raise ValueError("a %s can only be moved among other %s" % ({"li": "list item", "dt": "term", "dd": "definition"}.get(tag, "paragraph"), {"li": "list items", "dt": "terms and definitions", "dd": "terms and definitions"}.get(tag, "paragraphs")))
+                piece = s[el["o"]:el["e"]]
+                s1, _ = _cut(s, el)
+                try: _, _, el_a = _element(at, atag, page, (path, s1))
+                finally: _cache.pop(path, None)
+                if el_a["t"] != el["t"] or (el["t"] == "el" and el_a["kind"] != el["kind"]): raise ValueError("it can't be moved to that spot (a different kind of text there)")
+                write(path, s, _put_near(s1, el_a, where, [piece]))
+            elif kind == "add":
+                aid = op.get("after", op.get("before")); where = "after" if "after" in op else "before"
+                at, atag = ref(aid); path, s, el = _element(at, atag, page)
+                pieces = [p for p in (_new_piece(el, atag, h) for h in op.get("paras", [])) if p]
+                if not pieces: raise ValueError("the new paragraph is empty")
+                write(path, s, _put_near(s, el, where, pieces))
+            else: raise ValueError("unknown change")
+            r["ok"] = True
+        except ValueError as e:
+            r.update(ok=False, error=str(e)[:1].upper() + str(e)[1:] + ".")
+        res.append(r)
+    return res
+
 
 def norm_keep(t):
     return re.sub(r"\s+", " ", (t or "").replace(" ", " ")).strip()

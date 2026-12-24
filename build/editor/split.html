@@ -49,6 +49,24 @@
   .blk[data-label]::after { content: attr(data-label); position: absolute; right: 4px; top: 2px; font: 10px/1 -apple-system, Arial, sans-serif; color: #a8998a; text-transform: uppercase; letter-spacing: .05em; user-select: none; pointer-events: none; }
   .blk .why { display: block; font: 13px/1.3 -apple-system, Arial, sans-serif; color: var(--bad); margin-top: 3px; user-select: none; }
   .blk .why.okn { color: var(--good); }
+  .row { position: relative; display: flex; align-items: flex-start; gap: 2px; margin: 0 0 8px; }
+  .row > .blk { flex: 1 1 auto; margin: 0; min-width: 0; }
+  .row > .blk[data-tag="li"], .row > .blk[data-tag="td"] { margin-left: 22px; }
+  .row .hdl { flex: 0 0 22px; text-align: center; cursor: grab; color: #b3a594; font: 16px/30px -apple-system, Arial, sans-serif; user-select: none; touch-action: none; border-radius: 4px; }
+  .row .hdl:hover { color: var(--ink); background: var(--soft); }
+  .row .rb { flex: 0 0 auto; display: flex; gap: 3px; padding-top: 3px; opacity: 0; transition: opacity .1s; }
+  .row:hover .rb, .row:focus-within .rb, .row.del .rb { opacity: 1; }
+  .row .rb button { font: 13px/1 -apple-system, Arial, sans-serif; padding: 4px 7px; border-radius: 6px; border: 1px solid #c9bba9; background: #fff; cursor: pointer; color: var(--ink); white-space: nowrap; }
+  .row .rb button:hover { border-color: var(--line); }
+  .row .rb .rdel:hover { color: var(--bad); border-color: var(--bad); }
+  .row.new > .blk { border-left-color: #E0A800; background: var(--chg); }
+  .row.new > .blk:empty::before { content: "Type the new paragraph…"; color: #a8998a; font-style: italic; }
+  .row.moved > .blk { border-left-color: #E0A800; border-left-style: dashed; }
+  .row.del > .blk { text-decoration: line-through; opacity: .5; background: #f3e3df; border-left-color: var(--bad); }
+  .row.dragging { opacity: .35; }
+  .row.drop-before::before, .row.drop-after::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--red); border-radius: 2px; }
+  .row.drop-before::before { top: -6px; } .row.drop-after::after { bottom: -6px; }
+  .row .operr { display: block; font: 13px/1.3 -apple-system, Arial, sans-serif; color: var(--bad); margin-top: 3px; }
   .help { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
   kbd { font: 12px Menlo, monospace; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 0 4px; }
 </style>
@@ -160,20 +178,96 @@
     return out;
   }
   const edHTML = ed => { const c = ed.cloneNode(true); c.querySelectorAll(".why").forEach(x => x.remove()); return c.innerHTML; };
-  const changed = b => b.ed && edHTML(b.ed) !== b.shownHTML;
-  const dirty = () => blocks.some(changed);
+  const changed = b => b.ed && !isDel(b) && edHTML(b.ed) !== b.shownHTML;
+  const structN = () => { const p = plan(); return p.ops.length; };
+  const dirty = () => blocks.some(changed) || structN() > 0;
   const LABEL = { h1: "title", h2: "heading", h3: "heading", h4: "heading", h5: "heading", h6: "heading", p: "", li: "list", td: "table", th: "table head", figcaption: "caption", caption: "caption", dt: "term", dd: "definition", summary: "summary", legend: "label", blockquote: "quote" };
+
+  // ---------- add / delete / move paragraphs
+  const FIXED = /^(td|th|caption|summary|legend|figcaption)$/;
+  const famOf = t => t === "li" ? "li" : /^d[dt]$/.test(t) ? "dl" : FIXED.test(t) ? "fixed" : "flow";
+  function makeRow(ed, i) {
+    const row = document.createElement("div"); row.className = "row"; if (i != null) row.dataset.i = i;
+    const fixed = FIXED.test(ed.dataset.tag);
+    row.innerHTML = `<span class="hdl" title="Drag to move this paragraph"${fixed ? ' style="visibility:hidden"' : ""}>⋮⋮</span>`;
+    row.appendChild(ed);
+    const rb = document.createElement("span"); rb.className = "rb"; rb.contentEditable = "false";
+    rb.innerHTML = fixed ? "" : '<button type="button" class="radd" title="Add a new paragraph below this one">＋</button><button type="button" class="rdel" title="Delete this paragraph">✕</button>';
+    row.appendChild(rb); return row;
+  }
+  const rows = () => [...doc.querySelectorAll(".row")];
+  const isDel = b => b.ed && b.ed.parentNode && b.ed.parentNode.classList.contains("del");
+  function addBelow(row) {
+    const t = row.querySelector(".blk").dataset.tag, tag = /^(li|dd|dt)$/.test(t) ? (t === "dt" ? "dd" : t) : "p";
+    const ed = document.createElement("div"); ed.className = "blk"; ed.contentEditable = "true"; ed.spellcheck = true; ed.dataset.tag = tag;
+    const nr = makeRow(ed, null); nr.classList.add("new"); row.after(nr); ed.focus(); update(); return nr;
+  }
+  doc.addEventListener("mousedown", e => { if (e.target.closest(".rb button")) e.preventDefault(); });
+  doc.addEventListener("click", e => {
+    const btn = e.target.closest(".rb button"); if (!btn || busy) return;
+    const row = btn.closest(".row");
+    if (btn.classList.contains("radd")) return addBelow(row);
+    if (row.classList.contains("new")) { row.remove(); return update(); }
+    const del = !row.classList.contains("del"); row.classList.toggle("del", del);
+    row.querySelector(".blk").contentEditable = del ? "false" : "true";
+    btn.textContent = del ? "↺ Keep" : "✕"; btn.title = del ? "Keep this paragraph after all" : "Delete this paragraph";
+    update();
+  });
+  // drag ⋮⋮ to move
+  doc.addEventListener("pointerdown", e => {
+    const h = e.target.closest(".hdl"); if (!h || busy || h.style.visibility === "hidden") return;
+    e.preventDefault(); const row = h.parentNode; row.classList.add("dragging"); h.setPointerCapture(e.pointerId);
+    let tgt = null, pos = "";
+    const clear = () => doc.querySelectorAll(".drop-before,.drop-after").forEach(x => x.classList.remove("drop-before", "drop-after"));
+    const mv = ev => {
+      const r = doc.getBoundingClientRect();
+      if (ev.clientY < r.top + 30) doc.scrollTop -= 12; else if (ev.clientY > r.bottom - 30) doc.scrollTop += 12;
+      clear(); tgt = null; pos = "";
+      const f = famOf(row.querySelector(".blk").dataset.tag);
+      for (const x of rows()) { if (x === row || famOf(x.querySelector(".blk").dataset.tag) !== f) continue; const b = x.getBoundingClientRect();
+        if (ev.clientY < b.top + b.height / 2) { tgt = x; pos = "before"; break; } tgt = x; pos = "after"; }
+      if (tgt) tgt.classList.add("drop-" + pos);
+    };
+    const up = () => { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); row.classList.remove("dragging"); clear();
+      if (tgt) { pos === "before" ? tgt.before(row) : tgt.after(row); update(); } };
+    h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  });
+  function plan() {   // the add/delete/move ops that turn the page's paragraph order into the one shown here
+    const ops = [], all = rows();
+    all.filter(r => r.classList.contains("del") && r.dataset.i).forEach(r => ops.push({ op: "delete", id: +r.dataset.i }));
+    const live = all.filter(r => !r.classList.contains("del"));
+    const F = live.filter(r => r.dataset.i).map(r => +r.dataset.i);
+    // keep the longest run already in page order; move the others, right to left, before their new next neighbour
+    const n = F.length, len = Array(n).fill(1), prev = Array(n).fill(-1);
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (F[j] < F[i] && len[j] + 1 > len[i]) { len[i] = len[j] + 1; prev[i] = j; }
+    const stay = new Set(); let k = n ? len.indexOf(Math.max(...len)) : -1; while (k >= 0) { stay.add(F[k]); k = prev[k]; }
+    const moved = new Set(F.filter(x => !stay.has(x)));
+    const fam = id => famOf(blocks[id].tag);
+    for (let i = 0; i < n; i++) if (moved.has(F[i])) {   // left to right: everything to the left is already in place
+      const me = fam(F[i]), pv = i > 0 && fam(F[i - 1]) === me, nx = i + 1 < n && fam(F[i + 1]) === me;
+      ops.push(pv || (!nx && i > 0) ? { op: "move", id: F[i], after: F[i - 1] } : { op: "move", id: F[i], before: F[i + 1] });
+    }
+    // new paragraphs, grouped behind the nearest kept paragraph above (or in front of the one below)
+    for (let i = 0; i < live.length; i++) {
+      if (!live[i].classList.contains("new")) continue;
+      const grp = []; let j = i; while (j < live.length && live[j].classList.contains("new")) { const h = edHTML(live[j].querySelector(".blk")).replace(/<div>|<\/div>/g, "").replace(/&nbsp;/g, " "); if (textOf(h)) grp.push(h); j++; }
+      let a = i - 1; while (a >= 0 && !live[a].dataset.i) a--;
+      if (grp.length) { if (a >= 0) ops.push({ op: "add", after: +live[a].dataset.i, paras: grp }); else if (j < live.length) ops.push({ op: "add", before: +live[j].dataset.i, paras: grp }); }
+      i = j - 1;
+    }
+    return { ops, moved };
+  }
 
   function render(list) {
     blocks = list; sig = list.map(b => b.text).join("\n");
-    doc.innerHTML = list.length ? '<p class="help">Click any paragraph and type. <kbd>⌘B</kbd> bold, <kbd>⌘I</kbd> italic, <kbd>⌘Z</kbd> undo. Changed paragraphs turn yellow. Click a paragraph to find it on the page above (and click on the page to find its text here). Then press <b>APPLY CHANGES</b>.</p>' : '<p class="empty">No text found on this part of the page.</p>';
+    doc.innerHTML = list.length ? '<p class="help">Click any paragraph and type. <kbd>⌘B</kbd> bold, <kbd>⌘I</kbd> italic, <kbd>⌘Z</kbd> undo. Point at a paragraph for <b>＋</b> (add a paragraph below it) and <b>✕</b> (delete it); drag <b>⋮⋮</b> to move it. Changes turn yellow. Click a paragraph to find it on the page above (and click on the page to find its text here). Then press <b>APPLY CHANGES</b>.</p>' : '<p class="empty">No text found on this part of the page.</p>';
     list.forEach((b, i) => {
       const ed = document.createElement("div");
       ed.className = "blk"; ed.contentEditable = "true"; ed.spellcheck = true; ed.dataset.tag = b.tag; ed.dataset.i = i;
       ed.innerHTML = b.html; b.shownHTML = ed.innerHTML; b.ed = ed;
       const lab = LABEL[b.tag] ?? (b.el.className && /callout|note/.test(b.el.className) ? "box" : "");
       if (lab) ed.setAttribute("data-label", lab);
-      doc.appendChild(ed);
+      doc.appendChild(makeRow(ed, i));
     });
     $("banner").style.display = "none";
     let keep = []; try { keep = JSON.parse(sessionStorage.getItem("sae-split-keep") || "[]"); sessionStorage.removeItem("sae-split-keep"); } catch (e) {}
@@ -183,8 +277,9 @@
   const refresh = () => render(collect());
 
   function update() {
-    const n = blocks.filter(changed).length;
+    const p = plan(), n = blocks.filter(changed).length + p.ops.length;
     blocks.forEach(b => b.ed && b.ed.classList.toggle("chg", changed(b)));
+    rows().forEach(r => r.classList.toggle("moved", !!r.dataset.i && p.moved.has(+r.dataset.i)));
     $("apply").disabled = busy || !n;
     $("apply").textContent = n ? `APPLY CHANGES (${n})` : "APPLY CHANGES";
   }
@@ -196,7 +291,7 @@
     const b = e.target.closest(".blk"); if (!b) return;
     if (e.key === "Enter") {   // one paragraph per box: Enter moves on (Shift+Enter = line break)
       if (e.shiftKey) return;
-      e.preventDefault(); const nx = b.nextElementSibling; if (nx && nx.classList.contains("blk")) { nx.focus(); placeEnd(nx); }
+      e.preventDefault(); const all = [...doc.querySelectorAll(".blk")], nx = all[all.indexOf(b) + 1]; if (nx) { nx.focus(); placeEnd(nx); }
     }
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); doApply(); }
   });
@@ -205,12 +300,12 @@
   const fmt = cmd => () => { const b = document.activeElement && document.activeElement.closest && document.activeElement.closest(".blk"); if (!b) return say("Click in a paragraph first."); document.execCommand(cmd); update(); };
   $("bBold").onmousedown = $("bItal").onmousedown = $("bRevert").onmousedown = e => e.preventDefault();   // keep the text selection
   $("bBold").onclick = fmt("bold"); $("bItal").onclick = fmt("italic");
-  $("bRevert").onclick = () => { const b = document.activeElement && document.activeElement.closest && document.activeElement.closest(".blk"); if (!b) return say("Click in the paragraph to revert first."); const bl = blocks[+b.dataset.i]; b.innerHTML = bl.shownHTML; update(); };
+  $("bRevert").onclick = () => { const b = document.activeElement && document.activeElement.closest && document.activeElement.closest(".blk"); if (!b) return say("Click in the paragraph to revert first."); if (b.dataset.i == null) return say("That's a new paragraph: use ✕ to remove it."); const bl = blocks[+b.dataset.i]; b.innerHTML = bl.shownHTML; update(); };
 
   // link editor paragraphs and page elements
   let hi = null;
   const mark = el => { if (hi) { hi.style.outline = hi.dataset.saeO || ""; hi.style.outlineOffset = ""; } hi = el; if (el) { el.dataset.saeO = el.style.outline; el.style.outline = "3px solid #E0A800"; el.style.outlineOffset = "2px"; } };
-  doc.addEventListener("focusin", e => { const b = e.target.closest(".blk"); if (!b) return; const bl = blocks[+b.dataset.i]; if (bl && bl.el.isConnected) { mark(bl.el); bl.el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
+  doc.addEventListener("focusin", e => { const b = e.target.closest(".blk"); if (!b || b.dataset.i == null) return; const bl = blocks[+b.dataset.i]; if (bl && bl.el.isConnected) { mark(bl.el); bl.el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
   const hookFrame = () => {
     let d; try { d = frame.contentDocument; } catch (e) { return; }
     const st = d.createElement("style"); st.textContent = "#sae-bar,#sae-panel{display:none!important}"; d.head && d.head.appendChild(st);
@@ -240,16 +335,24 @@
 
   // ---------- apply
   async function doApply() {
-    const todo = blocks.filter(changed); if (!todo.length || busy) return;
-    busy = true; update(); say("Saving " + todo.length + " change" + (todo.length > 1 ? "s" : "") + "…");
+    const todo = blocks.filter(changed), { ops } = plan(); if ((!todo.length && !ops.length) || busy) return;
+    const total = todo.length + ops.length;
+    busy = true; update(); say("Saving " + total + " change" + (total > 1 ? "s" : "") + "…");
+    const refs = {}; blocks.forEach((b, i) => { refs[i] = { text: b.text, tag: b.tag }; });
     const items = todo.map(b => { const h = edHTML(b.ed).replace(/<div>|<\/div>/g, "").replace(/&nbsp;/g, " "); const ch = document.createElement("div"); ch.innerHTML = h; const nh = tidy(clean(ch).trim());
       return { id: +b.ed.dataset.i, tag: b.tag, old: b.text, new: textOf(nh), html: nh, fmt: fmtChanged(b.html, nh) }; });
-    let r; try { r = await api("apply", { page: "/" + where().split(/[?#]/)[0], items, publish: $("pub").checked }); } catch (e) { busy = false; update(); return say("Couldn't reach the editor server. Is it running?", "bad"); }
+    let r; try { r = await api("apply", { page: "/" + where().split(/[?#]/)[0], items, ops, refs, publish: $("pub").checked }); } catch (e) { busy = false; update(); return say("Couldn't reach the editor server. Is it running?", "bad"); }
+    const opBad = r.results.filter(x => x.op && !x.ok);
+    const OPN = { delete: "Deleting", move: "Moving", add: "Adding" };
+    opBad.forEach(x => { const row = x.id != null ? doc.querySelector(`.row[data-i="${x.id}"]`) : null; if (row) { const w = document.createElement("span"); w.className = "operr"; w.textContent = x.error; row.querySelector(".blk").after(w); } });
+    r.results = r.results.filter(x => !x.op);
     const bad = r.results.filter(x => !x.ok);
     r.results.forEach(x => { const ed = blocks[x.id].ed; ed.classList.add(x.ok ? "ok" : "err"); const w = document.createElement("span"); w.className = "why" + (x.ok ? " okn" : ""); w.contentEditable = "false"; w.textContent = x.ok ? (x.note || "") : x.error; if (w.textContent) ed.appendChild(w); });
-    if (!r.ok) { busy = false; update(); return say("Nothing was saved: " + (bad[0] && bad[0].error), "bad"); }
-    const nOk = r.results.length - bad.length;
-    say(`Saved ${nOk} change${nOk > 1 ? "s" : ""}` + (bad.length ? ` (${bad.length} couldn't be saved — see the red notes)` : "") + ". Rebuilding the site…", bad.length ? "bad" : "");
+    const opNote = opBad.map(x => `${OPN[x.op] || "Changing"} a paragraph didn't work: ${x.error}`).join("\n");
+    if (!r.ok) { busy = false; update(); return say("Nothing was saved: " + ((bad[0] && bad[0].error) || opNote), "bad"); }
+    const nOk = total - bad.length - opBad.length;
+    say(`Saved ${nOk} change${nOk > 1 ? "s" : ""}` + (bad.length ? ` (${bad.length} couldn't be saved — see the red notes)` : "") + ". Rebuilding the site…" + (opNote ? "\n" + opNote : ""), bad.length || opBad.length ? "bad" : "");
+    if (opNote) try { sessionStorage.setItem("sae-split-opnote", opNote); } catch (e) {}
     $("bUndo").hidden = false;
     try { sessionStorage.setItem("sae-split-keep", JSON.stringify(bad.map(x => { const b = blocks[x.id]; return { text: b.text, html: edHTML(b.ed), error: x.error }; }))); } catch (e) {}
     await waitBuild(r.gen, $("pub").checked, !!bad.length);
@@ -264,7 +367,8 @@
       if (s.gen > gen && s.state === "idle" && !s.dirty && (!pub || (!s.publish && s.pub_gen >= gen + 1))) {
         const done = pub ? (/pushed|ready/.test(s.pub_msg) ? "Updated here and published to the live site (it shows there in a minute or two)." : /CONFLICT|FAILED/.test(s.pub_msg) ? "Updated here, but publishing failed:\n" + s.pub_msg : "Updated here. " + s.pub_msg) : "Updated here (not published).";
         busy = false; sessionStorage.setItem("sae-split-y", String(frame.contentWindow.scrollY || 0));
-        say(done + (keepNotes ? " Paragraphs with red notes weren't saved: your wording is still there for you to change or copy." : ""), keepNotes || /failed/.test(done) ? "bad" : "good");
+        let opn = ""; try { opn = sessionStorage.getItem("sae-split-opnote") || ""; sessionStorage.removeItem("sae-split-opnote"); } catch (e) {}
+        say(done + (keepNotes ? " Paragraphs with red notes weren't saved: your wording is still there for you to change or copy." : "") + (opn ? "\n" + opn : ""), keepNotes || opn || /failed/.test(done) ? "bad" : "good");
         frame.contentWindow.location.reload(); return;
       }
       if (s.state === "publishing") say("Rebuilt. Publishing to the live site…");
