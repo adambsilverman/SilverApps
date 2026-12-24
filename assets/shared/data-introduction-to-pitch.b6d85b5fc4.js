@@ -218,8 +218,8 @@ window.FAM = (() => {
       const fp = 220 * r, fe = 220 * Math.pow(2, k / 12), x = X(fp), dc = 100 * k - cents(r);
       const d = kind === "hz" ? fe - fp : kind === "frets" ? 648 * ((1 - 220 / fe) - (1 - 220 / fp)) : dc;
       const fmt = v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(Math.abs(v) >= 3 ? 0 : 1);
-      const row = n === "M3" ? 1 : 0, anc = n === "m3" ? "end" : n === "P4" ? "start" : "middle", dx = n === "m3" ? 6 : n === "P4" ? -6 : 0, yt = y0 + 84 + row * 52;
-      g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 - 10}" y2="${y0 + 10}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-width="3"/><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 + 42}" y2="${yt - 2}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-dasharray="2 3"/><path d="M${x.toFixed(1)} ${yt} l-6 10 h12z" fill="var(--fi-green-dk, #2d6a1f)"/>
+      const row = n === "M3" || n === "P5" ? 1 : 0, anc = n === "m3" ? "end" : "middle", dx = n === "m3" ? 6 : 0, yt = y0 + 84 + row * 52;
+      g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 - (kind === "steps" ? 30 : 10)}" y2="${y0 + (kind === "steps" ? 30 : 10)}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-width="3"/><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 + 72}" y2="${yt - 2}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-dasharray="2 3"/><path d="M${x.toFixed(1)} ${yt} l-6 10 h12z" fill="var(--fi-green-dk, #2d6a1f)"/>
         <text x="${(x + dx).toFixed(1)}" y="${yt + 24}" text-anchor="${anc}" font-size="11" font-weight="700" fill="currentColor">${n} ${rs}</text>
         <text x="${(x + dx).toFixed(1)}" y="${yt + 38}" text-anchor="${anc}" font-size="10" fill="currentColor">ET ${fmt(d)} ${unit}${kind !== "steps" ? ` (${fmt(dc)}¢)` : ""}</text>`;
     });
