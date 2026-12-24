@@ -462,7 +462,26 @@ def to_src_html(h):
     h = re.sub(r"<(/?)b>", r"<\1strong>", h); h = re.sub(r"<(/?)i>", r"<\1em>", h)
     return h
 
+_LAST_PULL = [0.0]
+def catch_up(force=False):
+    """Bring this copy up to date with GitHub before editing, so edits made on another Mac (iMac / MacBook Air)
+    are here and publishing doesn't conflict. Quiet and harmless when offline. At most once a minute."""
+    if COURSE or not os.path.isdir(os.path.join(ROOT, ".git")): return ""
+    if not force and time.time() - _LAST_PULL[0] < 60: return ""
+    _LAST_PULL[0] = time.time()
+    try:
+        r = subprocess.run(["git", "pull", "-q", "--rebase", "--autostash"], cwd=ROOT, capture_output=True, text=True, timeout=90)
+        if r.returncode != 0:
+            subprocess.run(["git", "rebase", "--abort"], cwd=ROOT, capture_output=True)
+            print(time.strftime("%H:%M:%S"), "couldn't update from GitHub:", (r.stderr or r.stdout).strip()[:300], flush=True)
+            return "couldn't update from GitHub"
+        print(time.strftime("%H:%M:%S"), "up to date with GitHub", flush=True)
+    except Exception as e:
+        print(time.strftime("%H:%M:%S"), "update from GitHub skipped:", e, flush=True)
+    return ""
+
 def apply_edits(d):
+    catch_up()
     page, items, publish = d.get("page", ""), d.get("items", []), bool(d.get("publish"))
     results, batch, seen = [], [], set()
     with LOCK:
@@ -680,6 +699,7 @@ def main():
             print("Port %d is already in use (the editor is probably already running)." % port, flush=True); sys.exit(0)
         port += 1
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    threading.Thread(target=catch_up, kwargs={"force": True}, daemon=True).start()
     threading.Thread(target=BUILDER.watch, daemon=True).start()
     threading.Thread(target=BUILDER.run, daemon=True).start()
     url = "http://localhost:%d/" % port

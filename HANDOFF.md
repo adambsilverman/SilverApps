@@ -192,3 +192,5 @@ Each app is built as two pages: a lesson page (in Lessons on the front page) and
 
 ## Change log
 Moved to `HANDOFF-LOG.md` (append new entries there).
+
+- **Dec 24: Page Editor on a second Mac (MacBook Air).** `Set Up Page Editor on This Mac.command` (repo root) copies `build/editor/sync.sh` beside the clone, checks GitHub sign-in, then runs `Install Page Editor.command`. `build/editor/server.py` now runs `catch_up()` (git pull --rebase --autostash, at most once a minute) at startup and before each Apply, so edits from the iMac and MacBook stay in step. Keep `build/editor/sync.sh` in step with `GitHub Sync/sync.sh` when that changes.
