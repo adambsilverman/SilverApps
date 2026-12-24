@@ -206,12 +206,33 @@ window.FAM = (() => {
     }
     return dur;
   }
-  function etPlay(el) {
+  // Piano and guitar views play the site's sampled piano and steel-string guitar (assets/samplers.js, loaded on first use), retuned to the exact frequency.
+  const ETINST = { steps: "piano", frets: "steel" };
+  function etSamp(inst) {
+    return new Promise(res => {
+      const go = () => window.SAMP.load(AC, inst).then(res, res);
+      if (window.SAMP) return go();
+      let sc = document.querySelector("script[data-etsamp]");
+      if (!sc) { sc = document.createElement("script"); sc.src = "assets/samplers.js"; sc.dataset.etsamp = "1"; document.head.appendChild(sc); }
+      sc.addEventListener("load", go); sc.addEventListener("error", () => res());
+    });
+  }
+  function etSound(kind, f, t, amp) {
+    const inst = ETINST[kind];
+    if (inst && window.SAMP && window.SAMP.ready(AC, inst)) {
+      const dur = inst === "piano" ? 2.4 : 2.6;
+      window.SAMP.note(AC, inst, 69 + 12 * Math.log2(f / 440), AC.currentTime + .05 + t, .8, bus, dur); return dur;
+    }
+    return etVoice(kind, f, t, amp);
+  }
+  async function etPlay(el) {
     if (!ac()) return; fresh();
     const fig = el.closest(".et-fig"), kind = el.closest("[data-etp]").dataset.etp, base = kind === "frets" ? 110 : 220, now = fig.querySelector(".etnow");
-    if (el.dataset.etnote != null) { const i = +el.dataset.etnote, f = base * Math.pow(2, i / 12); etVoice(kind, f, 0, .22); if (now) now.textContent = `${ETNM[i]}: ${f.toFixed(1)} Hz`; return; }
+    const inst = ETINST[kind];
+    if (inst && !(window.SAMP && window.SAMP.ready(AC, inst))) { if (now) now.textContent = `Loading the ${inst === "piano" ? "piano" : "guitar"}…`; await etSamp(inst); fresh(); }
+    if (el.dataset.etnote != null) { const i = +el.dataset.etnote, f = base * Math.pow(2, i / 12); etSound(kind, f, 0, .22); if (now) now.textContent = `${ETNM[i]}: ${f.toFixed(1)} Hz`; return; }
     const k = +el.dataset.etint, r = +el.dataset.r, fe = base * Math.pow(2, k / 12), fp = base * r;
-    const d = etVoice(kind, base, 0, .13); etVoice(kind, fe, 0, .13); etVoice(kind, base, d + .35, .13); etVoice(kind, fp, d + .35, .13);
+    const d = etSound(kind, base, 0, .13); etSound(kind, fe, 0, .13); etSound(kind, base, d + .35, .13); etSound(kind, fp, d + .35, .13);
     if (now) now.textContent = `${ETLONG[el.dataset.n]}: first equal-tempered (${base} + ${fe.toFixed(1)} Hz), then pure ${el.dataset.rs} (${base} + ${fp.toFixed(1)} Hz).${k === 5 || k === 7 ? " Nearly the same: ET is only 2 cents off." : " Listen for the beating in the first."}`;
   }
   function etView(kind) {
