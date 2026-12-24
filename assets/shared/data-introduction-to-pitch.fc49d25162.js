@@ -189,6 +189,31 @@ window.FAM = (() => {
   // Equal temperament three ways (toggle): hertz, equal steps (cents, as on a piano), guitar frets. Each view marks the pure intervals (▲) against the tempered notes.
   const ETJ = [["m3", 6 / 5, "6:5", 3], ["M3", 5 / 4, "5:4", 4], ["P4", 4 / 3, "4:3", 5], ["P5", 3 / 2, "3:2", 7], ["M6", 5 / 3, "5:3", 9]];
   const ETBLACK = [1, 4, 6, 9, 11];
+  const ETNM = ["A", "A♯/B♭", "B", "C", "C♯/D♭", "D", "D♯/E♭", "E", "F", "F♯/G♭", "G", "G♯/A♭", "A (octave)"];
+  const ETLONG = { m3: "minor 3rd", M3: "major 3rd", P4: "perfect 4th", P5: "perfect 5th", M6: "major 6th" };
+  // Sounds for the figure: a pure tone (hertz view), a piano-like and a guitar-like tone, built from partials so tuning differences beat.
+  function etVoice(kind, f, t, amp) {
+    const t0 = AC.currentTime + .05 + t, out = AC.createGain(), dur = kind === "hz" ? 2.2 : 2.6; out.gain.value = amp; out.connect(bus);
+    const P = kind === "hz" ? 6 : kind === "steps" ? 10 : 12;
+    for (let h = 1; h <= P; h++) {
+      const fr = kind === "steps" ? f * h * Math.sqrt(1 + .0004 * h * h) : f * h; if (fr > 9000) break;
+      const a = kind === "hz" ? 1 / h : kind === "steps" ? Math.pow(h, -1.2) : Math.abs(Math.sin(Math.PI * h * .22)) / h, dec = kind === "hz" ? 0 : kind === "steps" ? 2.4 / Math.pow(h, .6) : 1.9 / Math.pow(h, .5);
+      const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = fr;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + (kind === "hz" ? .04 : .004));
+      if (dec) g.gain.setTargetAtTime(0, t0 + .01, dec / 3); else g.gain.setValueAtTime(a, t0 + dur - .2);
+      g.gain.setTargetAtTime(0, t0 + dur - .2, .05);
+      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + .2);
+    }
+    return dur;
+  }
+  function etPlay(el) {
+    if (!ac()) return; fresh();
+    const fig = el.closest(".et-fig"), kind = el.closest("[data-etp]").dataset.etp, base = kind === "frets" ? 110 : 220, now = fig.querySelector(".etnow");
+    if (el.dataset.etnote != null) { const i = +el.dataset.etnote, f = base * Math.pow(2, i / 12); etVoice(kind, f, 0, .22); if (now) now.textContent = `${ETNM[i]}: ${f.toFixed(1)} Hz`; return; }
+    const k = +el.dataset.etint, r = +el.dataset.r, fe = base * Math.pow(2, k / 12), fp = base * r;
+    const d = etVoice(kind, base, 0, .13); etVoice(kind, fe, 0, .13); etVoice(kind, base, d + .35, .13); etVoice(kind, fp, d + .35, .13);
+    if (now) now.textContent = `${ETLONG[el.dataset.n]}: first equal-tempered (${base} + ${fe.toFixed(1)} Hz), then pure ${el.dataset.rs} (${base} + ${fp.toFixed(1)} Hz).${k === 5 || k === 7 ? " Nearly the same: ET is only 2 cents off." : " Listen for the beating in the first."}`;
+  }
   function etView(kind) {
     const W = 640, L = 40, R = 600, cents = r => 1200 * Math.log2(r);
     const X = { hz: f => L + (R - L) * (f / 220 - 1), steps: f => L + (R - L) * cents(f / 220) / 1200, frets: f => L + (R - L) * 2 * (1 - 220 / f) }[kind];
@@ -208,6 +233,8 @@ window.FAM = (() => {
       else if (kind === "hz") g += `<circle cx="${x.toFixed(1)}" cy="${y0}" r="4.5" fill="var(--fi-red, #E8573F)"/>`;
       if (NAMES[i] && (kind !== "steps")) g += `<text x="${x.toFixed(1)}" y="${y0 - 28}" text-anchor="middle" font-size="11.5" fill="currentColor">${NAMES[i]}</text>`;
       if (kind === "steps" && i < 12 && NAMES[i]) g += `<text x="${(L + (i + .5) * (R - L) / 12).toFixed(1)}" y="${y0 - 28}" text-anchor="middle" font-size="11.5" fill="currentColor">${NAMES[i]}</text>`;
+      { const hx0 = kind === "steps" ? (i < 12 ? L + i * (R - L) / 12 : -1) : kind === "frets" ? (i ? X(220 * Math.pow(2, (i - 1) / 12)) : L - 14) : x - 9, hx1 = kind === "steps" ? hx0 + (R - L) / 12 : kind === "frets" ? (i ? x : L) : x + 9;
+        if (hx0 >= -0.5) g += `<rect class="ethit" data-etnote="${i}" x="${hx0.toFixed(1)}" y="${y0 - 24}" width="${(hx1 - hx0).toFixed(1)}" height="48" fill="transparent" role="button" tabindex="0" aria-label="Play ${ETNM[i].replace(/♯/g, " sharp").replace(/♭/g, " flat")}${kind === "frets" ? (i ? " (fret " + i + ")" : " (open string)") : ""}"/>`; }
       const lab = kind === "hz" ? (i % 3 === 0 ? Math.round(f) + " Hz" : "") : kind === "steps" ? (i % 3 === 0 ? i * 100 + "¢" : "") : (i % 3 === 0 && i ? "fret " + i : "");
       if (lab) g += `<text x="${x.toFixed(1)}" y="${y0 + 36}" text-anchor="middle" font-size="11.5" fill="currentColor">${lab}</text>`;
     }
@@ -219,14 +246,14 @@ window.FAM = (() => {
       const d = kind === "hz" ? fe - fp : kind === "frets" ? 648 * ((1 - 220 / fe) - (1 - 220 / fp)) : dc;
       const fmt = v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(Math.abs(v) >= 3 ? 0 : 1);
       const row = n === "M3" || n === "P5" ? 1 : 0, anc = n === "m3" ? "end" : n === "P4" ? "start" : "middle", dx = n === "m3" ? 6 : n === "P4" ? -6 : 0, yt = y0 + 84 + row * 52;
-      g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 - (kind === "steps" ? 30 : 10)}" y2="${y0 + (kind === "steps" ? 30 : 10)}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-width="3"/><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 + 72}" y2="${yt - 2}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-dasharray="2 3"/><path d="M${x.toFixed(1)} ${yt} l-6 10 h12z" fill="var(--fi-green-dk, #2d6a1f)"/>
+      g += `<g class="ethit" data-etint="${k}" data-r="${r}" data-n="${n}" data-rs="${rs}" role="button" tabindex="0" aria-label="Play the ${ETLONG[n]}: equal-tempered, then pure ${rs}"><rect x="${(anc === "end" ? x - 92 : anc === "start" ? x - 10 : x - 50).toFixed(1)}" y="${yt - 4}" width="102" height="48" fill="transparent"/><rect x="${(x - 7).toFixed(1)}" y="${y0 + 26}" width="14" height="${(yt - y0 - 26).toFixed(1)}" fill="transparent"/><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 - (kind === "steps" ? 30 : 10)}" y2="${y0 + (kind === "steps" ? 30 : 10)}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-width="3"/><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 + 72}" y2="${yt - 2}" stroke="var(--fi-green-dk, #2d6a1f)" stroke-dasharray="2 3"/><path d="M${x.toFixed(1)} ${yt} l-6 10 h12z" fill="var(--fi-green-dk, #2d6a1f)"/>
         <text x="${(x + dx).toFixed(1)}" y="${yt + 24}" text-anchor="${anc}" font-size="12.5" font-weight="700" fill="currentColor">${n} ${rs}</text>
-        <text x="${(x + dx).toFixed(1)}" y="${yt + 38}" text-anchor="${anc}" font-size="11.5" fill="currentColor">ET ${fmt(d)} ${unit}${kind !== "steps" ? ` (${fmt(dc)}¢)` : ""}</text>`;
+        <text x="${(x + dx).toFixed(1)}" y="${yt + 38}" text-anchor="${anc}" font-size="11.5" fill="currentColor">ET ${fmt(d)} ${unit}${kind !== "steps" ? ` (${fmt(dc)}¢)` : ""}</text></g>`;
     });
     const aria = { hz: "On a hertz scale from A3 (220 Hz) to A4 (440 Hz), the 12 equal-tempered steps grow from about 13 Hz to about 25 Hz. Pure intervals compared with equal temperament: minor 3rd 264 Hz, ET 2.4 Hz (16 cents) flat; major 3rd 275 Hz, ET 2.2 Hz (14 cents) sharp; 4th 293.3 Hz, ET 0.3 Hz (2 cents) sharp; 5th 330 Hz, ET 0.4 Hz (2 cents) flat; major 6th 366.7 Hz, ET 3.3 Hz (16 cents) sharp.",
       steps: "On a cents scale, like the keys of a piano, the 12 semitones from A3 to A4 are evenly spaced, 100 cents each. Pure intervals fall between: minor 3rd 316 cents (ET 16 cents flat), major 3rd 386 (ET 14 sharp), 4th 498 (ET 2 sharp), 5th 702 (ET 2 flat), major 6th 884 (ET 16 sharp).",
       frets: "A guitar's A string from the nut to the 12th fret, halfway to the bridge; the frets get closer together going up. The pure intervals' places on a 648 mm string sit a few millimeters from the frets: minor 3rd about 5 mm beyond fret 3, major 3rd about 4 mm short of fret 4, 4th and 5th under 1 mm from frets 5 and 7, major 6th about 4 mm short of fret 9." }[kind];
-    return `<svg viewBox="0 0 ${W} 286" role="img" aria-label="${aria}" style="display:block;width:100%;max-width:${W}px;margin:0 auto">${g}</svg>`;
+    return `<svg viewBox="0 0 ${W} 286" role="group" aria-label="${aria}" style="display:block;width:100%;max-width:${W}px;margin:0 auto">${g}</svg>`;
   }
   function etFig() {
     const V = [["steps", "Equal steps (piano)"], ["frets", "Guitar frets"], ["hz", "Hertz"]];
@@ -234,9 +261,12 @@ window.FAM = (() => {
       frets: "A fret shortens the string by the same <i>ratio</i> each time, so the frets crowd together toward the bridge. A pure interval's spot is a few millimeters from its fret on a 648 mm (25.5-inch) scale: under 1 mm for the 4th and 5th, about 4 to 5 mm for the 3rds and the 6th. (+ means the fret sits closer to the bridge than the pure spot, making the note sharp.)",
       hz: "The same steps measured in hertz: each is ×1.0595, so they grow wider as the pitch rises. Pure intervals miss the tempered notes by only a few hertz here (in parentheses: the same gap in cents)." };
     return `<figure class="lfig et-fig"><div class="tagrow" role="group" aria-label="Show the octave as">${V.map(([k, t], i) => `<button type="button" data-etv="${k}" aria-pressed="${!i}">${t}</button>`).join("")}</div>
-      ${V.map(([k], i) => `<div data-etp="${k}" style="width:100%"${i ? " hidden" : ""}>${etView(k)}</div>`).join("")}<figcaption>${V.map(([k], i) => `<span data-etp="${k}"${i ? " hidden" : ""}>${CAP[k]}</span>`).join("")}</figcaption></figure>`;
+      ${V.map(([k], i) => `<div data-etp="${k}" style="width:100%"${i ? " hidden" : ""}>${etView(k)}</div>`).join("")}<p class="etnow" aria-live="polite">Click a note to hear it, or a green interval to hear it equal-tempered, then pure.</p><figcaption>${V.map(([k], i) => `<span data-etp="${k}"${i ? " hidden" : ""}>${CAP[k]}</span>`).join("")}</figcaption></figure>`;
   }
-  if (!window.__etWired) { window.__etWired = true; document.addEventListener("click", e => { const b = e.target.closest("[data-etv]"); if (!b) return; const f = b.closest(".et-fig"); if (!f) return;
+  if (!window.__etWired) { window.__etWired = true;
+    document.addEventListener("click", e => { const h = e.target.closest && e.target.closest(".et-fig .ethit"); if (h) etPlay(h); });
+    document.addEventListener("keydown", e => { const h = e.target.closest && e.target.closest(".et-fig .ethit"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); etPlay(h); } });
+    document.addEventListener("click", e => { const b = e.target.closest("[data-etv]"); if (!b) return; const f = b.closest(".et-fig"); if (!f) return;
     f.querySelectorAll("[data-etv]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); f.querySelectorAll("[data-etp]").forEach(p => { p.hidden = p.dataset.etp !== b.dataset.etv; }); }); }
   function wavesFig() {
     const W = 640, L = 70, R = 620, N = 400, a = 14, c1 = 20, c2 = 22, y = [36, 96, 176];

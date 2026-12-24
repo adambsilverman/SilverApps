@@ -1727,3 +1727,8 @@ ul.tx-four { list-style: none; margin: 12px 0; padding: 0 !important; display: g
 .s7-play { font: inherit; background: none; border: 2px solid currentColor; padding: 4px 10px; min-height: 36px; cursor: pointer; color: inherit; text-align: left; }
 .s7-play > span[aria-hidden] { font-size: .8em; margin-right: 4px; }
 .s7-play.on, .s7-play:hover { background: #F7E3A1; }
+
+.et-fig .ethit { cursor: pointer; outline: none; }
+.et-fig rect.ethit:hover, .et-fig rect.ethit:focus-visible { fill: rgba(232, 87, 63, .22); }
+.et-fig g.ethit:hover > rect:first-child, .et-fig g.ethit:focus-visible > rect:first-child { fill: rgba(45, 106, 31, .14); }
+.et-fig .etnow { margin: 0; min-height: 1.5em; font-size: .95rem; text-align: center; }
