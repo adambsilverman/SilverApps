@@ -98,25 +98,25 @@ Much of the content in these modules comes from Extreme Orchestration.
 |---|---|---|
 | **Ear Training – Pitch and Harmony** | Sing intervals and patterns, chord qualities, melodic dictation. | [Test Yourself](https://adambsilverman.github.io/SilverApps/ear-training-quiz.html) · [Open](https://adambsilverman.github.io/SilverApps/ear-training.html) |
 | **Ear Training – Rhythm** | Rhythmic dictation (hear it, write it), plus performing written rhythms: tap or clap generated, world and classical rhythms, rudiments, cues and phasing, with note-by-note timing. | [Test Yourself](https://adambsilverman.github.io/SilverApps/rhythm-performance-quiz.html) · [Open](https://adambsilverman.github.io/SilverApps/rhythm-performance.html) |
-| **Practice Player** | Slow down or transpose a recording, loop a passage, ramp up with the speed trainer, tap the tempo, play a drone, and record yourself along with it. | [Open](https://adambsilverman.github.io/SilverApps/practice-player.html) |
+| **Practice Player** | Slow down or transpose a recording, loop a passage, ramp up with the speed trainer, tap the tempo, play a drone, and record a performance along with it. | [Open](https://adambsilverman.github.io/SilverApps/practice-player.html) |
 | **Metronome** | Tap tempo, meters, accents, drum grooves and practice trainers. | [Open](https://adambsilverman.github.io/SilverApps/metronome.html) |
 | **Drone** | Drone notes and chords in equal temperament or just intonation. | [Open](https://adambsilverman.github.io/SilverApps/drone.html) |
 | **Shadow Tuner** | A tuner that sings back a reference pitch. | [Open](https://adambsilverman.github.io/SilverApps/shadow-tuner.html) |
-| **What Chord Is This?** | Type or click a chord's notes to check your spelling and see its chord symbol, with every way to name the same notes by root and bass. | [Open](https://adambsilverman.github.io/SilverApps/what-chord-is-this.html) |
+| **What Chord Is This?** | Type or click a chord's notes to check the spelling and see its chord symbol, with every way to name the same notes by root and bass. | [Open](https://adambsilverman.github.io/SilverApps/what-chord-is-this.html) |
 
 ### Musical Craft
 
 | App | What it covers | Open |
 |---|---|---|
 | **Composition** | Finding ideas, developing motives, form, texture, and drafting and revising pieces. | [Lesson](https://adambsilverman.github.io/SilverApps/composition-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/composition.html) |
-| **Harmonization** | Write a melody over chords and choose chords for a melody: chord tones and non-chord tones, triads and seventh chords, diatonic and chromatic chords, and the melodic/harmonic divorce, with a lab that checks your work as you go. | [Lesson](https://adambsilverman.github.io/SilverApps/harmonization-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/harmonization.html) |
+| **Harmonization** | Write a melody over chords and choose chords for a melody: chord tones and non-chord tones, triads and seventh chords, diatonic and chromatic chords, and the melodic/harmonic divorce, with a lab that checks the work along the way. | [Lesson](https://adambsilverman.github.io/SilverApps/harmonization-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/harmonization.html) |
 | **Contemporary Rhythm** | Loosely coordinated music, propulsive beats, unbalanced and changing meters, metric modulation, additive rhythm and polyrhythm. | [Lesson](https://adambsilverman.github.io/SilverApps/contemporary-rhythm-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/contemporary-rhythm.html) |
 | **Improvisation** | Phrasing, pentatonic and blues scales, guide tones and modes, traditions from jazz to raga, and how to practice. | [Lesson](https://adambsilverman.github.io/SilverApps/improvisation-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/improvisation.html) |
 | **Collaboration** | Roles, feedback, rehearsals and shared files, co-writing, and credit, splits and agreements. | [Lesson](https://adambsilverman.github.io/SilverApps/collaboration-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/collaboration.html) |
 | **Lyrics and Lyric Analysis** | Rhyme, prosody, song form and hooks, lyric analysis, and whether lyrics or music come first. | [Lesson](https://adambsilverman.github.io/SilverApps/lyrics-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/lyrics.html) |
-| **Minimalism and Ambient Music** | Cells, additive process, phasing and close canon, layering, drones, tintinnabuli, ambient loops, a listening list and five decisions for writing your own piece. | [Lesson](https://adambsilverman.github.io/SilverApps/minimalism-and-ambient-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/minimalism-and-ambient.html) |
+| **Minimalism and Ambient Music** | Cells, additive process, phasing and close canon, layering, drones, tintinnabuli, ambient loops, a listening list and five decisions for writing an original piece. | [Lesson](https://adambsilverman.github.io/SilverApps/minimalism-and-ambient-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/minimalism-and-ambient.html) |
 | **Piano Accompaniment** | Block chords, boom-chuck, waltz, stride, Alberti bass, broken chords and active bass lines, built from a lead sheet. | [Lesson](https://adambsilverman.github.io/SilverApps/piano-accompaniment-lesson.html) |
-| **What a Conductor Does** | Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself. | [Lesson](https://adambsilverman.github.io/SilverApps/conducting-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/conducting.html) |
+| **What a Conductor Does** | Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale. | [Lesson](https://adambsilverman.github.io/SilverApps/conducting-lesson.html) · [Drills](https://adambsilverman.github.io/SilverApps/conducting.html) |
 
 ### Creative Tools
 
@@ -124,10 +124,10 @@ Much of the content in these modules comes from Extreme Orchestration.
 |---|---|---|
 | **Groove Maker** | Build progressions from diatonic and chromatic Roman numerals, drag them into order, give them a style, meter, bass line and beat, transpose and export audio. | [Open](https://adambsilverman.github.io/SilverApps/groove-maker.html) |
 | **Layer Lab** | Make a drum loop, bass line, chords, chord pulses and a riff, perform a song by dropping layers in and out and switching chords, record it, and send it to the Multitrack Studio to sing over. | [Open](https://adambsilverman.github.io/SilverApps/layer-lab.html) |
-| **Multitrack Studio** | Record, program and mix songs: synth and drum tracks, your own recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/multitrack-studio.html) |
+| **Multitrack Studio** | Record, program and mix songs: synth and drum tracks, live recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/multitrack-studio.html) |
 | **Minimalist Process Lab** | Write a fragment and run canons, phasing, additive and subtractive processes, chord loops, drones and drum beats on it; export audio. | [Open](https://adambsilverman.github.io/SilverApps/process-lab.html) |
 | **Two-Interval Melody** | Compose a four-bar melody in 4/4 or 12/8 from just two intervals: choose each note value and interval, place the note and get it checked, then play it on an instrument and export audio. | [Open](https://adambsilverman.github.io/SilverApps/two-interval-melody.html) |
-| **Game Scoring Lab** | Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/game-scoring-lab.html) |
+| **Game Scoring Lab** | Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart an original rhythm game, play full screen, and export a report for grading. | [Open](https://adambsilverman.github.io/SilverApps/game-scoring-lab.html) |
 
 ### Music Technology and the Music Business
 
@@ -142,19 +142,19 @@ Much of the content in these modules comes from Extreme Orchestration.
 
 | App | What it covers | Open |
 |---|---|---|
-| **Audio Clip Editor** | Trim, normalize, fade, add reverb, convert sample rate and channels, and export WAV or MP3. Files stay on your device. | [Open](https://adambsilverman.github.io/SilverApps/audio-clip-editor.html) |
+| **Audio Clip Editor** | Trim, normalize, fade, add reverb, convert sample rate and channels, and export WAV or MP3. Files stay on the device. | [Open](https://adambsilverman.github.io/SilverApps/audio-clip-editor.html) |
 | **Video Clip Editor** | Trim, crop and split a video, normalize and master its sound, make a vertical Instagram version, and save the files. | [Open](https://adambsilverman.github.io/SilverApps/video-clip-editor.html) |
-| **Vocal Tuner** | Auto-tune your own recording to a key, transpose it, shift formants, add harmonies, or make chipmunk, giant and robot voices; export WAV or MP3. | [Open](https://adambsilverman.github.io/SilverApps/vocal-tuner.html) |
+| **Vocal Tuner** | Auto-tune a recording to a key, transpose it, shift formants, add harmonies, or make chipmunk, giant and robot voices; export WAV or MP3. | [Open](https://adambsilverman.github.io/SilverApps/vocal-tuner.html) |
 
 ### Instructor Tools
 
 | App | What it covers | Open |
 |---|---|---|
-| **Test Maker** | Pick units and a length to make a closed-note test from the Test Yourself question banks. Share it as a link or add it to your LMS gradebook as a SCORM package. | [Open](https://adambsilverman.github.io/SilverApps/test-maker.html) |
+| **Test Maker** | Pick units and a length to make a closed-note test from the Test Yourself question banks. Share it as a link or add it to an LMS gradebook as a SCORM package. | [Open](https://adambsilverman.github.io/SilverApps/test-maker.html) |
 | **Drill Maker** | Combine any units into one drill. Practice it alone, or run it as a class game with students answering anonymously on their phones. | [Open](https://adambsilverman.github.io/SilverApps/drill-maker.html) |
 | **Check Reports** | Check the reports students send when they finish a Test Yourself quiz or a test outside an LMS, and confirm that each one is genuine. | [Open](https://adambsilverman.github.io/SilverApps/verify.html) |
-| **Gradebook Sync** | Download a SCORM package for any Test Yourself quiz so scores go straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook. | [Open](https://adambsilverman.github.io/SilverApps/gradebook-sync.html) |
-| **Connecting to Your LMS** | Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported. | [Open](https://adambsilverman.github.io/SilverApps/about-this-site.html#lms) |
+| **Gradebook Sync** | Download a SCORM package for any Test Yourself quiz so scores go straight to a D2L Brightspace, Canvas, Blackboard or Moodle gradebook. | [Open](https://adambsilverman.github.io/SilverApps/gradebook-sync.html) |
+| **Connecting to an LMS** | Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported. | [Open](https://adambsilverman.github.io/SilverApps/about-this-site.html#lms) |
 
 83 apps in all.
 
@@ -164,4 +164,4 @@ The pages are generated from `build/` (run `sh build/build_all.sh`); see `HANDOF
 
 ## License
 
-© 2025–2026 Adam Silverman. Licensed CC BY-NC-SA 4.0: see `LICENSE.md`. Keep the “Made by Adam Silverman” credit if you share or adapt these apps.
+© 2025–2026 Adam Silverman. Licensed CC BY-NC-SA 4.0: see `LICENSE.md`. Shared or adapted copies keep the “Made by Adam Silverman” credit.

@@ -108,9 +108,9 @@ main.tool .daw .fxh .tbtn{min-height:24px!important;padding:2px 8px!important;fo
     <div class="row"><label class="fld" for="expLen">Export length<select id="expLen"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="240">4 minutes</option></select></label>
       <label class="fld" for="expFmt">Format<select id="expFmt"><option value="wav">WAV (16-bit)</option><option value="mp3">MP3 (192 kbps)</option></select></label>
       <button class="tbtn" id="export" type="button">Export audio file</button></div>
-    <div class="row"><label class="fld" for="plWho">Your name<input type="text" id="plWho" autocomplete="name" maxlength="80" style="min-width:14em"></label><button class="tbtn" id="plReport" type="button">Export a report for grading</button></div>
-    <label class="fld" for="plNotes" style="display:block;margin:6px 0">How the texture changes over time (2–3 sentences, for your teacher)<textarea id="plNotes" rows="3" style="width:100%;font:inherit"></textarea></label>
-    <p class="note"><b>Handing in your work?</b> Export the audio as an MP3, then type your name and choose <b>Export a report for grading</b>. The report (a web page) shows your fragment, your voices and processes, what you changed from the starter and presets, and how the piece was made. Hand in the MP3 and the report.</p>
+    <div class="row"><label class="fld" for="plWho">Name<input type="text" id="plWho" autocomplete="name" maxlength="80" style="min-width:14em"></label><button class="tbtn" id="plReport" type="button">Export a report for grading</button></div>
+    <label class="fld" for="plNotes" style="display:block;margin:6px 0">How the texture changes over time (2–3 sentences, for the teacher)<textarea id="plNotes" rows="3" style="width:100%;font:inherit"></textarea></label>
+    <p class="note"><b>Handing in the work?</b> Export the audio as an MP3, then type a name and choose <b>Export a report for grading</b>. The report (a web page) shows the fragment, the voices and processes, what changed from the starter and presets, and how the piece was made. Hand in the MP3 and the report.</p>
     <p class="note">Exports render the piece from the beginning with the current settings, with a fade-out at the end. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL).</p>
     <canvas id="roll" role="img" aria-label="Scrolling picture of the notes each voice is playing"></canvas>
     <p class="status" id="status" aria-live="polite"></p>
@@ -119,7 +119,7 @@ main.tool .daw .fxh .tbtn{min-height:24px!important;padding:2px 8px!important;fo
 </main>
 
 <script src="assets/proc-log.js?v=886eef0d"></script>
-<script src="assets/task-check.js?v=ceef888a"></script>
+<script src="assets/task-check.js?v=41d0e977"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -599,22 +599,22 @@ ${PRP ? SAProc.html(PRP.data(), Object.assign(PLOPT(), { extra }), h) : ""}
 </body></html>`;
   }
   $("export").addEventListener("click", () => { if (PRP) PRP.log("export", "audio export", false); });
-  $("plReport").onclick = () => { const who = $("plWho").value.trim(); if (!who) { $("status").textContent = "Type your name first, then export the report."; $("plWho").focus(); return; }
+  $("plReport").onclick = () => { const who = $("plWho").value.trim(); if (!who) { $("status").textContent = "Type a name first, then export the report."; $("plWho").focus(); return; }
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob([plReportHTML()], { type: "text/html" })); a.href = url; a.download = `${who} - Process Lab report.html`.replace(/[\\/:*?"<>|]+/g, ""); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     if (PRP) PRP.log("report", "report exported", false); try { localStorage.setItem("sacheck:process-lab:report", String(Date.now())); } catch (e) {} if (CKP) CKP.refresh();
-    $("status").textContent = "Saved the report for grading (an HTML page) to your Downloads folder. Hand it in with the MP3."; };
+    $("status").textContent = "Saved the report for grading (an HTML page) to the Downloads folder. Hand it in with the MP3."; };
 
   // ---------- assignment checklist (course view only: assets/task-check.js) ----------
   { const XK = "sacheck:process-lab:exports", ex = () => { try { return JSON.parse(localStorage.getItem(XK) || "[]"); } catch (e) { return []; } };
     const CK = window.SACheck ? SACheck.create({ app: "process-lab", before: $("export").parentElement, tasks: {
       w13: { title: "Minimalist Loop or Texture Study", items: [
-        { id: "frag", label: "A short fragment of your own", how: "In step 1, click notes into the grid to make a short repeating idea (a few notes is plenty).", eval: () => ({ part: Math.min(1, F.notes.length / 3), amt: `${F.notes.length} note${F.notes.length === 1 ? "" : "s"}`, dt: "" }) },
-        { id: "own", label: "The fragment is yours (not the starter, a preset or Random)", how: "Clear the grid and write your own, or change at least 3 notes of the starter.", eval: () => { const f = plFacts(); return { part: f.own ? 1 : Math.min(.5, f.fromBase / 6), amt: f.own ? "yes" : f.sameAsStarter ? "still the starter" : `${f.fromBase} change${f.fromBase === 1 ? "" : "s"}`, dt: "" }; } },
+        { id: "frag", label: "An original short fragment", how: "In step 1, click notes into the grid to make a short repeating idea (a few notes is plenty).", eval: () => ({ part: Math.min(1, F.notes.length / 3), amt: `${F.notes.length} note${F.notes.length === 1 ? "" : "s"}`, dt: "" }) },
+        { id: "own", label: "The fragment is original (not the starter, a preset or Random)", how: "Clear the grid and write a new one, or change at least 3 notes of the starter.", eval: () => { const f = plFacts(); return { part: f.own ? 1 : Math.min(.5, f.fromBase / 6), amt: f.own ? "yes" : f.sameAsStarter ? "still the starter" : `${f.fromBase} change${f.fromBase === 1 ? "" : "s"}`, dt: "" }; } },
         { id: "layers", label: "Layering: at least 2 voices", how: "Add voices in step 2 so the texture builds.", eval: () => ({ part: Math.min(1, V.length / 2), amt: `${V.length} voice${V.length === 1 ? "" : "s"}`, dt: "" }) },
         { id: "proc", label: "A process: repetition, phasing, canon, additive…", how: "Give a voice a process in step 2 (phasing, canon, additive, augmentation…).", eval: () => { const p = [...new Set(V.map(v => v.proc).filter(Boolean))]; return { part: p.some(x => x !== "orig") ? 1 : p.length ? .5 : 0, amt: p.length ? `${p.length} kind${p.length === 1 ? "" : "s"}` : "none", dt: p.map(x => PROCS[x] || x).join(", ") }; } },
         { id: "exp", label: "Audio exported (MP3)", how: "Choose a length and MP3, then click Export audio file.", eval: () => { const n = ex().length; return { part: n ? 1 : 0, amt: n ? `${n} export${n === 1 ? "" : "s"}` : "not yet", dt: "" }; } },
         { id: "texture", label: "A note on how the texture changes over time", how: "Write 2–3 sentences in the box under Export (layers entering, voices drifting apart, density…). It goes into the report.", eval: () => { const w = $("plNotes").value.trim().split(/\s+/).filter(Boolean).length; return { part: Math.min(1, w / 25), amt: `${w} word${w === 1 ? "" : "s"}`, dt: "" }; } },
-        { id: "rep", label: "Report for grading exported", how: "Type your name and click Export a report for grading. Hand in the report and the MP3.", eval: () => { const t = +(localStorage.getItem("sacheck:process-lab:report") || 0); return { part: t ? 1 : 0, amt: t ? "yes" : "not yet", dt: t ? new Date(t).toLocaleString() : "" }; } }] } } }) : null;
+        { id: "rep", label: "Report for grading exported", how: "Type a name and click Export a report for grading. Hand in the report and the MP3.", eval: () => { const t = +(localStorage.getItem("sacheck:process-lab:report") || 0); return { part: t ? 1 : 0, amt: t ? "yes" : "not yet", dt: t ? new Date(t).toLocaleString() : "" }; } }] } } }) : null;
     CKP = CK;
     $("export").addEventListener("click", () => { const x = ex(); x.push({ t: Date.now(), v: V.length }); try { localStorage.setItem(XK, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh(); });
     ["input", "change", "click"].forEach(ev => document.addEventListener(ev, () => { if (CK) CK.refresh(); }, { passive: true })); }

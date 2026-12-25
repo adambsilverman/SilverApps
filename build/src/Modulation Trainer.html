@@ -328,7 +328,7 @@ details.panel[open] summary::after { content: "−"; }
     <button class="btn" id="guideClose">Close<span class="sr"> field guide</span></button>
   </div>
   <div class="table-wrap guide-slot"></div>
-  <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
+  <p class="legend">The answer stays as it was left. Press Escape or Close to return.</p>
 </dialog>
 
 <script>
@@ -998,7 +998,7 @@ details.panel[open] summary::after { content: "−"; }
     switch (p.type) {
       case "diatonic": {
         const r = rulePivot(p);
-        return `${symH(pv)} is ${rnA(pv.l1)} in ${K1} and ${rnA(pv.l2)} in ${K2}: diatonic in both keys. The first chord that doesn't belong to ${K1} is ${symH(ch[f])}; step back one${r && r.cad ? ", then back past the cadential 6/4 (it belongs to the new key)," : ""} and you reach the pivot. The cadence in ${K2} confirms the modulation.`;
+        return `${symH(pv)} is ${rnA(pv.l1)} in ${K1} and ${rnA(pv.l2)} in ${K2}: diatonic in both keys. The first chord that doesn't belong to ${K1} is ${symH(ch[f])}; step back one${r && r.cad ? ", then back past the cadential 6/4 (it belongs to the new key)," : ""} to reach the pivot. The cadence in ${K2} confirms the modulation.`;
       }
       case "chromatic":
         return `${symH(pv)} is ${rnA(pv.l1)} in ${K1}, but in ${K2} it's ${rnA(pv.l2)}, a borrowed (chromatic) chord. No chord at the turn is diatonic in both keys, so the pivot is a chromatic common chord. The cadence in ${K2} confirms the move.`;
@@ -1132,7 +1132,7 @@ details.panel[open] summary::after { content: "−"; }
     ["Why do modulations between closely related keys sound subtle?", "The keys share more tones", ["They use the same tonic", "They avoid cadences", "They always use a pivot tone"], "Fewer changed pitches means a smoother shift."],
     ["What's the most reliable way to locate a modulation?", "Compare a passage's starting key with the key of its final cadence", ["Find the first accidental", "Look for a new key signature", "Find the highest melody note"], "It often helps to hear the key change first, then study the score for the exact point and method."],
     ["How is a pivot chord labeled?", "Two stacked numerals: old key on top, new key below", ["New key on top, old key below", "One numeral, in the new key only", "With its chord symbol only"], "After the pivot, every numeral reflects the new key, whose name is written at the pivot."],
-    ["How do you label a direct modulation?", "Write the new key's name under the beat where its harmony begins", ["Stack two numerals on the first new chord", "Bracket the last chord of the old key", "Write nothing until the next cadence"], "All later numerals reflect the new key."],
+    ["How is a direct modulation labeled?", "Write the new key's name under the beat where its harmony begins", ["Stack two numerals on the first new chord", "Bracket the last chord of the old key", "Write nothing until the next cadence"], "All later numerals reflect the new key."],
     ["To locate a diatonic pivot chord, find the first harmony that doesn't belong to the old key, then…", "go back one chord: if it's diatonic in both keys, it's the pivot", ["go forward one chord", "label that chord as the pivot", "go back to the previous cadence"], "That first foreign harmony usually needs an accidental."],
     ["The first chromatic chord is V of the new key, preceded by its cadential 6/4. Where is the pivot?", "Before the cadential 6/4", ["On the cadential 6/4", "On the V chord", "There isn't one"], "The cadential 6/4 is part of the new key, so the pivot precedes it."],
     ["A C major chord is I in C major and ___ in A major.", "♭III", ["V", "♭VI", "vi"], "A chromatic pivot chord, used for a remote modulation with no true diatonic common chord."],
@@ -1252,7 +1252,7 @@ details.panel[open] summary::after { content: "−"; }
     let cls = "choice", markH = "";
     if (q.done) {
       if (value === q.correctValue) { cls += " right"; markH = `<span class="mark"><span aria-hidden="true">✓</span><span class="sr">correct answer</span></span>`; }
-      else if (value === q.chosen) { cls += " wrong"; markH = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">your answer, incorrect</span></span>`; }
+      else if (value === q.chosen) { cls += " wrong"; markH = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">answer given, incorrect</span></span>`; }
     }
     return `<button class="${cls}" data-v="${esc(value)}"${q.done ? " disabled" : ""}${sr ? ` aria-label="${esc(sr)}"` : ""}>${inner}${markH}</button>`;
   }
@@ -1341,11 +1341,11 @@ details.panel[open] summary::after { content: "−"; }
     const ok = correct ? "good" : "bad", word = correct ? "Correct" : "Not quite";
     if (S.mode === "type") {
       const t = TYPE[q.p.type];
-      verdict = msg(ok, word, correct ? `${esc(t.name)}.` : `You chose ${esc(TYPE[value].short)}; this is ${esc(t.name)}.`);
+      verdict = msg(ok, word, correct ? `${esc(t.name)}.` : `Chosen: ${esc(TYPE[value].short)}; this is ${esc(t.name)}.`);
       body = (correct ? "" : whyNot(value, q.p)) + `<p class="explain">${explain(q.p)}</p>`;
     } else if (S.mode === "find") {
       const pv = q.p.chords[q.p.pivot];
-      verdict = msg(ok, word, correct ? `Chord ${q.p.pivot + 1}, ${symH(pv)}, is the pivot.` : `You chose chord ${+value + 1}; the pivot is chord ${q.p.pivot + 1}, ${symH(pv)}.`);
+      verdict = msg(ok, word, correct ? `Chord ${q.p.pivot + 1}, ${symH(pv)}, is the pivot.` : `Chosen: chord ${+value + 1}; the pivot is chord ${q.p.pivot + 1}, ${symH(pv)}.`);
       body = `<p class="explain">${explain(q.p)}</p><p class="legend">Method: ${esc(TYPE[q.p.type].name)}.</p>`;
     } else if (S.mode === "label") {
       const [t, b] = q.c.answer.split("|"), pv = q.p.chords[q.p.pivot];

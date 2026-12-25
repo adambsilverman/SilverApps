@@ -255,10 +255,10 @@
     return Object.assign({ text, choices: shuffle([answer, ...w]), answer, explain }, extra || {});
   };
   const FACTS = [
-    { text: "Which term means the pitch an instrument actually produces?", ans: "sounding pitch", wrong: ["written pitch", "the key of the instrument", "open key"], why: "Sounding pitch is what you hear; written pitch is what's on the page." },
+    { text: "Which term means the pitch an instrument actually produces?", ans: "sounding pitch", wrong: ["written pitch", "the key of the instrument", "open key"], why: "Sounding pitch is what's heard; written pitch is what's on the page." },
     { text: "Which term means the pitch as it appears in the part?", ans: "written pitch", wrong: ["sounding pitch", "concert pitch", "the key of the instrument"], why: "For transposing instruments, the written pitch and the sounding pitch differ." },
     { text: "“Concert pitch” means…", ans: "the note name matches the standard pitch (C sounds as C)", wrong: ["the pitch as written in a transposing part", "one octave above the written pitch", "the pitch of the instrument's lowest note"], why: "In practice, concert pitch is almost always the same as sounding pitch." },
-    { text: "In practice, concert pitch is almost always interchangeable with…", ans: "sounding pitch", wrong: ["written pitch", "the key of the instrument", "the transposition interval"], why: "Both mean the pitch you actually hear, named normally." },
+    { text: "In practice, concert pitch is almost always interchangeable with…", ans: "sounding pitch", wrong: ["written pitch", "the key of the instrument", "the transposition interval"], why: "Both mean the pitch actually heard, named normally." },
     { text: "Before valves, how did horn and trumpet players play in different keys?", ans: "by changing lengths of tubing (crooks)", wrong: ["by changing mouthpieces", "by reading a different clef", "by retuning the bell"], why: "Each crook changed the instrument's fundamental. The music was written as if in C, so the fingerings didn't change." },
     { text: "Why were horn and trumpet parts written as if the instrument were in C?", ans: "so players could read the same notes whatever crook they used", wrong: ["because C was the only key available", "to make the parts sound higher", "to avoid using key signatures for strings"], why: "Swap the tubing, read the same notes." },
     { text: "Transposing notation lets a player switching between sizes of clarinet or saxophone…", ans: "keep the same fingering for each written note", wrong: ["read everything at concert pitch", "learn a new fingering for each size", "read a different clef for each size"], why: "A written G uses the same fingering on every saxophone, whatever pitch it sounds." },
@@ -348,7 +348,7 @@
     } else if (S.mode === "read") {
       h = `<h2 class="kicker" id="qHead" tabindex="-1">Written for ${esc(q.ins.name)}. What pitch sounds?${tag}</h2>${insTag(q.ins)}<div class="staff solo" id="promptStaff"></div><p class="sub">Written pitch</p>`;
     } else if (S.mode === "write") {
-      h = `<h2 class="kicker" id="qHead" tabindex="-1">This is concert pitch. Which note do you write for ${esc(q.ins.name)}?${tag}</h2>${insTag(q.ins)}<div class="staff solo" id="promptStaff"></div><p class="sub">Sounding (concert) pitch</p>${PLAY_BTN("Play this pitch")}`;
+      h = `<h2 class="kicker" id="qHead" tabindex="-1">This is concert pitch. Which note is written for ${esc(q.ins.name)}?${tag}</h2>${insTag(q.ins)}<div class="staff solo" id="promptStaff"></div><p class="sub">Sounding (concert) pitch</p>${PLAY_BTN("Play this pitch")}`;
     } else {
       const lead = q.ty === "part" ? `The concert key is ${keySpoken(q.given)}. Which key signature does the ${esc(q.ins.name)} part use?` : `The ${esc(q.ins.name)} part is written in ${keySpoken(q.given)}. What is the concert key?`;
       h = `<h2 class="kicker" id="qHead" tabindex="-1">${q.ty === "part" ? "Concert key → part" : "Part → concert key"}${tag}<span class="sr">. ${lead}</span></h2>${insTag(q.ins)}<p class="q-text" aria-hidden="true">${q.ty === "part" ? `Concert key: <b>${keyHTML(q.given)}</b>. Key of the part?` : `Part written in <b>${keyHTML(q.given)}</b>. Concert key?`}</p><div class="staff solo" id="promptStaff"></div>`;
@@ -364,7 +364,7 @@
     let cls = "choice", mark = "";
     if (q.done) {
       if (value === q.correctValue) { cls += " right"; mark = `<span class="mark"><span aria-hidden="true">✓</span><span class="sr">correct answer</span></span>`; }
-      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">your answer, incorrect</span></span>`; }
+      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">answer given, incorrect</span></span>`; }
     }
     return `<button class="${cls}" data-v="${esc(value)}"${q.done ? " disabled" : ""}><span>${inner}</span>${mark}</button>`;
   }
@@ -440,12 +440,12 @@
     } else if (S.mode === "keysig") {
       const x = q.ins;
       const line = q.ty === "part" ? `Concert ${accHTML(keyLabel(q.keyConcert))} → ${esc(x.name)} part in ${accHTML(keyLabel(q.keyPart))}.` : `${esc(x.name)} part in ${accHTML(keyLabel(q.keyPart))} → concert ${accHTML(keyLabel(q.keyConcert))}.`;
-      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? line : `You chose ${accHTML(keyLabel(+value))}. ${line}`);
+      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? line : `Chosen: ${accHTML(keyLabel(+value))}. ${line}`);
       const horn = x.id === "hn" ? `<p class="legend">Older scores often write horns (and trumpets) with no key signature; modern scores transpose it like this.</p>` : "";
       ansBox.innerHTML = answerHTML(q, horn); drawAnswer(q); autoPlay(q);
     } else {
       const x = q.ins, verb = S.mode === "read" ? `Written ${accHTML(nm(q.written))} sounds ${accHTML(nm(q.sound))}` : `To sound ${accHTML(nm(q.sound))}, write ${accHTML(nm(q.written))}`;
-      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${verb}.` : `You chose ${accHTML(value)}. ${verb}.`);
+      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${verb}.` : `Chosen: ${accHTML(value)}. ${verb}.`);
       const why = `<p class="legend">The ${esc(x.name)} ${esc(sounds(x))}${S.mode === "write" ? ", so the written note is that far the other way" : ""}.</p>`;
       ansBox.innerHTML = answerHTML(q, why); drawAnswer(q); autoPlay(q);
     }

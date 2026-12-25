@@ -81,7 +81,7 @@
     <button class="btn" id="refClose">Close<span class="sr"> reference</span></button>
   </div>
   <div class="ref-slot"></div>
-  <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
+  <p class="legend">The answer stays as it was left. Press Escape or Close to return.</p>
 </dialog>
 <script src="assets/shared/vexflow.b24b3b9880.js"></script>
 <script>window.SA_PAGE = { view: "lesson", other: "harmonic-succession.html", otherName: "Harmonic Succession drills", cls: true, lesson: "chord-progressions-in-real-songs.html", drills: "harmonic-succession.html", drillsName: "Harmonic Succession drills", quiz: null };</script>
@@ -213,7 +213,7 @@ window.FAM = (() => {
   const BARS = (artist, title, lines, times) => { const ch = CHS(times); return `<div class="ps-sheet" role="group" aria-label="${artist}, ${title}: chords, one line per line of the song, with bar lines"><p class="ps-st">${artist}: <i>${title}</i></p>${lines.map((l, n) => `<p class="ps-cl ps-bars"><span class="sr">Line ${n + 1}: </span>${l.map((bar, j) => `<span class="ps-bar"><span class="sr">bar ${j + 1}: </span>${bar.split(" ").map(ch).join("")}</span>`).join("")}</p>`).join("")}</div>`; };
   const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
-    { title: "How this works", kick: "Before you start", render: () => `${BIG("stairs", `Real songs mostly follow the chord chart, and the places where they break it are the most interesting part.`)}<p>Five songs, one per step. Play the recording, look at the chords, and talk through the questions before anyone opens the <b>Analysis</b>. Most of these progressions do something the chart in <a href="harmonic-succession-lesson.html">Harmonic Succession</a> predicts. A couple don't, and those are the interesting ones.</p>
+    { title: "How this works", kick: "Before starting", render: () => `${BIG("stairs", `Real songs mostly follow the chord chart, and the places where they break it are the most interesting part.`)}<p>Five songs, one per step. Play the recording, look at the chords, and talk through the questions before anyone opens the <b>Analysis</b>. Most of these progressions do something the chart in <a href="harmonic-succession-lesson.html">Harmonic Succession</a> predicts. A couple don't, and those are the interesting ones.</p>
       <p>For each song, look for two things. Which chords carry the progression, and which ones only fill in or decorate? And where does the harmony move toward the tonic, where does it stall, and where does it go backward?</p>` },
 
     { title: "Taylor Swift, “Betty”", kick: "Expanding the tonic", render: () => FIG(AUD("betty", "Taylor Swift, Betty, excerpt") + IMG("betty", 1800, 1094, "Lead sheet excerpt of Betty with chord symbols D, A/C sharp, G/B, D/A, G, D/F sharp, E minor, A, repeated; then a chorus alternating D, A and G, ending D, D/F sharp, G."), "Taylor Swift, Joe Alwyn and Aaron Dessner, “Betty” (2020).")
@@ -239,7 +239,7 @@ window.FAM = (() => {
     { title: "Tracy Chapman, “Fast Car”", kick: "Where's home?", after: root => follow(root), render: () => FIG(AUD("fast-car", "Tracy Chapman, Fast Car, excerpt"), "Tracy Chapman, “Fast Car” (1988).")
       + SHEET("Tracy Chapman", "Fast Car", [["E"], ["D", "A"], ["F♯m", "E"], ["D", "F♯m", "E"], ["D", "F♯m", "E", "D", "E"], ["D", "A", "F♯m", "E", "D"]],
           [0, 1.1, 3.45, 5.85, 8.0, 10.4, 11.2, 12.75, 15.15, 15.8, 17.4, 19.45, 20.4, 21.95, 22.8, 24.05, 25.2, 26.45]) + FOLLOWNOTE
-      + QS(["Which chord sounds like home? Vote before you argue.", "Give Roman numerals with A as the tonic. Now do it again with E as the tonic.", "What chord never shows up that would settle the question?"])
+      + QS(["Which chord sounds like home? Vote before arguing.", "Give Roman numerals with A as the tonic. Now do it again with E as the tonic.", "What chord never shows up that would settle the question?"])
       + ANS(`<p>Two readings work. In A major: <b>E – D – A</b> is {rn:V} – {rn:IV} – {rn:I}, and the later lines are {rn:vi} – {rn:V} and {rn:IV} – {rn:vi} – {rn:V}. In E: {rn:I} – {rn:♭VII} – {rn:IV}, then {rn:ii} – {rn:I} and {rn:♭VII} – {rn:ii} – {rn:I}, which is E <b>Mixolydian</b> (E major with a lowered 7th, D♮).</p>
         <p>The lines keep ending on E, and E is where the music rests. But there's no B major chord (with D♯) to confirm E as a major-key tonic, and no E7 to A to confirm A. The song lives in that gap. Most listeners hear E as home, which makes this a Mixolydian progression: {rn:♭VII} – {rn:I} instead of {rn:V} – {rn:I}.</p>`) },
 
@@ -259,9 +259,9 @@ window.FAM = (() => {
 <script src="assets/qrcode.js?v=fbb6b69b"></script>
 <script src="assets/live.js?v=939195ec"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
-<script src="assets/skilltest.js?v=19423725"></script>
+<script src="assets/skilltest.js?v=24dc6185"></script>
 <script>var __SA_APP = {"id": "progstudy", "name": "Chord Progressions in Real Songs"};</script>
-<script src="assets/shared/app-engine.9dcd5f5e14.js"></script>
+<script src="assets/shared/app-engine.18ef250a63.js"></script>
 
 <footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>
 </body>

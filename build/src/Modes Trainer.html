@@ -346,7 +346,7 @@ details.panel[open] summary::after { content: "−"; }
     <button class="btn" id="formulaClose">Close<span class="sr"> formulas</span></button>
   </div>
   <div class="table-wrap ref-slot"></div>
-  <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
+  <p class="legend">The answer stays as it was left. Press Escape or Close to return.</p>
 </dialog>
 
 <script>
@@ -823,7 +823,7 @@ details.panel[open] summary::after { content: "−"; }
     let cls = "choice", mark = "";
     if (q.done) {
       if (value === q.correctValue) { cls += " right"; mark = `<span class="mark"><span aria-hidden="true">✓</span><span class="sr">correct answer</span></span>`; }
-      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">your answer, incorrect</span></span>`; }
+      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">answer given, incorrect</span></span>`; }
     }
     return `<button class="${cls}" data-v="${esc(value)}"${q.done ? " disabled" : ""}><span>${inner}</span>${mark}</button>`;
   }
@@ -923,7 +923,7 @@ details.panel[open] summary::after { content: "−"; }
     target.forEach((t, k) => {
       if (status[k]) return;
       const i = user.findIndex((u, j) => !used[j] && pc(u) === pc(t));
-      if (i >= 0) { used[i] = true; status[k] = { cls: "enh", user: i, text: "you: " + nName(user[i]) }; }
+      if (i >= 0) { used[i] = true; status[k] = { cls: "enh", user: i, text: "entered: " + nName(user[i]) }; }
       else status[k] = { cls: "miss", text: "missing" };
     });
     const userCls = user.map((u, j) => { const k = status.findIndex(s => s.user === j); return k < 0 ? "no" : status[k].cls; });
@@ -961,7 +961,7 @@ details.panel[open] summary::after { content: "−"; }
       if (g.userCls.includes("no")) parts.push(q.sc.pcOnly ? "red notes aren't in the scale or are repeated" : "red notes aren't in the scale");
       if (missing > 0) parts.push(`${missing} scale tone${missing > 1 ? "s" : ""} missing`);
       if (!parts.length && user.length > q.notes.length) parts.push("a note is doubled");
-      fb.innerHTML = msg("bad", "Not yet", parts.join("; ").replace(/^./, c => c.toUpperCase()) + ".") + `<div class="note-list" role="list" aria-label="Your notes">${chips.replace(/<span class="chip/g, '<span role="listitem" class="chip')}</div>`;
+      fb.innerHTML = msg("bad", "Not yet", parts.join("; ").replace(/^./, c => c.toUpperCase()) + ".") + `<div class="note-list" role="list" aria-label="Notes entered">${chips.replace(/<span class="chip/g, '<span role="listitem" class="chip')}</div>`;
       q.lastStatus = g.status;
     }
     renderControls();
@@ -1001,15 +1001,15 @@ details.panel[open] summary::after { content: "−"; }
       } else ansBox.innerHTML = `<div class="answer"><p class="explain">${accHTML(q.c.explain)}</p></div>`;
     } else if (S.mode === "name") {
       const picked = BY[value];
-      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `It's ${accHTML(qTitle(q))}.` : `You chose ${esc(picked.name)}; this is ${accHTML(qTitle(q))}.`);
+      fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `It's ${accHTML(qTitle(q))}.` : `Chosen: ${esc(picked.name)}; this is ${accHTML(qTitle(q))}.`);
       if (!correct && picked) extra = `<p class="legend">${esc(picked.name)} would be ${accHTML(picked.tag)}: <span class="mono">${accHTML(picked.formula)}</span>.</p>`;
       ansBox.innerHTML = answerHTML(q, null, extra);
       drawScale($("ansStaff"), q);
       autoPlay(q);
     } else {
       const line = `${accHTML(nName(q.tonic))} major has ${sigText(q.major)}; ${esc(q.sc.name)} is ${OFFSET[q.sc.ks]}, so ${accHTML(qTitle(q))} has ${sigText(q.sig)}.`;
-      if (q.type === "sig") fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${accHTML(qTitle(q))} has ${sigText(q.sig)}.` : `You chose ${sigText(+value)}. ${accHTML(qTitle(q))} has ${sigText(q.sig)}.`);
-      else fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `It's ${accHTML(qTitle(q))}.` : `You chose ${esc(BY[value].name)}; this is ${accHTML(qTitle(q))}.`);
+      if (q.type === "sig") fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${accHTML(qTitle(q))} has ${sigText(q.sig)}.` : `Chosen: ${sigText(+value)}. ${accHTML(qTitle(q))} has ${sigText(q.sig)}.`);
+      else fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `It's ${accHTML(qTitle(q))}.` : `Chosen: ${esc(BY[value].name)}; this is ${accHTML(qTitle(q))}.`);
       ansBox.innerHTML = answerHTML(q, null, `<p class="legend">${line}</p>`);
       drawScale($("ansStaff"), q, { keySig: q.sig });
       autoPlay(q);

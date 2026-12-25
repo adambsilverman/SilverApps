@@ -58,7 +58,7 @@ details.more summary{cursor:pointer;font:700 14px var(--fi-ui);text-transform:up
 
 <main class="tool" id="main">
   <h1>What Chord Is This?<span>.</span></h1>
-  <p>Type or click the notes of a chord, in any order, to check your spelling and see its <b>chord symbol</b>. The same notes can often be named more than one way, depending on which note you hear as the <b>root</b>: C–E♭–F–A♭ is <b>Fm7</b> with F as the root, <b>A♭6</b> with A♭ as the root, or <b>Cm(add4, add♭6)</b> with C. Pick the reading you mean, then the note in the <b>bass</b>.</p>
+  <p>Type or click the notes of a chord, in any order, to check the spelling and see its <b>chord symbol</b>. The same notes can often be named more than one way, depending on which note is heard as the <b>root</b>: C–E♭–F–A♭ is <b>Fm7</b> with F as the root, <b>A♭6</b> with A♭ as the root, or <b>Cm(add4, add♭6)</b> with C. Pick the intended reading, then the note in the <b>bass</b>.</p>
 
   <ol class="steps3" aria-label="How it works">
     <li><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#2E2E2C" stroke-width="2"><ellipse cx="11" cy="24" rx="6" ry="4.2" transform="rotate(-20 11 24)"/><ellipse cx="23" cy="16" rx="6" ry="4.2" transform="rotate(-20 23 16)"/><path d="M4 9h26M4 14h26M4 19h26M4 29h26"/></svg><span><b>1 · The notes</b>type them or click them</span></li>
@@ -69,7 +69,7 @@ details.more summary{cursor:pointer;font:700 14px var(--fi-ui);text-transform:up
   <section class="panel2" aria-labelledby="h1a">
     <h2 id="h1a">1 · The notes</h2>
     <label class="typ" for="typed">Type the notes <input id="typed" type="text" autocomplete="off" spellcheck="false" placeholder="for example C Eb G Bb" aria-describedby="typHelp"></label>
-    <p class="legend2" id="typHelp">Separate the notes with spaces or commas. Write flats as <b>b</b> or ♭ and sharps as <b>#</b> or ♯ (Bb, F#, Ebb, Fx). Or click them below; faded notes can't make a chord with the ones you have.</p>
+    <p class="legend2" id="typHelp">Separate the notes with spaces or commas. Write flats as <b>b</b> or ♭ and sharps as <b>#</b> or ♯ (Bb, F#, Ebb, Fx). Or click them below; faded notes can't make a chord with the ones entered.</p>
     <div class="ngrid" id="grid" role="group" aria-label="Note names"></div>
     <details class="more"><summary>Double flats and double sharps</summary><div class="ngrid" id="grid2" role="group" aria-label="Double flats and double sharps" style="margin-top:8px"></div></details>
     <p class="say" id="say1" aria-live="polite"></p>
@@ -78,7 +78,7 @@ details.more summary{cursor:pointer;font:700 14px var(--fi-ui);text-transform:up
 
   <section class="panel2" aria-labelledby="h2a" id="p2" hidden>
     <h2 id="h2a">2 · Which note is the root?</h2>
-    <p class="legend2">Each card names the same notes with a different root. The first is the most common reading; choose the one you mean.</p>
+    <p class="legend2">Each card names the same notes with a different root. The first is the most common reading; choose the intended one.</p>
     <div class="reads" id="reads" role="group" aria-label="Names for these notes, by root"></div>
   </section>
 

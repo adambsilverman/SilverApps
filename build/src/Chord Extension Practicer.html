@@ -446,7 +446,7 @@ details.panel[open] summary::after { content: "−"; }
   function drawStaff(el, q, colors) {
     el._args = [q, colors];
     el.innerHTML = "";
-    if (!window.Vex || !Vex.Flow) { el.innerHTML = '<p class="staff-msg">The notation engine didn\'t load. Check your connection and reload the page.</p>'; return; }
+    if (!window.Vex || !Vex.Flow) { el.innerHTML = '<p class="staff-msg">The notation engine didn\'t load. Check the connection and reload the page.</p>'; return; }
     const VF = Vex.Flow, W = 240, H = 220, X = 28;
     const ink = cssVar("--ink");
     const r = new VF.Renderer(el, VF.Renderer.Backends.SVG);
@@ -719,7 +719,7 @@ details.panel[open] summary::after { content: "−"; }
     q.notes.forEach((t, k) => {
       if (status[k]) return;
       const i = user.findIndex((u, j) => !used[j] && pc(u) === pc(t));
-      if (i >= 0) { used[i] = true; status[k] = { cls: "enh", user: i, text: "you: " + nName(user[i]) }; }
+      if (i >= 0) { used[i] = true; status[k] = { cls: "enh", user: i, text: "entered: " + nName(user[i]) }; }
       else status[k] = { cls: "miss", text: "missing" };
     });
     const userCls = user.map((u, j) => {
@@ -775,9 +775,9 @@ details.panel[open] summary::after { content: "−"; }
       const tPcs = q.notes.map(pc).sort().join(), uPcs = user.map(pc).sort().join();
       const chips = user.map(n => chip(target.has(key(n)) ? "ok" : (q.notes.some(t => pc(t) === pc(n)) ? "enh" : "no"), nName(n))).join("");
       const typed = esc(symInput.value.trim());
-      let text = `Your ${typed} spells the notes below. Green ones match the staff.`;
-      if (tPcs === uPcs) text = `Your ${typed} sounds the same, but it's spelled differently from the staff. Read the letters on the staff.`;
-      else if (key(p.root) !== key(q.notes[0])) text = `Your ${typed} has a different root. In root position the bottom note is the root.`;
+      let text = `The ${typed} entered spells the notes below. Green ones match the staff.`;
+      if (tPcs === uPcs) text = `The ${typed} entered sounds the same, but it's spelled differently from the staff. Read the letters on the staff.`;
+      else if (key(p.root) !== key(q.notes[0])) text = `The ${typed} entered has a different root. In root position the bottom note is the root.`;
       fb.innerHTML = msg("bad", "Not yet", text) + `<div class="note-list">${chips}</div>`;
     }
     render();

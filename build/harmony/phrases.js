@@ -124,7 +124,7 @@ window.FAM = (() => {
     const [id, ext, title, ans] = H.rnd(REAL), main = RTYPE[ans[0]], also = ans.slice(1).map(a => RTYPE[a]);
     const fig = `<figure class="ph-real"><img src="assets/img/phrases-real/${id}.${ext}" alt="Score excerpt: ${H.esc(title)}." loading="lazy"><audio controls preload="none" src="assets/audio/phrases-real/${id}.mp3">This browser can't play this audio clip.</audio><figcaption>${H.esc(title)}</figcaption><p class="note lcite fair-use" data-fair-use></p></figure>`;
     const wrong = Object.values(RTYPE).filter(v => v !== main && !also.includes(v));
-    return H.mc("Listen while you follow the score. What formal type is this?", main, wrong,
+    return H.mc("Listen while following the score. What formal type is this?", main, wrong,
       `${main}: ${RTYPEW[ans[0]]}` + (also.length ? ` (It can also be heard as a ${also.join(" or a ").toLowerCase()}.)` : ""),
       { kicker: "On the staff · real music", fig, nWrong: 4 });
   }

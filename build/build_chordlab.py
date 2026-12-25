@@ -37,8 +37,8 @@ rep('<div class="wm" aria-label="Made by Adam Silverman"><span class="wm-n">♮<
     '<a class="wm" href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="wm-n" aria-hidden="true">♮</span> Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a>')
 # --- GitHub hosting: no D2L wording ---
 s = re.sub(r"\$\{window\.top !== window\.self \? `<p class=\"notice\".*?: ''\}", "", s, count=1, flags=re.S)
-rep("On your phone, open this same game in D2L${url?' — or scan the QR code':''}.", "On your phone, open this page${url?' — or scan the QR code':''}.")
-rep("Scan to join (you may need to sign in to D2L)", "Scan to join")
+rep("On a phone, open this same game in D2L${url?' — or scan the QR code':''}.", "On a phone, open this page${url?' — or scan the QR code':''}.")
+rep("Scan to join (signing in to D2L may be needed)", "Scan to join")
 rep("QR code appears when the game is opened from D2L or a web address.", "QR code appears when the game is opened from a web address.")
 rep("// e.g. inside a D2L frame that blocks full screen", "// e.g. inside a frame that blocks full screen")
 # --- staff figures in the display face ---

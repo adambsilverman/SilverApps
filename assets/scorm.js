@@ -74,7 +74,7 @@ window.SAscorm = (() => {
   function set(k, v) { try { return api.LMSSetValue(k, String(v)); } catch (e) { return false; } }
   if (api) { try { live = String(api.LMSInitialize("")) === "true"; } catch (e) {} }
   if (live) { var st = get("cmi.core.lesson_status"); if (!st || st === "not attempted") { set("cmi.core.lesson_status", "incomplete"); try { api.LMSCommit(""); } catch (e) {} } }
-  else say("This quiz isn't connected to a gradebook here, so scores won't be recorded. Open it from your course to have your score count.");
+  else say("This quiz isn't connected to a gradebook here, so scores won't be recorded. Open it from the course for the score to count.");
   function hello() {
     if (!live) return;
     var n = get("cmi.core.student_name"), parts = n.split(","), name = parts.length > 1 ? (parts.slice(1).join(",").trim() + " " + parts[0].trim()).trim() : n;
@@ -95,7 +95,7 @@ window.SAscorm = (() => {
       for (i = 0; i < qs.length && base + i < 250; i++) { p = "cmi.interactions." + (base + i) + "."; set(p + "id", String(qs[i].id || ("q" + (i + 1))).replace(/[^\\w.-]/g, "_").slice(0, 250)); set(p + "type", "choice"); set(p + "result", qs[i].correct ? "correct" : "wrong"); }
       set("cmi.suspend_data", JSON.stringify({ best: bestP, last: pct, mastered: done, at: new Date().toISOString() }).slice(0, 4000));
       try { api.LMSCommit(""); } catch (e4) {}
-      say(now ? "Mastered (" + pct + "%). Full credit for this skill is in your gradebook." : was ? "This try: " + pct + "%. You've already mastered this skill, so your credit stays." : "This try: " + pct + "%. Mastery takes " + MASTERY + "%, so no credit yet. Try again: every try has new questions.");
+      say(now ? "Mastered (" + pct + "%). Full credit for this skill is in the gradebook." : was ? "This try: " + pct + "%. This skill is already mastered, so the credit stays." : "This try: " + pct + "%. Mastery takes " + MASTERY + "%, so no credit yet. Try again: every try has new questions.");
       return;
     }
     if (isNaN(prev) || pct >= prev) { set("cmi.core.score.min", 0); set("cmi.core.score.max", 100); set("cmi.core.score.raw", pct); }
@@ -107,7 +107,7 @@ window.SAscorm = (() => {
     }
     set("cmi.suspend_data", JSON.stringify({ best: bestPct, last: pct, at: new Date().toISOString() }).slice(0, 4000));
     try { api.LMSCommit(""); } catch (e2) {}
-    say("Score sent to your gradebook: " + pct + "%" + (pct < bestPct ? " (your best, " + bestPct + "%, is the one kept)." : "."));
+    say("Score sent to the gradebook: " + pct + "%" + (pct < bestPct ? " (the best, " + bestPct + "%, is the one kept)." : "."));
   });
   function quit() { if (live && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) {} } }
   window.addEventListener("pagehide", quit); window.addEventListener("beforeunload", quit);
@@ -165,9 +165,9 @@ body.testing #menu{display:none}body.testing #test{display:flex}
 </style></head><body>
 <main id="menu">
 <h1>${x(title)}</h1>
-<p class="lead">${list.length} Skill Tests of ${list[0] ? list[0].count : 20} questions each. Your grade for each skill is your <b>best score</b> on its test, and your ${x(title)} grade is the average of the ${list.length}. Taking a test again can only raise it, and every try has new questions. ${list[0] ? list[0].pass : 80}% or better means the skill is mastered.</p>
-<p id="warn" class="warn" hidden>This page isn't connected to a gradebook here, so scores won't be recorded. Open ${x(title)} from your course to have your scores count.</p>
-<div class="total" role="status" aria-live="polite"><span>Your ${x(title)} grade:</span><b id="tot">0%</b><span id="totSub"></span><span class="bar" aria-hidden="true"><i id="totBar" style="width:0"></i></span></div>
+<p class="lead">${list.length} Skill Tests of ${list[0] ? list[0].count : 20} questions each. The grade for each skill is the <b>best score</b> on its test, and the ${x(title)} grade is the average of the ${list.length}. Taking a test again can only raise it, and every try has new questions. ${list[0] ? list[0].pass : 80}% or better means the skill is mastered.</p>
+<p id="warn" class="warn" hidden>This page isn't connected to a gradebook here, so scores won't be recorded. Open ${x(title)} from the course for the scores to count.</p>
+<div class="total" role="status" aria-live="polite"><span>${x(title)} grade:</span><b id="tot">0%</b><span id="totSub"></span><span class="bar" aria-hidden="true"><i id="totBar" style="width:0"></i></span></div>
 <ol id="list"></ol>
 </main>
 <div id="test"><div id="top"><button type="button" id="back">&larr; All Skill Tests</button><span id="now"></span><p id="bar" role="status" aria-live="polite"></p></div>
@@ -210,7 +210,7 @@ body.testing #menu{display:none}body.testing #test{display:flex}
   function open(id) {
     for (var i = 0; i < SK.length; i++) if (SK[i].id === id) cur = SK[i];
     if (!cur) return;
-    $("now").textContent = "Skill Test " + cur.n + ": " + cur.title; $("bar").textContent = B[cur.id] != null ? "Your best so far: " + B[cur.id] + "%." : "";
+    $("now").textContent = "Skill Test " + cur.n + ": " + cur.title; $("bar").textContent = B[cur.id] != null ? "Best so far: " + B[cur.id] + "%." : "";
     frame.title = "Skill Test " + cur.n + ": " + cur.title; frame.src = cur.url;
     document.body.classList.add("testing"); window.scrollTo(0, 0); $("back").focus();
   }
@@ -240,7 +240,7 @@ body.testing #menu{display:none}body.testing #test{display:flex}
       set("cmi.suspend_data", JSON.stringify({ v: 1, b: B, t: T, at: new Date().toISOString() }).slice(0, 4000));
       try { api.LMSCommit(""); } catch (e2) {}
     }
-    $("bar").textContent = (up ? (prev == null ? "Saved: " + pct + "% on this skill." : "New best on this skill: " + pct + "% (was " + prev + "%).") : "This try: " + pct + "%. Your best, " + prev + "%, still counts.") + (live ? " " + "Your grade is now " + t + "%." : "");
+    $("bar").textContent = (up ? (prev == null ? "Saved: " + pct + "% on this skill." : "New best on this skill: " + pct + "% (was " + prev + "%).") : "This try: " + pct + "%. Best, " + prev + "%, still counts.") + (live ? " " + "Grade now: " + t + "%." : "");
   });
   function finish() { if (live && !quit) { quit = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) {} } }
   window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
@@ -307,10 +307,10 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
 </style></head><body>
 <main id="menu">
 <h1>${x(title)}</h1>
-<p class="lead">${spec.lead ? x(spec.lead) : "A short check-in at the end of each " + lu + ": about 2 minutes."} <b>Your answers are anonymous</b>: your instructor reads them without your name, and only the fact that you completed the ${lu} is recorded for your grade. Each ${lu}'s check-in opens when that ${lu} begins and stays open until the end of the term. <b>Required</b> ${lu}s count ${Number(spec.reqPoints)} points each; the others are <b>optional bonus</b> (${Number(spec.bonusPoints)} point${Number(spec.bonusPoints) === 1 ? "" : "s"} each), which can make up for a missed required ${lu}. Your grade is your points out of ${Number(spec.outOf)}.</p>
-<p id="warn" class="warn" hidden>This page isn't connected to a gradebook here, so check-ins won't be saved. Open ${x(title)} from your course to have them count.</p>
+<p class="lead">${spec.lead ? x(spec.lead) : "A short check-in at the end of each " + lu + ": about 2 minutes."} <b>Answers are anonymous</b>: the instructor reads them without names, and only the completion of the ${lu} is recorded for the grade. Each ${lu}'s check-in opens when that ${lu} begins and stays open until the end of the term. <b>Required</b> ${lu}s count ${Number(spec.reqPoints)} points each; the others are <b>optional bonus</b> (${Number(spec.bonusPoints)} point${Number(spec.bonusPoints) === 1 ? "" : "s"} each), which can make up for a missed required ${lu}. The grade is the points out of ${Number(spec.outOf)}.</p>
+<p id="warn" class="warn" hidden>This page isn't connected to a gradebook here, so check-ins won't be saved. Open ${x(title)} from the course for them to count.</p>
 <p id="ended" class="warn" hidden></p>
-<div class="total" role="status" aria-live="polite"><span>Your ${x(title)} grade:</span><b id="tot">0%</b><span id="totSub"></span><span class="bar" aria-hidden="true"><i id="totBar" style="width:0"></i></span></div>
+<div class="total" role="status" aria-live="polite"><span>${x(title)} grade:</span><b id="tot">0%</b><span id="totSub"></span><span class="bar" aria-hidden="true"><i id="totBar" style="width:0"></i></span></div>
 <p id="saved" role="status" aria-live="polite"></p>
 <ol id="list"></ol>
 </main>
@@ -348,7 +348,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
   function objective(i) { var w = C.weeks[i], p = "cmi.objectives." + i + "."; set(p + "id", U + "-" + pad(w.n)); set(p + "status", D[w.n] ? "completed" : "not attempted"); if (D[w.n]) { set(p + "score.min", 0); set(p + "score.max", 100); set(p + "score.raw", 100); } }
   if (live) { for (var oi = 0; oi < C.weeks.length; oi++) objective(oi); try { api.LMSCommit(""); } catch (e) {} }
   function draw() {
-    if (new Date() > END) { $("ended").hidden = false; $("ended").textContent = "These check-ins were for " + (C.term ? C.term + ", which" : "a term that") + " ended " + nice(END) + ". If your course has just started, please let your instructor know: this semester's check-ins haven't been loaded yet."; }
+    if (new Date() > END) { $("ended").hidden = false; $("ended").textContent = "These check-ins were for " + (C.term ? C.term + ", which" : "a term that") + " ended " + nice(END) + ". If the course has just started, please tell the instructor: this semester's check-ins haven't been loaded yet."; }
     var req = C.weeks.filter(function (w) { return w.required; }), reqDone = req.filter(function (w) { return D[w.n]; }).length, opt = C.weeks.filter(function (w) { return !w.required && D[w.n]; }).length;
     $("list").innerHTML = C.weeks.map(function (w) {
       var s = state(w), d = D[w.n] ? new Date(D[w.n]) : null;
@@ -364,7 +364,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
     cur = null; C.weeks.forEach(function (w) { if (w.n === n) cur = w; }); if (!cur) return;
     var ro = preview || state(cur) !== "open";
     $("fh").textContent = U + " " + cur.n + " Check-in"; $("fsub").textContent = cur.title + (cur.required ? " · Required (" + C.reqPoints + " points)" : " · Optional bonus (" + C.bonusPoints + " point" + (C.bonusPoints === 1 ? "" : "s") + ")");
-    $("fwarn").hidden = !ro; $("fwarn").textContent = state(cur) === "done" ? "You submitted this check-in on " + nice(new Date(D[cur.n])) + ". Here are its questions." : state(cur) === "soon" ? "This check-in opens " + nice(day(cur.start)) + ". Here are its questions; you can't submit it yet." : state(cur) === "closed" ? "This check-in is closed." : "";
+    $("fwarn").hidden = !ro; $("fwarn").textContent = state(cur) === "done" ? "Check-in submitted on " + nice(new Date(D[cur.n])) + ". Here are its questions." : state(cur) === "soon" ? "This check-in opens " + nice(day(cur.start)) + ". Here are its questions; it can't be submitted yet." : state(cur) === "closed" ? "This check-in is closed." : "";
     var h = "", qn = 0;
     cur.likert.forEach(function (q) { qn++; h += '<fieldset><legend>' + qn + '. ' + esc(q.q) + '</legend><div class="opts">' + q.opts.map(function (o, i) { return '<label><input type="radio" name="' + q.id + '" value="' + (i + 1) + '"' + (ro ? " disabled" : "") + '> <span>' + (i + 1) + ' = ' + esc(o) + '</span></label>'; }).join("") + '</div></fieldset>'; });
     cur.text.forEach(function (q) { qn++; if (q.opts) { h += '<fieldset><legend>' + qn + '. ' + esc(q.q) + ' <span class="small">(' + (q.optional ? "optional; " : "") + 'check all that apply)</span></legend><div class="opts">' + q.opts.map(function (o, i) { return '<label><input type="checkbox" name="' + q.id + '" value="' + i + '"' + (ro ? " disabled" : "") + '> <span>' + esc(o) + '</span></label>'; }).join("") + '</div>' + (q.other ? '<label class="q" for="o-' + q.id + '" style="font-weight:400;margin-top:6px">Something else? (optional)</label><input type="text" id="o-' + q.id + '" name="o-' + q.id + '" maxlength="300"' + (ro ? " disabled" : "") + ' style="width:100%;font:inherit;padding:6px 8px;box-sizing:border-box">' : "") + '</fieldset>'; return; }
@@ -408,7 +408,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
       try { api.LMSCommit(""); } catch (e2) {}
     }
     var n = cur.n, r = cur.required; back();
-    $("saved").textContent = live ? "Thanks! Your " + U + " " + n + " check-in is submitted (" + (r ? "+" + C.reqPoints + " points" : "+" + C.bonusPoints + " bonus point" + (C.bonusPoints === 1 ? "" : "s")) + "). Your grade is now " + pct() + "%." : "Thanks! (Not saved: this page isn't connected to a gradebook.)";
+    $("saved").textContent = live ? "Thanks! The " + U + " " + n + " check-in is submitted (" + (r ? "+" + C.reqPoints + " points" : "+" + C.bonusPoints + " bonus point" + (C.bonusPoints === 1 ? "" : "s")) + "). Grade now: " + pct() + "%." : "Thanks! (Not saved: this page isn't connected to a gradebook.)";
   });
   function finish() { if (live && !quit) { quit = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) {} } }
   window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
@@ -450,8 +450,8 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
   function set(k, v) { try { return api.LMSSetValue(k, String(v)); } catch (e) { return false; } }
   if (api) { try { live = String(api.LMSInitialize("")) === "true"; } catch (e) {} }
   var SD = {}; if (live) { try { SD = JSON.parse(get("cmi.suspend_data") || "{}") || {}; } catch (e) {} var st = get("cmi.core.lesson_status"); if (!st || st === "not attempted") { set("cmi.core.lesson_status", "incomplete"); try { api.LMSCommit(""); } catch (e) {} } }
-  else say("This assignment isn't connected to a gradebook here, so nothing will be recorded. Open it from your course to submit.");
-  if (live && SD.best != null) say("Your best submission so far: " + SD.best + " of " + TOTAL + " points. You can submit again; the best score is kept.");
+  else say("This assignment isn't connected to a gradebook here, so nothing will be recorded. Open it from the course to submit.");
+  if (live && SD.best != null) say("Best submission so far: " + SD.best + " of " + TOTAL + " points. Submitting again is fine; the best score is kept.");
   function hello() {
     if (!live) return;
     var n = get("cmi.core.student_name"), parts = n.split(","), name = parts.length > 1 ? (parts.slice(1).join(",").trim() + " " + parts[0].trim()).trim() : n;
@@ -476,7 +476,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;font:16px/1.45 Georgia
     SD = { v: 1, best: best, n: n, flagged: flagged, last: { pts: pts, at: now.toISOString(), code: String(d.code || "").slice(0, 40) } };
     set("cmi.suspend_data", JSON.stringify(SD).slice(0, 4000));
     var ok = false; try { ok = String(api.LMSCommit("")) === "true"; } catch (e2) {}
-    var t = (ok ? "Submitted: " : "Submitted (the gradebook may take a moment): ") + pts + " of " + TOTAL + " points" + (onTime ? "" : " (late: the " + LATE + " on-time points aren't included)") + "." + (pts < best ? " Your best, " + best + ", is the one kept." : "");
+    var t = (ok ? "Submitted: " : "Submitted (the gradebook may take a moment): ") + pts + " of " + TOTAL + " points" + (onTime ? "" : " (late: the " + LATE + " on-time points aren't included)") + "." + (pts < best ? " Best, " + best + ", is the one kept." : "");
     say(t); try { frame.contentWindow.postMessage({ type: "silverapps-assign-saved", text: t }, ORIGIN); } catch (e3) {}
   });
   function quit() { if (live && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) {} } }

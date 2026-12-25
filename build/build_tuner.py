@@ -16,8 +16,8 @@ s = set_title(s, "Shadow Tuner")
 s = before_head_close(s, HEAD_ASSETS + '\n<link rel="stylesheet" href="assets/tuner-skin.css">')
 s = after_body_open(s, strip_html(full_screen=False))
 # canvases are pictures: give them an image role so their labels are read
-rep('<canvas id="meter" aria-label="Cents meter">', '<canvas id="meter" role="img" aria-label="Cents meter: how far your pitch is from the nearest note">')
-rep('<canvas id="trace" aria-label="Pitch trace in cents">', '<canvas id="trace" role="img" aria-label="Pitch trace: your tuning in cents over the last 8 seconds">')
+rep('<canvas id="meter" aria-label="Cents meter">', '<canvas id="meter" role="img" aria-label="Cents meter: how far the sung or played pitch is from the nearest note">')
+rep('<canvas id="trace" aria-label="Pitch trace in cents">', '<canvas id="trace" role="img" aria-label="Pitch trace: tuning in cents over the last 8 seconds">')
 # screen-reader readout of the pitch (off by default so it doesn't talk over playing)
 rep('<p class="note-text" id="outNote"></p>',
     '<p class="note-text" id="outNote"></p>\n  <div class="start"><button class="ghost" id="srBtn" aria-pressed="false" type="button">Speak readings (screen reader)</button></div>\n'

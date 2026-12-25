@@ -501,9 +501,9 @@
         {
           "name": "Practice Player",
           "topic": "Slow down & loop",
-          "blurb": "Slow down or transpose a recording, loop a passage, ramp up with the speed trainer, tap the tempo, play a drone, and record yourself along with it.",
+          "blurb": "Slow down or transpose a recording, loop a passage, ramp up with the speed trainer, tap the tempo, play a drone, and record a performance along with it.",
           "open": "practice-player.html",
-          "note": "Practice tool · uses the microphone if you record"
+          "note": "Practice tool · uses the microphone for recording"
         },
         {
           "name": "Metronome",
@@ -529,7 +529,7 @@
         {
           "name": "What Chord Is This?",
           "topic": "Naming chords",
-          "blurb": "Type or click a chord's notes to check your spelling and see its chord symbol, with every way to name the same notes by root and bass.",
+          "blurb": "Type or click a chord's notes to check the spelling and see its chord symbol, with every way to name the same notes by root and bass.",
           "open": "what-chord-is-this.html",
           "note": "Practice tool"
         }
@@ -551,7 +551,7 @@
         {
           "name": "Harmonization",
           "topic": "Melody and chords",
-          "blurb": "Write a melody over chords and choose chords for a melody: chord tones and non-chord tones, triads and seventh chords, diatonic and chromatic chords, and the melodic/harmonic divorce, with a lab that checks your work as you go.",
+          "blurb": "Write a melody over chords and choose chords for a melody: chord tones and non-chord tones, triads and seventh chords, diatonic and chromatic chords, and the melodic/harmonic divorce, with a lab that checks the work along the way.",
           "lesson": "harmonization-lesson.html",
           "drills": "harmonization.html",
           "class": true
@@ -591,7 +591,7 @@
         {
           "name": "Minimalism and Ambient Music",
           "topic": "Repetition and texture",
-          "blurb": "Cells, additive process, phasing and close canon, layering, drones, tintinnabuli, ambient loops, a listening list and five decisions for writing your own piece.",
+          "blurb": "Cells, additive process, phasing and close canon, layering, drones, tintinnabuli, ambient loops, a listening list and five decisions for writing an original piece.",
           "lesson": "minimalism-and-ambient-lesson.html",
           "drills": "minimalism-and-ambient.html",
           "class": true
@@ -605,7 +605,7 @@
         {
           "name": "What a Conductor Does",
           "topic": "Conducting",
-          "blurb": "Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale yourself.",
+          "blurb": "Beat patterns, preparation and cutoffs, fermatas, expressive gesture and leadership, and how conducting works for choirs, orchestras, film scoring sessions and jazz bands. Then conduct a chorale.",
           "lesson": "conducting-lesson.html",
           "drills": "conducting.html",
           "class": true
@@ -634,7 +634,7 @@
         {
           "name": "Multitrack Studio",
           "topic": "Recording and layering",
-          "blurb": "Record, program and mix songs: synth and drum tracks, your own recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading.",
+          "blurb": "Record, program and mix songs: synth and drum tracks, live recordings, effects, a Melody Maker and film clips to score, then export audio and a report for grading.",
           "open": "multitrack-studio.html",
           "note": "Creative tool"
         },
@@ -654,7 +654,7 @@
         {
           "name": "Game Scoring Lab",
           "topic": "Adaptive music for games",
-          "blurb": "Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart your own rhythm game, play full screen, and export a report for grading.",
+          "blurb": "Score eight vegetable-themed games: write loops and layers, add stingers, connect game events to musical changes, chart an original rhythm game, play full screen, and export a report for grading.",
           "open": "game-scoring-lab.html",
           "note": "Creative tool"
         }
@@ -707,7 +707,7 @@
         {
           "name": "Audio Clip Editor",
           "topic": "Audio editing",
-          "blurb": "Trim, normalize, fade, add reverb, convert sample rate and channels, and export WAV or MP3. Files stay on your device.",
+          "blurb": "Trim, normalize, fade, add reverb, convert sample rate and channels, and export WAV or MP3. Files stay on the device.",
           "open": "audio-clip-editor.html",
           "note": "Practice tool"
         },
@@ -721,9 +721,9 @@
         {
           "name": "Vocal Tuner",
           "topic": "Pitch correction",
-          "blurb": "Auto-tune your own recording to a key, transpose it, shift formants, add harmonies, or make chipmunk, giant and robot voices; export WAV or MP3.",
+          "blurb": "Auto-tune a recording to a key, transpose it, shift formants, add harmonies, or make chipmunk, giant and robot voices; export WAV or MP3.",
           "open": "vocal-tuner.html",
-          "note": "Creative tool · uses the microphone if you record"
+          "note": "Creative tool · uses the microphone for recording"
         }
       ]
     },
@@ -735,7 +735,7 @@
         {
           "name": "Test Maker",
           "topic": "Build a test",
-          "blurb": "Pick units and a length to make a closed-note test from the Test Yourself question banks. Share it as a link or add it to your LMS gradebook as a SCORM package.",
+          "blurb": "Pick units and a length to make a closed-note test from the Test Yourself question banks. Share it as a link or add it to an LMS gradebook as a SCORM package.",
           "open": "test-maker.html"
         },
         {
@@ -753,11 +753,11 @@
         {
           "name": "Gradebook Sync",
           "topic": "LMS gradebook",
-          "blurb": "Download a SCORM package for any Test Yourself quiz so scores go straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook.",
+          "blurb": "Download a SCORM package for any Test Yourself quiz so scores go straight to a D2L Brightspace, Canvas, Blackboard or Moodle gradebook.",
           "open": "gradebook-sync.html"
         },
         {
-          "name": "Connecting to Your LMS",
+          "name": "Connecting to an LMS",
           "topic": "Instructions",
           "blurb": "Step-by-step instructions for uploading a SCORM package to each LMS and how scores are reported.",
           "open": "about-this-site.html#lms"

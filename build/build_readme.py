@@ -50,7 +50,7 @@ The pages are generated from `build/` (run `sh build/build_all.sh`); see `HANDOF
 
 ## License
 
-© 2025–2026 Adam Silverman. Licensed CC BY-NC-SA 4.0: see `LICENSE.md`. Keep the “Made by Adam Silverman” credit if you share or adapt these apps.
+© 2025–2026 Adam Silverman. Licensed CC BY-NC-SA 4.0: see `LICENSE.md`. Shared or adapted copies keep the “Made by Adam Silverman” credit.
 """)
 (ROOT / "README.md").write_text("".join(out), encoding="utf-8")
 print("README.md:", total, "apps")

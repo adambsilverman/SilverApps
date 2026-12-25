@@ -73,17 +73,17 @@
     <li>Choose a voice (<b>S</b>, <b>A</b>, <b>T</b>) and click on its staff in a chord's column. Soprano and alto go on the treble staff, tenor and bass on the bass staff. The note takes the key signature's accidental.</li>
     <li>Change the selected note with <b>♯ ♭ ♮</b>, or with the keyboard: <b>↑ ↓</b> move it a step, <b>←/→</b> change chord, <b>S A T</b> choose the voice, <b>#</b>, <b>b</b> and <b>n</b> add an accidental, <b>Delete</b> removes it.</li>
     <li>Or type the notes in the table under each exercise (for example <b>F#4</b>, <b>Bb3</b>, <b>C5</b>). Middle C is C4.</li>
-    <li>Blue notes are yours; black notes are given. <b>Check</b> lists any problems without giving the answer. Ranges: soprano C4–G5, alto G3–D5, tenor C3–G4, bass E2–C4.</li>
+    <li>Blue notes are entered; black notes are given. <b>Check</b> lists any problems without giving the answer. Ranges: soprano C4–G5, alto G3–D5, tenor C3–G4, bass E2–C4.</li>
   </ul></details>
   <div id="writeList"></div>
 </section>
 <section id="paneErr" role="tabpanel" aria-labelledby="tabErr" hidden>
-  <p class="brief" style="margin-top:10px">Each progression has about five part-writing errors. Choose a <b>chord</b> (for problems inside one chord, such as a missing chord member or a gap between voices) or a <b>connection</b> between two chords (for problems in how voices move, such as parallels or unresolved tendency tones), then tick what's wrong there. Your labels appear in red above the score.</p>
+  <p class="brief" style="margin-top:10px">Each progression has about five part-writing errors. Choose a <b>chord</b> (for problems inside one chord, such as a missing chord member or a gap between voices) or a <b>connection</b> between two chords (for problems in how voices move, such as parallels or unresolved tendency tones), then tick what's wrong there. Labels appear in red above the score.</p>
   <div id="errList"></div>
 </section>
 <div class="submit" id="subBox" hidden>
   <h2 style="margin-top:0">Submit</h2>
-  <p id="subNote">Submitting checks everything on this page and sends your score to the course gradebook. You can keep working and submit again; your best score is kept.</p>
+  <p id="subNote">Submitting checks everything on this page and sends the score to the course gradebook. Keep working and submit again as often as needed; the best score is kept.</p>
   <div class="row"><button type="button" class="btn primary" id="subBtn">Submit to the gradebook</button></div>
   <p class="msg" id="subMsg" role="status" aria-live="polite"></p>
 </div>
@@ -127,7 +127,7 @@
   const col = (chord, g, extra) => Object.assign({ chord, g: g || {} }, extra || {});
   const WRITE = [
     { id: "triads", title: "Root-position triads", key: "D", bars: [2, 2, 2, 1], showRN: false, restEnd: true,
-      task: "Harmonize this bass line with root-position triads in four parts (SATB). Each bass note is the root of a triad in D major. Move each upper voice to the nearest tone of the next chord, keep common tones where you can, and double the root.",
+      task: "Harmonize this bass line with root-position triads in four parts (SATB). Each bass note is the root of a triad in D major. Move each upper voice to the nearest tone of the next chord, keep common tones where possible, and double the root.",
       tip: `<p class="tip-h">Reminder: easy principles for root-position triads</p>
         <p>The main principle: <b>move each voice to the next chord tone by the smallest interval possible, favoring contrary motion.</b> Double the root.</p>
         <ul><li><b>Roots a 4th or 5th apart:</b> keep the common tone in the same voice; move the others to the nearest chord tones (keep chords complete).</li>
@@ -150,10 +150,10 @@
     { id: "v7par", title: "V⁷–I: complete to complete", key: "G", bars: [2], showRN: true, req: "par", head: "Parallel 5ths", headOk: "inevitable with complete V⁷ and I chords",
       task: "Resolve the complete V⁷ to a complete I, resolving the 7th down and the leading tone up. Listen to what happens: this is why the other four ways exist.",
       tip: `<p class="tip-h">Heads up: there will be parallel fifths</p>
-        <p>From a complete V⁷ to a complete I, you can't avoid <b>parallel 5ths</b>. Here the bass D and the tenor A form a 5th. To make I complete, the tenor's A has to move to D while the bass moves to G, so the 5th D–A is followed by the 5th G–D: parallel 5ths if the tenor moves down with the bass (contrary 5ths if it leaps up instead). That's expected in this exercise and won't count against you. It's the reason composers use the other four resolutions.</p>`,
+        <p>From a complete V⁷ to a complete I, there's no avoiding <b>parallel 5ths</b>. Here the bass D and the tenor A form a 5th. To make I complete, the tenor's A has to move to D while the bass moves to G, so the 5th D–A is followed by the 5th G–D: parallel 5ths if the tenor moves down with the bass (contrary 5ths if it leaps up instead). That's expected in this exercise and won't count against the score. It's the reason composers use the other four resolutions.</p>`,
       cols: [col(CH("D F# A C", "V⁷"), { S: "C5", A: "F#4", T: "A3", B: "D3" }), col(CH("G B D", "I"), { B: "G2" })] },
     { id: "ii7v7", title: "ii⁷–V⁷–I with an incomplete V⁷", key: "A", bars: [2, 1], showRN: true, req: "incV", whole: [2],
-      task: "Write the alto and tenor. Use an incomplete V⁷ (no 5th, doubled root). Hold the common tone where you can, and resolve each 7th down by step.",
+      task: "Write the alto and tenor. Use an incomplete V⁷ (no 5th, doubled root). Hold the common tone where possible, and resolve each 7th down by step.",
       cols: [col(CH("B D F# A", "ii⁷"), { S: "D5", B: "B2" }), col(CH("E G# B D", "V⁷"), { S: "D5", B: "E3" }), col(CH("A C# E", "I"), { S: "C#5", B: "A2" })] },
   ];
   // finished progressions with errors; key: list of [location, type] (location: chord index "c3" or connection "k3" = chord 3 → 4)
@@ -528,7 +528,7 @@
   function renderErr() {
     const list = $("errList"); list.innerHTML = "";
     const again = document.createElement("p"); again.className = "row";
-    again.innerHTML = `<button type="button" class="btn" id="errAgain">Try two different progressions</button> <span class="small">Your goal: label at least 80% of the main errors (that earns full credit). Your labels on the current two are cleared.</span>`;
+    again.innerHTML = `<button type="button" class="btn" id="errAgain">Try two different progressions</button> <span class="small">Goal: label at least 80% of the main errors (that earns full credit). Labels on the current two are cleared.</span>`;
     list.appendChild(again);
     again.querySelector("#errAgain").addEventListener("click", () => { const old = ST.pick.slice(); let n = 0; do { pickErrs(); n++; } while (n < 20 && ST.pick.every((id, i) => id === old[i])); [...old, ...ST.pick].forEach(id => { delete ST.e[id]; delete ST.gu[id]; }); errSel = {}; save(); renderErr(); });   // new picks start blank too (labels from an earlier visit are cleared)
     SHOWN().forEach((ex, ei) => {
@@ -552,7 +552,7 @@
         box.querySelector(".chk").hidden = box.querySelector(".clr").hidden = box.querySelector(".giveup").hidden = gu;
         box.querySelector(".locs").parentElement.querySelectorAll(".loc").forEach(b => { b.disabled = gu; });
         if (gu) { const lab = loc => loc[0] === "c" ? `Chord ${+loc.slice(1) + 1}` : `Chords ${+loc.slice(1) + 1}→${+loc.slice(1) + 2}`, had = ST.gu[ex.id].labels || [];
-          ans.innerHTML = `<h4>The answer: ${ex.key_.length} errors (shown in green on the score)</h4><ol>` + ex.key_.map(([loc, t]) => `<li><b>${lab(loc)}:</b> ${esc(ENAME[t] || t)} ${had.includes(loc + ":" + t) ? '<span class="got">✓ you found this</span>' : '<span class="miss">missed</span>'}</li>`).join("") + `</ol><p class="small" style="margin:6px 0 0">Play it again and listen for each one. ${SETQ === "errors" ? "Your score for this progression stays at what you had found before showing the answer. " : ""}<b>Try two different progressions</b> (top of the page) for fresh practice.</p>`; }
+          ans.innerHTML = `<h4>The answer: ${ex.key_.length} errors (shown in green on the score)</h4><ol>` + ex.key_.map(([loc, t]) => `<li><b>${lab(loc)}:</b> ${esc(ENAME[t] || t)} ${had.includes(loc + ":" + t) ? '<span class="got">✓ found</span>' : '<span class="miss">missed</span>'}</li>`).join("") + `</ol><p class="small" style="margin:6px 0 0">Play it again and listen for each one. ${SETQ === "errors" ? "The score for this progression stays at what was found before showing the answer. " : ""}<b>Try two different progressions</b> (top of the page) for fresh practice.</p>`; }
         box.querySelector(".score").innerHTML = svgScore({ key: ex.key, bars: ex.bars, cols: errVoicing(ex), mine: [], whole: ex.whole, marks, aria: `${ex.title}. ${describe(errVoicing(ex))}` });
         box.querySelectorAll(".loc").forEach(b => { b.setAttribute("aria-pressed", String(errSel[ex.id] === b.dataset.loc)); b.classList.toggle("has", !!(mine[b.dataset.loc] || []).length);
           const cnt = (mine[b.dataset.loc] || []).length; b.setAttribute("aria-label", b.textContent + (cnt ? `, ${cnt} label${cnt > 1 ? "s" : ""}` : "")); });
@@ -574,17 +574,17 @@
       box.querySelector(".clr").addEventListener("click", () => { delete ST.e[ex.id]; save(); box.querySelector(".msg").textContent = ""; draw(); });
       box.querySelector(".giveup").addEventListener("click", e => {
         const b = e.currentTarget, m = box.querySelector(".msg");
-        if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Show the answer? Click again"; m.className = "msg no"; m.textContent = SETQ === "errors" ? "Showing the answer ends this progression: your score for it stays at what you've found so far." : "Click again to see every error in this progression."; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "I give up: show the answer"; } }, 6000); return; }
+        if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Show the answer? Click again"; m.className = "msg no"; m.textContent = SETQ === "errors" ? "Showing the answer ends this progression: its score stays at what was found so far." : "Click again to see every error in this progression."; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "I give up: show the answer"; } }, 6000); return; }
         delete b.dataset.sure; b.textContent = "I give up: show the answer";
         const g = gradeErr(ex), mine = ST.e[ex.id] || {};
         ST.gu[ex.id] = { found: g.found, total: g.total, wrong: g.wrong, labels: Object.entries(mine).flatMap(([loc, ts]) => ts.map(t => loc + ":" + t)) };
-        errSel[ex.id] = null; save(); m.className = "msg"; m.textContent = `Answer shown. You had found ${g.found} of ${g.total}.`; draw(); box.querySelector(".answer").focus && box.querySelector(".answer").setAttribute("tabindex", "-1"); box.querySelector(".answer").focus();
+        errSel[ex.id] = null; save(); m.className = "msg"; m.textContent = `Answer shown. Found before the answer: ${g.found} of ${g.total}.`; draw(); box.querySelector(".answer").focus && box.querySelector(".answer").setAttribute("tabindex", "-1"); box.querySelector(".answer").focus();
       });
       box.querySelector(".chk").addEventListener("click", () => {
         const g = gradeErr(ex), m = box.querySelector(".msg");
         m.className = "msg " + (g.found === g.total && !g.wrong ? "ok" : "no");
         const goal = Math.ceil(ERR_GOAL * g.total);
-        m.textContent = `You've labeled ${g.found} of the ${g.total} main errors (the goal is ${goal}).` + (g.wrong ? ` ${g.wrong} of your labels ${g.wrong > 1 ? "don't" : "doesn't"} match a problem at that spot.` : "") + (g.found < goal ? " Keep looking." : g.found < g.total ? " Goal reached; can you find the rest?" : "");
+        m.textContent = `Labeled: ${g.found} of the ${g.total} main errors (the goal is ${goal}).` + (g.wrong ? ` ${g.wrong} of the labels ${g.wrong > 1 ? "don't" : "doesn't"} match a problem at that spot.` : "") + (g.found < goal ? " Keep looking." : g.found < g.total ? " Goal reached; now find the rest." : "");
       });
     });
   }
@@ -616,11 +616,11 @@
   // ---------- inside a course (SCORM assignment package) ----------
   let ASSIGN = null;
   window.addEventListener("message", e => { const d = e.data; if (!d || e.source !== window.parent) return;
-    if (d.type === "silverapps-lms" && d.assign) { ASSIGN = d.assign; $("subBox").hidden = false; if (d.assign.best != null) $("subMsg").textContent = `Your best submission so far: ${d.assign.best} of ${d.assign.total} points.`; }
+    if (d.type === "silverapps-lms" && d.assign) { ASSIGN = d.assign; $("subBox").hidden = false; if (d.assign.best != null) $("subMsg").textContent = `Best submission so far: ${d.assign.best} of ${d.assign.total} points.`; }
     if (d.type === "silverapps-assign-saved") { $("subMsg").className = "msg ok"; $("subMsg").textContent = String(d.text || "Submitted."); } });
   if (window.parent !== window) try { window.parent.postMessage({ type: "silverapps-ready" }, "*"); } catch (e) {}
   $("subBtn").addEventListener("click", () => {
-    if (!ASSIGN) { $("subMsg").textContent = "Open this page from the assignment in your course to submit."; return; }
+    if (!ASSIGN) { $("subMsg").textContent = "Open this page from the course assignment to submit."; return; }
     const s = pageScore();
     $("subMsg").className = "msg"; $("subMsg").textContent = "Submitting…";
     window.parent.postMessage({ type: "silverapps-assign-result", v: 1, page: "four-part-writing", set: SETQ || "all", pts: s.pts, max: s.max, parts: s.parts, flagged: false, flags: [], code: "", summary: s.summary }, "*");

@@ -9,7 +9,7 @@ for _sec in cfg["sections"]:
     for _t in _sec["topics"]:
         if _t.get("lesson") in QUIZ and not _t.get("quiz"): _t["quiz"] = QUIZ[_t["lesson"]]
 HOW = """<ul class="how"><li><b>Practice solo</b>Open any drill and start: it explains each answer and brings missed items back for review.</li>
-      <li><b>Host a class game</b>On the projector, open a drill and choose <i>Host a class game</i>. You pick each question; the class answers anonymously.</li>
+      <li><b>Host a class game</b>On the projector, open a drill and choose <i>Host a class game</i>. The instructor picks each question; the class answers anonymously.</li>
       <li><b>Join from any device</b>On a phone, tablet or laptop, open the same drill, tap <i>Join a game</i>, and enter the room code (or scan the QR code).</li></ul>"""
 def card(t, color):
     btns = []
@@ -139,7 +139,7 @@ main{{max-width:1040px;margin:0 auto;padding:34px 20px 10px}}
 .btn.main:hover{{opacity:.88}}
 .note{{margin:0;font:500 13px var(--fi-ui);color:var(--fi-muted);white-space:nowrap}}
 @media (max-width:820px){{.note{{white-space:normal}}}}
-html.sa-course .card .btns:not(:has(a.btn:not(.sa-practice-link)))::after{{content:"Practice and quiz: in your course";display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px dashed var(--fi-line);border-radius:8px;font:500 13px var(--fi-ui);color:var(--fi-muted);opacity:1}}
+html.sa-course .card .btns:not(:has(a.btn:not(.sa-practice-link)))::after{{content:"Practice and quiz: in the course";display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px dashed var(--fi-line);border-radius:8px;font:500 13px var(--fi-ui);color:var(--fi-muted);opacity:1}}
 .prof{{margin:34px 0 0;padding-top:14px;border-top:1px solid var(--fi-soft);color:var(--fi-muted);font-size:14px;line-height:1.55}}
 .prof+.prof{{margin-top:8px;border-top:0;padding-top:0}}
 .prof a{{color:var(--fi-red-dk);font-weight:600}}
@@ -158,7 +158,7 @@ html.sa-course .card .btns:not(:has(a.btn:not(.sa-practice-link)))::after{{conte
   <p class="count" id="findCount" aria-live="polite"></p>
   <details class="inst"><summary>For instructors: running a class game</summary>{HOW}<p>Students can also make a completion report in any drill (“Your progress” panel). <a href="verify.html">Check a student's report</a>.</p></details>
   {"".join(tiles)}
-  <p class="prof">Privacy: this site may count visits anonymously (which app, and the approximate city, state and country) to see how it is used. It sets no cookies and records no names; progress and completion reports stay on your own device until you choose to send them.</p>
+  <p class="prof">Privacy: this site may count visits anonymously (which app, and the approximate city, state and country) to see how it is used. It sets no cookies and records no names; progress and completion reports stay on the device until someone chooses to send them.</p>
   <p class="prof">© 2025–2026 Adam Silverman. Shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>: free to use and adapt for non-commercial teaching with credit to Adam Silverman (adambsilverman.com). See LICENSE.md.</p>
 </main>
 {CREDIT}

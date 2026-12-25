@@ -269,12 +269,12 @@ window.FAM = (() => {
           <b class="pm-zh">${nm}</b><span class="pm-in">${here.map(([s, i]) => `<span class="pm-ch">${R(`{rn:${x ? x.chords[i].rn : rnOf(s.tok)}}`)}</span>`).join(" ") || (open ? '<span class="pm-hint">drop here</span>' : "")}</span></div>`; }).join("");
       $(".pm-chips").innerHTML = PM[mode].chips.map(t => { const on = ok.has(t);
         return `<button type="button" class="pc-tile pm-chip" data-pm="${t}" draggable="${on}" ${on ? "" : "disabled"} aria-pressed="${sel === t}">${R(`{rn:${rnOf(t)}}`)}</button>`; }).join("");
-      if (x) { tools.drawStaff($(".pm-staff"), H.satbSpec(x)); pmBrackets($(".pm-staff svg"), seq); } else $(".pm-staff").innerHTML = seq.length ? "" : '<p class="small pm-empty">Your phrase appears here.</p>';
+      if (x) { tools.drawStaff($(".pm-staff"), H.satbSpec(x)); pmBrackets($(".pm-staff svg"), seq); } else $(".pm-staff").innerHTML = seq.length ? "" : '<p class="small pm-empty">The phrase appears here.</p>';
       const done = seq.length && seq[seq.length - 1].area === "C";
       const hc = seq.length && seq[seq.length - 1].area === "D" && !PM[mode].dreq[seq[seq.length - 1].tok];
       $('[data-pmb="play"]').disabled = !seq.length; $('[data-pmb="undo"]').disabled = !seq.length;
       $(".pm-status").innerHTML = done ? "✓ A complete phrase: T → " + (seq.some(s => s.area === "PD") ? "PD → " : "") + "D → T. Play it, or start another."
-        : hc ? "You could stop here: ending on the dominant makes a <b>half cadence</b>. Or add the tonic for an authentic cadence."
+        : hc ? "The phrase could stop here: ending on the dominant makes a <b>half cadence</b>. Or add the tonic for an authentic cadence."
         : moves.length ? `Lit chords can come next. ${seq.length ? "" : "Every phrase starts on the tonic."}` : "";
     }
     const playAll = () => { if (x) tools.play(H.satbPlay(x.vs, .9)); };
@@ -310,7 +310,7 @@ window.FAM = (() => {
     draw();
   }
   const PM_HTML = () => `<h3>Build a phrase</h3><div class="pm-act">
-      <p>Drag a chord into an area (or tap it). Only chords that can come next are lit, so every phrase you build follows the model. You hear each new chord with the one before it.</p>
+      <p>Drag a chord into an area (or tap it). Only chords that can come next are lit, so every phrase built follows the model. Each new chord sounds with the one before it.</p>
       <div class="sw-tog" role="group" aria-label="Mode"><button class="lk" data-pmm="major" aria-pressed="true">C major</button><button class="lk" data-pmm="minor" aria-pressed="false">C minor</button></div>
       <div class="pm-zones"></div>
       <div class="pm-chips" role="group" aria-label="Chords"></div>
@@ -437,7 +437,7 @@ window.FAM = (() => {
     } },
     { title: "Structural or embellishing?", kick: "The harmonic skeleton", render: () => `${BIG("chord", `Some chords are <b>structural</b>; others <b>embellish</b> (ornament) them.`)}<p>Skipping over embellishing chords reveals relationships between non-consecutive chords. What makes a chord more structural:</p>
       <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("chord")}</span><div><b>The prevailing key</b><p>Diatonic chords are more structural than chromatic ones; chords with non-chord tones are weaker.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Meter</b><p>Chords on strong beats (and strong bars) are more structural. Watch for syncopation and agogic accents.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Inversion</b><p>Inverted chords tend to be weaker than root-position ones.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Prolongation</b><p>Chords inside a larger pattern that extends one area (tonic area, dominant area) form a region bordered by a harmony. In I – V⁶ – IV⁶ – I⁶₄ – IV – ii – I⁶₄ – V⁷, the first four chords are a tonic area, the next two pre-dominant, the last two dominant: the first I⁶₄ is a tonic, the second a cadential ⁶₄.</p></div></li><li><span class="pp-cic">${icon("chord")}</span><div><b>Cadences</b><p>Cadence chords are always structural; turnaround chords are not.</p></div></li></ul>` },
-    { title: "Embellishing chords", kick: "Harmonized non-chord tones", render: (H) => `${BIG("stairs", `Embellishing chords share names with non-chord tones: you can think of them as non-chord tones harmonized, with a whole chord made to fit the bass.`)}
+    { title: "Embellishing chords", kick: "Harmonized non-chord tones", render: (H) => `${BIG("stairs", `Embellishing chords share names with non-chord tones: think of them as non-chord tones harmonized, with a whole chord made to fit the bass.`)}
       <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Passing chord</b><p>{rn:V43} between {rn:I} and {rn:I6}, carrying the bass up by step.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Neighbor chord</b><p>{rn:V6} between two tonics; the bass steps down and back.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Arpeggiating chord</b><p>{rn:I}–{rn:I6}, the bass skipping within one harmony.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Pedal chord</b><p>{rn:IV64} over a held tonic bass, between two tonics.</p></div></li></ul>
       <figure class="lfig hs-fig"><img src="assets/img/harmsucc/embellishing-chords.png" width="2042" height="460" alt="Four embellishing chords in G minor on a grand staff. Gm/Bb to F/A to Gm is labeled passing chord, with an arrow along the stepwise bass B flat, A, G. Gm to Gm/Bb is labeled arpeggiating chord, with an arc over the bass skip G to B flat. A half-diminished 7/C to A7 is labeled root position secondary chord. Gm/D to D over a held D is labeled pedal chord. Analysis: i6, V6, i, i6, ii half-diminished 6-5, V7, i 6-4 to 5-3." loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px"><figcaption><p>Embellishing chords in G minor: passing (V⁶ between i⁶ and i), arpeggiating (i to i⁶), a root-position secondary chord, and a pedal chord (the cadential ⁶₄ over a held D).</p></figcaption></figure>
       <h3>Video: real emotional chords</h3>

@@ -1,4 +1,4 @@
-<!-- title: Layer Lab | samp: 1 | sound: 1 | desc: Make your own layers (a beat, a bass line, chords, chord pulses and a riff) over a chord loop of any length, in any common meter, then perform a whole song by dropping layers in and out; every layer follows the chords. Arrange it bar by bar, then send each layer to the Multitrack Studio as its own track and sing over it. -->
+<!-- title: Layer Lab | samp: 1 | sound: 1 | desc: Make original layers (a beat, a bass line, chords, chord pulses and a riff) over a chord loop of any length, in any common meter, then perform a whole song by dropping layers in and out; every layer follows the chords. Arrange it bar by bar, then send each layer to the Multitrack Studio as its own track and sing over it. -->
 <style>
 .tool{max-width:1180px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
 .tool h1{font:400 clamp(40px,7vw,64px)/.92 var(--fi-display);margin:0;border-top:2px solid var(--fi-red);padding-top:12px}
@@ -105,7 +105,7 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
 <main class="tool" id="main">
   <header>
     <h1>Layer <span>Lab</span></h1>
-    <p>Make your own layers (a beat, a bass line, chords, chord pulses and a riff) over a chord loop, then perform a whole song by dropping layers in and out. Every layer follows the chords. Arrange the song bar by bar and send each layer to the <a href="multitrack-studio.html">Multitrack Studio</a> as its own track to sing over. It works like the Billie Jean stem player in <a href="composition-lesson.html">Understanding Composition</a>, but every layer is yours. Best on a laptop or desktop screen.</p>
+    <p>Make original layers (a beat, a bass line, chords, chord pulses and a riff) over a chord loop, then perform a whole song by dropping layers in and out. Every layer follows the chords. Arrange the song bar by bar and send each layer to the <a href="multitrack-studio.html">Multitrack Studio</a> as its own track to sing over. It works like the Billie Jean stem player in <a href="composition-lesson.html">Understanding Composition</a>, but every layer is original. Best on a laptop or desktop screen.</p>
   </header>
   <div class="ll" id="ll"><div class="ll-body">
     <div class="ll-brand"><b>SilverApps</b><i>Layer Lab</i><span>LL-5 · 5-LAYER LOOP PERFORMER</span></div>
@@ -426,10 +426,10 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
   $("bpm").oninput = e => { S.bpm = +e.target.value; $("bpmv").textContent = S.bpm; drawSong(); if (!playing) lcdIdle(); };
   $("follow").onchange = e => { S.follow = e.target.checked; };
   $("play").onclick = () => { if (playing) { stop(); msg("Stopped."); } else { start(false); msg(Object.values(want.on).some(Boolean) ? "Playing." : "Playing (silently). Bring in a layer: the drums are a good start."); } };
-  $("playSong").onclick = () => { if (playing && songMode) { stop(); return; } if (pristine()) { msg("Switch on some bars in the song grid first (or record a performance)."); return; } halt(); start(true); msg("Playing your song."); };
-  $("rec").onclick = () => { if (recOn) { recOn = false; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "● Rec"; msg(`Recording stopped. Your song has ${S.song.length} bars.`); return; }
+  $("playSong").onclick = () => { if (playing && songMode) { stop(); return; } if (pristine()) { msg("Switch on some bars in the song grid first (or record a performance)."); return; } halt(); start(true); msg("Playing the song."); };
+  $("rec").onclick = () => { if (recOn) { recOn = false; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "● Rec"; msg(`Recording stopped. The song has ${S.song.length} bars.`); return; }
     if (songMode || solo) stop(); if (pristine()) S.song = []; recOn = true; $("rec").setAttribute("aria-pressed", "true"); $("rec").textContent = "■ Stop rec";
-    if (!playing) start(false); msg(S.song.length ? "Recording: new bars are added to the end of your song." : "Recording: every bar is written into your song below."); };
+    if (!playing) start(false); msg(S.song.length ? "Recording: new bars are added to the end of the song." : "Recording: every bar is written into the song below."); };
   $("allOut").onclick = () => S.layers.forEach(L => setLayer(L.id, false));
   function setLayer(id, on) { want.on[id] = on; if (!playing || songMode) { cur.on[id] = on; at.on[id] = null; } else at.on[id] = nextLine(); markStrips(); }
   // loop editing
@@ -464,7 +464,7 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
       drawEditor(); drawMini(L); if (L.rows[r][2][s] && ac() && !playing) stepLayer(AC, AC.destination, L, s, liveCh(), AC.currentTime + .02, SP()); return; }
     if (e.target.id === "edPrev") { ac(); if (solo === L.id) { previewOff(); drawEditor(); markStrips(); msg("Preview off."); return; }
       solo = L.id; if (!playing) start(false); else gains(AC.currentTime); drawEditor(); markStrips(); msg(`Previewing the ${L.name.toLowerCase()} pattern on its own, in a loop. Edit it while it plays.`); return; }
-    if (e.target.id === "edStarter") { starter(L.inst).forEach((r, i) => { L.rows[i][2] = r; }); drawEditor(); drawMini(L); msg("A starter beat for this kit and meter. Change it however you like."); }
+    if (e.target.id === "edStarter") { starter(L.inst).forEach((r, i) => { L.rows[i][2] = r; }); drawEditor(); drawMini(L); msg("A starter beat for this kit and meter. Change it freely."); }
     if (e.target.id === "edClear") { L.rows.forEach(r => r[2].fill(false)); drawEditor(); drawMini(L); }
     if (e.target.id === "edClose") { if (solo) previewOff(); openEd = null; drawStrips(); drawEditor(); } });
   // song grid
@@ -481,7 +481,7 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
   // ---------- send to the Multitrack Studio: each layer rendered as its own track ----------
   const idbPut = (key, val) => new Promise((ok, no) => { const r = indexedDB.open("silverapps-studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("x"); r.onerror = () => no(r.error); r.onsuccess = () => { const tx = r.result.transaction("x", "readwrite"); tx.objectStore("x").put(val, key); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }; });
   $("toStudio").onclick = async () => {
-    if (pristine()) { msg("Build or record your song first (step 3): the studio gets the song as you arranged it."); return; }
+    if (pristine()) { msg("Build or record the song first (step 3): the studio gets the song as arranged."); return; }
     const btn = $("toStudio"); btn.disabled = true; halt(); msg("Rendering each layer…");
     try {
       const sp = SP(), n = N(), len = S.song.length * n * sp + 2, tracks = [];
@@ -530,7 +530,7 @@ main.tool .ll .ll-arr select{width:64px;font-size:12px!important;color:#ffd7b3!i
     S.song = Array.from({ length: D.bars }, (_, b) => { const on = {}; D.song(b, on); return { l: b % S.loop.length, on }; });
     S.layers.forEach(L => { want.on[L.id] = cur.on[L.id] = false; }); want.li = cur.li = 0; openEd = null;
     $("tonic").value = S.tonic; $("mode").value = S.mode; $("ts").value = S.ts; $("bpm").value = S.bpm; $("bpmv").textContent = S.bpm;
-    drawAll(); msg(`Loaded a groove in the style of ${D.credit}: its chord loop, a beat, and a song already arranged below. Press “Play the song”, or press Play and bring the layers in yourself.`);
+    drawAll(); msg(`Loaded a groove in the style of ${D.credit}: its chord loop, a beat, and a song already arranged below. Press “Play the song”, or press Play and bring the layers in by hand.`);
   }
   $("demo").onchange = e => { loadDemo(e.target.value); };
   drawAll();

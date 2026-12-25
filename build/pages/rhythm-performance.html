@@ -82,7 +82,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
     <p><b>Dictation:</b> listen to a rhythm and write it down. <b>Perform:</b> read the rhythm, listen to the count-in, then perform it. Practice generated rhythms, rhythms from around the world, classical dance rhythms and drum rudiments, clap on cue while counting rests, or perform a phasing piece in the manner of Steve Reich's <i>Clapping Music</i>. Perform by tapping the pad or the space bar, or by clapping into the microphone. The app shows which notes were on time, early, late, missed or extra.</p>
   </header>
   <nav class="tabs" aria-label="Activity" id="tabs">
-    <button type="button" data-tab="dict" aria-pressed="false"><b>Dictation</b><small>write the rhythm you hear</small></button>
+    <button type="button" data-tab="dict" aria-pressed="false"><b>Dictation</b><small>write the rhythm heard</small></button>
     <button type="button" data-tab="perf" aria-pressed="true"><b>Perform</b><small>tap or clap written rhythms</small></button>
   </nav>
   <section class="slide" id="card">
@@ -90,7 +90,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
       <label class="f2" for="sMode">Practice<select id="sMode"><option value="gen">Generated rhythms</option><option value="world">Rhythms from around the world</option><option value="classic">Classical rhythms</option><option value="rud">Drum rudiments</option><option value="cue">Clap on cue (count the rests)</option><option value="cm">Clapping Music (phasing)</option><option value="cmg">Clapping Music Generator</option></select></label>
       <label class="f2" for="sPat" id="lPat">Pattern<select id="sPat"></select></label>
       <label class="f2" for="sCm" id="lCm">Pattern (x = clap, . = rest)<input id="sCm" type="text" maxlength="12" spellcheck="false" autocomplete="off" placeholder="12 pulses"></label>
-      <label class="f2" for="sPart" id="lPart">Your part<select id="sPart"><option value="steady">Steady clapper</option><option value="moving">Moving clapper</option></select></label>
+      <label class="f2" for="sPart" id="lPart">Part<select id="sPart"><option value="steady">Steady clapper</option><option value="moving">Moving clapper</option></select></label>
       <label class="f2" for="sSnd" id="lSnd">Clap sound<select id="sSnd"><option value="clap">Hand claps</option><option value="block">Wood blocks</option></select></label>
       <label class="f2" for="sReps" id="lReps">Repeats per section<select id="sReps"><option>2</option><option>4</option><option>8</option><option>12</option></select></label>
       <label class="f2" for="sFrom" id="lFrom">Start at section<select id="sFrom"></select></label>
@@ -105,7 +105,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
       <label class="f2" for="sIn">Perform by<select id="sIn"><option value="tap">Tapping (pad or space bar)</option><option value="clap">Clapping (microphone)</option></select></label>
     </div>
     <div class="info" id="info" aria-live="polite"></div>
-    <p class="anslab" id="ansLab" hidden>Your answer</p>
+    <p class="anslab" id="ansLab" hidden>Answer</p>
     <div class="score" id="score"></div>
     <div class="count" id="count" aria-hidden="true"></div>
     <div class="row" style="justify-content:center">
@@ -115,7 +115,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
       <button class="lbtn" id="cal" type="button">Calibrate timing</button>
     </div>
     <div id="dictUI" hidden>
-      <p class="note" style="text-align:center;margin:0 0 8px">Press <b>Hear it</b> (as often as you like), then build the rhythm with the buttons below. Only where each note <i>starts</i> is checked: with these short clicks, a longer note sounds the same as a shorter note followed by a rest.</p>
+      <p class="note" style="text-align:center;margin:0 0 8px">Press <b>Hear it</b> (as often as needed), then build the rhythm with the buttons below. Only where each note <i>starts</i> is checked: with these short clicks, a longer note sounds the same as a shorter note followed by a rest.</p>
       <div class="pal" id="dPal" role="group" aria-label="Add a note or rest"></div>
       <div class="row" style="justify-content:center;margin-top:10px">
         <button class="lbtn" id="dRest" type="button" aria-pressed="false">Rest</button>
@@ -317,7 +317,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
     const m = METERS["12/8"];
     if (!ok) {
       setR(m, fromLists(m, [[72]]), { grid: { P: Array(12).fill(false), secs: [0], bad: true } });
-      $("info").hidden = false; $("info").innerHTML = `<p><b>Clapping Music.</b> Type the 12-pulse pattern from your score into the Pattern box, using <b>x</b> for a clap and <b>.</b> for a rest (12 characters). The pattern isn't printed here because the piece is under copyright. Or choose <b>Clapping Music Generator</b> for a new pattern of the same kind.</p>`;
+      $("info").hidden = false; $("info").innerHTML = `<p><b>Clapping Music.</b> Type the 12-pulse pattern from the score into the Pattern box, using <b>x</b> for a clap and <b>.</b> for a rest (12 characters). The pattern isn't printed here because the piece is under copyright. Or choose <b>Clapping Music Generator</b> for a new pattern of the same kind.</p>`;
       return;
     }
     const P = [...str].map(c => c.toLowerCase() === "x");
@@ -328,14 +328,14 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
     setR(m, fromLists(m, lists), { grid: { P, secs }, other });
     $("info").hidden = false;
     $("info").innerHTML = (S.mode === "cmg" ? `<p><b>Clapping Music Generator.</b> A new 12-pulse pattern made the same way: groups of claps separated by rests, with no repeat inside the cycle, so every shift sounds different. Press <b>New pattern</b> for another.</p>` : `<p><b>Clapping Music</b> (Steve Reich, 1972) is for two performers. Both clap the same 12-pulse pattern. One keeps it unchanged throughout; the other, after a number of repeats, moves the pattern one eighth note ahead, and keeps doing so until, after 12 shifts, both are back in unison. There is no gradual drift: each shift is a sudden jump.</p>`)
-      + `<p>You are the <b>${S.part === "steady" ? "steady" : "moving"} clapper</b>; the app claps the other part (the lower sound). Use headphones if you're clapping into the microphone. Sections ${secs[0] + 1}–${secs[secs.length - 1] + 1}, ${S.reps} repeats each. Tip: count the 12 eighths in four groups of three.</p>`;
+      + `<p>This take: the <b>${S.part === "steady" ? "steady" : "moving"} clapper</b>; the app claps the other part (the lower sound). Use headphones when clapping into the microphone. Sections ${secs[0] + 1}–${secs[secs.length - 1] + 1}, ${S.reps} repeats each. Tip: count the 12 eighths in four groups of three.</p>`;
   }
   function drawGrid(colors) {
     const G = R.grid, box = $("score");
     if (G.bad) { box.innerHTML = `<p class="cue">Enter a pattern to begin<small>12 characters: x = clap, . = rest</small></p>`; return; }
     const row = (lab, P, id) => `<span class="lab">${lab}</span>` + P.map((x, i) => `<i class="${x ? "x" : ""}" data-${id}="${i}"></i>`).join("");
     const sc = G.cur != null ? G.cur : G.secs[0], st = G.P, mv = rot(G.P, sc);
-    let html = `<div class="pgrid" role="img" aria-label="Steady part ${st.map(x => x ? "clap" : "rest").join(" ")}; moving part ${mv.map(x => x ? "clap" : "rest").join(" ")}">${row(S.part === "steady" ? "Steady (you)" : "Steady", st, "s")}${row(S.part === "moving" ? "Moving (you)" : "Moving", mv, "m")}</div>`;
+    let html = `<div class="pgrid" role="img" aria-label="Steady part ${st.map(x => x ? "clap" : "rest").join(" ")}; moving part ${mv.map(x => x ? "clap" : "rest").join(" ")}">${row(S.part === "steady" ? "Steady (performer)" : "Steady", st, "s")}${row(S.part === "moving" ? "Moving (performer)" : "Moving", mv, "m")}</div>`;
     html += `<p class="phase-stat" id="pstat">Section ${sc + 1}${sc ? ` (moved ${sc})` : " (unison)"}</p>`;
     if (colors) {
       const per = G.secs.map((s, j) => { let g = 0, n = 0; for (let r = 0; r < S.reps; r++) (colors[j * S.reps + r] || []).forEach(c => { if (c) { n++; if (c === "--fi-green-dk") g++; } }); return `<tr><td>${s + 1}</td><td>${g} / ${n}</td></tr>`; });
@@ -397,7 +397,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
   function draw(colors, boxId) {
     const box = $(boxId || "score"); box.innerHTML = "";
     if (R.grid) { geo = null; drawGrid(colors); return; }
-    if (R.hide && !colors) { geo = null; box.innerHTML = `<p class="cue">${R.cueText}<small>The notation appears after you perform. Count along with the click and clap only on the cue.</small></p>`; return; }
+    if (R.hide && !colors) { geo = null; box.innerHTML = `<p class="cue">${R.cueText}<small>The notation appears after the performance. Count along with the click and clap only on the cue.</small></p>`; return; }
     if (!window.Vex || !Vex.Flow) { box.textContent = describe(); return; }
     const VF = Vex.Flow, ink = css("--fi-ink");
     // bar width proportional to time: the densest note sets the pixels per tick, so the space after the last note can match its value
@@ -536,7 +536,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
     const colors = R.bars.map(ev => ev.map(() => null)); res.forEach((x, i) => { const o = R.onsets[i]; colors[o.bar][o.i] = x.good ? "--fi-green-dk" : "--fi-red-dk"; });
     draw(colors);
     const mean = offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : 0;
-    const tend = Math.abs(mean) < .02 ? "Your timing is centered." : mean < 0 ? `You tend to rush (about ${Math.round(-mean * 1000)} ms early).` : `You tend to drag (about ${Math.round(mean * 1000)} ms late).`;
+    const tend = Math.abs(mean) < .02 ? "Timing is centered." : mean < 0 ? `Tendency to rush (about ${Math.round(-mean * 1000)} ms early).` : `Tendency to drag (about ${Math.round(mean * 1000)} ms late).`;
     $("fb").className = "fb2 " + (ok ? "good" : "bad");
     $("fb").textContent = ok ? `Yes! All ${res.length} notes on time. ${tend}` : `${good} of ${res.length} notes on time` + (miss ? `, ${miss} missed` : "") + (res.length - good - miss ? `, ${res.length - good - miss} too early or late` : "") + (extra.length ? `, ${extra.length} extra tap${extra.length > 1 ? "s" : ""}` : "") + `. ${offs.length ? tend : ""}`;
     timeline(r, res, extra);
@@ -562,7 +562,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
     catch (e) { $("stat").textContent = "Microphone blocked or unavailable. Allow it for this site, or use tapping."; return false; }
     ac(); const src = AC.createMediaStreamSource(mic); an = AC.createAnalyser(); an.fftSize = 512; src.connect(an);
     const sink = AC.createGain(); sink.gain.value = 0; an.connect(sink); sink.connect(AC.destination); buf = new Float32Array(512);
-    $("stat").textContent = "Microphone on. Use headphones so it hears your claps, not the clicks."; return true;
+    $("stat").textContent = "Microphone on. Use headphones so it hears the claps, not the clicks."; return true;
   }
   function startClap() {
     let floor = .01, last = -1, prev = 0;
@@ -576,7 +576,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
     clapRaf = requestAnimationFrame(loop);
   }
   function stopClap() { cancelAnimationFrame(clapRaf); }
-  function updateInputUI() { $("tap").hidden = false; $("tap").innerHTML = S.input === "clap" ? "Clap!<small>the pad flashes when a clap is heard; you can also tap it</small>" : "Tap<small>or press the space bar</small>"; if (S.input === "clap") micOn(); else $("stat").textContent = S.lat ? `Timing adjustment: ${Math.round(S.lat * 1000)} ms.` : ""; }
+  function updateInputUI() { $("tap").hidden = false; $("tap").innerHTML = S.input === "clap" ? "Clap!<small>the pad flashes when a clap is heard; tapping it works too</small>" : "Tap<small>or press the space bar</small>"; if (S.input === "clap") micOn(); else $("stat").textContent = S.lat ? `Timing adjustment: ${Math.round(S.lat * 1000)} ms.` : ""; }
 
   // ---------- calibration ----------
   function calibrate() {
@@ -592,7 +592,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
       const offs = []; for (let i = 2; i < n; i++) { const t = t0 + i * beatS, near = taps.filter(x => Math.abs(x - t) < beatS * .4).sort((a, b) => Math.abs(a - t) - Math.abs(b - t))[0]; if (near != null) offs.push(near - t); }
       if (offs.length < 5) { $("fb").textContent = "Not enough taps were heard. Try calibrating again."; return; }
       offs.sort((a, b) => a - b); S.lat = offs[Math.floor(offs.length / 2)]; save();
-      $("fb").textContent = `Calibrated: your taps arrive ${Math.round(Math.abs(S.lat) * 1000)} ms ${S.lat >= 0 ? "after" : "before"} the clicks; the app now allows for that.`;
+      $("fb").textContent = `Calibrated: taps arrive ${Math.round(Math.abs(S.lat) * 1000)} ms ${S.lat >= 0 ? "after" : "before"} the clicks; the app now allows for that.`;
       $("stat").textContent = `Timing adjustment: ${Math.round(S.lat * 1000)} ms.`;
     }, (n * beatS + 1) * 1000));
   }
@@ -646,7 +646,7 @@ input[type=text]{font:18px/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;p
     $("ansScore").hidden = false; $("corLab").hidden = false; draw(reveal ? null : colors, "ansScore"); geo = null;
     $("fb").className = "fb2 " + (reveal ? "" : ok ? "good" : "bad");
     const wrong = mine.filter(x => !target.has(x)).length, missed = [...target].filter(x => !got.has(x)).length;
-    $("fb").textContent = reveal ? "Here is the rhythm. Listen again while you follow it, then try a new one." : ok ? "Correct! Every note starts in the right place." : `Not quite: ${[wrong ? `${wrong} note${wrong > 1 ? "s" : ""} in the wrong place (red in your answer)` : "", missed ? `${missed} note${missed > 1 ? "s" : ""} missing (red in the rhythm played)` : ""].filter(Boolean).join("; ")}.`;
+    $("fb").textContent = reveal ? "Here is the rhythm. Listen again while following it, then try a new one." : ok ? "Correct! Every note starts in the right place." : `Not quite: ${[wrong ? `${wrong} note${wrong > 1 ? "s" : ""} in the wrong place (red in the answer)` : "", missed ? `${missed} note${missed > 1 ? "s" : ""} missing (red in the rhythm played)` : ""].filter(Boolean).join("; ")}.`;
     dictPalette();
   }
   function tabUI() {

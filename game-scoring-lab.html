@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Scoring Lab · SilverApps Interactive Music Training</title>
 <link rel="manifest" href="assets/game-lab.webmanifest"><link rel="apple-touch-icon" href="assets/game-lab-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Game Lab"><meta name="theme-color" content="#0c0c24">
-<meta name="description" content="Score eight vegetable-themed games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with your score. Includes a rhythm game whose note chart you write yourself.">
+<meta name="description" content="Score eight vegetable-themed games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with the new score. Includes a rhythm game whose note chart is written by hand.">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -114,7 +114,7 @@
   <button type="button" id="stopAll" class="gsl-stopall" hidden title="Stop all music and sound (Esc twice)">■ Stop music</button>
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose one of eight vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear your score adapt. Each game comes with a starter score you can take apart and rebuild.</p>
+    <p>Choose one of eight vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear the score adapt. Each game comes with a starter score to take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -133,7 +133,7 @@
         <button type="button" id="fs" aria-pressed="false">⛶ Full screen</button>
         <label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label></div>
       <div class="gsl-pad" id="pad" aria-label="Touch controls"></div>
-      <p class="gsl-tip" id="tip">On a phone: press Full screen and turn it sideways. To play without the browser's bars (so a stray swipe can't switch tabs), add this page to your Home Screen (Share, then Add to Home Screen) and open it from there. Keep your thumbs off the very edges of the screen.</p>
+      <p class="gsl-tip" id="tip">On a phone: press Full screen and turn it sideways. To play without the browser's bars (so a stray swipe can't switch tabs), add this page to the Home Screen (Share, then Add to Home Screen) and open it from there. Keep thumbs off the very edges of the screen.</p>
       <div class="gsl-stat" aria-label="Music now"><div><span>CUE</span><b id="sCue">—</b></div><div><span>BAR</span><b id="sBar">—</b></div><div><span>INTENSITY</span><b id="sInt">—</b></div><div><span>TEMPO</span><b id="sBpm">—</b></div></div>
       </div>
       <h3 id="logH">What the music did</h3>
@@ -150,15 +150,15 @@
 
   <section class="gsl-box" aria-labelledby="ckH" id="ckBox" hidden>
     <h2 id="ckH">Hand-in checklist <span class="gsl-ckn" id="ckN"></span></h2>
-    <p class="gsl-help">Updates as you work. It compares your score with the starter score for this game. Point at an item (or tap it) to see how to do it.</p>
+    <p class="gsl-help">Updates while working. It compares the new score with the starter score for this game. Point at an item (or tap it) to see how to do it.</p>
     <ul class="gsl-ck" id="ck" aria-live="polite"></ul>
   </section>
   <section class="gsl-box" aria-labelledby="fH">
     <h2 id="fH">Save and share</h2>
     <div class="gsl-row"><button type="button" id="save">Save to a file</button><button type="button" id="open">Open a file</button><input type="file" id="file" class="gsl-file" accept=".json,application/json" aria-label="Score file"><button type="button" id="share">Copy a share link</button><button type="button" id="reset">Back to the starter score</button></div>
-    <div class="gsl-row"><label for="who">Your name</label><input type="text" id="who" autocomplete="name" maxlength="80" style="min-width:14em"><button type="button" id="report">Export a report for grading</button></div>
-    <p class="gsl-help"><b>Handing in your work?</b> Type your name and choose <b>Export a report for grading</b>. It saves a web page (HTML) to your Downloads folder that shows what you changed from the starter score: cues, notes, stingers and rules, plus how much you played. It includes a link that opens your score here.</p>
-    <p class="gsl-help">Your scores are kept in this browser automatically. Save a file or copy a link to hand one in or move it to another device.</p>
+    <div class="gsl-row"><label for="who">Name</label><input type="text" id="who" autocomplete="name" maxlength="80" style="min-width:14em"><button type="button" id="report">Export a report for grading</button></div>
+    <p class="gsl-help"><b>Handing in the work?</b> Type a name and choose <b>Export a report for grading</b>. It saves a web page (HTML) to the Downloads folder that shows what changed from the starter score: cues, notes, stingers and rules, plus how much was played. It includes a link that opens the score here.</p>
+    <p class="gsl-help">Scores are kept in this browser automatically. Save a file or copy a link to hand one in or move it to another device.</p>
     <p class="gsl-help">The lesson behind this lab: <a href="film-and-game-scoring-lesson.html">Film and Game Scoring</a>, step 4.</p>
   </section>
 </main>
@@ -176,7 +176,7 @@
 .gsl-ckn{font-size:.8em;font-weight:700;color:#4f4842;margin-left:6px}
 </style>
 <script src="assets/proc-log.js?v=886eef0d"></script>
-<script src="assets/task-check.js?v=ceef888a"></script>
+<script src="assets/task-check.js?v=41d0e977"></script>
 <script>
 const RENDER = /[?&]render=1/.test(location.search) && window.parent !== window;   // used by saved reports to re-draw themselves with the current grading view
 if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
@@ -554,7 +554,7 @@ const AL = [   // three marching vegetables (tomato, broccoli, eggplant), two fr
 const SHIP = ["....L....", "....L....", ".kkkkkkk.", "kkkkkkkkk", ".D.....D."], UFO = ["....kL......", ".PPPPPPPPPP.", "PPDPPPPPDPPP", "PPPPDDDDPPPP", ".PPPPPPPPPP."];   // a garden cart with a pea shooter; a flying pumpkin
 const PAL = { R: "#e63b5a", P: "#ff9a1f", L: "#4fae3a", D: "#141414", T: "#c9a26b", t: "#8a6a3e", M: "#6b5a4a", S: "#ff9db0", y: "#ffd800", c: "#3fe0e0", m: "#ff5fd2", g: "#7ee07e", r: "#ff4d4d", w: "#f4f4f4", b: "#2b6bff", o: "#ff8a3d", k: "#5a3a1a", s: "#ffcc99", n: "#9b6b3a", d: "#222", G: "#3a9a3a", p: "#b070ff", Z: "#3f9b3a", b: "#3a3346" };
 const shooter = {
-  id: "shooter", name: "Salad Siege", tag: "Fixed shooter: rows of rogue vegetables march on your garden and speed up as you clear them.",
+  id: "shooter", name: "Salad Siege", tag: "Fixed shooter: rows of rogue vegetables march on the garden and speed up as they're cleared.",
   keys: "Arrow keys or A and D move; Space fires.", pad: [["l", "◀", "Left"], ["a", "FIRE", "Fire"], ["r", "▶", "Right"]],
   icon: ["...LL...", "..LLLL..", ".rrrrrr.", "rrDrrDrr", "rrrrrrrr", "rrrDDrrr", ".rrrrrr.", "..L..L.."],
   events: [["start", "Game starts"], ["march", "Vegetables take a step"], ["hit", "Vegetable picked off"], ["half", "Half the vegetables gone"], ["few", "Three vegetables left"], ["low", "Vegetables reach the garden fence"], ["ufo", "Flying pumpkin appears"], ["ufohit", "Flying pumpkin hit"], ["phit", "Garden cart hit"], ["clear", "Wave cleared"], ["over", "Game over"]],
@@ -609,7 +609,7 @@ const shooter = {
 const EXP = [["L.L.L.", ".LLL..", "PPPPP.", "PDPDP.", "PPPPP.", ".PPP..", ".PPP..", "..P...", ".k.k..", "k...k."], ["L.L.L.", ".LLL..", "PPPPP.", "PDPDP.", "PPPPP.", ".PPP..", ".PPP..", "..P...", ".k.k..", ".k.k.."]];   // a carrot
 const LOG = [".TTTTT.", "TTtTTTT", "TTTTTtT", "TtTTTTT", ".TTTTT."], GOLD = ["..LL...", ".yyyyy.", "yywyyyy", ".yyyyy.", "...y..."], SCORP = [".MMMM.", "MDMMMS", "MMMMMM", "k.k.k."];   // a rolling potato, a golden turnip, a mole
 const runner = {
-  id: "runner", name: "Root Run", tag: "Garden explorer: you're a carrot. Jump gopher holes, bounce on rolling potatoes and moles, swing on bean vines, and find golden turnips.",
+  id: "runner", name: "Root Run", tag: "Garden explorer: the hero is a carrot. Jump gopher holes, bounce on rolling potatoes and moles, swing on bean vines, and find golden turnips.",
   keys: "Arrow keys or A and D run; Space or Up jumps (and lets go of a bean vine); Down climbs into the root cellar.", pad: [["l", "◀", "Left"], ["d", "▼", "Down"], ["a", "JUMP", "Jump"], ["r", "▶", "Right"]],
   icon: ["..L.L.L.", "...LLL..", "..PPPPP.", "..PDPDP.", "..PPPPP.", "...PPP..", "....P...", "kkkkkkkk"],
   events: [["start", "Game starts"], ["jump", "Player jumps"], ["vine", "Grabs a bean vine"], ["treasure", "Finds a golden turnip"], ["log", "Hit by a rolling potato"], ["fall", "Falls into a gopher hole"], ["under", "Goes down to the root cellar"], ["scorpion", "Bitten by a mole"], ["stomp", "Bounces on a potato or mole"], ["surface", "Back up to the garden"], ["screen", "Runs to a new garden bed"], ["timelow", "30 seconds left"], ["over", "Game over"]],
@@ -742,7 +742,7 @@ function timeline(from, to) {   // the steps already scheduled, plus a predictio
   return out;
 }
 const lanes = {
-  id: "lanes", name: "Veggie Beats", tag: "Rhythm game: tomatoes, corn, peas and eggplants drop down four lanes in time with your music. You write the chart.",
+  id: "lanes", name: "Veggie Beats", tag: "Rhythm game: tomatoes, corn, peas and eggplants drop down four lanes in time with the music. The chart is written by hand.",
   keys: "Press D, F, J and K (or tap the four buttons) as each note reaches the line.", pad: [["0", "D", "Lane 1"], ["1", "F", "Lane 2"], ["2", "J", "Lane 3"], ["3", "K", "Lane 4"]],
   icon: ["..L..L..", ".rr..yy.", ".rr..yy.", "...L..L.", "..gg.pp.", "..gg.pp.", "wwwwwwww", "........"],
   events: [["start", "Song starts"], ["hit", "Note hit"], ["perfect", "Perfect hit"], ["miss", "Note missed"], ["s10", "Streak of 10"], ["s25", "Streak of 25"], ["break", "Streak of 10+ broken"], ["crowd", "Crowd goes wild"], ["end", "Song ends"]],
@@ -790,7 +790,7 @@ const PEA = [["..L.L..", "...L...", ".DDDDD.", "DggGGGD", "DgDGDGD", "DGGGGGD", 
 const BUG = [[".D..D.", "rrDDrr", "rDrrDr", "rrrrrr", ".k..k."], [".D..D.", "rrDDrr", "rDrrDr", "rrrrrr", "k....k"]];   // a buzzing beetle
 const PUFF = ["..www..", ".wwwww.", "wwwywww", ".wwwww.", "..www..", "...G...", "...G...", "...G..."];   // a dandelion puff
 const climber = {
-  id: "climber", name: "Beanstalk Bounce", tag: "Endless climber: Pip the pea bounces up a beanstalk from leaf to leaf. Mushrooms spring, dry leaves crumble, dandelion puffs float you up. Don't fall!",
+  id: "climber", name: "Beanstalk Bounce", tag: "Endless climber: Pip the pea bounces up a beanstalk from leaf to leaf. Mushrooms spring, dry leaves crumble, dandelion puffs float the hero up. Don't fall!",
   keys: "Pip bounces by itself. Arrow keys or A and D steer left and right (on a phone or tablet, tilt it, or use the arrows); going off one side brings Pip back on the other.", pad: [["l", "◀", "Left"], ["r", "▶", "Right"]],
   icon: ["..L.L...", "...L....", ".GgGGG..", "GgDGDGG.", "GGGGGGG.", "GGGDGGG.", ".GGGGG..", "LLLLLLLL"],
   events: [["start", "Game starts"], ["bounce", "Lands on a leaf"], ["spring", "Springs off a mushroom"], ["crumble", "A dry leaf crumbles"], ["boost", "Catches a dandelion puff"], ["stomp", "Stomps a beetle"], ["bump", "Knocked off by a beetle"], ["m100", "Every 100 meters climbed"], ["sky", "Reaches the clouds (500 m)"], ["space", "Reaches the stars (1500 m)"], ["falling", "Starts to fall off the bottom"], ["over", "Game over"]],
@@ -973,7 +973,7 @@ const racer = {
   id: "racer", name: "Harvest Rally", tag: "Road racer: drive a zucchini kart around the farm circuit. Pass the other veggie karts, take the curves without sliding onto the grass (and enjoy the road signs), and reach each checkpoint before the clock runs out.",
   keys: "Hold Up, W or Space to accelerate; Down or S brakes; Left and Right (or A and D) steer. On a phone or tablet, use the buttons.", pad: [["l", "◀", "Left"], ["d", "BRAKE", "Brake"], ["a", "GAS", "Accelerate"], ["r", "▶", "Right"]],
   icon: ["........", "...LL...", "..ZZZZ..", ".ZZwwZZ.", "ZZZZZZZZ", "DZZZZZZD", "DD....DD", "kkkkkkkk"],
-  events: [["start", "Game starts"], ["go", "The lights turn green"], ["curve", "A sharp curve ahead"], ["pass", "Passes a rival kart"], ["passed", "A rival kart passes you"], ["offroad", "Slides onto the grass"], ["crash", "Bumps into a kart"], ["checkpoint", "Reaches a checkpoint (time added)"], ["lap", "Finishes a lap"], ["final", "Starts the final lap"], ["timelow", "10 seconds left"], ["win", "Finishes the race"], ["over", "Game over"]],
+  events: [["start", "Game starts"], ["go", "The lights turn green"], ["curve", "A sharp curve ahead"], ["pass", "Passes a rival kart"], ["passed", "A rival kart passes the player"], ["offroad", "Slides onto the grass"], ["crash", "Bumps into a kart"], ["checkpoint", "Reaches a checkpoint (time added)"], ["lap", "Finishes a lap"], ["final", "Starts the final lap"], ["timelow", "10 seconds left"], ["win", "Finishes the race"], ["over", "Game over"]],
   init() { const L = TRACK.length; this.s = { pos: 0, sp: 0, x: 0, t: 0, count: 180, time: 45 * 60, lap: 1, laps: 3, fx: [], over: false, crash: 0, off: false, low: false, curveAt: -1, cp: 0, place: 5,
     rivals: RIVALS.map((r, i) => ({ z: 14 + i * 9, x: [-.45, .4, -.15, .5][i], v: .52 + i * .035, col: r, last: 1 })), banner: 0, msg: "" }; },
   curv(z) { return TRACK[((Math.floor(z) % TRACK.length) + TRACK.length) % TRACK.length]; },
@@ -1060,7 +1060,7 @@ const AGENT = [["..LL..", ".PPPP.", "PPwPPP", ".PPPP.", ".kkkk.", ".k..k."], [".
 const BEETLE = [["..DD..", ".bbbb.", "bwbbwb", "bbbbbb", ".b..b."], ["..DD..", ".bbbb.", "bwbbwb", "bbbbbb", "b....b"]];
 const FLOORS = 12, FH = 20, SHAFTS = [{ x: 36, top: 0, bot: 6 }, { x: 112, top: 5, bot: 11 }, { x: 74, top: 8, bot: 11 }];
 const getaway = {
-  id: "getaway", name: "Greenhouse Getaway", tag: "Elevator spy game: you're a pea agent sneaking down a 12-floor greenhouse tower. Ride the elevators, slip into the red doors to grab the secret seed packets, soak the beetle guards with your water pistol, and reach the getaway cart in the basement.",
+  id: "getaway", name: "Greenhouse Getaway", tag: "Elevator spy game: the hero is a pea agent sneaking down a 12-floor greenhouse tower. Ride the elevators, slip into the red doors to grab the secret seed packets, soak the beetle guards with a water pistol, and reach the getaway cart in the basement.",
   keys: "Left and Right (or A and D) walk; Up, W or Space sprays water; Down or S goes through a red door. Step onto an elevator when its doors are open to ride it.", pad: [["l", "◀", "Left"], ["d", "DOOR", "Enter door"], ["a", "SPRAY", "Spray"], ["r", "▶", "Right"]],
   icon: ["..LL....", ".GGGG.rr", "GGwGG.rr", ".GGGG.rr", ".kkkk.rr", ".k..k...", "nnnnnnnn", "........"],
   events: [["start", "Game starts"], ["ride", "Rides an elevator"], ["floor", "Reaches a new lower floor"], ["secret", "Grabs a seed packet"], ["allsecrets", "All seed packets found"], ["guard", "A beetle guard comes out"], ["spray", "Sprays water"], ["soak", "Soaks a guard"], ["near", "A guard gets close"], ["caught", "Caught by a guard"], ["escape", "Escapes in the getaway cart"], ["over", "Game over"]],
@@ -1288,7 +1288,7 @@ function rulePanel() {
       <select data-ri="${i}" data-rf="act" aria-label="Music change">${opt(ACTS, r.act)}</select>${argSel(r, i)}<select data-ri="${i}" data-rf="when" aria-label="Timing">${opt(WHEN, r.when)}</select>
       <button type="button" data-ri="${i}" data-rf="try">Try</button><button type="button" data-ri="${i}" data-rf="del" aria-label="Delete rule ${i + 1}">✕</button></div>`).join("")}</div>
     <div class="gsl-row"><button type="button" data-e="addrule">+ Add a rule</button></div>
-    <p class="gsl-help">“On the next beat” and “at the next bar line” wait for the music, so changes land in time; “right away” answers the player instantly. <b>Try</b> runs a rule now so you can hear it.${GAME.id === "shooter" ? " Idea: connect “Vegetables take a step” to a one-note stinger, and you'll hear the march speed up as the vegetables do." : ""}</p>`;
+    <p class="gsl-help">“On the next beat” and “at the next bar line” wait for the music, so changes land in time; “right away” answers the player instantly. <b>Try</b> runs a rule now so it can be heard.${GAME.id === "shooter" ? " Idea: connect “Vegetables take a step” to a one-note stinger, and the music speeds up as the vegetables do." : ""}</p>`;
 }
 function chartPanel() {
   let c = cueById(E.chartCue); if (!c) { c = cueById(S.start) || S.cues[0]; E.chartCue = c.id; } if (E.cbar >= c.bars) E.cbar = 0;
@@ -1371,7 +1371,7 @@ $("#pad").addEventListener("pointerdown", padDown); ["pointerup", "pointercancel
 $("#pad").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b && RUN && e.detail === 0) { press(b.dataset.k, true); setTimeout(() => { I[b.dataset.k] = false; }, 120); } });
 // while full screen, a drag inside the game area never scrolls or bounces the page (taps on the buttons still work)
 $("#stage").addEventListener("touchmove", e => { if (fsOn()) e.preventDefault(); }, { passive: false });
-if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches)) { const t = $("#tip"); if (t) t.textContent = "Playing from the Home Screen: press Full screen and turn the phone sideways. Keep your thumbs off the very edges of the screen."; }
+if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches)) { const t = $("#tip"); if (t) t.textContent = "Playing from the Home Screen: press Full screen and turn the phone sideways. Keep thumbs off the very edges of the screen."; }
 // Full screen: the game screen, its controls and the music readout fill the screen. Browsers without element full screen (iPhone Safari) get a fixed overlay instead.
 function fsOn() { return document.fullscreenElement === $("#stage") || document.webkitFullscreenElement === $("#stage") || $("#stage").classList.contains("gsl-fs"); }
 function fsSync() { const on = fsOn(); $("#fs").setAttribute("aria-pressed", String(on)); $("#fs").textContent = on ? "✕ Exit full screen" : "⛶ Full screen"; if (on) $("#screen").focus({ preventScroll: true }); }
@@ -1400,7 +1400,7 @@ $("#save").addEventListener("click", () => { const blob = new Blob([JSON.stringi
 $("#open").addEventListener("click", () => $("#file").click());
 $("#file").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); if (d.app !== "game-scoring-lab" || !valid(d.score) || !GAMES.some(g => g.id === d.game)) throw 0; SC[d.game] = d.score; chooseGame(d.game); say("Score opened."); }).catch(() => say("That file isn't a Game Scoring Lab score.")); e.target.value = ""; });
 $("#share").addEventListener("click", () => { const url = location.origin + location.pathname + "#g=" + GAME.id + "&s=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(S))))); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => say("Share link copied."), () => { prompt("Copy this link:", url); }); });
-$("#reset").addEventListener("click", () => { if (!confirm(`Replace your ${GAME.name} score with the starter score?`)) return; SC[GAME.id] = STARTERS[GAME.id](); chooseGame(GAME.id); say("Starter score restored."); });
+$("#reset").addEventListener("click", () => { if (!confirm(`Replace the ${GAME.name} score with the starter score?`)) return; SC[GAME.id] = STARTERS[GAME.id](); chooseGame(GAME.id); say("Starter score restored."); });
 
 // ================= grading report: what the student changed from the starter score, and how much they played =================
 const AK = "silverapps-gamescore-activity-v1"; let ACT = {}; try { ACT = JSON.parse(localStorage.getItem(AK) || "{}") || {}; } catch (e) {}
@@ -1457,9 +1457,9 @@ function progress() {
     { id: "rules", how: 'Open the Rules tab. Click + Add a rule, or change an existing one: choose a game event, what the music does, and when (right away, on the next beat or at the next bar line). Press Try to hear it.', label: "Make three new or changed rules", part: Math.min(1, nr.length / 3), amt: `${nr.length} of 3`, dt: nr.length ? nr.map(r => ruleWords(r, nmS)).join(" · ") : "None yet." },
     { id: "rint", how: 'In the Rules tab, make a rule whose action changes the intensity (up 1, down 1, or a set level).', label: "…including one that changes the intensity", part: nr.some(r => r.act === "int") ? 1 : 0, amt: nr.some(r => r.act === "int") ? "yes" : "not yet", dt: "" },
     { id: "rcue", how: 'In the Rules tab, make a rule whose action switches to another cue. Need a second cue? In the Cues tab, click Duplicate, rename it and change it.', label: "…and one that switches to another cue", part: nr.some(r => r.act === "cue") ? 1 : 0, amt: nr.some(r => r.act === "cue") ? "yes" : "not yet", dt: S.cues.length < 2 ? "Tip: click Duplicate in the Cues tab to make a second cue to switch to." : "" },
-    { id: "notes", how: 'Keep writing: every note you add or change in any cue or stinger counts toward this.', label: "Write or change at least 40% of all the notes", part: Math.min(1, pct / 40), amt: `${pct}%`, dt: `Counts every cue and stinger: ${mine} of ${tot} notes are yours.` },
-    { id: "play", how: 'Press ▶ Start game and play a full round with your music. Play twice, and adjust your score in between if it doesn’t react the way you planned.', label: "Play the game twice with your score", part: Math.min(1, A.games / 2), amt: `${A.games} of 2`, dt: A.games ? `${Math.round(A.playSec / 60) || "<1"} min of play.` : "" },
-    { id: "name", how: 'In Save and share, type your name and click Export a report for grading. Upload that HTML file from your Downloads folder.', label: "Type your name and export the report", part: (who ? .5 : 0) + (A.exported ? .5 : 0), amt: A.exported ? "exported" : who ? "name typed" : "not yet", dt: A.exported ? `Last exported ${new Date(A.exported).toLocaleString()}.` : "" }];
+    { id: "notes", how: 'Keep writing: every note added or changed in any cue or stinger counts toward this.', label: "Write or change at least 40% of all the notes", part: Math.min(1, pct / 40), amt: `${pct}%`, dt: `Counts every cue and stinger: ${mine} of ${tot} notes are new.` },
+    { id: "play", how: 'Press ▶ Start game and play a full round with the music. Play twice, and adjust the score in between if it doesn’t react as planned.', label: "Play the game twice with the score", part: Math.min(1, A.games / 2), amt: `${A.games} of 2`, dt: A.games ? `${Math.round(A.playSec / 60) || "<1"} min of play.` : "" },
+    { id: "name", how: 'In Save and share, type a name and click Export a report for grading. Upload that HTML file from the Downloads folder.', label: "Type a name and export the report", part: (who ? .5 : 0) + (A.exported ? .5 : 0), amt: A.exported ? "exported" : who ? "name typed" : "not yet", dt: A.exported ? `Last exported ${new Date(A.exported).toLocaleString()}.` : "" }];
   items.forEach(x => { x.part = Math.max(0, Math.min(1, x.part || 0)); x.done = x.part >= 1; });
   return { st, A, nmS, nmT, main, mo, mc, sting, nr, pct, tot, mine, items }; }
 const courseOn = () => document.documentElement.classList.contains("sa-course") || document.documentElement.classList.contains("sa-in-lms");   // checklists show only in course view (LMS frame or ?course=1)
@@ -1523,10 +1523,10 @@ ${window.SAProc && (procOverride || PRS) ? SAProc.html(procOverride || PRS.data(
 </body></html>`;
 }
 $("#report").addEventListener("click", () => {
-  if (!$("#who").value.trim()) { $("#who").focus(); say("Type your name first, then export the report."); return; }
+  if (!$("#who").value.trim()) { $("#who").focus(); say("Type a name first, then export the report."); return; }
   act().exported = Date.now(); actSave(); if (PRS) PRS.log("report", "report exported", false); const html = reportHTML(), a = document.createElement("a"), name = `${$("#who").value.trim()} - ${GAME.name} - report.html`.replace(/[\\/:*?"<>|]+/g, "");
   a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  say(`Saved “${name}” to your Downloads folder. Hand it in with your assignment.`); drawChecklist();
+  say(`Saved “${name}” to the Downloads folder. Hand it in with the assignment.`); drawChecklist();
 });
 { const placeStop = () => { const h = document.querySelector(".site-strip"), r = h && h.getBoundingClientRect(); $("#stopAll").style.top = Math.max(8, r && getComputedStyle(h).position !== "static" || (r && r.bottom > 0) ? r.bottom + 8 : 8) + "px"; };   // just under the site header, wherever it is
   placeStop(); addEventListener("scroll", placeStop, { passive: true }); addEventListener("resize", placeStop);

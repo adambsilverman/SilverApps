@@ -86,19 +86,19 @@ window.FAM = (() => {
     let res = "";
     if (G.done) {
       const ri = R.rank.findIndex(x => x.m === G.pick), pts = ri === 0 ? 3 : ri === 1 ? 2 : ri === 2 ? 1 : 0;
-      res = `<div class="eg-res"><p><b>${pts ? `${pts} point${pts > 1 ? "s" : ""}.` : "No points this time."}</b> You chose ${esc(pNm(H, R, G.pick))}${ri >= 0 && ri < 12 ? `, the ${["most", "2nd most", "3rd most"][ri] || (ri + 1) + "th most"} expected note` : ""}.</p>
+      res = `<div class="eg-res"><p><b>${pts ? `${pts} point${pts > 1 ? "s" : ""}.` : "No points this time."}</b> Chosen: ${esc(pNm(H, R, G.pick))}${ri >= 0 && ri < 12 ? `, the ${["most", "2nd most", "3rd most"][ri] || (ri + 1) + "th most"} expected note` : ""}.</p>
         <ol>${R.rank.slice(0, 3).map(x => `<li><b>${esc(pNm(H, R, x.m))}</b> (${Math.round(x.p * 100)}%): ${x.r.length ? x.r.join("; ") : "possible, but less likely"}.</li>`).join("")}</ol>
         <p class="lnote">Percentages come from the model described in this lesson: real listeners vary, and composers often choose the less likely note on purpose.</p></div>`;
     }
     return `<div class="eg" id="egGame"><div class="toy-row">
       <label>Situation <select id="egSit"><option value="any"${G.sit === "any" ? " selected" : ""}>Any</option>${SITS.map(s => `<option value="${s.id}"${G.sit === s.id ? " selected" : ""}>${s.label[0].toUpperCase() + s.label.slice(1)}</option>`).join("")}</select></label>
       <span class="eg-score" aria-live="polite">Score: <b>${G.score}</b> in ${G.rounds} round${G.rounds === 1 ? "" : "s"}</span></div>
-      <p class="lnote">${esc(R.k.label)}: ${esc(R.S.label)}. Listen, then choose the note you expect next on the keyboard.</p>
+      <p class="lnote">${esc(R.k.label)}: ${esc(R.S.label)}. Listen, then choose the expected next note on the keyboard.</p>
       <div class="staff wide" id="egStaff" role="img" aria-label="The tune so far, in ${esc(R.k.label)}: ${R.notes.map(x => esc(H.nmSpoken(x))).join(", ")}"></div>
       <div class="toy-row"><button type="button" class="play" data-eg="play">▶ Play the tune</button><button type="button" class="pr-btn" data-eg="try"${G.pick == null || G.done ? " disabled" : ""}>▶ Tune + my note</button>
         <button type="button" class="pr-btn primary" data-eg="guess"${G.pick == null || G.done ? " disabled" : ""}>That's my guess</button>${G.done ? `<button type="button" class="pr-btn" data-eg="best">▶ Tune + most expected</button><button type="button" class="pr-btn primary" data-eg="next">Next round</button>` : ""}</div>
       <div class="eg-kb" role="group" aria-label="Keyboard: choose the next note">${kb}</div>
-      <p class="lnote" aria-live="polite">${G.pick != null && !G.done ? `Your note: <b>${esc(pNm(H, R, G.pick))}</b>.` : ""}</p>${res}</div>`;
+      <p class="lnote" aria-live="polite">${G.pick != null && !G.done ? `Note chosen: <b>${esc(pNm(H, R, G.pick))}</b>.` : ""}</p>${res}</div>`;
   }
   function gameDraw() { const H = HC(), el = document.getElementById("egStaff"); if (!H || !el || !G.R) return; el.innerHTML = ""; try { H.drawStaff(el, roundSpec(H, G.R, G.done ? spellIn(H, G.R.k, G.R.rank[0].m) : null)); } catch (e) {} }
   function gameRedraw() { const el = document.getElementById("egGame"); if (!el) return; const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.eg || (document.activeElement.dataset.egk && "k" + document.activeElement.dataset.egk) : null; el.outerHTML = gameHTML(); gameDraw(); if (f) { const b = document.querySelector(f[0] === "k" ? `[data-egk="${f.slice(1)}"]` : `[data-eg="${f}"]`); if (b && !b.disabled) b.focus(); } }
@@ -179,7 +179,7 @@ window.FAM = (() => {
     const P = SM[which], who = which === "pat" ? "Pattern" : "Bar 4", head = `<div></div>${Array.from({ length: 8 }, (_, i) => `<div class="sm-h" aria-hidden="true">${i % 2 ? "&amp;" : i / 2 + 1}</div>`).join("")}`;
     const mel = SMROWS.map(r => `<div class="sm-l${smOut(r) ? " out" : ""}" aria-hidden="true">${r}</div>` + Array.from({ length: 8 }, (_, i) => `<button type="button" class="sm-c${P.mel[i] === r ? " on" : ""}${i % 2 ? "" : " beat"}${smOut(r) ? " out" : ""}" data-smc="${which},${i},${r}" data-col="${i}" aria-pressed="${P.mel[i] === r}" aria-label="${who}, ${beatName(i)}: ${r}"></button>`).join("")).join("");
     const dr = SMDR.map(([k, lab]) => `<div class="sm-l dr" aria-hidden="true">${lab}</div>` + Array.from({ length: 8 }, (_, i) => `<button type="button" class="sm-c dr${P[k][i] ? " on" : ""}${i % 2 ? "" : " beat"}" data-smd="${which},${i},${k}" data-col="${i}" aria-pressed="${!!P[k][i]}" aria-label="${who}, ${beatName(i)}: ${lab}"></button>`).join("")).join("");
-    return `<div class="sm-gw"><h4 class="sm-gh" id="smH${which}">${which === "pat" ? "The pattern: bars 1–3" : "Your bar 4"}</h4><div class="sm-grid" data-g="${which}" role="group" aria-labelledby="smH${which}">${head}${mel}${dr}</div></div>`;
+    return `<div class="sm-gw"><h4 class="sm-gh" id="smH${which}">${which === "pat" ? "The pattern: bars 1–3" : "Bar 4 (to write)"}</h4><div class="sm-grid" data-g="${which}" role="group" aria-labelledby="smH${which}">${head}${mel}${dr}</div></div>`;
   }
   function smGraph(S) {
     const t = [0, 1, 2, 3].map(b => smBar(S, b)), MAX = 10;
@@ -271,7 +271,7 @@ window.FAM = (() => {
       <div class="ex-legend"><span class="ok">Met: it feels right, settled</span><span class="wait">Delayed: the tension grows</span><span class="bad">Broken: a surprise</span></div></figure>`;
   // pulse: dots for beats, with a note that lands between them
   const pulseFig = () => `<figure class="ex-fig">${exSvg(600, 110, [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${40 + i * 72}" x2="${40 + i * 72}" y1="18" y2="70" class="ex-beat"/><circle cx="${40 + i * 72}" cy="70" r="${i % 4 ? 5 : 8}" class="ex-dot"/>`).join("")
-      + `<circle cx="${40 + 5.5 * 72}" cy="44" r="9" class="ex-hit bad"/><text x="${40 + 5.5 * 72}" y="100" text-anchor="middle" class="ex-t sm">a note between the beats</text><text x="40" y="100" class="ex-t sm">beats you expect</text>`, "Eight evenly spaced beats; one note lands between two beats.")}</figure>`;
+      + `<circle cx="${40 + 5.5 * 72}" cy="44" r="9" class="ex-hit bad"/><text x="${40 + 5.5 * 72}" y="100" text-anchor="middle" class="ex-t sm">a note between the beats</text><text x="40" y="100" class="ex-t sm">expected beats</text>`, "Eight evenly spaced beats; one note lands between two beats.")}</figure>`;
   // three times, then change
   const threeFig = () => `<figure class="ex-fig">${exSvg(600, 90, [0, 1, 2].map(i => `<rect x="${20 + i * 145}" y="${50 - i * 12}" width="125" height="28" rx="6" class="ex-blk"/><text x="${82 + i * 145}" y="${69 - i * 12}" text-anchor="middle" class="ex-t sm light">pattern</text>`).join("")
       + `<rect x="455" y="10" width="125" height="64" rx="6" class="ex-blk bad"/><text x="517" y="47" text-anchor="middle" class="ex-t">change!</text>`, "Three identical pattern blocks, each a little higher, then a larger different block labeled change.")}</figure>`;
@@ -291,31 +291,31 @@ window.FAM = (() => {
       <div class="ex-cl"><span class="ex-ph">or…</span><span class="ex-end bad">… ends somewhere nearby (deceptive)</span><span class="ex-rh">a surprise word where the rhyme should be</span></div></div></figure>`;
 
   const lesson = { steps: [
-    { title: "Listening is predicting", kick: "Expectation", render: (H, k, U) => { wireGame(); wireSm(); return `<p class="ex-lead">Every time you listen, your brain is playing a guessing game: <b>what comes next?</b> You do it without noticing, and it's a big part of why music makes you feel things.</p>
+    { title: "Listening is predicting", kick: "Expectation", render: (H, k, U) => { wireGame(); wireSm(); return `<p class="ex-lead">Listening is a constant guessing game in the brain: <b>what comes next?</b> It happens without notice, and it's a big part of why music stirs feelings.</p>
       ${arcFig()}
-      <p>When a guess comes true, the music feels right. When the answer is delayed, the tension grows. When it's broken, you're surprised, and a surprise can feel wrong for an instant and then delightful once you realize it fits.</p>
-      ${exCards([exCard("", "Learned from a lifetime", "From all the music you've heard, you already know what usually happens in a style: which notes feel like home, how phrases end."), exCard("alt", "Learned from this piece", "As a piece repeats its ideas, it teaches you its own patterns, and then it can play with them.")], 2)}
-      <div class="ex-rhyme"><h3>Music rhymes</h3><p>Lyrics work the same way. Once a rhyme is set up, you wait for it:</p>
+      <p>When a guess comes true, the music feels right. When the answer is delayed, the tension grows. When it's broken, the result is surprise, which can feel wrong for an instant and then delightful once it turns out to fit.</p>
+      ${exCards([exCard("", "Learned from a lifetime", "Years of listening build knowledge of what usually happens in a style: which notes feel like home, how phrases end."), exCard("alt", "Learned from this piece", "As a piece repeats its ideas, it teaches its own patterns, and then it can play with them.")], 2)}
+      <div class="ex-rhyme"><h3>Music rhymes</h3><p>Lyrics work the same way. Once a rhyme is set up, the ear waits for it:</p>
       ${exCards([exCard("ok", "Perfect rhyme", "The expectation is met."), exCard("wait", "Slant rhyme", "It's bent: close, but not quite."), exCard("bad", "No rhyme", "It's broken, and it stands out.")], 3)}
       <p>This lesson uses rhyme as a running comparison: music sets up patterns of beat, rhythm, pitch and phrase length, and then meets them, bends them or breaks them.</p></div>
       <!-- MUSIC-EXAMPLE: a recorded example that shows an expectation unfolding goes here (Adam will supply it) -->`
       + H.check("Much of music's emotional effect comes from…", "expectations being set up, delayed and resolved", ["the loudness of the music", "the number of instruments", "the key a piece is in"], "Tension builds while we wait for what we expect, and releases when it arrives (or surprises us when it doesn't)."); } },
-    { title: "The pulse", kick: "Expecting the next beat", render: (H, k, U) => `<p class="ex-lead">After just a few beats, you lock onto the <b>pulse</b> and expect the next beat right on time. You can feel it: it's why you tap your foot.</p>
+    { title: "The pulse", kick: "Expecting the next beat", render: (H, k, U) => `<p class="ex-lead">After just a few beats, listeners lock onto the <b>pulse</b> and expect the next beat right on time. It's a physical feeling: the reason feet start tapping.</p>
       ${pulseFig()}
       <p>Because the beat is so strongly expected, anything that works against it jumps out: a note that starts between beats and holds through the next one (a <b>syncopation</b>), a rest where a beat should be, or an accent in an unexpected place.</p>`
       + U.fig(pulse, "Three bars of steady quarter notes set up the pulse; bar 4 pushes two notes off the beat.", { play: H.withClick(pulse) })
       + H.check("Why does a syncopation stand out?", "the listener expects notes to start on the beat", ["it is always louder", "it changes the key", "it is played by a different instrument"], "Syncopation works only because the pulse is expected.") },
-    { title: "Rhythmic patterns", kick: "Twice, three times, then change", render: (H, k, U) => `<p class="ex-lead">Hear a rhythm twice and you expect it a third time. Hear it three times and you're sure of a fourth, which gives the composer a choice: give it to you, or switch it up.</p>
+    { title: "Rhythmic patterns", kick: "Twice, three times, then change", render: (H, k, U) => `<p class="ex-lead">Hear a rhythm twice and a third time is expected. Hear it three times and a fourth seems certain, which gives the composer a choice: deliver it, or switch it up.</p>
       ${threeFig()}
       <p>A favorite plan: state a pattern three times and change it the fourth time, often to end the phrase. Like the setup lines before a punch line, the repetitions make the change land.</p>`
       + U.fig(rhyPat, "The same rhythm three times (each a step higher), then a whole note that ends the pattern.", { play: H.withClick(rhyPat) })
       + H.check("A rhythm is heard three times in a row. What do listeners expect next?", "the same rhythm again", ["silence", "a key change", "a slower tempo"], "Repetition creates the expectation of more repetition, which a change can then break.") },
-    { title: "Hearing the key", kick: "Which note is home?", render: (H, k, U) => `<p class="ex-lead">You don't need to see a key signature to know which note is <b>home</b>. You hear it, from which notes are used, how long they last, and where phrases land.</p>
+    { title: "Hearing the key", kick: "Which note is home?", render: (H, k, U) => `<p class="ex-lead">No key signature is needed to know which note is <b>home</b>. The ear finds it, from which notes are used, how long they last, and where phrases land.</p>
       ${fitFig()}
       ${exCards([exCard("", "Notes that show up most", "Melodies spend extra time on home, the 5th and the 3rd."), exCard("alt", "Where phrases end", "Long notes and phrase endings tend to land on stable notes, especially home."), exCard("wait", "Telltale moves", "A half step rising to a strong note (B to C) points straight at home.")], 3)}`
       + `<div class="lfigs">${U.fig(keyAmb, "Ambiguous: E–G and D–F could belong to several keys.", { small: true })}${U.fig(keyC, "B rising to C at the end settles it: C major.", { small: true })}${U.fig(keyA, "The same shape with G♯ points instead to A minor.", { small: true })}</div>`
       + H.check("Which note fits best once a key is established?", "the tonic", ["the 7th", "a note outside the scale", "the 2nd"], "Home fits best, then the 5th and 3rd, then the other scale notes, and notes outside the scale least.") },
-    { title: "Where melodies go", kick: "Five habits of melodies", render: (H, k, U) => `<p class="ex-lead">Melodies have habits, and after years of listening, you know them by heart. Here are five:</p>
+    { title: "Where melodies go", kick: "Five habits of melodies", render: (H, k, U) => `<p class="ex-lead">Melodies have habits, and after years of listening, they're known by heart. Here are five:</p>
       ${exCards([exCard("", "Small steps", "The next note is usually close to the last one. Steps are far more common than leaps.", ct("10,40 35,32 60,40 85,32 110,24")),
         exCard("alt", "Steps drift down", "Steps go down more often than up.", ct("10,14 35,22 60,30 85,38 110,46")),
         exCard("wait", "Keep going", "After a small step, a melody tends to keep moving the same way.", ct("10,48 35,40 60,32 85,24 110,16")),
@@ -324,21 +324,21 @@ window.FAM = (() => {
       + `<div class="lfigs">${U.fig(gapFill, "A leap up of a 6th, then steps down that fill the gap.", { small: true })}${U.fig(steps, "Steps keep going up, and the leading tone B pulls to C.", { small: true })}</div>`
       + `<p>The key adds its own pulls: the 7th (the leading tone) leans up to home, the 4th leans down to the 3rd, and phrases like to end on stable notes.</p>`
       + H.check("After a large leap upward, a melody most often…", "turns back down, usually by step", ["leaps up again", "stops", "repeats the high note many times"], "It fills in the gap it skipped over.") },
-    { title: "Sequences", kick: "Patterns at new pitch levels", render: (H, k, U) => `<p class="ex-lead">A <b>sequence</b> repeats a melodic idea at a new pitch level, usually a step higher or lower each time. After two, you can sing the third before you hear it.</p>
+    { title: "Sequences", kick: "Patterns at new pitch levels", render: (H, k, U) => `<p class="ex-lead">A <b>sequence</b> repeats a melodic idea at a new pitch level, usually a step higher or lower each time. After two, the third can be sung before it sounds.</p>
       ${seqPic()}
       <p>Sequences usually run for about three statements and then break off, often heading to a cadence, so the break is part of the expectation too.</p>`
       + U.fig(seqFig, "A four-note idea stated three times, each a step lower, then a long C that ends the chain.", { play: H.withClick(seqFig) })
       + H.check("A melodic idea has been heard twice, the second time a step lower. What do listeners expect?", "a third statement, another step lower", ["the first statement again, at the same pitch", "a long rest", "a leap up an octave"], "The pattern and the distance between statements predict the next one.") },
-    { title: "Phrase lengths and cadences", kick: "Rhymes at the ends of lines", render: (H, k, U) => `<p class="ex-lead">Phrases usually come in regular lengths, most often 4 and 8 bars. After a few 4-bar phrases, you expect the next ending about 4 bars later, and you notice when a phrase runs long or stops short.</p>
+    { title: "Phrase lengths and cadences", kick: "Rhymes at the ends of lines", render: (H, k, U) => `<p class="ex-lead">Phrases usually come in regular lengths, most often 4 and 8 bars. After a few 4-bar phrases, the next ending is expected about 4 bars later, and a phrase that runs long or stops short stands out.</p>
       <p>Groups of bars even feel strong and weak, like giant beats (<b>hypermeter</b>). And phrase endings, the <b>cadences</b>, are where music rhymes:</p>
       ${coupletFig()}`
       + U.fig(period, "A period in C major: phrase 1 ends on D over a half cadence (open); phrase 2 begins the same way and ends on C (closed). Like a couplet, the second line completes the rhyme.", { play: H.withClick(period) })
       + `<p>Now a denied rhyme: the same second phrase, but the last note goes to A, where a deceptive cadence would put the vi chord. Expecting C, we get a near miss, and it makes us want to hear the phrase again.</p>`
       + U.fig(deceptive, "The expected arrival on C is replaced by A.", { play: H.withClick(deceptive) })
       + H.check("In a period, the first phrase usually ends with a half cadence. In the rhyme comparison, it's like…", "a line that sets up a rhyme the next line completes", ["the end of the poem", "a word that doesn't rhyme with anything", "the title"], "The open ending leaves the expectation unresolved until the second phrase.") },
-    { title: "Try it: set up and break a pattern", kick: "Surprise meter", render: (H, k, U) => { wireSm(); setTimeout(smDraw, 0); return `<p>Build a one-bar pattern of melody and drums. It plays three times, then your own bar 4. The <b>surprise meter</b> scores every eighth note: the higher the bar, the less expected that moment was (measured in <b>bits</b>; each extra bit means half as likely).</p>
-      <p>Watch the graph. Bar 1 is all new, so it's surprising. By bars 2 and 3 the pattern is learned and the surprise drops. Bar 4 is your moment: keep the rhyme or swerve. Notes in the shaded rows (F♯ and B♭) are outside the key. Then try the challenges below the graph.</p>${smHTML()}`; } },
-    { title: "Play: what comes next?", kick: "The expectation game", render: (H, k, U) => { wireGame(); setTimeout(gameDraw, 0); return `<p>Listen to a short tune and guess the next note on the keyboard. Your guess is scored by a model built from this lesson's ideas: small steps, keep going, turn back after a leap, the pull of home and the leading tone, and the pattern itself. The most expected note earns 3 points, the next 2, then 1. After each guess you see the top three and why.</p>${gameHTML()}`; } },
+    { title: "Try it: set up and break a pattern", kick: "Surprise meter", render: (H, k, U) => { wireSm(); setTimeout(smDraw, 0); return `<p>Build a one-bar pattern of melody and drums. It plays three times, then the bar 4 written here. The <b>surprise meter</b> scores every eighth note: the higher the bar, the less expected that moment was (measured in <b>bits</b>; each extra bit means half as likely).</p>
+      <p>Watch the graph. Bar 1 is all new, so it's surprising. By bars 2 and 3 the pattern is learned and the surprise drops. Bar 4 is the moment of choice: keep the rhyme or swerve. Notes in the shaded rows (F♯ and B♭) are outside the key. Then try the challenges below the graph.</p>${smHTML()}`; } },
+    { title: "Play: what comes next?", kick: "The expectation game", render: (H, k, U) => { wireGame(); setTimeout(gameDraw, 0); return `<p>Listen to a short tune and guess the next note on the keyboard. Each guess is scored by a model built from this lesson's ideas: small steps, keep going, turn back after a leap, the pull of home and the leading tone, and the pattern itself. The most expected note earns 3 points, the next 2, then 1. After each guess, the top three appear, with reasons.</p>${gameHTML()}`; } },
     { title: "Quick check", kick: "Before the drills", render: H => Object.keys(F).map(m => { const [q, a, w, y] = F[m][0]; return H.check(q, a, w, y); }).join("") },
   ] };
 
@@ -347,7 +347,7 @@ window.FAM = (() => {
     ideas: [
       ["Much of the emotion in music comes from…", "expectations that are set up, delayed and resolved", ["the composer's biography", "the loudness of the music", "the length of the piece"], "Tension comes from delayed or denied expectations."],
       ["Learning which patterns are common simply by hearing them often is called…", "statistical learning", ["entrainment", "hypermeter", "gap fill"], "Even babies pick up which sound patterns are common just by hearing them."],
-      ["Locking onto a steady pulse so attention peaks on each beat is called…", "entrainment", ["statistical learning", "regression", "modulation"], "Your attention lines up with the beat and peaks as each beat is due."],
+      ["Locking onto a steady pulse so attention peaks on each beat is called…", "entrainment", ["statistical learning", "regression", "modulation"], "Attention lines up with the beat and peaks as each beat is due."],
       ["A surprise can feel bad at first and good a moment later because…", "a fast first reaction is followed by a slower appraisal", ["surprises are always pleasant", "listeners forget the surprise", "the music gets louder"], "Prediction, reaction and appraisal happen at different speeds."],
       ["Expectations that come from the piece itself (not from the style) are built mostly by…", "repetition within the piece", ["the title", "the key signature", "the instrument list"], "Once a piece repeats an idea, listeners expect it again."],
     ],
@@ -403,8 +403,8 @@ window.FAM = (() => {
 window.FAM.quiz = [
   {"s": 1, "q": "Much of music's emotional effect comes from…", "a": "expectations being set up, delayed and resolved", "w": ["the size of the ensemble", "the key a piece is in", "how loud it is"], "hint": "Think of the guessing game.", "why": "Tension comes from expectations that are delayed or denied, and resolution from their fulfillment."},
   {"s": 1, "q": "Expectations learned from a lifetime of hearing a style come from…", "a": "statistical learning", "w": ["entrainment", "hypermeter", "gap fill"], "hint": "Common patterns become expected.", "why": "The more often a pattern occurs in the music we hear, the more we expect it."},
-  {"s": 1, "q": "A quick reaction to whether your guess came true is followed by…", "a": "a slower appraisal", "w": ["a key change", "silence", "a faster tempo"], "hint": "Several responses at different speeds.", "why": "That's how a surprise can feel bad at first and good a moment later."},
-  {"s": 2, "q": "Synchronizing attention with a steady beat is called…", "a": "entrainment", "w": ["statistical learning", "melodic regression", "modulation"], "hint": "Like tapping your foot.", "why": "Attention rises just as each beat is due."},
+  {"s": 1, "q": "A quick reaction to whether a guess came true is followed by…", "a": "a slower appraisal", "w": ["a key change", "silence", "a faster tempo"], "hint": "Several responses at different speeds.", "why": "That's how a surprise can feel bad at first and good a moment later."},
+  {"s": 2, "q": "Synchronizing attention with a steady beat is called…", "a": "entrainment", "w": ["statistical learning", "melodic regression", "modulation"], "hint": "Like a tapping foot.", "why": "Attention rises just as each beat is due."},
   {"s": 2, "q": "A syncopation stands out because listeners…", "a": "expect notes to start on the beat", "w": ["expect a key change", "expect silence", "expect a louder dynamic"], "hint": "It works against something.", "why": "Without an expected pulse, there would be nothing to push against."},
   {"s": 3, "q": "After a rhythm has been heard three times, listeners most likely expect…", "a": "a fourth statement", "w": ["a modulation", "a slower tempo", "the end of the piece"], "hint": "Repetition builds more expectation.", "why": "Which gives the composer the choice to meet the expectation or break it."},
   {"s": 4, "q": "In listeners' ratings, which note fits best in a major key?", "a": "the tonic", "w": ["the 7th", "the 2nd", "a note outside the scale"], "hint": "Home.", "why": "Then the 5th and 3rd, the other scale notes, and the notes outside the scale."},

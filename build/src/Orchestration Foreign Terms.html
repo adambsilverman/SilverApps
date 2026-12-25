@@ -2672,7 +2672,7 @@ function renderQ(box,q,o={}){
   }else if(o.display){
     ui=`<p class="center muted">Students type the ${LANGS[t]} term on their phones.</p><div data-typedrev></div>`;
   }else{
-    ui=`<form class="typed" autocomplete="off"><input lang="${t}" placeholder="Type the ${LANGS[t]} term" aria-label="Your answer in ${LANGS[t]}" spellcheck="false" autocapitalize="off" autocorrect="off"><button class="btn" type="submit">${o.submitLabel||"Check"}</button></form>
+    ui=`<form class="typed" autocomplete="off"><input lang="${t}" placeholder="Type the ${LANGS[t]} term" aria-label="Answer in ${LANGS[t]}" spellcheck="false" autocapitalize="off" autocorrect="off"><button class="btn" type="submit">${o.submitLabel||"Check"}</button></form>
     ${ACCENTS[t].length?`<div class="accents" aria-label="Insert accented letter">${ACCENTS[t].map(a=>`<button type="button" data-a="${a}">${a}</button>`).join("")}</div>`:""}
     ${o.giveUp?`<div class="actions"><button class="btn ghost" type="button" data-giveup>Show answer</button></div>`:""}`;
   }
@@ -2709,7 +2709,7 @@ function feedbackHTML(q,g,rev,mine,extra=""){
   let head, cls;
   if(g.none){head=`<span class="verdict">The ${LANGS[q.t]} is <b lang="${q.t}">${esc(all)}</b>.</span>`;cls="";}
   else if(g.ok){head=`<span class="verdict">${pick(PRAISE)}</span> ${rev.accepted.length>1?`Accepted terms: <span lang="${q.t}">${esc(all)}</span>. `:""}${g.spelling?`Watch the spelling: <b lang="${q.t}">${esc(g.spelling)}</b>.`:""}`;cls="ok";}
-  else{const you=q.kind==="choice"?q.options[mine]:mine;head=`<span class="verdict">Not quite.</span> The ${LANGS[q.t]} is <b lang="${q.t}">${esc(all)}</b>. You ${q.kind==="choice"?"chose":"typed"} “${esc(you)}”.`;cls="no";}
+  else{const you=q.kind==="choice"?q.options[mine]:mine;head=`<span class="verdict">Not quite.</span> The ${LANGS[q.t]} is <b lang="${q.t}">${esc(all)}</b>. ${q.kind==="choice"?"Chosen":"Typed"}: “${esc(you)}”.`;cls="no";}
   return `<div class="feedback ${cls}"><div>${head}</div>${rowcardHTML(rev.row,q.f,q.t)}${extra}</div>`;
 }
 
@@ -2747,13 +2747,13 @@ function home(){
   setMode(""); setMeta("");
   app.innerHTML=`<div class="card" style="gap:18px">
     <div><h2>Instrument names and score terms in four languages.</h2>
-    <p class="lede" style="margin-top:8px">Run a live game with the whole class on their phones (answers are anonymous), or practice on your own.</p></div>
+    <p class="lede" style="margin-top:8px">Run a live game with the whole class on their phones (answers are anonymous), or practice solo.</p></div>
     <div class="modes">
-      <button class="mode" type="button" data-go="host"><span class="who">Instructor</span><b>Host a class game</b><span>Everyone answers the same question on their phones. You run the clock and reveal the answer with the class’s percent correct.</span></button>
+      <button class="mode" type="button" data-go="host"><span class="who">Instructor</span><b>Host a class game</b><span>Everyone answers the same question on their phones. The instructor runs the clock and reveals the answer with the class’s percent correct.</span></button>
       <button class="mode" type="button" data-go="join"><span class="who">Students</span><b>Join a game</b><span>Enter the room code from the screen. No name needed; answers are anonymous.</span></button>
-      <button class="mode" type="button" data-go="solo"><span class="who">Anyone</span><b>Practice solo</b><span>Work at your own pace with instant feedback and a review of what you missed.</span></button>
+      <button class="mode" type="button" data-go="solo"><span class="who">Anyone</span><b>Practice solo</b><span>Work at any pace with instant feedback and a review of missed items.</span></button>
     </div>
-    <p class="notice"><b>Sign in to D2L first.</b> Every device you use for this game, including your phone, must be signed in to D2L in its web browser. Sign in at D2L before you open the game, scan the QR code, or tap a game link.</p>
+    <p class="notice"><b>Sign in to D2L first.</b> Every device used for this game, phones included, must be signed in to D2L in its web browser. Sign in at D2L before opening the game, scan the QR code, or tap a game link.</p>
     ${FRAMED?`<p class="notice">Running inside D2L? For the projector, <a href="${esc(location.href.split("#")[0])}" target="_blank" rel="noopener">open the game in its own tab</a>, then use Full screen (or press F).</p>`:""}
   </div>`;
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>({host:hostSetup,join:()=>joinScreen(),solo:soloScreen})[b.dataset.go]());
@@ -2809,7 +2809,7 @@ function soloResults(){
   let prev=null;
   if(!G.retry){const best=store.get("oft-best")||{};prev=best[bestKey()];if(prev==null||pct>prev){best[bestKey()]=pct;store.set("oft-best",best)}}
   soloMeta();
-  const msg=pct===100?"A perfect score. Try another direction or typing mode.":pct>=80?"Strong work. Review the misses below and go again.":pct>=50?"Getting there. The terms you missed are listed below.":"Keep at it. Study the misses below, then try again.";
+  const msg=pct===100?"A perfect score. Try another direction or typing mode.":pct>=80?"Strong work. Review the misses below and go again.":pct>=50?"Getting there. Missed terms are listed below.":"Keep at it. Study the misses below, then try again.";
   const missed=[...new Set(G.missed)];
   $("#stage").innerHTML=`
     <div class="progress"><span>Round complete</span><div class="bar"><i style="width:100%"></i></div><span>${G.qs.length} questions</span></div>
@@ -2863,12 +2863,12 @@ function goalHTML(cs){
 function classBarHTML(p,n){if(!n)return "";const g=pctR(p);return `<div class="classbar">${g?`<div class="g" style="width:${Math.max(g,18)}%">${g}% correct</div>`:""}${g<100?`<div class="b">${100-g}% not yet</div>`:""}</div>`}
 function howToHTML(secs,goal,student){
   const items=[
-    ["Same question, same time","Each question appears on the big screen and on your phone at the same moment."],
-    ["Answer on your phone","Tap an answer, or type the term and press Check. Your first answer is locked in."],
-    ["Watch the clock",secs?`You have <b>${secs} seconds</b> per question. When time runs out, or your instructor stops the clock, answers lock.`:"Your instructor decides when to stop answering, so keep an eye on the screen."],
+    ["Same question, same time","Each question appears on the big screen and on every phone at the same moment."],
+    ["Answer on a phone","Tap an answer, or type the term and press Check. The first answer is locked in."],
+    ["Watch the clock",secs?`Each question has <b>${secs} seconds</b>. When time runs out, or the instructor stops the clock, answers lock.`:"The instructor decides when answering stops, so keep an eye on the screen."],
     ["See how the class did","The correct answer appears for everyone, with the percent of the class that got it right and the term in all four languages."],
-    ["Anonymous","No names. Only you see your own score."],
-    ["Finished early? Work ahead",`Once you’ve locked in, scroll down to <b>Work ahead on your own</b> for private practice. Your phone jumps back when the next class question starts.`],
+    ["Anonymous","No names. Each student sees only their own score."],
+    ["Finished early? Work ahead",`After locking in, scroll down to <b>Work ahead solo</b> for private practice. Each phone jumps back when the next class question starts.`],
     ["A class goal",`We’re working together toward a <b>${goal}% class average</b>.`],
   ];
   return `<div style="display:flex;flex-direction:column;gap:12px"><span class="label-sm">How it works</span><h2>${student?"Here’s how the game works":"How the game works"}</h2>
@@ -2881,7 +2881,7 @@ function hostSetup(){
   setMode("host"); setMeta('<span class="pill">Instructor</span>');
   app.innerHTML=`<div class="card"><h2>Host a class game</h2>
     ${settingsHTML(["dir","langs","fams","mode","secs","goal"])}
-    <p class="small muted" style="margin:0">Everyone answers the same question at the same time. You can stop the clock early or add time, and the answer is revealed to the whole class at once. Play as many questions as you like, then finish for a recap.</p>
+    <p class="small muted" style="margin:0">Everyone answers the same question at the same time. The clock can be stopped early or extended, and the answer is revealed to the whole class at once. Play as many questions as needed, then finish for a recap.</p>
     <div class="actions"><button class="btn ghost" type="button" data-back>← Back</button><span class="spacer"></span><button class="btn big" type="button" data-start>Create room</button></div>
     <p class="small" data-msg style="margin:0"></p></div>`;
   bindSettings(app);
@@ -2890,7 +2890,7 @@ function hostSetup(){
     const msg=app.querySelector("[data-msg]"),btn=app.querySelector("[data-start]");
     btn.disabled=true; let client=null,bi=-1;
     for(let k=0;k<BROKERS.length&&!client;k++){msg.textContent=`Opening a room… (server ${k+1} of ${BROKERS.length})`;try{client=await connectTo(BROKERS[k]);bi=k}catch(e){}}
-    if(!client){msg.innerHTML='<span class="notice err" style="display:block">Couldn’t reach a live server from this network. You can still use Practice solo, or try another network (for example, a phone hotspot).</span>';btn.disabled=false;return}
+    if(!client){msg.innerHTML='<span class="notice err" style="display:block">Couldn’t reach a live server from this network. Practice solo still works, or try another network (for example, a phone hotspot).</span>';btn.disabled=false;return}
     let code;do{code=randId(5)}while(ALPH.indexOf(code[0])%BROKERS.length!==bi);
     startHost(client,code,cfgCopy());
   };
@@ -2957,11 +2957,11 @@ function hostLobby(){
   if(url&&typeof qrcode!=="undefined"){try{const qr=qrcode(0,"M");qr.addData(url);qr.make();qrSvg=qr.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}}
   app.innerHTML=`<div class="card"><div class="lobby"><div style="display:flex;flex-direction:column;gap:14px">
       <span class="label-sm">Join code</span><div class="joincode">${H.code}</div>
-      <ol class="steps"><li><b>Sign in to D2L</b> in your phone’s web browser. You must be signed in on the device you play on.</li>
+      <ol class="steps"><li><b>Sign in to D2L</b> in the phone’s web browser. The device used to play must be signed in.</li>
         <li>Open <b>Orchestration Foreign Terms</b> from the course page${qrSvg?", or scan the QR code":""}.</li>
-        <li>Tap <b>Join a game</b> and enter <b style="font-family:var(--mono)">${H.code}</b>.</li><li>No names. Your answers are anonymous.</li></ol>
+        <li>Tap <b>Join a game</b> and enter <b style="font-family:var(--mono)">${H.code}</b>.</li><li>No names. Answers are anonymous.</li></ol>
       <div class="counter"><div class="n" data-joined>${activeCount()}</div><div class="muted">students joined</div></div>
-    </div><div class="center">${qrSvg?`<div class="qr" aria-label="QR code to join">${qrSvg}</div><p class="small muted">Scan to join. Sign in to D2L on your phone first.</p>`:`<p class="notice">A QR code appears when the game is opened from D2L or another web address.</p>`}</div></div>
+    </div><div class="center">${qrSvg?`<div class="qr" aria-label="QR code to join">${qrSvg}</div><p class="small muted">Scan to join. Sign in to D2L on the phone first.</p>`:`<p class="notice">A QR code appears when the game is opened from D2L or another web address.</p>`}</div></div>
     <div class="actions"><span class="muted small">${esc(cfgSummary(H.cfg))} · ${H.secs?H.secs+" s per question":"No timer"} · class goal ${H.goal}%</span><span class="spacer"></span><button class="btn big" type="button" data-begin>Start game →</button></div></div>`;
   app.querySelector("[data-begin]").onclick=hostIntro;
 }
@@ -3041,8 +3041,8 @@ function endHost(){
 let S=null;
 function joinScreen(prefill){
   setMode("join"); setMeta('<span class="pill">Student</span>');
-  app.innerHTML=`<div class="card"><h2>Join a game</h2><p class="muted" style="margin:0">Enter the code on the projector screen. No name needed; your answers are anonymous.</p>
-    <p class="notice"><b>Signed in to D2L on this device?</b> You must be. If the QR code sent you to a D2L sign-in page, sign in, then open <b>Orchestration Foreign Terms</b> from the course page and enter the code here.</p>
+  app.innerHTML=`<div class="card"><h2>Join a game</h2><p class="muted" style="margin:0">Enter the code on the projector screen. No name needed; answers are anonymous.</p>
+    <p class="notice"><b>Signed in to D2L on this device?</b> It must be. If the QR code leads to a D2L sign-in page, sign in, then open <b>Orchestration Foreign Terms</b> from the course page and enter the code here.</p>
     <input class="codein" id="code" aria-label="Room code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" value="${esc(prefill||"")}">
     <div class="actions"><button class="btn ghost" type="button" data-back>← Back</button><span class="spacer"></span><button class="btn big" type="button" data-join>Join</button></div><p data-msg class="small" style="margin:0"></p></div>`;
   const inp=$("#code");
@@ -3053,7 +3053,7 @@ function joinScreen(prefill){
     if(code.length!==5||[...code].some(c=>!ALPH.includes(c))){msg.textContent="Codes are 5 characters. Check the screen.";return}
     btn.disabled=true; msg.textContent="Connecting…";
     try{const c=await connectTo(brokerFor(code));startStudent(c,code)}
-    catch(e){msg.innerHTML='<span class="notice err" style="display:block">Couldn’t connect. Make sure you’re signed in to D2L on this device and connected to the internet (try switching between Wi-Fi and cellular), then tap Join again.</span>';btn.disabled=false}
+    catch(e){msg.innerHTML='<span class="notice err" style="display:block">Couldn’t connect. Check that this device is signed in to D2L and connected to the internet (try switching between Wi-Fi and cellular), then tap Join again.</span>';btn.disabled=false}
   };
   app.querySelector("[data-join]").onclick=go;
   inp.onkeydown=e=>{if(e.key==="Enter")go()};
@@ -3077,12 +3077,12 @@ function startStudent(client,code){
   });
   S.send({t:"hi"});
   S.timers=[setInterval(()=>S&&S.send({t:"hb"}),15000),setInterval(stuClock,250)];
-  stuWait("You’re in! Watch the main screen. The first question is coming.");
+  stuWait("Joined! Watch the main screen. The first question is coming.");
   setTimeout(()=>{if(S&&!S.gotState)stuWait(`Waiting for room <b>${esc(code)}</b>… If nothing happens, double-check the code on the screen.`,true)},6000);
 }
 function endStudent(){if(!S)return;try{S.client.end(true)}catch(e){}(S.timers||[]).forEach(clearInterval);S=null}
-function stuTop(){const done=Object.keys(S.mine).length,right=Object.values(S.mine).filter(Boolean).length;setMeta(`<span class="pill">Room <b class="code">${esc(S.code)}</b></span>${done?`<span class="pill">You: ${right}/${done}</span>`:""}`)}
-function stuWait(msg,html){if(S)S.curKey="wait";app.innerHTML=`<div class="card"><div class="wait"><div class="pulse"></div><h2>${html?msg:esc(msg)}</h2><p class="muted small" style="margin:0">Your answers are anonymous.</p></div></div>`;practiceVis()}
+function stuTop(){const done=Object.keys(S.mine).length,right=Object.values(S.mine).filter(Boolean).length;setMeta(`<span class="pill">Room <b class="code">${esc(S.code)}</b></span>${done?`<span class="pill">Score: ${right}/${done}</span>`:""}`)}
+function stuWait(msg,html){if(S)S.curKey="wait";app.innerHTML=`<div class="card"><div class="wait"><div class="pulse"></div><h2>${html?msg:esc(msg)}</h2><p class="muted small" style="margin:0">Answers are anonymous.</p></div></div>`;practiceVis()}
 function stuTick(t){
   if(!S||!S.curKey||!S.curKey.endsWith(":q")) return;
   S.deadline=t.left!=null?Date.now()+t.left:null; S.limit=t.limit;
@@ -3116,7 +3116,7 @@ function stuInner(st){
   if(st.phase==="closed"){S.curKey="closed";app.innerHTML=`<div class="card"><div class="wait"><h2>Session ended. Thanks for playing!</h2><button class="btn" type="button" data-donehome>Back to main screen</button></div></div>`;app.querySelector("[data-donehome]").onclick=()=>{endStudent();home()};return}
   if(st.phase==="lobby"||st.phase==="intro"){
     if(S.curKey===st.phase) return; S.curKey=st.phase;
-    app.innerHTML=`<div class="card"><div class="actions" style="justify-content:flex-start"><span class="pulse"></span><b>You’re in!</b><span class="muted">${st.phase==="intro"?"The first question is coming up.":"The game will start soon."}</span></div>${howToHTML(st.secs,st.goal,true)}<p class="small muted center" style="margin:0">Want to warm up? Try the practice box below.</p></div>`;
+    app.innerHTML=`<div class="card"><div class="actions" style="justify-content:flex-start"><span class="pulse"></span><b>Joined!</b><span class="muted">${st.phase==="intro"?"The first question is coming up.":"The game will start soon."}</span></div>${howToHTML(st.secs,st.goal,true)}<p class="small muted center" style="margin:0">Want to warm up? Try the practice box below.</p></div>`;
     return;
   }
   if(st.phase==="end"){
@@ -3124,9 +3124,9 @@ function stuInner(st){
     const done=Object.keys(S.mine).length,right=Object.values(S.mine).filter(Boolean).length;
     const rs=(st.recap||[]).filter(r=>r.n),avg=rs.length?rs.reduce((a,r)=>a+r.pct,0)/rs.length:0;
     app.innerHTML=`<div class="card center"><h2>${esc(endMsg(done?right/done*100:0))}</h2>
-      <div class="actions" style="justify-content:center;gap:36px"><div><div class="big-pct">${right}/${done}</div><div class="muted small">you got right</div></div><div><div class="big-pct" style="color:var(--gold)">${pctR(avg)}%</div><div class="muted small">class average</div></div></div>
+      <div class="actions" style="justify-content:center;gap:36px"><div><div class="big-pct">${right}/${done}</div><div class="muted small">right</div></div><div><div class="big-pct" style="color:var(--gold)">${pctR(avg)}%</div><div class="muted small">class average</div></div></div>
       ${st.cls&&st.cls.avg!=null?`<p style="margin:0"><b>${st.cls.avg>=st.cls.goal?`The class reached its ${st.cls.goal}% goal together!`:`Class goal was ${st.cls.goal}%. We’ll get there next time.`}</b></p>`:""}
-      <p class="muted" style="margin:0">Only you can see your own score.</p></div>`;
+      <p class="muted" style="margin:0">Each student sees only their own score.</p></div>`;
     return;
   }
   const q=st.q; if(!q) return;
@@ -3173,7 +3173,7 @@ function practiceVis(){
 }
 function practiceRender(){
   const el=$("#practice");
-  el.innerHTML=`<div class="card"><div class="phead"><div><span class="label-sm">While you wait</span><h3>Work ahead on your own</h3><p class="small muted" style="margin:0">Private practice. Nothing here is sent to the class.</p></div><span class="pill" data-pscore ${P.n?"":"hidden"}>${P.score}/${P.n}</span></div>
+  el.innerHTML=`<div class="card"><div class="phead"><div><span class="label-sm">While waiting</span><h3>Work ahead solo</h3><p class="small muted" style="margin:0">Private practice. Nothing here is sent to the class.</p></div><span class="pill" data-pscore ${P.n?"":"hidden"}>${P.score}/${P.n}</span></div>
     ${P.open?`<div data-pq style="display:flex;flex-direction:column;gap:16px"></div><button class="btn ghost" type="button" data-pclose>Hide practice</button>`:`<button class="btn big" type="button" data-popen>Start practicing →</button>`}</div>`;
   if(!P.open){el.querySelector("[data-popen]").onclick=()=>{P.open=true;practiceRender()};return}
   el.querySelector("[data-pclose]").onclick=()=>{P.open=false;practiceRender()};

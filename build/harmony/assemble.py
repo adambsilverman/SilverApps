@@ -157,9 +157,9 @@ APPS = [
               ("ideas", "Ideas", "Meyer · Huron · tendencies", "ideas and tendencies")],
        how=["<b>Next note</b>: steps are likelier than leaps; steps keep going; leaps turn back; the leading tone goes to the tonic.",
             "<b>Key</b>: the tonic fits best, then the 5th and 3rd; long, frequent and final notes point to it.",
-            "<b>Patterns</b>: repetition sets up an expectation; the change is what you notice.",
+            "<b>Patterns</b>: repetition sets up an expectation; the change is what stands out.",
             "<b>Ideas</b>: Meyer, Huron, statistical learning, entrainment, the tonal hierarchy."]),
-  dict(src="Conducting.html", drills="conducting.html", lesson="conducting-lesson.html", lesson_title="What a Conductor Does", lesson_desc="A step-by-step lesson on conducting: preparation, ictus and rebound, beat patterns, fermatas and cutoffs, expressive gesture, leading an ensemble, choral and instrumental conductors, film scoring sessions and jazz bands, with an animated baton and a chorale you conduct yourself.", data=["lesvis.js", "conduct.js"], title="Conducting",
+  dict(src="Conducting.html", drills="conducting.html", lesson="conducting-lesson.html", lesson_title="What a Conductor Does", lesson_desc="A step-by-step lesson on conducting: preparation, ictus and rebound, beat patterns, fermatas and cutoffs, expressive gesture, leading an ensemble, choral and instrumental conductors, film scoring sessions and jazz bands, with an animated baton and a chorale to conduct.", data=["lesvis.js", "conduct.js"], title="Conducting",
        desc="Beat patterns, preparation and cutoffs, fermatas, expressive gesture, and how conductors work with choirs, orchestras, film sessions and jazz bands.",
        modes=[("pattern", "Patterns", "2 · 3 · 4 · 5 · 6", "beat patterns"),
               ("gesture", "Gesture", "prep · ictus · fermata", "conducting gestures"),
@@ -167,7 +167,7 @@ APPS = [
        how=["<b>Patterns</b>: beat 1 goes down, the last beat up; in 4, down, in, out, up.",
             "<b>Gesture</b>: preparation, ictus, rebound; size shows dynamics, style shows articulation.",
             "<b>Settings</b>: choral conductors, film sessions (click, streamers, punches) and jazz band leaders."]),
-  dict(src="Harmonization.html", drills="harmonization.html", lesson="harmonization-lesson.html", lesson_title="Understanding Harmonization", lesson_desc="A step-by-step lesson on writing a melody over chords and choosing chords for a melody: chord tones and non-chord tones, the two-in-a-row guideline, triads and seventh chords, secondary dominants and borrowed chords, and the melodic/harmonic divorce, with a harmonization lab that checks your work as you go.", data=["lesvis.js", "harmonize.js"], title="Harmonization",
+  dict(src="Harmonization.html", drills="harmonization.html", lesson="harmonization-lesson.html", lesson_title="Understanding Harmonization", lesson_desc="A step-by-step lesson on writing a melody over chords and choosing chords for a melody: chord tones and non-chord tones, the two-in-a-row guideline, triads and seventh chords, secondary dominants and borrowed chords, and the melodic/harmonic divorce, with a harmonization lab that checks the work along the way.", data=["lesvis.js", "harmonize.js"], title="Harmonization",
        desc="Write a melody over chords, choose chords for a melody: chord tones, non-chord tones, seventh chords, chromatic chords and the melodic/harmonic divorce.",
        modes=[("fit", "Which chord?", "melody notes → chord", "which chord fits"),
               ("nct", "Non-chord tones", "PT · NT · APP · ET", "non-chord tones"),
@@ -195,7 +195,7 @@ APPS = [
        how=["<b>Unbalanced meters:</b> 5/8 = 2+3 or 3+2; 7/8 = 2+2+3, 2+3+2 or 3+2+2.",
             "<b>Metric modulation:</b> new tempo = old tempo × (new value ÷ old value), values in quarter notes.",
             "<b>Layered ostinati</b> realign after the least common multiple of their lengths."]),
-  dict(src="Minimalism and Ambient.html", drills="minimalism-and-ambient.html", lesson="minimalism-and-ambient-lesson.html", lesson_title="Understanding Minimalist and Ambient Music", lesson_desc="A step-by-step lesson: what minimalism is, cells, additive process, phasing and close canon, layering and texture, drones, static harmony and tintinnabuli, ambient music, the two generations of minimalists with a listening list, and five decisions for writing your own minimalist piece.", data="minimal.js", title="Minimalism and Ambient",
+  dict(src="Minimalism and Ambient.html", drills="minimalism-and-ambient.html", lesson="minimalism-and-ambient-lesson.html", lesson_title="Understanding Minimalist and Ambient Music", lesson_desc="A step-by-step lesson: what minimalism is, cells, additive process, phasing and close canon, layering and texture, drones, static harmony and tintinnabuli, ambient music, the two generations of minimalists with a listening list, and five decisions for writing an original minimalist piece.", data="minimal.js", title="Minimalism and Ambient",
        desc="Phasing, additive process, loops, drones, tintinnabuli, ambient and generative techniques, and the composers associated with them.",
        modes=[("proc", "Process", "phasing · additive", "process techniques"),
               ("harm", "Harmony", "drones · tintinnabuli", "harmony and listening"),
@@ -222,10 +222,10 @@ APPS = [
        how=["<b>Tempo to hit</b> = beats × 60 ÷ seconds.",
             "<b>Frames per beat</b> = fps × 60 ÷ BPM. Film 24 fps; PAL 25; NTSC 29.97.",
             "<b>Games</b>: loops, horizontal re-sequencing, vertical layering, stingers."]),
-  dict(src="Distribution and Rights.html", drills="music-distribution-and-rights.html", lesson="music-distribution-and-rights-lesson.html", lesson_title="Understanding Music Distribution and Rights", lesson_desc="A step-by-step lesson: the two copyrights in every recorded song, how music reaches listeners, royalties, releasing your own music worldwide, promoting it, what record labels do, licensing covers and samples, and what happens when music is used without permission. US-focused general information, not legal advice.", data=["lesvis.js", "distribution.js"], title="Music Distribution and Rights",
+  dict(src="Distribution and Rights.html", drills="music-distribution-and-rights.html", lesson="music-distribution-and-rights-lesson.html", lesson_title="Understanding Music Distribution and Rights", lesson_desc="A step-by-step lesson: the two copyrights in every recorded song, how music reaches listeners, royalties, releasing music independently worldwide, promoting it, what record labels do, licensing covers and samples, and what happens when music is used without permission. US-focused general information, not legal advice.", data=["lesvis.js", "distribution.js"], title="Music Distribution and Rights",
        desc="Distribution channels, releasing and promoting music, record labels, covers and samples, and copyrights, licenses and royalties.",
        modes=[("dist", "Distribution", "streaming · physical", "distribution"),
-              ("diy", "DIY & labels", "release · promote", "releasing and promoting your own music, and record labels"),
+              ("diy", "DIY & labels", "release · promote", "releasing and promoting music independently, and record labels"),
               ("arr", "Arrangements", "covers · PD", "arrangements and covers"),
               ("rights", "Rights", "licenses · royalties", "rights and royalties")],
        how=["<b>Two copyrights</b>: composition (ISWC) and recording (ISRC).",
@@ -341,7 +341,7 @@ APPS = [
             "<b>Step–step:</b> same direction = passing tone (PT); back again = neighbor tone (NT).",
             "<b>Leap–step</b> = appoggiatura (APP); <b>step–leap</b> = escape tone (ET).",
             "<b>Held over</b> then down a step = suspension (SUS); up a step = retardation (RET). <b>Early</b> = anticipation (ANT)."]),
-  dict(src="Secondary Function Chords.html", drills="secondary-function-chords.html", lesson="secondary-function-chords-lesson.html", lesson_title="Understanding Secondary Function Chords", lesson_desc="A step-by-step lesson in three parts: how to read any secondary chord (name it, read its quality, find its target), then secondary dominants and secondary leading-tone chords, with examples from real music and examples to play in any key, and three build-it-yourself toys: raise a 3rd to make a secondary dominant, raise a root to make a secondary leading-tone chord. Advanced Tonicization continues from here.", data=["lesvis.js", "secondary.js"], title="Secondary Function Chords",
+  dict(src="Secondary Function Chords.html", drills="secondary-function-chords.html", lesson="secondary-function-chords-lesson.html", lesson_title="Understanding Secondary Function Chords", lesson_desc="A step-by-step lesson in three parts: how to read any secondary chord (name it, read its quality, find its target), then secondary dominants and secondary leading-tone chords, with examples from real music and examples to play in any key, and three build-it toys: raise a 3rd to make a secondary dominant, raise a root to make a secondary leading-tone chord. Advanced Tonicization continues from here.", data=["lesvis.js", "secondary.js"], title="Secondary Function Chords",
        desc="Tell secondary dominants, secondary leading-tone chords and secondary pre-dominants apart: name the chord, read its quality, find its target and write the Roman numeral.",
        modes=[("func", "Function", "dominant · leading-tone · pre-dominant", "what kind of secondary chord is it?"),
               ("label", "Label it", "chord symbol → Roman numeral", "write the full Roman numeral for a chord symbol"),
@@ -475,7 +475,7 @@ def body(f, view):
     <button class="btn" id="refClose">Close<span class="sr"> reference</span></button>
   </div>
   <div class="ref-slot"></div>
-  <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
+  <p class="legend">The answer stays as it was left. Press Escape or Close to return.</p>
 </dialog>
 '''
 

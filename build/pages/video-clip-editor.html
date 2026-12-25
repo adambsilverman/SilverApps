@@ -1,4 +1,4 @@
-<!-- title: Video Clip Editor | sound: 1 | desc: Open a video, trim it, crop it, split it into clips, normalize and master its audio with presets or your own settings, make a vertical Instagram version, and save the results. Everything runs in your browser. -->
+<!-- title: Video Clip Editor | sound: 1 | desc: Open a video, trim it, crop it, split it into clips, normalize and master its audio with presets or custom settings, make a vertical Instagram version, and save the results. Everything runs in the browser. -->
 <style>
 .tool{max-width:1100px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:16px}
 .tool h1{font:400 clamp(44px,8vw,76px)/.92 var(--fi-display);margin:0;border-top:2px solid var(--fi-red);padding-top:12px}
@@ -51,7 +51,7 @@ input[type=range]{accent-color:var(--fi-red-dk)}
 <main class="tool" id="main">
   <header>
     <h1>Video <span>Clip Editor</span></h1>
-    <p>Open a video, trim it, crop it, split it into clips, and clean up its sound with normalization and simple mastering (presets, or set the compression, EQ, delay and reverb yourself). <b>Instagram It</b> makes a vertical version from any part of the frame and any stretch of time. Your video never leaves your device: everything happens in this browser, and you save the results as files.</p>
+    <p>Open a video, trim it, crop it, split it into clips, and clean up its sound with normalization and simple mastering (presets, or set the compression, EQ, delay and reverb by hand). <b>Instagram It</b> makes a vertical version from any part of the frame and any stretch of time. The video never leaves the device: everything happens in this browser, and the results save as files.</p>
   </header>
 
   <section class="panel2" aria-labelledby="h-open">
@@ -120,7 +120,7 @@ input[type=range]{accent-color:var(--fi-red-dk)}
     <div class="row"><button class="tbtn primary" id="exMain" type="button">Export the trimmed video</button><button class="tbtn" id="exAll" type="button">Export every clip</button>
       <label class="fld" for="afmt">Audio only<select id="afmt"><option value="wav">WAV</option><option value="mp3">MP3</option></select></label><button class="tbtn" id="exAudio" type="button">Export the audio</button><button class="tbtn sm" id="cancel" type="button" hidden>Cancel</button></div>
     <div class="prog" aria-hidden="true"><i id="prog"></i></div>
-    <p class="note">Video exports record in real time (a 30-second clip takes about 30 seconds), so keep this tab open and visible. Files save to your Downloads folder (on iPhone and iPad, to Files › Downloads). Instagram needs MP4: if your browser can only make WebM, use Safari or Chrome. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL).</p>
+    <p class="note">Video exports record in real time (a 30-second clip takes about 30 seconds), so keep this tab open and visible. Files save to the Downloads folder (on iPhone and iPad, to Files › Downloads). Instagram needs MP4: if the browser can only make WebM, use Safari or Chrome. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL).</p>
   </section>
   </div>
 </main>
@@ -226,7 +226,7 @@ input[type=range]{accent-color:var(--fi-red-dk)}
       const Ctx = window.AudioContext || window.webkitAudioContext, tmp = new Ctx(), data = await S.file.arrayBuffer();
       S.buf = await new Promise((ok, no) => { const p = tmp.decodeAudioData(data, ok, no); if (p && p.catch) p.catch(no); }); tmp.close && tmp.close();
       await measure();
-    } catch (e) { S.buf = null; S.normGain = 1; upd(); $("normInfo").textContent = "This video's sound couldn't be measured here (or it has no sound), so normalizing is off. Mastering still works while you play and export."; }
+    } catch (e) { S.buf = null; S.normGain = 1; upd(); $("normInfo").textContent = "This video's sound couldn't be measured here (or it has no sound), so normalizing is off. Mastering still works during playback and export."; }
   }
   async function measure() {
     if (!S.buf) return; const b = S.buf, sr = b.sampleRate, s0 = Math.floor(S.inT * sr), s1 = Math.max(s0 + 1, Math.floor(S.outT * sr)), n = s1 - s0;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shadow Tuner</title>
-<meta name="description" content="Listens to the note you play and sounds the nearest equal-tempered pitch in real time, for intonation practice.">
+<meta name="description" content="Listens to the note played and sounds the nearest equal-tempered pitch in real time, for intonation practice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -105,7 +105,7 @@ select, input[type=number] { font: 14px var(--body); padding: 8px 10px; border-r
       <div class="note idle" id="note">A<sup id="oct">4</sup></div>
       <div class="cents" id="cents">±0<small>cents</small></div>
       <div class="freqs">
-        <span>You <b id="fYou">—</b></span>
+        <span>Played <b id="fYou">—</b></span>
         <span>Reference <b id="fRef">—</b></span>
         <span>Level <b id="lvl">—</b></span>
       </div>
@@ -144,7 +144,7 @@ select, input[type=number] { font: 14px var(--body); padding: 8px 10px; border-r
       <select id="octave">
         <option value="-2">Two below</option>
         <option value="-1">One below</option>
-        <option value="0" selected>Same as you</option>
+        <option value="0" selected>Same as played</option>
         <option value="1">One above</option>
       </select>
     </div>
@@ -210,7 +210,7 @@ select, input[type=number] { font: 14px var(--body); padding: 8px 10px; border-r
     outBtn.setAttribute('aria-pressed', S.speaker);
     outBtn.textContent = S.speaker ? 'Output: Speaker (boosted)' : 'Output: Headphones';
     $('outNote').innerHTML = S.speaker
-      ? '<strong>Speaker mode.</strong> The tone is boosted, compressed and brightened so it carries on a phone speaker, and echo cancellation stops the mic from hearing it. Turn your phone volume all the way up. For low instruments, set Tone octave to “One above”: phone speakers can’t play low notes well.'
+      ? '<strong>Speaker mode.</strong> The tone is boosted, compressed and brightened so it carries on a phone speaker, and echo cancellation stops the mic from hearing it. Turn the phone volume all the way up. For low instruments, set Tone octave to “One above”: phone speakers can’t play low notes well.'
       : '<strong>Wear headphones.</strong> Without echo cancellation the microphone can hear the reference tone and lock onto it. Switch Output to Speaker to play through the phone.';
   };
   outBtn.addEventListener('click', async () => {

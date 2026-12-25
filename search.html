@@ -33,7 +33,7 @@
 <p class="count" id="sCount" role="status" aria-live="polite"></p>
 <ol id="sRes"></ol>
 <p class="more" id="sMore" hidden><button type="button" class="pr-btn" id="sMoreB">Show more results</button></p>
-<p class="tips">Searches every lesson step, Test Yourself question, drill and tool. Every word you type has to appear; put a phrase in "quotes" to find those words together.</p>
+<p class="tips">Searches every lesson step, Test Yourself question, drill and tool. Every word typed has to appear; put a phrase in "quotes" to find those words together.</p>
 </main>
 <script>
 (() => {
@@ -43,7 +43,7 @@
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function load(cb) { if (IDX) return cb(); const s = document.createElement("script"); s.src = "assets/search-index.js?d=" + Math.floor(Date.now() / 36e5);
     s.onload = () => { IDX = (window.SA_SEARCH || []).map(e => ({ u: e[0], t: e[1], w: e[2], x: e[3], ft: fold(e[1] + " " + e[2]), fx: fold(e[3]) })); cb(); };
-    s.onerror = () => { $("sCount").textContent = "The search index couldn't load. Check your connection and try again."; }; document.head.appendChild(s); }
+    s.onerror = () => { $("sCount").textContent = "The search index couldn't load. Check the connection and try again."; }; document.head.appendChild(s); }
   function terms(q) { const out = []; q.replace(/"([^"]+)"|(\S+)/g, (m, ph, w) => { const t = fold((ph || w).replace(/^[^\w♭♯]+|[^\w♭♯]+$/g, "")); if (t.length >= 1) out.push(t); }); return out; }
   const count = (s, t) => { let n = 0, i = 0; while ((i = s.indexOf(t, i)) >= 0 && n < 50) { n++; i += t.length; } return n; };
   function search(q) {

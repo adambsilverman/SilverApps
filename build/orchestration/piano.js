@@ -17,7 +17,7 @@ window.FAM = (() => {
   const PEDALS = [
     F("The right pedal is the…", "damper (sustain) pedal: it lifts all the dampers", ["soft pedal", "sostenuto pedal", "practice mute"], "Everything played keeps ringing, along with sympathetic resonance from other strings."),
     F("The left pedal on a grand piano is the…", "una corda (soft) pedal: the hammers strike fewer strings", ["damper pedal", "sostenuto pedal", "volume pedal"], "It softens and veils the tone. Cancel with tre corde (or tutte le corde)."),
-    F("The middle pedal on a grand piano is the…", "sostenuto pedal: it sustains only the notes already held down when it's pressed", ["damper pedal for the bass only", "una corda", "a mute"], "Lets you hold a bass note or chord while playing staccato above it. Write Sost. Ped."),
+    F("The middle pedal on a grand piano is the…", "sostenuto pedal: it sustains only the notes already held down when it's pressed", ["damper pedal for the bass only", "una corda", "a mute"], "Holds a bass note or chord while staccato notes play above it. Write Sost. Ped."),
     F("How is the damper pedal traditionally marked?", "Ped. to press, ✱ to release", ["u.c. and t.c.", "m.d. and m.s.", "8va and loco"], "Many editions use a bracket line under the staff instead, with notches for changes."),
     F("Legato (syncopated) pedaling means…", "changing the pedal just after each new note, so the sounds connect without blurring", ["holding the pedal through a whole piece", "pedaling on the beat before the note", "using only the soft pedal"], "The most common pedaling; pianists usually work it out themselves."),
     F("“Ped. ad lib.” or “con Ped.” tells the pianist…", "to pedal as they see fit", ["not to pedal", "to hold the pedal throughout", "to use the soft pedal"], "Write exact pedaling only when the effect matters (a blur, a long resonance)."),
@@ -28,7 +28,7 @@ window.FAM = (() => {
   const NOTA = [
     F("Piano music is normally written on…", "a grand staff, treble over bass, joined by a brace", ["one treble staff", "a percussion staff", "three staves always"], "Complex textures can use three staves."),
     F("m.d. and m.s. stand for…", "mano destra (right hand) and mano sinistra (left hand)", ["mezzo and mezzo-forte", "main and minor", "molto and meno"], "French: m.d. and m.g. (main droite, main gauche). English: r.h. and l.h."),
-    F("When the right hand plays notes on the bass staff, you can…", "write cross-staff notation or change the clef", ["never notate it", "use a percussion clef", "write it an octave higher"], "Stem direction and beams can show which hand plays what."),
+    F("When the right hand plays notes on the bass staff, the part can…", "write cross-staff notation or change the clef", ["never notate it", "use a percussion clef", "write it an octave higher"], "Stem direction and beams can show which hand plays what."),
     F("For very high or low passages, it's clearer to use…", "ottava lines (8va, 8vb, 15ma) instead of many ledger lines", ["a new clef for each note", "alto clef", "tablature"], "End the line with loco if needed."),
     F("A piano glissando is easiest on…", "the white keys (with the nail or back of the finger)", ["chromatic notes", "the black and white keys together", "the lowest strings only"], "Black-key glissandos are possible; chromatic ones aren't. Write the first and last notes with a line."),
     F("A cluster is…", "a group of adjacent notes played together with the palm, fist or forearm", ["a rolled chord", "a fast scale", "a pedal marking"], "Notated as a thick bar or block between the outer notes, with sharps or flats for black keys."),
@@ -41,7 +41,7 @@ window.FAM = (() => {
     F("In an orchestra, the piano is often used to…", "add a crisp attack and color, doubling bass lines, pizzicato or high melodies", ["play every note of the strings", "replace the brass", "keep the tempo"], "A low piano with the basses adds definition; a high one adds glitter."),
     F("The celesta…", "has hammers striking metal bars and sounds an octave higher than written", ["is a small harpsichord", "sounds as written", "has strings and dampers like a piano"], "It's usually played by the orchestra's keyboardist."),
     F("The harpsichord differs from the piano because…", "its strings are plucked, so dynamics hardly change with touch", ["it has hammers", "it has no keys", "it sounds an octave lower"], "Color and volume change with registers (stops), not touch."),
-    F("Which piano writing tends to cover an orchestra?", "thick, pedaled chords in the low and middle registers", ["single high notes", "light staccato octaves", "notes doubling the flute"], "Keep the piano clear of the registers you want the orchestra to own."),
+    F("Which piano writing tends to cover an orchestra?", "thick, pedaled chords in the low and middle registers", ["single high notes", "light staccato octaves", "notes doubling the flute"], "Keep the piano clear of the registers meant for the orchestra."),
   ];
   const ACCOMP = [
     F("Bass note on beat 1, chord on beats 2 and 3 (in 3/4) is the…", "waltz (oom-pah-pah) accompaniment", ["Alberti bass", "walking bass", "stride"], "In 2/4 or 4/4 the same idea (bass, chord, bass, chord) is the oom-pah or march pattern."),
@@ -52,7 +52,7 @@ window.FAM = (() => {
     F("Arpeggios spread over two octaves in the left hand, held with the damper pedal, are typical of…", "Romantic and ballad accompaniment", ["march accompaniment", "stride piano", "Alberti bass"], "Pedal changes with each harmony keep it clear."),
     F("In jazz “comping,” the pianist…", "plays short, rhythmic chord voicings (often without the root) around the soloist", ["plays the melody in octaves", "doubles the bass line", "plays only on beat 1"], "Leaving the root to the bassist keeps the texture clear."),
     F("Block chords repeated in steady eighths in the right hand, over octaves in the left, are typical of…", "pop and rock piano ballads", ["Alberti bass", "Baroque continuo", "stride"], "Simple, but it fills a lot of space; thin it out when other instruments enter."),
-    F("Why avoid close-position chords (3rds and 2nds) low in the bass register?", "the low strings' overtones clash and the chord turns to mud", ["they're impossible to play", "the dampers don't work there", "they sound too quiet"], "Keep the bass register uncluttered: octaves, 5ths, 10ths, a single bass note. Use low close voicings only when you want that thick, dark color."),
+    F("Why avoid close-position chords (3rds and 2nds) low in the bass register?", "the low strings' overtones clash and the chord turns to mud", ["they're impossible to play", "the dampers don't work there", "they sound too quiet"], "Keep the bass register uncluttered: octaves, 5ths, 10ths, a single bass note. Use low close voicings only when that thick, dark color is the goal."),
     F("A common rule of thumb for the bass register is…", "the lower the notes, the wider the spacing (octaves and 5ths below about C3; 3rds higher up)", ["always double the 3rd in the bass", "use clusters below middle C", "keep the left hand within one octave of middle C"], "This follows the overtone series, whose low partials are widely spaced."),
   ];
   const ORGAN = [
@@ -70,7 +70,7 @@ window.FAM = (() => {
     F("A prepared piano is…", "a piano with objects placed on or between its strings to change their sound", ["a piano tuned specially", "a piano with extra pedals", "an electronic piano"], "The composer John Cage developed the technique in the 1940s."),
     F("Which objects are typical preparations?", "screws, bolts, rubber, felt, plastic and paper", ["glue and tape on the hammers", "water in the soundboard", "sand on the keys"], "Each one changes the timbre differently: metal buzzes and rings, rubber thuds and mutes."),
     F("What should a prepared-piano score include?", "a preparation table: each note, which strings, what material, and how far from the dampers", ["only the word ‘prepared’", "a recording", "a list of stores that sell bolts"], "Exact positions matter: moving a bolt a few centimeters changes the sound."),
-    F("Before writing for prepared piano, you should…", "get permission for the instrument, and allow time (often an hour or more) to prepare it", ["glue the objects in place", "assume any upright will work", "prepare it during the concert"], "Never use anything that scratches strings or leaves residue."),
+    F("Before writing for prepared piano, a composer should…", "get permission for the instrument, and allow time (often an hour or more) to prepare it", ["glue the objects in place", "assume any upright will work", "prepare it during the concert"], "Never use anything that scratches strings or leaves residue."),
     F("Preparations are usually placed in…", "a grand piano, with the lid open", ["an upright piano", "an electric keyboard", "the keys themselves"], "The strings must be accessible from above."),
     F("A prepared note often sounds…", "like a drum, gong or bell, sometimes with several pitches at once", ["exactly like the unprepared note", "an octave higher", "louder in every case"], "The una corda pedal can shift the hammers so they miss a prepared string, giving another color."),
     F("Playing directly on the strings inside the piano (plucking, muting, sweeping)…", "is possible, but check the venue and instrument and give clear instructions", ["is never allowed", "needs no instructions", "only works on uprights"], "Mark which strings to touch; pianists often use tape or chalk to find them."),
@@ -111,7 +111,7 @@ window.FAM = (() => {
     },
     reference(H, esc) {
       const rows = MARKS.map(([m, d]) => `<tr><th scope="row">${esc(m)}</th><td data-label="Meaning">${esc(d)}</td></tr>`).join("");
-      return `<p class="callout-lite"><b>Keep the bass register clear.</b> Below about C3, use octaves, 5ths, 10ths or a single bass note; save 3rds and close-position chords for higher up. Low close voicings turn to mud unless that thick, dark color is what you want.</p>
+      return `<p class="callout-lite"><b>Keep the bass register clear.</b> Below about C3, use octaves, 5ths, 10ths or a single bass note; save 3rds and close-position chords for higher up. Low close voicings turn to mud unless that thick, dark color is the goal.</p>
       <ul class="ref-list"><li><b>Range:</b> 88 keys, A0–C8 (middle C = C4). Bass notes ring longest; the top octave and a half has no dampers.</li>
       <li><b>Pedals:</b> right = damper (sustain); middle = sostenuto (holds only notes already down); left = una corda (soft).</li>
       <li><b>Hands:</b> an octave is comfortable (9th or 10th for large hands); up to five notes per hand.</li>

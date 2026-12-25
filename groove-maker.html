@@ -169,15 +169,15 @@ html.gp-embed .gp{padding:0;max-width:none}
     <div class="row"><label class="fld" for="expN">Export<select id="expN"><option value="1">once through</option><option value="2" selected>twice through</option><option value="4">four times</option></select></label>
       <label class="fld" for="expFmt">Format<select id="expFmt"><option value="wav">WAV (16-bit)</option><option value="mp3">MP3 (192 kbps)</option></select></label>
       <button class="tb" id="export" type="button">Export audio</button><button class="tb go" id="studio" type="button">Open in Multitrack Studio</button><button class="tb" id="toTT" type="button">Send to turntables</button></div>
-    <div class="row"><label class="fld" for="gmWho">Your name<input type="text" id="gmWho" autocomplete="name" maxlength="80" style="min-width:14em"></label><button class="tb go" id="gmReport" type="button">Export a report for grading</button></div>
-    <p class="note"><b>Handing in your work?</b> Type your name and choose <b>Export a report for grading</b>. It saves a web page (HTML) that shows your progression, your drum beat, what you changed from the presets, and how the groove was made. Hand it in with the audio.</p>
-    <p class="note" id="ttNote" hidden>Sent. Open the turntables in the <a href="multitrack-studio.html#from=tt">Multitrack Studio</a> or in <a href="introduction-to-pitch-lesson.html">Introduction to Pitch</a> (the turntables step); your groove is in each deck's Record menu.</p>
-    <p class="note" id="gpStudioNote"><b>Multitrack Studio</b> opens this groove as a backing track so you can add a melody or record yourself. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL). Nothing is uploaded: everything runs in your browser.</p>
+    <div class="row"><label class="fld" for="gmWho">Name<input type="text" id="gmWho" autocomplete="name" maxlength="80" style="min-width:14em"></label><button class="tb go" id="gmReport" type="button">Export a report for grading</button></div>
+    <p class="note"><b>Handing in the work?</b> Type a name and choose <b>Export a report for grading</b>. It saves a web page (HTML) that shows the progression, the drum beat, what changed from the presets, and how the groove was made. Hand it in with the audio.</p>
+    <p class="note" id="ttNote" hidden>Sent. Open the turntables in the <a href="multitrack-studio.html#from=tt">Multitrack Studio</a> or in <a href="introduction-to-pitch-lesson.html">Introduction to Pitch</a> (the turntables step); the groove is in each deck's Record menu.</p>
+    <p class="note" id="gpStudioNote"><b>Multitrack Studio</b> opens this groove as a backing track for adding a melody or recording a performance. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL). Nothing is uploaded: everything runs in the browser.</p>
   </section>
 </main>
 
 <script src="assets/proc-log.js?v=886eef0d"></script>
-<script src="assets/task-check.js?v=ceef888a"></script>
+<script src="assets/task-check.js?v=41d0e977"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -718,7 +718,7 @@ html.gp-embed .gp{padding:0;max-width:none}
   $("smooth").onclick = e => { S.smooth = !S.smooth; e.currentTarget.setAttribute("aria-pressed", S.smooth); drawTable(); saveHash(); refresh(); };
   $("loop").onclick = e => { S.loop = !S.loop; e.currentTarget.setAttribute("aria-pressed", S.loop); };
   $("clear").onclick = () => { S.ch = []; sel = -1; drawProg(); if (playing) stop(); };
-  $("share").onclick = async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); status("Link copied: it opens this groove with these settings."); } catch (e) { status("Copy the address from your browser's address bar to share this groove."); } };
+  $("share").onclick = async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); status("Link copied: it opens this groove with these settings."); } catch (e) { status("Copy the address from the browser's address bar to share this groove."); } };
   $("play").onclick = () => playing ? stop() : start();
   $("grid").addEventListener("click", e => { const b = e.target.closest("[data-row]"); if (!b) return; const r = +b.dataset.row, p = +b.dataset.col, a = rowArr(r), j = a.indexOf(p);
     if (j < 0 && r >= 2 && isBx()) S.bx.forEach((o, k) => { const q = o.indexOf(p); if (o !== a && q >= 0) { o.splice(q, 1); const x = $("grid").querySelector(`[data-row="${k + 2}"][data-col="${p}"]`); if (x) x.setAttribute("aria-pressed", "false"); } });   // beatbox: one sound per box
@@ -894,10 +894,10 @@ ${pr}
 <script type="application/json" id="sa-report-data">${JSON.stringify({ app: "groove-maker", v: 1, who, when: when.toISOString(), facts: F, state: hashState(), proc: PRG ? PRG.data() : null }).replace(/</g, "\\u003c")}<\/script>
 </body></html>`;
   }
-  $("gmReport").onclick = () => { const who = $("gmWho").value.trim(); if (!who) { status("Type your name first, then export the report."); $("gmWho").focus(); return; }
+  $("gmReport").onclick = () => { const who = $("gmWho").value.trim(); if (!who) { status("Type a name first, then export the report."); $("gmWho").focus(); return; }
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob([gmReportHTML()], { type: "text/html" })); a.href = url; a.download = `${who} - Groove Maker report.html`.replace(/[\\/:*?"<>|]+/g, ""); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     if (PRG) PRG.log("report", "report exported", false); try { localStorage.setItem("sacheck:groove-maker:report", String(Date.now())); } catch (e) {} if (CKG) CKG.refresh();
-    status("Saved the report for grading (an HTML page) to your Downloads folder. Hand it in with the MP3."); };
+    status("Saved the report for grading (an HTML page) to the Downloads folder. Hand it in with the MP3."); };
   syncControls(); drawKb(null);
 
   // ---------- assignment checklist (course view only: assets/task-check.js) ----------
@@ -906,20 +906,20 @@ ${pr}
     const grooves = () => { const x = ex(), A = x.find(g => g.n >= 4); if (!A) return { A: null, B: null }; return { A, B: x.find(g => g !== A && g.n >= 4 && g.key === A.key && g.sig !== A.sig && g.sty !== A.sty) || null }; };
     const CK = CKG = window.SACheck ? SACheck.create({ app: "groove-maker", before: $("export").parentElement, tasks: {
       w12: { title: "Roman Numeral Grooves", items: [
-        { id: "key", label: "A major or minor key chosen", how: "Choose the key (tonic and major/minor) at the top before you build the grooves.", eval: () => ({ part: 1, amt: key(), dt: "Keep the same key for both grooves." }) },
-        { id: "a", label: "Groove A: at least 4 chords", how: "Add Roman-numeral chords (for example I–V–vi–IV) and pick a style, meter and instruments you like.", eval: () => ({ part: Math.min(1, S.ch.length / 4), amt: `${S.ch.length} chord${S.ch.length === 1 ? "" : "s"} now`, dt: "" }) },
+        { id: "key", label: "A major or minor key chosen", how: "Choose the key (tonic and major/minor) at the top before building the grooves.", eval: () => ({ part: 1, amt: key(), dt: "Keep the same key for both grooves." }) },
+        { id: "a", label: "Groove A: at least 4 chords", how: "Add Roman-numeral chords (for example I–V–vi–IV) and pick a style, meter and instruments.", eval: () => ({ part: Math.min(1, S.ch.length / 4), amt: `${S.ch.length} chord${S.ch.length === 1 ? "" : "s"} now`, dt: "" }) },
         { id: "expA", label: "Groove A exported (MP3)", how: "Under Export choose MP3 and click Export audio.", eval: () => { const g = grooves().A; return { part: g ? 1 : 0, amt: g ? "yes" : "not yet", dt: g ? `${g.n} chords in ${g.key}` : "" }; } },
         { id: "b", label: "Groove B: at least one chord changed, and a new style", how: "Change at least one chord (try ii, iii or a borrowed ♭VII) and change the groove style, then Export audio again.", eval: () => { const G = grooves(); return { part: G.B ? 1 : G.A && ex().length > 1 ? .5 : 0, amt: G.B ? "exported" : "not yet", dt: G.A && !G.B ? "Export a version with a different chord AND a different style, in the same key." : "" }; } },
-        { id: "rep", label: "Report for grading exported (after Groove B)", how: "Type your name and click Export a report for grading. It records both grooves' chords, so no screenshots are needed.", eval: () => { const t = +(localStorage.getItem("sacheck:groove-maker:report") || 0); return { part: t ? 1 : 0, amt: t ? "yes" : "not yet", dt: t ? new Date(t).toLocaleString() : "" }; } },
+        { id: "rep", label: "Report for grading exported (after Groove B)", how: "Type a name and click Export a report for grading. It records both grooves' chords, so no screenshots are needed.", eval: () => { const t = +(localStorage.getItem("sacheck:groove-maker:report") || 0); return { part: t ? 1 : 0, amt: t ? "yes" : "not yet", dt: t ? new Date(t).toLocaleString() : "" }; } },
         { id: "words", label: "2–3 sentences: key, both progressions, how the feel changed", how: "Write them in the D2L submission box.", self: true }] },
       w11: { title: "Seventh-chord progression with inversions", items: [
         { id: "eight", label: "8 chords (one bar each)", how: "Add eight chords to the progression. Leave each one bar long.", eval: () => ({ part: Math.min(1, S.ch.length / 8), amt: `${S.ch.length} of 8`, dt: S.ch.length > 8 ? "Use exactly 8." : "" }) },
-        { id: "sev", label: "All seventh chords", how: "Turn on Add 7th above the chords before you add them, or select a chord and press Add 7th.", eval: () => { const F = gmFacts(); return { part: F.n ? F.sevenths / F.n : 0, amt: `${F.sevenths} of ${F.n}`, dt: "" }; } },
+        { id: "sev", label: "All seventh chords", how: "Turn on Add 7th above the chords before adding them, or select a chord and press Add 7th.", eval: () => { const F = gmFacts(); return { part: F.n ? F.sevenths / F.n : 0, amt: `${F.sevenths} of ${F.n}`, dt: "" }; } },
         { id: "tonic", label: "Starts and ends on the tonic 7th chord (I△7)", how: "Make chord 1 and chord 8 the tonic, I, with its 7th (I△7).", eval: () => { const F = gmFacts(); return { part: (F.tonicStart ? .5 : 0) + (F.tonicEnd ? .5 : 0), amt: `${F.tonicStart ? "starts ✓" : "start ✗"} · ${F.tonicEnd ? "ends ✓" : "end ✗"}`, dt: S.mode !== "major" ? "Use a major key." : "" }; } },
         { id: "roots", label: "At least five different roots (Roman numerals)", how: "Use at least five different chords, for example I, ii, IV, V and vi.", eval: () => { const F = gmFacts(); return { part: Math.min(1, F.roots / 5), amt: `${F.roots} of 5`, dt: "" }; } },
         { id: "inv", label: "A variety of inversions", how: "Select a chord and press 3rd, 5th or 7th under Bass tone. Use at least two different inversions, and keep some chords in root position.", eval: () => { const F = gmFacts(), k = F.invs.filter(x => x > 0).length; return { part: Math.min(1, k / 2), amt: `${F.inverted} inverted chord${F.inverted === 1 ? "" : "s"}, ${k} kind${k === 1 ? "" : "s"}`, dt: "" }; } },
-        { id: "ears", label: "Chords edited while the progression plays", how: "Press ▶ Play with Loop on, then change chords, bass tones and the beat while it plays, and let your ears decide.", eval: () => { const d = PRG ? SAProc.summary(PRG.data()) : { play: 0 }; return { part: Math.min(1, d.play / 6), amt: `${d.play} change${d.play === 1 ? "" : "s"} while playing`, dt: "" }; } },
-        { id: "beat", label: "Your own drum beat", how: "Tap the boxes in Beat to make your own pattern: change at least a few boxes from every ready-made beat.", eval: () => { const d = drumDiff(); return { part: Math.min(1, d.closest / 3), amt: `${d.closest} box${d.closest === 1 ? "" : "es"} from the nearest preset`, dt: d.closest < 3 ? "Still close to " + d.closestName + "." : "" }; } },
+        { id: "ears", label: "Chords edited while the progression plays", how: "Press ▶ Play with Loop on, then change chords, bass tones and the beat while it plays, and let the ears decide.", eval: () => { const d = PRG ? SAProc.summary(PRG.data()) : { play: 0 }; return { part: Math.min(1, d.play / 6), amt: `${d.play} change${d.play === 1 ? "" : "s"} while playing`, dt: "" }; } },
+        { id: "beat", label: "An original drum beat", how: "Tap the boxes in Beat to make an original pattern: change at least a few boxes from every ready-made beat.", eval: () => { const d = drumDiff(); return { part: Math.min(1, d.closest / 3), amt: `${d.closest} box${d.closest === 1 ? "" : "es"} from the nearest preset`, dt: d.closest < 3 ? "Still close to " + d.closestName + "." : "" }; } },
         { id: "studio", label: "Opened in the Multitrack Studio for the melody", how: "Click Open in Multitrack Studio. Add the melody there (Melody Maker), then export the report and MP3 from the studio.", eval: () => { const d = PRG ? PRG.data().ev.filter(e => e.k === "send").length : 0; return { part: d ? 1 : 0, amt: d ? "yes" : "not yet", dt: "" }; } }] } } }) : null;
     $("export").addEventListener("click", () => { const x = ex(); x.push({ t: Date.now(), sig: sig(), sty: sty(), key: key(), n: S.ch.length }); try { localStorage.setItem(XK, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh(); });
     ["input", "change", "click"].forEach(ev => document.addEventListener(ev, () => { if (CK) CK.refresh(); }, { passive: true })); }

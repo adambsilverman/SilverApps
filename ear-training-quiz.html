@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Yourself: Ear Training – Pitch and Harmony · SilverApps Interactive Music Training</title>
-<meta name="description" content="A listening quiz with a report for your professor: choose the skills (intervals, chord qualities, scales, scale degrees, cadences), hear each question and name what you hear.">
+<meta name="description" content="A listening quiz with a report for the professor: choose the skills (intervals, chord qualities, scales, scale degrees, cadences), hear each question and name what is heard.">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -31,7 +31,7 @@
 </style>
 <main id="main" class="qz" data-sa-quiz="Ear Training – Pitch and Harmony">
 <h1><span>Test</span> Yourself</h1>
-<p class="lead">A listening quiz on the skills practiced in <a href="ear-training.html">Ear Training – Pitch and Harmony</a>. Choose the skills to include, then press <b>Play</b> on each question and name what you hear. Play it as often as you like.</p>
+<p class="lead">A listening quiz on the skills practiced in <a href="ear-training.html">Ear Training – Pitch and Harmony</a>. Choose the skills to include, then press <b>Play</b> on each question and name what is heard. Play it as often as needed.</p>
 <p class="other"><a href="ear-training.html">← Practice: Ear Training – Pitch and Harmony</a></p>
 <fieldset id="etSkills"><legend>Skills in this quiz</legend><div class="sk"></div>
 <div class="sk-row"><button type="button" class="btn" id="etAll">Select all</button><button type="button" class="btn primary" id="etGo">Start the quiz</button><button type="button" class="btn" id="etLink">Copy a link to this set</button></div>
@@ -113,7 +113,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(ks)); } catch (e) {}
     msg.textContent = `${ks.length} skill${ks.length > 1 ? "s" : ""}: ${ks.map(k => SK.find(s => s[0] === k)[1].toLowerCase()).join(", ")}.`;
     const id = "et" + (++run), host = document.getElementById("saqBox");
-    host.innerHTML = SAquiz.html(id, "Press <b>Play</b>, then choose what you hear. If you miss, you get another try; only first tries count toward your score. Every try draws new questions from the skills you chose.");
+    host.innerHTML = SAquiz.html(id, "Press <b>Play</b>, then choose what is heard. A miss earns another try; only first tries count toward the score. Every try draws new questions from the chosen skills.");
     SAquiz.wire(host, id, bank, { play, links: [{ href: "ear-training.html", label: "Practice: Ear Training →", primary: true }] });
     const n = host.querySelector(".saq-q"); if (n) { n.setAttribute("tabindex", "-1"); n.focus(); }
   }

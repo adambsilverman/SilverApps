@@ -471,7 +471,7 @@ details.skbd[open]>summary .kbs,details.skbd:not([open])>summary .kbh{display:no
 <script src="assets/qrcode.js?v=fbb6b69b"></script>
 <script src="assets/progress.js?v=28423873"></script>
 <script src="assets/sfx.js?v=56bab480"></script>
-<script src="assets/skilltest.js?v=19423725"></script>
+<script src="assets/skilltest.js?v=24dc6185"></script>
 
 <script>
 "use strict";
@@ -969,8 +969,8 @@ function drawStaff(el, spec){
 /* =====================================================================
    FEEDBACK TEXT
    ===================================================================== */
-const PRAISE = ['Nailed it!','Yes — exactly right!','Spot on. Nice work!','Correct! Your theory muscles are showing.','That’s it — keep that streak going!','Beautiful. Right answer!'];
-const ENCOURAGE = ['Not quite — and that’s how learning sticks. Compare with the answer below.','Close! Look at how the answer is built, then try the next one.','Good try. Every miss now is a hit on the exam.','No worries — this one trips up lots of musicians.','Almost! Take a look at how the answer is built.','That’s okay — mistakes are part of practice. You’ve got the next one.'];
+const PRAISE = ['Nailed it!','Yes — exactly right!','Spot on. Nice work!','Correct! Theory muscles on display.','That’s it — keep that streak going!','Beautiful. Right answer!'];
+const ENCOURAGE = ['Not quite — and that’s how learning sticks. Compare with the answer below.','Close! Look at how the answer is built, then try the next one.','Good try. Every miss now is a hit on the exam.','No worries — this one trips up lots of musicians.','Almost! Take a look at how the answer is built.','That’s okay — mistakes are part of practice. On to the next one.'];
 /* Display % without rounding to 100 (or 0) unless it truly is */
 const pctR = p => p >= 100 ? 100 : p <= 0 ? 0 : Math.min(99, Math.max(1, Math.round(p)));
 function classMsg(pct, n){
@@ -984,7 +984,7 @@ function classMsg(pct, n){
 function endMsg(pct){
   if (pct >= 100) return 'A perfect session — every answer correct!';
   if (pct >= 85) return 'Outstanding work, everyone!';
-  if (pct >= 65) return 'Solid session — you’re really getting this.';
+  if (pct >= 65) return 'Solid session — this is really clicking.';
   if (pct >= 45) return 'Good progress! A few more reps and these will feel automatic.';
   return 'Great effort. Tough material — every round makes it easier.';
 }
@@ -1030,7 +1030,7 @@ function answerWidget(host, q, onSubmit, opts={}){
       <div class="typewrap"><input class="typein" data-type type="text" placeholder="…or type notes, e.g.  Eb G Bb" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the notes"><span class="typemsg" data-typemsg></span></div>
       <div class="keys">${[...L].map((c,i)=>`<button data-l="${i}">${c}</button>`).join('')}</div>
       <div class="accs">${[-1,0,1].map(a=>`<button data-a="${a}" title="${['flat','natural','sharp'][a+1]}">${esc(['♭','♮','♯'][a+1])}</button>`).join('')}<button data-del title="delete">⌫</button></div>
-      <p class="small muted center" style="margin:8px 0 0">Tap a letter, then an accidental — or type with your keyboard: <b>b</b> = ♭, <b>#</b> = ♯, spaces between notes, Enter to lock in.</p>${skbHTML()}
+      <p class="small muted center" style="margin:8px 0 0">Tap a letter, then an accidental — or type on the keyboard: <b>b</b> = ♭, <b>#</b> = ♯, spaces between notes, Enter to lock in.</p>${skbHTML()}
       <div class="row" style="margin-top:12px"><button class="btn primary big" data-go disabled style="flex:1">Lock in answer</button></div>`;
     const typeIn = host.querySelector('[data-type]'), typeMsg = host.querySelector('[data-typemsg]');
     let typing = false;
@@ -1097,7 +1097,7 @@ function answerWidget(host, q, onSubmit, opts={}){
       <div class="bstep"><div class="label"><span class="sn">2</span> Quality</div>
         <div class="qgrid">${QUAL_ROWS.map(([lab, ts]) => `<span class="fr">${lab}</span><div class="qrow">${ts.map(t => `<button class="opt" data-q="${t}" aria-label="${QUAL_SAY[TYPES[t].sym]}">${qualLabel(t)}</button>`).join('')}</div>`).join('')}</div></div>
       <div class="bstep"><div class="label"><span class="sn">3</span> Bass</div>${pitchPad('slash', true)}</div>
-      <div class="built" data-built><span class="muted">Your symbol:</span> <b data-bsym aria-live="polite">—</b></div>
+      <div class="built" data-built><span class="muted">Symbol entered:</span> <b data-bsym aria-live="polite">—</b></div>
       <div class="row" style="margin-top:12px"><button class="btn primary big" data-go disabled style="flex:1">Lock in answer</button></div>`;
     const upd = () => {
       const r = rootP.value, sl = slashP.value;
@@ -1151,7 +1151,7 @@ function buildWidget(host, q, onSubmit){
     <div class="bstep"><div class="label"><span class="sn">2</span> Quality</div>
       <div class="qgrid">${QUAL_ROWS.map(([lab, ts]) => `<span class="fr">${lab}</span><div class="qrow">${ts.map(t => `<button class="opt" data-q="${t}" aria-label="${QUAL_SAY[TYPES[t].sym]}">${qualLabel(t)}</button>`).join('')}</div>`).join('')}</div></div>
     <div class="bstep"><div class="label"><span class="sn">3</span> Bass</div>${pitchPad('slash', true)}</div>
-    <div class="built"><span class="muted">Your symbol:</span> <b data-bsym aria-live="polite">—</b></div>
+    <div class="built"><span class="muted">Symbol entered:</span> <b data-bsym aria-live="polite">—</b></div>
     <div class="row" style="margin-top:12px"><button class="btn primary big" data-go disabled style="flex:1">Lock in answer</button></div>`;
   let qual = null;
   const upd = () => {
@@ -1252,11 +1252,11 @@ function home(){
   app.className = '';
   app.innerHTML = `
   <section style="margin:10px 0 22px"><h1>Chord Figures and Symbols</h1>
-  <p class="lede">Four drills for triads, seventh chords, figured bass and grand-staff analysis. Run it live with a whole class on student devices (answers are anonymous), or practice on your own.</p></section>
+  <p class="lede">Four drills for triads, seventh chords, figured bass and grand-staff analysis. Run it live with a whole class on student devices (answers are anonymous), or practice solo.</p></section>
   <div class="grid3">
-    <button class="mode" data-go="host"><span class="ic">📽</span><b>Host a class game</b><span>For the instructor. Everyone plays the same question together on student devices. You run the clock, stop it, and reveal the answer with the class’s % correct.</span></button>
-    <button class="mode" data-go="join"><span class="ic">📱</span><b>Join a game</b><span>For students. Enter the room code on your phone. No name needed — answers are anonymous.</span></button>
-    <button class="mode" data-go="solo"><span class="ic">🎧</span><b>Practice solo</b><span>Work through the drills at your own pace with instant, step-by-step feedback.</span></button>
+    <button class="mode" data-go="host"><span class="ic">📽</span><b>Host a class game</b><span>For the instructor. Everyone plays the same question together on student devices. The instructor runs the clock, stops it, and reveals the answer with the class’s % correct.</span></button>
+    <button class="mode" data-go="join"><span class="ic">📱</span><b>Join a game</b><span>For students. Enter the room code on a phone. No name needed — answers are anonymous.</span></button>
+    <button class="mode" data-go="solo"><span class="ic">🎧</span><b>Practice solo</b><span>Work through the drills at any pace with instant, step-by-step feedback.</span></button>
   </div>
   
   <div class="card" style="margin-top:18px">
@@ -1269,10 +1269,10 @@ function home(){
 
 function setupForm(title, cta, live){
   return `<div class="card"><h2>${title}</h2>
-    <fieldset class="field focusset"><legend class="label">What do you want to drill?</legend><div class="focus-row">
+    <fieldset class="field focusset"><legend class="label">What to drill?</legend><div class="focus-row">
       ${FOCI.map(([v,t]) => `<label class="focus-opt"><input type="radio" name="focus" value="${v}" ${v===FOCUS?'checked':''}><span>${t}</span></label>`).join('')}
     </div><p class="small muted" style="margin:6px 0 0">Triads: 3-note chords only. Seventh chords: 4-note chords only. Inversions: every chord has a note other than the root in the bass.</p></fieldset>
-    <div class="field"><span class="label">${live ? 'Starting categories (you can switch any time during the game)' : 'Categories (you can switch while practicing)'}</span><div class="checks">
+    <div class="field"><span class="label">${live ? 'Starting categories (switchable any time during the game)' : 'Categories (switchable while practicing)'}</span><div class="checks">
       ${Object.entries(DRILLS).map(([k,d]) => `<label class="check"><input type="checkbox" name="drill" value="${k}" checked><span><b>${k}. ${esc(d.title)}</b><small>${esc(d.desc)}</small></span></label>`).join('')}
     </div></div>
     <div class="row">
@@ -1280,9 +1280,9 @@ function setupForm(title, cta, live){
       <div class="field"><label for="roots">Chord roots (drills 1–2)</label><select id="roots"><option value="all">Mostly natural roots, some ♭/♯</option><option value="nat">Natural roots only (easier)</option></select></div>
     </div>
     ${live ? `<div class="row">
-      <div class="field"><label for="secs">Time per question</label><select id="secs">${[[20,'20 seconds'],[30,'30 seconds'],[45,'45 seconds'],[60,'1 minute'],[90,'90 seconds'],[0,'No timer (you stop it)']].map(([v,t])=>`<option value="${v}" ${v===45?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label for="secs">Time per question</label><select id="secs">${[[20,'20 seconds'],[30,'30 seconds'],[45,'45 seconds'],[60,'1 minute'],[90,'90 seconds'],[0,'No timer (stopped by hand)']].map(([v,t])=>`<option value="${v}" ${v===45?'selected':''}>${t}</option>`).join('')}</select></div>
       <div class="field"><label for="goal">Class goal</label><select id="goal">${[60,70,80,90].map(v=>`<option value="${v}" ${v===70?'selected':''}>${v}% class average</option>`).join('')}</select></div>
-    </div><p class="small muted" style="margin-top:0">Everyone answers the same question at the same time. You can stop the clock early or add time, and the answer is revealed to the whole class at once.</p>` : ''}
+    </div><p class="small muted" style="margin-top:0">Everyone answers the same question at the same time. The clock can be stopped early or extended, and the answer is revealed to the whole class at once.</p>` : ''}
     <div class="row"><button class="btn ghost" data-back>← Back</button><span class="spacer"></span><button class="btn primary big" data-start>${cta}</button></div>
     <p class="small muted" data-msg></p></div>`;
 }
@@ -1388,7 +1388,7 @@ function hostSetup(){
     for (let k=0; k<BROKERS.length && !client; k++){
       try { msg.textContent = `Opening a room… (server ${k+1} of ${BROKERS.length})`; client = await connectTo(BROKERS[k]); bi = k; } catch(e){ }
     }
-    if (!client){ msg.innerHTML = '<span class="notice err" style="display:block">Couldn’t reach a live server from this network. You can still use <b>Practice solo</b>, or try another network (e.g., a phone hotspot).</span>'; $('[data-start]').disabled = false; return; }
+    if (!client){ msg.innerHTML = '<span class="notice err" style="display:block">Couldn’t reach a live server from this network. <b>Practice solo</b> still works, or try another network (e.g., a phone hotspot).</span>'; $('[data-start]').disabled = false; return; }
     let code; do { code = randId(5); } while (ALPH.indexOf(code[0]) % BROKERS.length !== bi);
     startHost(client, code, s);
   };
@@ -1472,9 +1472,9 @@ function hostLobby(){
   app.innerHTML = `<div class="card"><div class="lobby"><div>
       <div class="label">Join code</div><div class="code">${H.code}</div>
       <ol class="steps" style="margin-top:14px;font-size:18px">
-        <li>On your phone, open this page${url?' — or scan the QR code':''}.</li>
+        <li>On a phone, open this page${url?' — or scan the QR code':''}.</li>
         <li>Tap <b>Join a game</b> and enter <b style="font-family:var(--mono)">${H.code}</b>.</li>
-        <li>No names — your answers are anonymous.</li></ol>
+        <li>No names — answers are anonymous.</li></ol>
       <div class="counter" style="margin-top:16px"><div class="n" data-ljoined>${activeCount()}</div><div class="muted">students joined</div></div>
     </div><div class="center">${qrSvg ? `<div class="qr">${qrSvg}</div><p class="small muted">Scan to join</p>` : `<p class="notice">QR code appears when the game is opened from a web address.</p>`}</div></div>
     <div data-chips>${chipsHTML(H.active, 'Challenge categories — toggle any time during the game')}</div>
@@ -1485,12 +1485,12 @@ function hostLobby(){
 /* "How it works" — shown on the projector and on every phone before question 1 */
 function howToHTML(secs, goal, student){
   const items = [
-    ['Same question, same time', 'Each question appears on the big screen and on your phone at the same moment.'],
-    ['Answer on your phone', 'Tap your answer, then <b>Lock in answer</b>. For spelling you can also type notes — e.g. <b>Eb G Bb</b> — and press Enter.'],
-    ['Watch the clock', secs ? `You have <b>${secs} seconds</b> per question. When time runs out — or your instructor stops the clock — answers lock.` : 'Your instructor decides when to stop answering, so keep an eye on the screen.'],
+    ['Same question, same time', 'Each question appears on the big screen and on every phone at the same moment.'],
+    ['Answer on a phone', 'Tap an answer, then <b>Lock in answer</b>. For spelling, notes can also be typed — e.g. <b>Eb G Bb</b> — and press Enter.'],
+    ['Watch the clock', secs ? `Each question has <b>${secs} seconds</b>. When time runs out — or the instructor stops the clock — answers lock.` : 'The instructor decides when answering stops, so keep an eye on the screen.'],
     ['See how the class did', 'The correct answer appears for everyone, with the percent of the class that got it right and a quick explanation.'],
-    ['Anonymous', 'No names. Nobody sees your answers — only you see your own score.'],
-    ['Finished early? Work ahead', `Once you’ve locked in, scroll down to <b>Work ahead on your own</b> to practice any of the drills privately while the class finishes. When the next class question starts, your phone jumps back to it.`],
+    ['Anonymous', 'No names. Nobody else sees the answers — each student sees only their own score.'],
+    ['Finished early? Work ahead', `After locking in, scroll down to <b>Work ahead solo</b> to practice any of the drills privately while the class finishes. When the next class question starts, each phone jumps back to it.`],
     ['A class goal', `We’re working together toward a <b>${goal}% class average</b>.`],
   ];
   return `<div class="howto ${student?'stu':''}"><div class="label">How it works</div><h2>${student ? 'Here’s how the game works' : 'How the game works'}</h2>
@@ -1577,7 +1577,7 @@ function practiceEl(){
 function practiceRender(){
   const el = practiceEl();
   el.innerHTML = `<div class="card practice">
-    <div class="phead"><div><div class="label">While you wait</div><h3>Work ahead on your own</h3>
+    <div class="phead"><div><div class="label">While waiting</div><h3>Work ahead solo</h3>
       <p class="small muted" style="margin:0">Private practice — nothing here is sent to the class.</p></div>
       <span class="pill" data-pscore ${P.n?'':'hidden'}>${P.score}/${P.n}</span></div>
     ${P.open ? `${chipsHTML(P.active, 'Practice from')}<div data-pq class="pq"></div>
@@ -1631,7 +1631,7 @@ function stuToast(text){
 let S = null;
 function joinScreen(prefill){
   app.className = 'narrow'; setTop('<span class="pill">Student</span>');
-  app.innerHTML = `<div class="card"><h2>Join a game</h2><p class="muted">Enter the code on the projector screen. No name needed — your answers are anonymous.</p>
+  app.innerHTML = `<div class="card"><h2>Join a game</h2><p class="muted">Enter the code on the projector screen. No name needed — answers are anonymous.</p>
     <input class="codein" id="code" aria-label="Room code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" value="${escRaw(prefill||'')}">
     <div class="row" style="margin-top:14px"><button class="btn ghost" data-back>← Back</button><span class="spacer"></span><button class="btn primary big" data-join>Join</button></div><p data-msg class="small"></p></div>`;
   const inp = $('#code');
@@ -1642,7 +1642,7 @@ function joinScreen(prefill){
     if (code.length !== 5 || [...code].some(c => !ALPH.includes(c))){ $('[data-msg]').textContent = 'Codes are 5 characters — check the screen.'; return; }
     $('[data-join]').disabled = true; $('[data-msg]').textContent = 'Connecting…';
     try { const c = await connectTo(brokerFor(code)); startStudent(c, code); }
-    catch(e){ $('[data-msg]').innerHTML = '<span class="notice err" style="display:block">Couldn’t connect. Check your internet connection (try switching Wi-Fi ↔ cellular) and tap Join again.</span>'; $('[data-join]').disabled = false; }
+    catch(e){ $('[data-msg]').innerHTML = '<span class="notice err" style="display:block">Couldn’t connect. Check the internet connection (try switching Wi-Fi ↔ cellular) and tap Join again.</span>'; $('[data-join]').disabled = false; }
   };
   $('[data-join]').onclick = go;
   inp.onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -1668,7 +1668,7 @@ function startStudent(client, code){
   });
   send({t:'hi'});
   S.timers = [setInterval(() => send({t:'hb'}), 15000), setInterval(stuClock, 250)];
-  stuWait('You’re in! Watch the main screen — the first question is coming.');
+  stuWait('Joined! Watch the main screen — the first question is coming.');
   practiceRender(); practiceVis();
   setTimeout(() => { if (S && !S.gotState) stuWait(`Waiting for room <b>${esc(code)}</b>… If nothing happens, double-check the code on the screen.`, true); }, 6000);
 }
@@ -1695,11 +1695,11 @@ function stuClock(){
   }
 }
 function stuTop(st){ const done = Object.keys(S.mine).length, right = Object.values(S.mine).filter(Boolean).length;
-  setTop(`<span class="pill">Room ${esc(S.code)}</span>${done?`<span class="pill">You: ${right}/${done}</span>`:''}`); }
+  setTop(`<span class="pill">Room ${esc(S.code)}</span>${done?`<span class="pill">Score: ${right}/${done}</span>`:''}`); }
 function stuWait(msg, html){
   S && (S.curKey = 'wait');
   app.className = 'narrow';
-  app.innerHTML = `<div class="wait"><div class="pulse"></div><h2>${html ? msg : esc(msg)}</h2><p class="muted small">Your answers are anonymous.</p></div>`;
+  app.innerHTML = `<div class="wait"><div class="pulse"></div><h2>${html ? msg : esc(msg)}</h2><p class="muted small">Answers are anonymous.</p></div>`;
 }
 function stuState(st){
   const before = S.curKey;
@@ -1717,7 +1717,7 @@ function stuStateInner(st){
     const key = st.phase;
     if (S.curKey !== key){
       S.curKey = key; app.className = 'narrow';
-      app.innerHTML = `<div class="card"><div class="joined"><span class="pulse"></span><b>You’re in!</b> <span class="muted">${st.phase==='intro' ? 'The first question is coming up.' : 'The game will start soon.'}</span></div>
+      app.innerHTML = `<div class="card"><div class="joined"><span class="pulse"></span><b>Joined!</b> <span class="muted">${st.phase==='intro' ? 'The first question is coming up.' : 'The game will start soon.'}</span></div>
         ${howToHTML(st.secs, st.goal || 70, true)}<p class="small muted center" style="margin:10px 0 0">Want to warm up? Try the practice box below.</p></div>`;
     }
     return;
@@ -1728,9 +1728,9 @@ function stuStateInner(st){
     const rs = (st.recap||[]).filter(r=>r.n); const avg = rs.length ? rs.reduce((a,r)=>a+r.pct,0)/rs.length : 0;
     app.className = 'narrow';
     app.innerHTML = `<div class="card center"><h2>${esc(endMsg(done ? right/done*100 : 0))}</h2>
-      <div class="bigpct" style="justify-content:center"><div><div class="n g">${right}/${done||st.total}</div><div class="muted small">you got right</div></div><div><div class="n" style="color:var(--accent)">${Math.round(avg)}%</div><div class="muted small">class average</div></div></div>
+      <div class="bigpct" style="justify-content:center"><div><div class="n g">${right}/${done||st.total}</div><div class="muted small">right</div></div><div><div class="n" style="color:var(--accent)">${Math.round(avg)}%</div><div class="muted small">class average</div></div></div>
       ${st.cls && st.cls.avg!=null ? `<p><b>${st.cls.avg >= st.cls.goal ? `The class reached its ${st.cls.goal}% goal together!` : `Class goal was ${st.cls.goal}% — we’ll get there together next time.`}</b></p>` : ''}
-      <p class="muted">Only you can see your own score. Keep it up!</p></div>`;
+      <p class="muted">Each student sees only their own score. Keep it up!</p></div>`;
     return;
   }
   const q = st.q; if (!q) return;
@@ -1832,7 +1832,7 @@ function syncState(el){
   if (!el.classList || !el.classList.contains('opt')) return;
   if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', el.classList.contains('sel') ? 'true' : 'false');
   let tag = el.querySelector(':scope > .sr-state');
-  const txt = el.classList.contains('right') ? ' (correct answer)' : el.classList.contains('wrong') ? ' (your answer, incorrect)' : '';
+  const txt = el.classList.contains('right') ? ' (correct answer)' : el.classList.contains('wrong') ? ' (answer given, incorrect)' : '';
   if (el.hasAttribute('aria-label') && el.dataset.baseLabel == null) el.dataset.baseLabel = el.getAttribute('aria-label');
   if (txt){ if (!tag){ tag = document.createElement('span'); tag.className = 'sr-only sr-state'; el.appendChild(tag); } tag.textContent = txt; }
   else if (tag) tag.remove();

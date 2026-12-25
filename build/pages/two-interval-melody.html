@@ -1,4 +1,4 @@
-<!-- title: Two-Interval Melody | vex: 1 | samp: 1 | desc: Compose a four-bar melody in 4/4 or 12/8 using only two intervals of your choice: pick each note's value and interval, place it on the staff and get it checked, then play it on an instrument and export the audio. -->
+<!-- title: Two-Interval Melody | vex: 1 | samp: 1 | desc: Compose a four-bar melody in 4/4 or 12/8 using only two chosen intervals: pick each note's value and interval, place it on the staff and get it checked, then play it on an instrument and export the audio. -->
 <style>
 .tim{max-width:980px;margin:0 auto;padding:22px 16px 48px}
 .tim h1{font:400 clamp(44px,8vw,78px)/.92 var(--fi-display);margin:0;border-top:2px solid var(--fi-red);padding-top:12px}
@@ -74,7 +74,7 @@
 </style>
 <main id="main" class="tim">
 <h1>Two-Interval <span>Melody</span></h1>
-<p class="brief">Compose a four-bar melody, in 4/4 or 12/8 with no key signature, using only <b>two different-sized intervals</b> from each note to the next. Change direction often and give the rhythm a shape: mix long and short notes (a steady stream of one value isn't allowed). The tool labels each interval and writes the clef, time signature and stems for you.</p>
+<p class="brief">Compose a four-bar melody, in 4/4 or 12/8 with no key signature, using only <b>two different-sized intervals</b> from each note to the next. Change direction often and give the rhythm a shape: mix long and short notes (a steady stream of one value isn't allowed). The tool labels each interval and writes the clef, time signature and stems automatically.</p>
 
 <h2>1. Set up</h2>
 <div class="panel grid">
@@ -88,7 +88,7 @@
 <p id="mSetMsg" class="now" role="status" aria-live="polite"></p>
 
 <h2>2. Write the melody</h2>
-<details class="how"><summary>How to write it</summary><p>Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the accidental you chose: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. When a note is red, the <b>Spell as</b> buttons offer the other names for the same key (like C♯ ↔ D♭). If a note is the right size but spelled as a different interval (for example an augmented 2nd instead of a minor 3rd), you may keep it with <b>Respell</b>, for example to avoid a double sharp or double flat. Every respelling is labeled on the music, such as A2=m3. Stuck? <b>Hint</b> shows the notes that would be correct next; click one to place it. A note longer than the space left in the bar is tied over the bar line for you. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p></details>
+<details class="how"><summary>How to write it</summary><p>Click the staff on the line or space where the note goes, or play the note on the keyboard below (a black key is spelled with the chosen accidental: ♯ or ♭). Or choose a letter and octave and press <b>Place note</b>. When a note is red, the <b>Spell as</b> buttons offer the other names for the same key (like C♯ ↔ D♭). If a note is the right size but spelled as a different interval (for example an augmented 2nd instead of a minor 3rd), it can stay with <b>Respell</b>, for example to avoid a double sharp or double flat. Every respelling is labeled on the music, such as A2=m3. Stuck? <b>Hint</b> shows the notes that would be correct next; click one to place it. A note longer than the space left in the bar is tied over the bar line automatically. If a note is wrong, it turns red: fix it by changing its accidental, moving it with the arrows, or clicking somewhere else.</p></details>
 <div class="panel compose">
   <p class="now" id="mNow" aria-live="polite"></p>
   <p class="msg" id="mMsg" role="status" aria-live="assertive"></p>
@@ -98,7 +98,7 @@
     <div class="tg"><span class="lab" id="mIvLab">Interval</span><div class="chips" id="mIvs" role="group" aria-labelledby="mIvLab"></div></div>
     <div class="tg"><span class="lab" id="mAccLab">Accidental</span><div class="chips" id="mAccs" role="group" aria-labelledby="mAccLab"></div></div>
   </div>
-  <div class="score" id="mScore" role="img" aria-label="Your melody in notation"></div>
+  <div class="score" id="mScore" role="img" aria-label="The melody in notation"></div>
   <div class="kbd-wrap"><div class="kbd" id="mKbd" role="group" aria-label="Keyboard: play a key to place a note"></div></div>
   <div class="row acts">
     <button type="button" class="btn primary" id="mPlay">▶ Play</button>
@@ -121,15 +121,15 @@
 
 <h2>4. Describe and hand in</h2>
 <div class="panel">
-  <label class="f" for="mDesc">Describe your melody</label>
-  <p class="now" id="mDescHelp">Which two intervals did you choose, and why? How do the rhythm and changes of direction shape it? Where does it set up a pattern your listener expects, and where does it surprise them? Your description is printed in the assignment PDF, so it stays with your submission.</p>
-  <textarea id="mDesc" rows="4" maxlength="1500" aria-describedby="mDescHelp" placeholder="Write a few sentences about your melody…"></textarea>
+  <label class="f" for="mDesc">Describe the melody</label>
+  <p class="now" id="mDescHelp">Which two intervals were chosen, and why? How do the rhythm and changes of direction shape it? Where does it set up a pattern the listener expects, and where does it surprise them? The description is printed in the assignment PDF, so it stays with the submission.</p>
+  <textarea id="mDesc" rows="4" maxlength="1500" aria-describedby="mDescHelp" placeholder="Write a few sentences about the melody…"></textarea>
   <p class="cnt" id="mDescN" aria-live="off"></p>
-  <div class="row"><label class="f" for="mName">Your name</label><input type="text" id="mName" autocomplete="name" maxlength="80" style="font:16px var(--fi-serif);padding:6px 8px;border:1.5px solid var(--fi-line);border-radius:8px;min-width:14em">
+  <div class="row"><label class="f" for="mName">Name</label><input type="text" id="mName" autocomplete="name" maxlength="80" style="font:16px var(--fi-serif);padding:6px 8px;border:1.5px solid var(--fi-line);border-radius:8px;min-width:14em">
   <button type="button" class="btn primary" id="mPdf">Export assignment (PDF)</button></div>
   <p class="now" id="mPdfMsg" role="status" aria-live="polite"></p>
   <div id="mSubBox" hidden style="border:2px solid var(--fi-red,#c4242a);border-radius:10px;padding:10px 12px;margin:10px 0">
-    <p class="now" style="margin:0 0 6px"><b>Hand in:</b> when your melody and description are finished, press <b>Submit to D2L</b>. Your grade goes to the gradebook right away. You can submit again; your best score is kept. Wrong tries, undos and corrections along the way are fine: they never lower your score.</p>
+    <p class="now" style="margin:0 0 6px"><b>Hand in:</b> when the melody and description are finished, press <b>Submit to D2L</b>. The grade goes to the gradebook right away. Submitting again is fine; the best score is kept. Wrong tries, undos and corrections along the way are fine: they never lower the score.</p>
     <div id="mPts" class="now" style="margin:0 0 8px"></div>
     <button type="button" class="btn primary" id="mSubmit">Submit to D2L</button>
     <p class="now" id="mSubMsg" role="status" aria-live="polite"></p>
@@ -303,7 +303,7 @@
     if (!prev) { box.innerHTML = `Any note can start the melody. Try one in the middle of the staff: <button type="button" class="chip" data-hint="${S.clef === "treble" ? "34,0" : "22,0"}">${S.clef === "treble" ? "B4" : "D3"}</button>`; return; }
     const ch = chosen(), out = [];
     ch.forEach((v, i) => [1, -1].forEach(dir => { const t = hintTarget(prev, v, dir); if (t) out.push(`<button type="button" class="chip" data-hint="${t.dn},${t.acc}" data-hiv="${i}" aria-label="${v[0]} ${dir > 0 ? "up" : "down"}: ${pspeak(t)}">${v[1]} ${dir > 0 ? "↑" : "↓"} ${pname(t)}</button>`); }));
-    box.innerHTML = `From <b>${pname(prev)}</b>, these would be right:` + out.join("") + ` <span class="small">(This melody used a hint, so it can't be exported. Start over to write one for your assignment.)</span>`;
+    box.innerHTML = `From <b>${pname(prev)}</b>, these would be right:` + out.join("") + ` <span class="small">(This melody used a hint, so it can't be exported. Start over to write one for the assignment.)</span>`;
     if (!S.hinted) { S.hinted = true; logEv("h"); save(); checklist(); } }
   $("mHint").onclick = () => {
     if (!HINT && !S.hinted && lastPitch() && !confirm("Hints show the right answers, so a melody that uses a hint can be played but not downloaded for an assignment. Show the hint anyway?")) return;
@@ -323,7 +323,7 @@
     palettes();
     const u = used(), B = barLen(), done = u >= total();
     const prev = lastPitch(), want = chosen()[S.iv];
-    $("mNow").innerHTML = done ? "<b>All four bars are full.</b> Play it, check it below, and export it." : S.rest ? `Bar ${Math.floor(u / B) + 1}: choose a rest value, then click anywhere on the staff (or press Place note) to add it.` : !prev ? "Start by choosing a note value, then click the staff to place your <b>first note</b> (any pitch)." : `Next: a <b>${want[0]}</b> up or down from <b>${pname(prev)}</b>, as a ${DUR.find(d => d[0] === S.dur)[1]} note.`;
+    $("mNow").innerHTML = done ? "<b>All four bars are full.</b> Play it, check it below, and export it." : S.rest ? `Bar ${Math.floor(u / B) + 1}: choose a rest value, then click anywhere on the staff (or press Place note) to add it.` : !prev ? "Start by choosing a note value, then click the staff to place the <b>first note</b> (any pitch)." : `Next: a <b>${want[0]}</b> up or down from <b>${pname(prev)}</b>, as a ${DUR.find(d => d[0] === S.dur)[1]} note.`;
     drawScore(); checklist(); drawKbd(); centerKbd(); drawResp(); drawHint(); drawEnh();
   }
   function drawScore(target, rowsOf) {   // target/rowsOf: draw a copy elsewhere (the image export), four bars on one line
@@ -381,7 +381,7 @@
     }
     if (target) return svg;
     LAYOUT = { svg, staves };
-    box.setAttribute("aria-label", S.notes.length ? "Your melody: " + S.notes.map(n => (n.p ? pspeak(n.p) : "rest") + " " + DUR.find(d => d[0] === n.d)[1]).join(", ") : "An empty four-bar staff");
+    box.setAttribute("aria-label", S.notes.length ? "Melody: " + S.notes.map(n => (n.p ? pspeak(n.p) : "rest") + " " + DUR.find(d => d[0] === n.d)[1]).join(", ") : "An empty four-bar staff");
   }
   // click on the staff: the nearest line or space of the stave under the pointer
   function posFromEvent(e) {
@@ -395,7 +395,7 @@
   // ---------- checklist ----------
   const rhythmShape = () => { let run = 0, last = null; for (const n of S.notes) { if (n.p && n.d === last) run++; else run = n.p ? 1 : 0; last = n.p ? n.d : null; if (run > 4) return false; } return true; };
   const rhythmOK = () => new Set(S.notes.map(n => n.d)).size >= 3 && rhythmShape();
-  const HINTMSG = "This melody used Hint, so it can't be downloaded for an assignment. You can still play it. To submit, press Start over and write a melody without hints.";
+  const HINTMSG = "This melody used Hint, so it can't be downloaded for an assignment. It still plays. To submit, press Start over and write a melody without hints.";
   const rhythmMsg = "Before exporting, give the rhythm some shape: use at least 3 different note values, with no more than 4 notes in a row of the same value.";
   function checklist() {
     const ps = S.notes.filter(n => n.p), u = used(), labels = ps.slice(1).map((n, i) => n.resp || ivName(ps[i].p, n.p).short), set = new Set(labels), rs = ps.slice(1).map((n, i) => n.resp ? `${ivName(ps[i].p, n.p).short}=${n.resp}` : "").filter(Boolean);
@@ -410,7 +410,7 @@
       [acc, "Uses accidentals (chromatic notes)"],
       [!S.hinted, S.hinted ? "Written without hints: no (this melody used Hint, so it can't be exported)" : "Written without hints (needed to export)"],
       [true, `Enharmonic respellings, labeled on the music: ${rs.length}${rs.length ? " (" + rs.join(", ") + ")" : ""}`],
-      [true, "Clef, time signature, stems and interval labels are written for you, correctly placed"],
+      [true, "Clef, time signature, stems and interval labels are written automatically, correctly placed"],
     ];
     $("mCheck").innerHTML = items.map(([ok, t]) => `<li class="${ok ? "done" : ""}"><span class="sr">${ok ? "Done: " : "Not yet: "}</span>${t}</li>`).join("");
   }
@@ -480,7 +480,7 @@
         c2.font = FONT; lines.forEach((ln, i) => c2.fillText(ln, pad, Ht + 36 + 26 + i * LH)); c2.restore(); }
       const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .92)), href = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = href; a.download = "two-interval-melody.jpg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(href), 4000);
-      msg.textContent = desc ? "Saved two-interval-melody.jpg, with your description under the notation." : "Saved two-interval-melody.jpg. (Add a description above and it will be printed under the notation.)";
+      msg.textContent = desc ? "Saved two-interval-melody.jpg, with the description under the notation." : "Saved two-interval-melody.jpg. (Add a description above and it will be printed under the notation.)";
     } catch (e) { msg.textContent = "Couldn't save the image: " + (e && e.message || e); }
     tmp.remove();
   };
@@ -577,8 +577,8 @@
   }
   $("mPdf").onclick = async () => {
     const msg = $("mPdfMsg");
-    if (!$("mName").value.trim()) { msg.textContent = "Type your name first."; $("mName").focus(); return; }
-    if (!S.notes.some(n => n.p)) { msg.textContent = "Write your melody first."; return; }
+    if (!$("mName").value.trim()) { msg.textContent = "Type a name first."; $("mName").focus(); return; }
+    if (!S.notes.some(n => n.p)) { msg.textContent = "Write the melody first."; return; }
     if (used() < total()) { msg.textContent = "Fill all four bars first."; return; }
     if (S.hinted) { msg.textContent = HINTMSG; return; }
     if (!rhythmOK()) { msg.textContent = rhythmMsg; return; }
@@ -589,7 +589,7 @@
       const jpg = new Uint8Array(await (await new Promise(ok => cv.toBlob(ok, "image/jpeg", .9))).arrayBuffer());
       const pdf = pdfOf(jpg, cv.width, cv.height, link), name = (rec.name.replace(/[\\/:*?"<>|]+/g, "") || "student") + " - Two-Interval Melody.pdf";
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      msg.textContent = `Saved “${name}” to your Downloads folder. Upload it to your assignment.`;
+      msg.textContent = `Saved “${name}” to the Downloads folder. Upload it to the assignment.`;
     } catch (e) { msg.textContent = "Couldn't make the PDF: " + (e && e.message || e); }
   };
   // ---------- Submit to D2L (inside the course's SCORM assignment package): automatic score ----------
@@ -609,7 +609,7 @@
   }
   function drawScoreBox() {
     if (!ASSIGN) return; const A = autoScore(), late = +ASSIGN.late || 0, due = ASSIGN.due ? new Date(ASSIGN.due) : null, onTime = !due || Date.now() <= +due;
-    $("mPts").innerHTML = "If you submit now: " + A.parts.map(x => `<span style="white-space:nowrap">${x[1] === x[2] ? "✓" : "○"} ${esc(x[0])}: ${x[1]}/${x[2]}</span>`).join(" · ")
+    $("mPts").innerHTML = "If submitted now: " + A.parts.map(x => `<span style="white-space:nowrap">${x[1] === x[2] ? "✓" : "○"} ${esc(x[0])}: ${x[1]}/${x[2]}</span>`).join(" · ")
       + (late ? ` · <span style="white-space:nowrap">${onTime ? "✓" : "○"} On time${due ? " (due " + esc(due.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + ")" : ""}: ${onTime ? late : 0}/${late}</span>` : "")
       + ` <b>= ${A.pts + (onTime ? late : 0)} of ${A.max + late}</b>`;
   }
@@ -620,10 +620,10 @@
   $("mSubmit").onclick = async () => {
     const msg = $("mSubMsg");
     if (!ASSIGN || window.parent === window) { msg.textContent = "Open this tool from the assignment in D2L to submit."; return; }
-    if (!S.notes.some(n => n.p)) { msg.textContent = "Write your melody first."; return; }
+    if (!S.notes.some(n => n.p)) { msg.textContent = "Write the melody first."; return; }
     if (S.hinted) { msg.textContent = HINTMSG; return; }
     const A = autoScore();
-    if (A.pts < A.max && !confirm(`This melody earns ${A.pts} of ${A.max} points for the work itself:\n\n` + A.parts.map(x => `${x[1] === x[2] ? "✓" : "○"} ${x[0]}: ${x[1]}/${x[2]}`).join("\n") + "\n\nSubmit anyway? (You can improve it and submit again; your best score is kept.)")) return;
+    if (A.pts < A.max && !confirm(`This melody earns ${A.pts} of ${A.max} points for the work itself:\n\n` + A.parts.map(x => `${x[1] === x[2] ? "✓" : "○"} ${x[0]}: ${x[1]}/${x[2]}`).join("\n") + "\n\nSubmit anyway? (Improve it and submit again; the best score is kept.)")) return;
     try {
       const rec = record(), code = await checkCode(rec), P = processStats(S.log), U = usage();
       const summary = `${A.pts}/${A.max} work pts; ${U.per.map(x => x.v[1] + "×" + x.n).join(", ")}; ${U.changes} direction changes; ${U.vals.length} note values; ${U.resp} respellings; ${A.words} words; ${P.st.notes} notes, median ${P.st.med}s, ${P.st.wrong} wrong, ${P.st.undo} undo, away ${P.st.away}; ${code}`;

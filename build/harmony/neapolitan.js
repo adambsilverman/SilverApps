@@ -114,7 +114,7 @@
   const lesson = { defMode: "minor", steps: [
     { title: "A major chord on ♭2̂", kick: "What it is", keyed: "both", nokeys: true, defKey: "A", render: (H, k, U) => {
       const n0 = N(H, k, 0), n6 = N(H, k, 1), d2 = H.deg(k, 2);
-      return `<p>Build a major triad on the second scale degree <b>lowered by a half step</b> (♭2̂, “ra”) and you get the <b>Neapolitan</b> chord, labeled <b>♭II</b>. Its name points to a group of composers in Naples who used it often in the 18th century.</p>
+      return `<p>Build a major triad on the second scale degree <b>lowered by a half step</b> (♭2̂, “ra”) for the <b>Neapolitan</b> chord, labeled <b>♭II</b>. Its name points to a group of composers in Naples who used it often in the 18th century.</p>
       <p>In ${H.esc(k.label)}, 2̂ is ${H.esc(H.nm(d2))}; ♭2̂ is <b>${H.esc(H.nm(nRoot(H, k)))}</b>, so ♭II is {sym:${n0.sym}} (${H.esc(tonesTxt(H, n0))}). It is spelled on the letter above the tonic: it is <i>not</i> a chord on a raised 1̂.</p>`
       + U.fig(H.grand({ key: k, chords: [H.diat(k, 1), n6, H.diat(k, 5, true), H.diat(k, 1)], labels: [T(k), "♭II6", "V7", T(k)], syms: [H.diat(k, 1).sym, n6.sym, H.diat(k, 5, true).sym, H.diat(k, 1).sym], hl: 1 }), `♭II⁶ moving to V⁷. Listen to how dark and “far away” the chord sounds.`)
       + `<div class="callout"><b>Three things to remember</b>Always major. Always on ♭2̂. Most often in first inversion, as ♭II⁶ (the “Neapolitan sixth”).</div>`;
@@ -145,7 +145,7 @@
       const n6 = N(H, k, 1), n0 = N(H, k, 0);
       return `<p>The Neapolitan appears in major keys too. There it needs <b>two</b> lowered notes: ♭2̂ and ♭6̂ (borrowed from the parallel minor). In ${H.esc(k.label)}: {sym:${n0.sym}} = ${H.esc(tonesTxt(H, n0))}.</p>`
       + U.fig(H.grand({ key: k, chords: [H.diat(k, 1), H.diat(k, 4), n6, H.diat(k, 1, false, 2), H.diat(k, 5), H.diat(k, 1)], labels: ["I", "IV", "♭II6", "I64", "V", "I"], hl: 2 }), `${k.label}: I – IV – ♭II⁶ – I⁶₄ – V – I`)
-      + `<p>Chords on other lowered degrees (♭III, ♭VI, ♭VII) are covered in the Mode Mixture part of this lesson. In popular music you'll also hear ♭II in root position, and sometimes resolving straight to I.</p>`;
+      + `<p>Chords on other lowered degrees (♭III, ♭VI, ♭VII) are covered in the Mode Mixture part of this lesson. Popular music also uses ♭II in root position, and sometimes resolving straight to I.</p>`;
     } },
     { title: "Look-alike chords", kick: "Is it really ♭II?", keyed: "both", nokeys: true, defKey: "G", render: (H, k, U) => {
       const xs = lookAlikes(H, k), n6 = N(H, k, 1);

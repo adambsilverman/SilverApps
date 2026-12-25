@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gradebook Sync for Professors · SilverApps Interactive Music Training</title>
-<meta name="description" content="Download a SCORM package so a SilverApps Test Yourself quiz reports scores straight to your D2L Brightspace, Canvas, Blackboard or Moodle gradebook.">
+<meta name="description" content="Download a SCORM package so a SilverApps Test Yourself quiz reports scores straight to a D2L Brightspace, Canvas, Blackboard or Moodle gradebook.">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -24,14 +24,14 @@
 .gs .warn{background:#fff4d6;border-left:6px solid #c98a00;padding:10px 14px;border-radius:6px}
 .gs small{font:400 13px var(--fi-body);letter-spacing:0;text-transform:none}
 </style>
-<script src="assets/scorm.js?v=9a774121"></script>
-<script src="assets/skilltest.js?v=19423725"></script>
+<script src="assets/scorm.js?v=ff1f6145"></script>
+<script src="assets/skilltest.js?v=24dc6185"></script>
 <main id="main" class="gs">
 <h1>Gradebook <span>sync</span></h1>
-<p>Every lesson's Test Yourself quiz can send its score to your course gradebook. Download a SCORM package for a quiz here and add it to your course in D2L Brightspace, Canvas, Blackboard or Moodle. Students open the quiz from inside the course; when they finish, their first-try score (as a percent) goes into the gradebook. If they take it again, the gradebook keeps their best score.</p>
-<p>The package is tiny: it holds no lesson content, just a page that shows the live quiz from this site and passes the score along. Updates to the lesson reach your students without a new upload. Step-by-step setup for each LMS is on <a href="about-this-site.html#lms">About this site</a>.</p>
+<p>Every lesson's Test Yourself quiz can send its score to a course gradebook. Download a SCORM package for a quiz here and add it to a course in D2L Brightspace, Canvas, Blackboard or Moodle. Students open the quiz from inside the course; when they finish, their first-try score (as a percent) goes into the gradebook. If they take it again, the gradebook keeps their best score.</p>
+<p>The package is tiny: it holds no lesson content, just a page that shows the live quiz from this site and passes the score along. Updates to the lesson reach students without a new upload. Step-by-step setup for each LMS is on <a href="about-this-site.html#lms">About this site</a>.</p>
 <p>Want one test covering several units, without hints? The <a href="test-maker.html">Test maker</a> builds one from these same question banks and makes a SCORM package for it too.</p>
-<p>No LMS, or you'd rather not upload anything? Students can press <b>Report for my professor</b> at the end of any quiz and send you a report with a verification code. Paste a stack of them into <a href="verify.html">Check reports</a> to verify them and download a gradebook import file.</p>
+<p>No LMS, or no wish to upload anything? Students can press <b>Report for my professor</b> at the end of any quiz and send the instructor a report with a verification code. Paste a stack of them into <a href="verify.html">Check reports</a> to verify them and download a gradebook import file.</p>
 
 <h2>Download a SCORM package</h2>
 <label for="gsQuiz">Quiz</label>
@@ -49,9 +49,9 @@
 <p>The packages are SCORM 1.2, which every major LMS accepts. Upload each quiz's package separately; each one becomes its own gradebook item.</p>
 
 <h2 id="assign">Assignments graded by the tool</h2>
-<p>Some tools can grade a finished piece of work on their own. The package opens the tool from your course; students write the work there and press <b>Submit to D2L</b> (or to your LMS). The grade goes straight to the gradebook, and a student can submit again (the best score is kept). <b>Two-Interval Melody</b> scores 7 points for the work (complete and correct 1.5, rhythm with shape 1.5, melodic shape 2, submitted without hints 0.5, a description of 10 or more words 1.5), plus the on-time points below if it's submitted by the due date.</p>
-<p>The tool also keeps a process record (how fast and how evenly the notes were entered, mistakes, undos, times away from the page). When that record looks like a melody copied in from somewhere else, the submission still gets its score, but the item stays <i>incomplete</i> instead of <i>completed</i>, and the reason is saved with the attempt (interaction <code>Flag-N</code>). In D2L, an Intelligent Agent with the release conditions <i>Grade value on</i> the item's grade item and <i>Not completed content topic</i> on the package emails you about those students.</p>
-<label for="gsDue">Due (date and time, your time zone)</label> <input type="datetime-local" id="gsDue">
+<p>Some tools can grade a finished piece of work on their own. The package opens the tool from the course; students write the work there and press <b>Submit to D2L</b> (or to another LMS). The grade goes straight to the gradebook, and a student can submit again (the best score is kept). <b>Two-Interval Melody</b> scores 7 points for the work (complete and correct 1.5, rhythm with shape 1.5, melodic shape 2, submitted without hints 0.5, a description of 10 or more words 1.5), plus the on-time points below if it's submitted by the due date.</p>
+<p>The tool also keeps a process record (how fast and how evenly the notes were entered, mistakes, undos, times away from the page). When that record looks like a melody copied in from somewhere else, the submission still gets its score, but the item stays <i>incomplete</i> instead of <i>completed</i>, and the reason is saved with the attempt (interaction <code>Flag-N</code>). In D2L, an Intelligent Agent with the release conditions <i>Grade value on</i> the item's grade item and <i>Not completed content topic</i> on the package emails the instructor about those students.</p>
+<label for="gsDue">Due (date and time, local time zone)</label> <input type="datetime-local" id="gsDue">
 <label for="gsLate">Points for being on time</label> <input type="number" id="gsLate" value="3" min="0" max="10" step="0.5" style="width:5em">
 <div class="row"><button type="button" class="pr-btn primary" id="gsTim">Download the Two-Interval Melody assignment package</button></div>
 <p id="gsTimMsg" role="status" aria-live="polite"></p>
@@ -88,12 +88,12 @@
   const here = new URL(".", location.href).href;
   const local = !/^https:/.test(location.protocol) || /^(localhost|127\.|192\.168\.)/.test(location.hostname);
   $("gsSite").value = local ? DEFAULT_SITE : here;
-  if (local) { $("gsWarn").hidden = false; $("gsWarn").textContent = "This page is open from your own computer, so the packages will point to the published site above. Students need to reach that address."; }
+  if (local) { $("gsWarn").hidden = false; $("gsWarn").textContent = "This page is open from a local computer, so the packages will point to the published site above. Students need to reach that address."; }
   const msg = t => { $("gsMsg").textContent = t; };
 
   const pkg = q => SAscorm.pkg(q, $("gsSite").value.trim() || DEFAULT_SITE, $("gsPass").value.trim());
   const save = SAscorm.save, zip = SAscorm.zip;
-  $("gsOne").onclick = () => { const q = QUIZZES[+sel.value]; if (!q) return; save(pkg(q), `SilverApps ${q.title} quiz (SCORM).zip`.replace(/[\\/:*?"<>|]/g, "")); msg(`Downloaded the package for ${q.title}. Upload the .zip to your course as it is; don't unzip it.`); };
+  $("gsOne").onclick = () => { const q = QUIZZES[+sel.value]; if (!q) return; save(pkg(q), `SilverApps ${q.title} quiz (SCORM).zip`.replace(/[\\/:*?"<>|]/g, "")); msg(`Downloaded the package for ${q.title}. Upload the .zip to the course as it is; don't unzip it.`); };
   // Skill Tests (build/shared/skilltest.js): all-or-nothing mastery packages
   // sets of tests (SAskill.SETS): the choice decides the Skill Mastery package and the list of single tests
   const SETS = window.SAskill && SAskill.SETS ? SAskill.SETS : [], setSel = $("gsSet"), ssel = $("gsSkill");
@@ -104,20 +104,20 @@
   const skQ = k => ({ id: "skill-" + k.id, title: "Skill Test " + k.n + ": " + k.title, url: k.url, item: "Skill Test " + k.n + ": " + k.title, orgTitle: "SilverApps Skill Test " + k.n + ": " + k.title, mastery: k.pass });
   const skName = k => `SilverApps Skill Test ${k.n} - ${k.title} (SCORM).zip`.replace(/[\\/:*?"<>|]/g, "");
   const skPkg = k => SAscorm.pkg(skQ(k), $("gsSite").value.trim() || DEFAULT_SITE, "");
-  $("gsSkillOne").onclick = () => { const k = SK[+ssel.value]; if (!k) return; save(skPkg(k), skName(k)); $("gsSkillMsg").textContent = `Downloaded the package for Skill Test ${k.n}: ${k.title}. Upload the .zip to your course as it is; don't unzip it.`; };
+  $("gsSkillOne").onclick = () => { const k = SK[+ssel.value]; if (!k) return; save(skPkg(k), skName(k)); $("gsSkillMsg").textContent = `Downloaded the package for Skill Test ${k.n}: ${k.title}. Upload the .zip to the course as it is; don't unzip it.`; };
   $("gsTim").onclick = () => { const v = $("gsDue").value, due = v ? new Date(v).toISOString() : "", late = +$("gsLate").value || 0;
     save(SAscorm.assignment({ page: "two-interval-melody", title: "Two-Interval Melody", item: "Two-Interval Melody", due, late, total: 7 + late }, $("gsSite").value.trim() || DEFAULT_SITE), "Two-Interval Melody assignment (SCORM).zip");
-    $("gsTimMsg").textContent = `Downloaded. Out of ${7 + late} points${due ? ", due " + new Date(due).toLocaleString() : ", no due date"}. Upload the .zip to your course as it is and attach a grade item.`; };
+    $("gsTimMsg").textContent = `Downloaded. Out of ${7 + late} points${due ? ", due " + new Date(due).toLocaleString() : ", no due date"}. Upload the .zip to the course as it is and attach a grade item.`; };
   const fpw = (set, title) => { save(SAscorm.assignment({ page: "four-part-writing-" + set, url: "four-part-writing.html?set=" + set, title, item: title, total: 10, late: 0 }, $("gsSite").value.trim() || DEFAULT_SITE), title + " (SCORM).zip");
-    $("gsFpwMsg").textContent = `Downloaded “${title}”, out of 10 points. Upload the .zip to your course as it is and attach a grade item.`; };
+    $("gsFpwMsg").textContent = `Downloaded “${title}”, out of 10 points. Upload the .zip to the course as it is and attach a grade item.`; };
   $("gsFpwW").onclick = () => fpw("write", "Four-Part Writing - Write the voices");
   $("gsFpwE").onclick = () => fpw("errors", "Four-Part Writing - Find the errors");
-  $("gsSuite").onclick = () => { save(SAscorm.suite(SK, $("gsSite").value.trim() || DEFAULT_SITE), "SilverApps Skill Mastery - " + (SETS.find(t => t.id === setSel.value) || { title: "" }).title + " (SCORM).zip"); $("gsSuiteMsg").textContent = "Downloaded the Skill Mastery package. Upload the .zip to your course as it is; don't unzip it."; };
-  $("gsSkillAll").onclick = () => { save(zip(SK.map(k => ({ name: skName(k), data: skPkg(k) }))), "SilverApps Skill Tests (SCORM packages).zip"); $("gsSkillMsg").textContent = `Downloaded ${SK.length} packages in one file. Unzip that file once; then upload each Skill Test's .zip to your course separately.`; };
+  $("gsSuite").onclick = () => { save(SAscorm.suite(SK, $("gsSite").value.trim() || DEFAULT_SITE), "SilverApps Skill Mastery - " + (SETS.find(t => t.id === setSel.value) || { title: "" }).title + " (SCORM).zip"); $("gsSuiteMsg").textContent = "Downloaded the Skill Mastery package. Upload the .zip to the course as it is; don't unzip it."; };
+  $("gsSkillAll").onclick = () => { save(zip(SK.map(k => ({ name: skName(k), data: skPkg(k) }))), "SilverApps Skill Tests (SCORM packages).zip"); $("gsSkillMsg").textContent = `Downloaded ${SK.length} packages in one file. Unzip that file once; then upload each Skill Test's .zip to the course separately.`; };
   $("gsAll").onclick = () => {
     const files = QUIZZES.map(q => ({ name: `SilverApps ${q.title} quiz (SCORM).zip`.replace(/[\\/:*?"<>|]/g, ""), data: pkg(q) }));
     save(zip(files), "SilverApps quizzes (SCORM packages).zip");
-    msg(`Downloaded ${files.length} packages in one file. Unzip that file once; then upload each quiz's .zip to your course separately.`);
+    msg(`Downloaded ${files.length} packages in one file. Unzip that file once; then upload each quiz's .zip to the course separately.`);
   };
 })();
 </script>

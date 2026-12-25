@@ -133,7 +133,7 @@
     <div class="row"><label class="fld" for="expN">Export<select id="expN"><option value="1">once through</option><option value="2" selected>twice through</option><option value="4">four times</option></select></label>
       <label class="fld" for="expFmt">Format<select id="expFmt"><option value="wav">WAV (16-bit)</option><option value="mp3">MP3 (192 kbps)</option></select></label>
       <button class="tb" id="export" type="button">Export audio</button><button class="tb go" id="studio" type="button">Open in Multitrack Studio</button></div>
-    <p class="note"><b>Multitrack Studio</b> opens this groove as a backing track so you can add a melody or record yourself. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL). Nothing is uploaded: everything runs in your browser.</p>
+    <p class="note"><b>Multitrack Studio</b> opens this groove as a backing track for adding a melody or recording a performance. MP3 encoding uses <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a> (via lamejs, LGPL). Nothing is uploaded: everything runs in the browser.</p>
   </section>
 </main>
 
@@ -652,7 +652,7 @@
   $("smooth").onclick = e => { S.smooth = !S.smooth; e.currentTarget.setAttribute("aria-pressed", S.smooth); drawTable(); saveHash(); refresh(); };
   $("loop").onclick = e => { S.loop = !S.loop; e.currentTarget.setAttribute("aria-pressed", S.loop); };
   $("clear").onclick = () => { S.ch = []; sel = -1; drawProg(); if (playing) stop(); };
-  $("share").onclick = async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); status("Link copied: it opens this groove with these settings."); } catch (e) { status("Copy the address from your browser's address bar to share this groove."); } };
+  $("share").onclick = async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); status("Link copied: it opens this groove with these settings."); } catch (e) { status("Copy the address from the browser's address bar to share this groove."); } };
   $("play").onclick = () => playing ? stop() : start();
   $("grid").addEventListener("click", e => { const b = e.target.closest("[data-row]"); if (!b) return; const r = +b.dataset.row, p = +b.dataset.col, a = rowArr(r), j = a.indexOf(p);
     if (j < 0 && r >= 2 && isBx()) S.bx.forEach((o, k) => { const q = o.indexOf(p); if (o !== a && q >= 0) { o.splice(q, 1); const x = $("grid").querySelector(`[data-row="${k + 2}"][data-col="${p}"]`); if (x) x.setAttribute("aria-pressed", "false"); } });   // beatbox: one sound per box

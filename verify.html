@@ -29,17 +29,17 @@ td.ok{color:#2d6a1f;font-weight:700} td.bad{color:#9b2a14;font-weight:700}
 <header class="site-strip" role="banner"><a class="site-home" href="index.html" aria-label="SilverApps Interactive Music Training — all SilverApps"><img class="site-logo" src="assets/silverapps-logo-light.png?v=3" alt="" width="118" height="30"><span class="lbl-long site-sub">Interactive Music Training</span></a><span class="spacer"></span><span id="saJumpSlot" data-cls="site-btn" hidden></span></header>
 <main id="main">
 <h1>Check reports</h1>
-<p>Paste one report or many: completion reports from the practice apps and quiz reports from the Test Yourself quizzes. You can also choose the report files students downloaded. Each report's verification code is checked, which shows whether its numbers were changed after it was made. It's a deterrent, not cryptographic proof.</p>
+<p>Paste one report or many: completion reports from the practice apps and quiz reports from the Test Yourself quizzes. The report files students downloaded can also be chosen. Each report's verification code is checked, which shows whether its numbers were changed after it was made. It's a deterrent, not cryptographic proof.</p>
 <label for="rep">Report text <small>(paste several one after another; each starts with "SilverApps Interactive Music Training —")</small></label>
 <textarea id="rep" spellcheck="false" placeholder="SilverApps Interactive Music Training — Quiz report&#10;Lesson: …"></textarea>
-<label for="files">Or choose report files <small>(.html or .txt; you can pick many at once)</small></label>
+<label for="files">Or choose report files <small>(.html or .txt; several can be picked at once)</small></label>
 <input id="files" type="file" multiple accept=".html,.htm,.txt,text/html,text/plain">
 <p><button type="button" class="pr-btn primary" id="go">Check reports</button></p>
 <div id="out" role="status" aria-live="polite"></div>
 
 <section id="gb" hidden>
 <h2>Gradebook import file</h2>
-<p>Makes a file your LMS can import, with one grade column per lesson or app. Only reports that check out are included. If a student sent more than one report for the same quiz, the best score is used. Students are matched by the <b>Student ID or username</b> they typed in the report, so ask them to use the ID your LMS knows (campus username, or for Brightspace the OrgDefinedId). Setup steps for each LMS are on <a href="about-this-site.html#lms">About this site</a>.</p>
+<p>Makes a file an LMS can import, with one grade column per lesson or app. Only reports that check out are included. If a student sent more than one report for the same quiz, the best score is used. Students are matched by the <b>Student ID or username</b> they typed in the report, so ask them to use the ID the LMS knows (campus username, or for Brightspace the OrgDefinedId). Setup steps for each LMS are on <a href="about-this-site.html#lms">About this site</a>.</p>
 <div class="row">
  <div><label for="lms">LMS</label><select id="lms">
    <option value="d2l">D2L Brightspace</option><option value="canvas">Canvas</option><option value="bb">Blackboard (Ultra or Original)</option><option value="moodle">Moodle or other</option></select></div>
@@ -151,7 +151,7 @@ $("dl").onclick = () => {
   const skipped = (lms === "d2l" || lms === "bb") ? noId : [];
   $("gbMsg").innerHTML = `<p>Downloaded a file with ${list.length - skipped.length} student${list.length - skipped.length === 1 ? "" : "s"}.</p>` +
     (skipped.length ? `<p class="warn">Left out because the report has no student ID or username: ${skipped.map(p => esc(p.student)).join(", ")}. Enter these by hand.</p>`
-      : noId.length ? `<p class="warn">No student ID or username in these reports, so your LMS will have to match them by name: ${noId.map(p => esc(p.student)).join(", ")}.</p>` : "");
+      : noId.length ? `<p class="warn">No student ID or username in these reports, so the LMS will have to match them by name: ${noId.map(p => esc(p.student)).join(", ")}.</p>` : "");
 };
 })();
 </script>

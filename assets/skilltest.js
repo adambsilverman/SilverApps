@@ -130,15 +130,15 @@ window.SAskill = (() => {
   const need = s => Math.ceil(s.pass / 100 * s.count);
   function introHTML(s) {
     const st = status(s.id);
-    return `<p class="sk-intro"><b>Skill Test ${s.n} of ${inSet(s.set).length}.</b> ${esc(s.desc)} ${s.count} questions, a fresh set every time. Get ${need(s)} or more right on the first try (${s.pass}%) and the skill is <b>mastered</b>. You see whether you were right after each answer, and you can take the test as often as you like.${st.tries ? ` Your best so far: ${st.best}%${st.mastered ? " (mastered)" : ""}.` : ""}</p>`;
+    return `<p class="sk-intro"><b>Skill Test ${s.n} of ${inSet(s.set).length}.</b> ${esc(s.desc)} ${s.count} questions, a fresh set every time. Get ${need(s)} or more right on the first try (${s.pass}%) and the skill is <b>mastered</b>. Each answer shows right or wrong right away, and the test can be taken as often as needed.${st.tries ? ` Best so far: ${st.best}%${st.mastered ? " (mastered)" : ""}.` : ""}</p>`;
   }
   function progressHTML(s, i, right) {
     return `<div class="sk-prog"><span>Question <b>${Math.min(i + 1, s.count)}</b> of ${s.count}</span><span>${right} right so far · ${need(s)} needed</span><span class="sk-bar" aria-hidden="true"><i style="width:${i / s.count * 100}%"></i></span></div>`;
   }
   function resultHTML(s, r) {
-    const head = r.mastered ? "Skill mastered" : r.everMastered ? "Not this time, but you've already mastered it" : "Not yet";
-    const msg = r.mastered ? `You got ${r.right} of ${r.n} (${r.pct}%): ${s.title} is mastered.${window.parent !== window ? " Your result goes to your course gradebook." : ""}`
-      : `You got ${r.right} of ${r.n} (${r.pct}%). Mastery takes ${need(s)} of ${s.count} (${s.pass}%).${r.everMastered ? ` Your best, ${r.best}%, still counts.` : " Look over the explanations, practice a little, and take it again: every try draws new questions."}`;
+    const head = r.mastered ? "Skill mastered" : r.everMastered ? "Not this time, but it's already mastered" : "Not yet";
+    const msg = r.mastered ? `${r.right} of ${r.n} right (${r.pct}%): ${s.title} is mastered.${window.parent !== window ? " The result goes to the course gradebook." : ""}`
+      : `${r.right} of ${r.n} right (${r.pct}%). Mastery takes ${need(s)} of ${s.count} (${s.pass}%).${r.everMastered ? ` The best, ${r.best}%, still counts.` : " Look over the explanations, practice a little, and take it again: every try draws new questions."}`;
     const lesson = s.lesson && window.parent === window ? `<a class="btn" href="${esc(s.lesson)}.html">Review the lesson</a>` : "";   // not inside a course (LMS): the test stays on its own page
     return `<div class="sk-result ${r.mastered ? "ok" : "no"}" role="status"><h2 tabindex="-1" id="skHead">${head}</h2><p class="sk-big">${r.right}<small> / ${r.n}</small></p><p>${msg}</p>
       <div class="sk-btns"><button class="btn primary" type="button" data-sk-again>${r.mastered ? "Take it again" : "Try again"}</button><button class="btn" type="button" data-sk-report>Report for my professor</button>${lesson}</div></div>`;
@@ -159,8 +159,8 @@ window.SAskill = (() => {
     ].filter(l => l !== null).join("\n");
   }
   function report(s) {
-    const go = () => SAreport.open({ app: "Skill Test: " + s.title, kind: "quiz report", title: "Skill Test report for your professor",
-      intro: "Your report shows this skill, your name, the date, how many tries you've finished, your best and latest scores and whether the skill is mastered, with a verification code your professor can check.",
+    const go = () => SAreport.open({ app: "Skill Test: " + s.title, kind: "quiz report", title: "Skill Test report for the professor",
+      intro: "The report shows this skill, the student's name, the date, how many tries are finished, the best and latest scores and whether the skill is mastered, with a verification code the professor can check.",
       build: st => reportBody(s, st) });
     if (window.SAreport) return go();
     const me = document.querySelector('script[src*="assets/skilltest.js"]'), sc = document.createElement("script");

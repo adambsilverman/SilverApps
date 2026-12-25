@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multitrack Studio · SilverApps Interactive Music Training</title>
-<meta name="description" content="Layer tracks over a backing track or a drum loop (drum machine with standard kits and beatbox sounds, playable pads): play melodies on a synth (on-screen keys, computer keyboard or MIDI keyboard), record your voice or instrument, mix, and export audio. Works with the Groove Maker.">
+<meta name="description" content="Layer tracks over a backing track or a drum loop (drum machine with standard kits and beatbox sounds, playable pads): play melodies on a synth (on-screen keys, computer keyboard or MIDI keyboard), record a voice or instrument, mix, and export audio. Works with the Groove Maker.">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -262,7 +262,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
 <main class="tool" id="main">
   <header>
     <h1>Multitrack <span>Studio</span></h1>
-    <p>Build a song in layers. Start with a backing track or a drum loop (send one from the <a href="groove-maker.html">Groove Maker</a> or open an audio file), then add tracks: play a melody on a synth with the on-screen keys, your computer keyboard or a MIDI keyboard, or record yourself through the microphone. Mix the tracks and export the result. Everything stays on your device; export your song to keep it.</p>
+    <p>Build a song in layers. Start with a backing track or a drum loop (send one from the <a href="groove-maker.html">Groove Maker</a> or open an audio file), then add tracks: play a melody on a synth with the on-screen keys, the computer keyboard or a MIDI keyboard, or record through the microphone. Mix the tracks and export the result. Everything stays on the device; export the song to keep it.</p>
     <p class="howto-row"><a class="howto-btn" href="multitrack-studio-guide.html" target="_blank" rel="noopener"><span aria-hidden="true">?</span> How to use the Multitrack Studio<span class="sr"> (opens the guide in a new tab)</span></a></p>
   </header>
 
@@ -281,7 +281,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
           <button role="menuitem" type="button" id="mOpen"><span>Open audio…</span><kbd>new track</kbd></button>
           <hr>
           <button role="menuitem" type="button" id="mFilm"><span>Film clips to score…</span><kbd>video + hit point</kbd></button>
-          <button role="menuitem" type="button" id="mVid"><span>Open a video file…</span><kbd>your own clip</kbd></button>
+          <button role="menuitem" type="button" id="mVid"><span>Open a video file…</span><kbd>another clip</kbd></button>
           <button role="menuitem" type="button" id="mVidExp"><span>Export video: film + music</span><kbd>MP4 for D2L</kbd></button>
         </div></div>
       <div class="mnu"><button class="mnubtn" id="mEdit" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="mEditL">Edit</button>
@@ -309,7 +309,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <label for="bpm"><span class="lbl">BPM</span><input type="number" id="bpm" min="40" max="220" value="100"></label>
       <label for="meter"><span class="lbl">Meter</span><select id="meter"></select></label><button class="tbtn sm" id="tmBtn" type="button" aria-expanded="false" aria-controls="tm" title="Change the meter or tempo at later bars">Changes…</button>
       <span class="sep" aria-hidden="true"></span>
-      <div class="grp" role="group" aria-label="When you record on a track that already has something on it"><span class="lbl">Rec</span><button class="tbtn sm" id="rmAdd" type="button" aria-pressed="true" title="Keep what's on the track and add the new take">Add</button><button class="tbtn sm" id="rmRep" type="button" aria-pressed="false" title="Replace what's on the track between where you start and stop recording">Replace</button></div>
+      <div class="grp" role="group" aria-label="When recording on a track that already has something on it"><span class="lbl">Rec</span><button class="tbtn sm" id="rmAdd" type="button" aria-pressed="true" title="Keep what's on the track and add the new take">Add</button><button class="tbtn sm" id="rmRep" type="button" aria-pressed="false" title="Replace what's on the track between where recording starts and stops">Replace</button></div>
       <span class="sep" aria-hidden="true"></span>
       <div class="grp"><button class="tbtn sm" id="click" type="button" aria-pressed="true" title="Metronome">Click</button><button class="tbtn sm" id="cin" type="button" aria-pressed="true" title="One-bar count-in before recording">Count-in</button></div>
       <label for="zoom"><span class="lbl">Zoom</span><input type="range" id="zoom" min="20" max="160" value="60"></label>
@@ -342,7 +342,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <dialog class="filmpick" id="filmPick" aria-labelledby="filmPickH">
       <form method="dialog">
         <h2 class="dmh" id="filmPickH">Film clips to score</h2>
-        <p class="note">Each clip has a <b>hit point</b>: a moment your music should catch (a sudden chord, a drum hit, a silence, a key change). The video plays in sync with your song, starting at bar 1, and the hit is marked on the timeline. The clips have no sound of their own. When your score is done, <b>File › Export video: film + music</b> saves the clip with your music as one video file.</p>
+        <p class="note">Each clip has a <b>hit point</b>: a moment the music should catch (a sudden chord, a drum hit, a silence, a key change). The video plays in sync with the song, starting at bar 1, and the hit is marked on the timeline. The clips have no sound of their own. When the score is done, <b>File › Export video: film + music</b> saves the clip with the music as one video file.</p>
         <fieldset class="fl" id="filmList"><legend class="sr">Clips</legend></fieldset>
         <div class="bar" style="padding:0;background:none;border:0"><button class="tbtn sm primary" value="go" type="submit">Open clip</button><button class="tbtn sm" value="" type="submit">Cancel</button></div>
       </form>
@@ -350,7 +350,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <dialog class="fxpick" id="fxPick" aria-labelledby="fxPickH">
       <form method="dialog">
         <h2 class="dmh" id="fxPickH">Add effects</h2>
-        <p class="note" id="fxPickN">Tick as many as you like. They're added in this order, which is a typical signal chain.</p>
+        <p class="note" id="fxPickN">Tick as many as needed. They're added in this order, which is a typical signal chain.</p>
         <fieldset class="fxpl" id="fxPickL"><legend class="sr">Effects</legend></fieldset>
         <div class="bar" style="padding:0;background:none;border:0"><button class="tbtn sm primary" id="fxPickGo" value="add" type="submit">Add selected</button><button class="tbtn sm" value="" type="submit">Cancel</button></div>
       </form>
@@ -370,11 +370,11 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
         <button class="tbtn sm" id="thClose" type="button" style="margin-left:auto">Close ✕</button>
       </div>
       <div class="thpad" id="thPad" tabindex="0" role="application" aria-roledescription="theremin" aria-describedby="thHelp"><canvas id="thC"></canvas></div>
-      <p class="note" id="thHelp">Left to right is pitch, bottom to top is volume. With a mouse or trackpad (Hover to play, on by default), click the pad once to turn on the sound, then just move the pointer over it; move off the pad for silence. A scroll wheel, Mighty Mouse ball or two-finger swipe also nudges the volume. On a touch screen, or with Hover to play off, press and drag to play. Keyboard: focus the pad, hold Space to sound, ← → change pitch by a semitone (Shift for a quarter tone), ↑ ↓ change volume. Arm the track (●) and press Rec to record what you play.</p>
+      <p class="note" id="thHelp">Left to right is pitch, bottom to top is volume. With a mouse or trackpad (Hover to play, on by default), click the pad once to turn on the sound, then just move the pointer over it; move off the pad for silence. A scroll wheel, Mighty Mouse ball or two-finger swipe also nudges the volume. On a touch screen, or with Hover to play off, press and drag to play. Keyboard: focus the pad, hold Space to sound, ← → change pitch by a semitone (Shift for a quarter tone), ↑ ↓ change volume. Arm the track (●) and press Rec to record a performance.</p>
       <p class="sr" id="thSay" aria-live="polite"></p>
     </section>
     <section class="dmwrap" id="tm" aria-labelledby="tmH" hidden>
-      <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="tmH">Meter and tempo changes</h2><span class="note">Bar 1 uses the BPM and Meter above. Each change starts at the bar you choose and lasts until the next change. Set these up before you compose: the grid, ruler, click, snapping, drum loops and the Melody Maker follow them, but notes and recordings already on the timeline stay where they are.</span><button class="tbtn sm" id="tmClose" type="button" style="margin-left:auto">Close ✕</button></div>
+      <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="tmH">Meter and tempo changes</h2><span class="note">Bar 1 uses the BPM and Meter above. Each change starts at the chosen bar and lasts until the next change. Set these up before composing: the grid, ruler, click, snapping, drum loops and the Melody Maker follow them, but notes and recordings already on the timeline stay where they are.</span><button class="tbtn sm" id="tmClose" type="button" style="margin-left:auto">Close ✕</button></div>
       <div id="tmRows" class="tmrows" role="group" aria-label="Changes"></div>
       <div class="bar" style="padding:0;background:none;border:0"><button class="tbtn sm" id="tmAdd" type="button">+ Add a change</button><span class="note" id="tmSum"></span></div>
     </section>
@@ -405,7 +405,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
       <iframe id="vtFrame" title="Vocal Tuner"></iframe>
     </section>
     <section class="dmwrap" id="tt" aria-labelledby="ttH" hidden>
-      <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="ttH">Turntables</h2><span class="note">Match the decks' speed and beats, scratch by dragging a platter, shape the sound with the mixer's EQ, filters, faders and crossfader, then press <b>Record to a new audio track</b>: the project plays along from the playhead, and your take lands there. Each deck can play the built-in groove, a loop sent from the Groove Maker, one of the project's audio tracks, or an audio file you import (<b>Import</b> on a deck, <b>Import to both decks</b>, or drop a file on a deck).</span><button class="tbtn sm" id="ttClose" type="button" style="margin-left:auto">Close ✕</button></div>
+      <div class="bar" style="padding:0;background:none;border:0"><h2 class="dmh" id="ttH">Turntables</h2><span class="note">Match the decks' speed and beats, scratch by dragging a platter, shape the sound with the mixer's EQ, filters, faders and crossfader, then press <b>Record to a new audio track</b>: the project plays along from the playhead, and the take lands there. Each deck can play the built-in groove, a loop sent from the Groove Maker, one of the project's audio tracks, or an imported audio file (<b>Import</b> on a deck, <b>Import to both decks</b>, or drop a file on a deck).</span><button class="tbtn sm" id="ttClose" type="button" style="margin-left:auto">Close ✕</button></div>
       <div id="ttHost"></div>
     </section>
     <section class="dmwrap gmwrap" id="gm" aria-labelledby="gmH" hidden>
@@ -424,7 +424,7 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
         <button class="tbtn sm" id="mmClr" type="button">Clear</button>
         <button class="tbtn sm" id="mmClose" type="button" style="margin-left:auto">Close ✕</button>
       </div>
-      <p class="note">Pick a note length, then click a square: the note starts there and fills as many squares as it lasts. Drag a note to move it (sideways in time, up or down in pitch), or drag a length from the row above onto the grid. Click a note to select it: arrow keys move it, Delete removes it. Thick lines are bar lines, shaded columns are beats, and the counts on top show where each beat and division falls. A note outlined in red crosses a bar line: shorten it or tie it in your written score. <b>Put the melody on a track</b> copies it into the song as a synth track you can record over, mix and export.</p>
+      <p class="note">Pick a note length, then click a square: the note starts there and fills as many squares as it lasts. Drag a note to move it (sideways in time, up or down in pitch), or drag a length from the row above onto the grid. Click a note to select it: arrow keys move it, Delete removes it. Thick lines are bar lines, shaded columns are beats, and the counts on top show where each beat and division falls. A note outlined in red crosses a bar line: shorten it or tie it in the written score. <b>Put the melody on a track</b> copies it into the song as a synth track to record over, mix and export.</p>
       <div class="mmdur" role="radiogroup" aria-label="Note length: choose one, then click the grid (or drag the length onto the grid)" id="mmDur"></div>
       <div class="mmwrap"><div class="mmgrid" id="mmGrid"></div></div>
       <p class="mmfill" id="mmFill" aria-live="polite"></p>
@@ -477,10 +477,10 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     </div>
     <h2 class="sr">Hand it in</h2>
     <div class="foot sub" id="subRow">
-      <label for="who"><span class="lbl">Your name</span><input type="text" id="who" autocomplete="name" placeholder="First Last"></label>
-      <label for="notes" class="grow"><span class="lbl">Notes</span><textarea id="notes" rows="3" placeholder="Describe your piece: what each track plays, which instruments and effects you chose and why, and what you hear in the result."></textarea></label>
+      <label for="who"><span class="lbl">Name</span><input type="text" id="who" autocomplete="name" placeholder="First Last"></label>
+      <label for="notes" class="grow"><span class="lbl">Notes</span><textarea id="notes" rows="3" placeholder="Describe the piece: what each track plays, which instruments and effects were chosen and why, and what the result sounds like."></textarea></label>
       
-      <span class="note" id="subNote">For an assignment: <b>File › Export for an assignment</b> saves three files to your Downloads folder: your mix (MP3), a screenshot of the whole studio with a summary of every track and your notes (PNG), and the notes as text (TXT). <b>File › Export PDF</b> saves the summary and screenshot as one PDF. The screenshot uses <a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a> (MIT).</span>
+      <span class="note" id="subNote">For an assignment: <b>File › Export for an assignment</b> saves three files to the Downloads folder: the mix (MP3), a screenshot of the whole studio with a summary of every track and the notes (PNG), and the notes as text (TXT). <b>File › Export PDF</b> saves the summary and screenshot as one PDF. The screenshot uses <a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a> (MIT).</span>
     </div>
   </section>
 </main>
@@ -491,13 +491,13 @@ main.tool .daw .sys select{height:22px!important;min-height:22px!important;font-
     <div class="hit" id="vidHit" aria-live="polite"></div>
     <div class="vrow"><label for="vidBar1">Video starts at bar</label><input type="number" id="vidBar1" min="1" max="64" value="1"><button class="tbtn sm" type="button" id="vidSetHit" hidden>Mark the hit here</button></div>
     <div class="vrow" id="vidFitRow"><span>Fit the tempo so the hit lands on</span><button class="tbtn sm" type="button" id="vidFitBar">a downbeat</button><button class="tbtn sm" type="button" id="vidFitBeat">a beat</button></div>
-    <div class="vrow"><button class="tbtn sm" type="button" id="vidExp" title="Records the clip with your music as one video file (it takes as long as the clip)">⬇ Export video (film + music)</button></div>
+    <div class="vrow"><button class="tbtn sm" type="button" id="vidExp" title="Records the clip with the music as one video file (it takes as long as the clip)">⬇ Export video (film + music)</button></div>
     <div class="cred" id="vidCred"></div>
   </div>
 </div>
 
 <script src="assets/proc-log.js?v=886eef0d"></script>
-<script src="assets/task-check.js?v=ceef888a"></script>
+<script src="assets/task-check.js?v=41d0e977"></script>
 <script src="assets/turntables.js?v=44b4aba2"></script>
 <script>
 const RENDER = /[?&]render=1/.test(location.search) && window.parent !== window;   // saved reports re-draw themselves through this page (assets/report-view.js)
@@ -782,7 +782,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
     recInfo = { tr, from: P.pos }; chunks = [];
     recInfo.before = { takes: tr.takes ? tr.takes.map(k => k.slice()) : [], notes: tr.notes ? tr.notes.slice() : [], hits: tr.hits ? tr.hits.slice() : [], buf: tr.buf, start: tr.start + (tr.nudge || 0) / 1000 };
     const { T0: t0 } = play(true); recording = true; $("rec").setAttribute("aria-pressed", "true");
-    status(tr.type === "audio" ? "Recording from the microphone…" : tr.type === "drum" ? "Recording: play the pads. Press Stop when you're done." : tr.type === "theremin" ? "Recording: play the theremin pad. Press Stop when you're done." : "Recording: play the keyboard. Press Stop when you're done.");
+    status(tr.type === "audio" ? "Recording from the microphone…" : tr.type === "drum" ? "Recording: play the pads. Press Stop when done." : tr.type === "theremin" ? "Recording: play the theremin pad. Press Stop when done." : "Recording: play the keyboard. Press Stop when done.");
     recInfo.t0 = t0;
   }
   // combine an existing clip with a new take, in song time: "replace" silences the old audio under the new take, "add" mixes them
@@ -953,7 +953,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
     const v = $("edV"), mid = (ED.hi - (lo + hi) / 2) * 12 + 6; v.scrollTo({ top: Math.max(0, mid - v.clientHeight / 2), behavior: smooth ? "smooth" : "auto" }); }
   $("midi").onclick = async () => { if (!navigator.requestMIDIAccess) { status("This browser doesn't support MIDI keyboards (try Chrome or Edge)."); return; }
     try { const acc = await navigator.requestMIDIAccess(); let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = m => { const [s, d1, d2] = m.data, c = s & 0xf0; if ((c === 0x90 && d2 > 0) && (document.hidden || !document.hasFocus())) return;   // every tab that opened the MIDI keyboard hears it: only the tab in use plays
-      const dt = drumTarget(); if (dt) { if (c === 0x90 && d2 > 0) padHit(gmPad(d1, dt.kit), Math.max(.15, d2 / 127)); return; } if (c === 0x90 && d2 > 0) noteOn(d1, d2 / 127); else if (c === 0x80 || (c === 0x90 && d2 === 0)) noteOff(d1); }; }); status(n ? `Connected ${n} MIDI input${n > 1 ? "s" : ""}. It plays the selected track, and only while this tab is the one you're using.` : "No MIDI keyboard found. Plug one in and try again."); }
+      const dt = drumTarget(); if (dt) { if (c === 0x90 && d2 > 0) padHit(gmPad(d1, dt.kit), Math.max(.15, d2 / 127)); return; } if (c === 0x90 && d2 > 0) noteOn(d1, d2 / 127); else if (c === 0x80 || (c === 0x90 && d2 === 0)) noteOff(d1); }; }); status(n ? `Connected ${n} MIDI input${n > 1 ? "s" : ""}. It plays the selected track, and only while this tab is the one in use.` : "No MIDI keyboard found. Plug one in and try again."); }
     catch (e) { status("MIDI access was refused."); } };
   $("quant").onchange = e => { const q = +e.target.value; e.target.value = "0"; const t = P.tracks[P.sel];
     if (q && t && t.type === "drum") { undoSnap = { id: t.id, hits: t.hits.map(h => Object.assign({}, h)) }; $("undo").disabled = false; t.hits.forEach(h => { h.t = Math.max(0, snapAt(h.t, q)); }); draw(); status(`Quantized ${t.name}'s recorded hits.`); return; }
@@ -1170,7 +1170,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   $("mmMeter").onchange = e => { setTs(e.target.value); const N = mmSteps(); MM.notes = MM.notes.filter(n => n.s < N).map(n => Object.assign(n, { n: Math.min(n.n, N - n.s) })); mmDraw(); };
   $("mmBars").onchange = e => { MM.bars = +e.target.value; const N = mmSteps(); MM.notes = MM.notes.filter(n => n.s < N).map(n => Object.assign(n, { n: Math.min(n.n, N - n.s) })); mmDraw(); };
   $("mmSet").innerHTML = MMSETS.__groups.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}">${MMSETS[k][0]}</option>`).join("")}</optgroup>`).join("");
-  $("mmSet").onchange = e => { MM.set = e.target.value; const S = MMSETS[MM.set][1]; const off = MM.notes.filter(n => S[n.m % 12] == null).length; mmDraw(); if (off) status(`${off} note${off > 1 ? "s are" : " is"} not in this set and ${off > 1 ? "are" : "is"} hidden until you switch back.`); };
+  $("mmSet").onchange = e => { MM.set = e.target.value; const S = MMSETS[MM.set][1]; const off = MM.notes.filter(n => S[n.m % 12] == null).length; mmDraw(); if (off) status(`${off} note${off > 1 ? "s are" : " is"} not in this set and ${off > 1 ? "are" : "is"} hidden until switching back.`); };
   $("mmRes").onchange = e => { const r = +e.target.value, f = r / MM.res; MM.notes.forEach(n => { n.s = Math.round(n.s * f); n.n = Math.max(1, Math.round(n.n * f)); }); MM.res = r; mmDraw(); };
   $("mmInst").innerHTML = Object.entries(INST).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
   $("mmInst").onchange = e => { MM.inst = e.target.value; };
@@ -1250,7 +1250,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   setTimeout(histCommit, 0);
 
   // ---------- record mode ----------
-  const rmSet = m => { P.recMode = m; $("rmAdd").setAttribute("aria-pressed", String(m === "add")); $("rmRep").setAttribute("aria-pressed", String(m === "replace")); status(m === "add" ? "Recording adds to what's already on a track." : "Recording replaces what's on a track between where you start and stop."); };
+  const rmSet = m => { P.recMode = m; $("rmAdd").setAttribute("aria-pressed", String(m === "add")); $("rmRep").setAttribute("aria-pressed", String(m === "replace")); status(m === "add" ? "Recording adds to what's already on a track." : "Recording replaces what's on a track between where recording starts and stops."); };
   $("rmAdd").onclick = () => rmSet("add"); $("rmRep").onclick = () => rmSet("replace");
 
   // ---------- timeline editor: piano roll (synth), hit lanes (drums), clip (audio) ----------
@@ -1501,7 +1501,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   const fxFmt = (x, v) => (x[4] < 1 ? (+v).toFixed(x[4] < .1 ? 2 : 1) : Math.round(v)) + x[6];
   function fxDraw() {
     const tr = FX.tr; if (!tr) return; $("fxH").textContent = "Effects: " + tr.name;
-    $("fxFlow").textContent = tr.fx.length ? "The sound runs through these from left to right, then to the track's volume and pan. Switch one off to compare." : "No effects yet. Press Add effects and tick the ones you want.";
+    $("fxFlow").textContent = tr.fx.length ? "The sound runs through these from left to right, then to the track's volume and pan. Switch one off to compare." : "No effects yet. Press Add effects and tick the ones needed.";
     $("fxRack").innerHTML = tr.fx.map((f, i) => { const [l, ps] = FXD[f.k]; return `<div class="fxu ${f.on ? "on" : "off"}" data-fi="${i}" role="group" aria-label="${l}">
       <div class="fxh"><button class="tbtn" data-fa="on" aria-pressed="${f.on}" aria-label="${l} on" title="On/off">⏻</button><b>${l}</b><button class="tbtn" data-fa="l" aria-label="Move ${l} earlier"${i ? "" : " disabled"}>◀</button><button class="tbtn" data-fa="r" aria-label="Move ${l} later"${i < tr.fx.length - 1 ? "" : " disabled"}>▶</button><button class="tbtn" data-fa="x" aria-label="Remove ${l}">✕</button></div>
       ${f.k === "delay" ? `<label class="fxs"><span>Sync</span><select data-fsync aria-label="${l} tempo sync">${SYNC.map(([v, n]) => `<option value="${v}"${(f.p.sync || "off") === v ? " selected" : ""}>${n}</option>`).join("")}</select><span></span></label>` : ""}
@@ -1652,14 +1652,14 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
     if (!P.tracks.length) { status("There's nothing to export yet."); return; }
     if (playing) stopAll(true); const btn = $("kit"); btn.disabled = true;
     try {
-      status("Mixing your song…"); const buf = await renderMix(); status("Encoding the MP3…"); const audio = await mp3(buf);
+      status("Mixing the song…"); const buf = await renderMix(); status("Encoding the MP3…"); const audio = await mp3(buf);
       status("Taking the screenshot…"); const { canvas, S } = await snapshot(), png = await pngOf(canvas), txt = new Blob([notesText(S)], { type: "text/plain" });
       const date = new Date().toISOString().slice(0, 10), who = slug(S.who) || "My song", folder = slug(`Multitrack Studio - ${who} - ${date}`);
       const files = [[`${who} - song.mp3`, audio], [`${who} - screenshot.png`, png], [`${who} - notes.txt`, txt]];
       // three ordinary downloads (a web page can't be trusted to pick a folder: browsers refuse Downloads, Desktop and other common folders)
       for (const [n, b] of files) { save(b, `${folder} - ${n.replace(who + " - ", "")}`); await new Promise(r => setTimeout(r, 700)); }
-      const where = "three files in your Downloads folder, each starting “" + folder + "”";
-      status(`Saved ${where}: the song (MP3, ${mmss(buf.duration)}), the screenshot (PNG) and your notes (TXT). If the browser asks whether this site may download multiple files, choose Allow.`);
+      const where = "three files in the Downloads folder, each starting “" + folder + "”";
+      status(`Saved ${where}: the song (MP3, ${mmss(buf.duration)}), the screenshot (PNG) and the notes (TXT). If the browser asks whether this site may download multiple files, choose Allow.`);
       window.__lastKit = { dur: buf.duration, len: S.len, files: files.map(([n, b]) => [n, b.size]), where };
     } catch (e) { status("Export failed: " + e.message); }
     btn.disabled = false;
@@ -1690,11 +1690,11 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
   const HOW = {
     track: "Click + Track (or + Drums, + Melody Maker) at the top, then record, play or click in notes. Each track gets its own row.",
     fx: "Click a track's FX button and add an effect (for example reverb, delay or distortion). The master channel's FX count too.",
-    exp: "Type your name at the bottom, then choose File › Export for an assignment. It saves an MP3, a screenshot (PNG) and your notes (TXT) to Downloads.",
+    exp: "Type a name at the bottom, then choose File › Export for an assignment. It saves an MP3, a screenshot (PNG) and the notes (TXT) to Downloads.",
     notes: "Type in the Notes box at the bottom of the studio. Write full sentences.",
-    mm: "Open + Melody Maker, choose the notes and meter, click in your melody, then press Put the melody on a track.",
+    mm: "Open + Melody Maker, choose the notes and meter, click in the melody, then press Put the melody on a track.",
     pan: "Turn a track's pan knob left or right so it sits on one side of the mix.",
-    meter: "Set the meter in the box at the top of the studio before you add music." };
+    meter: "Set the meter in the box at the top of the studio before adding music." };
   const TASKS = {
     w1: { title: "Sound & Timbre Postcard", items: [
       { id: "tracks", label: "3 or more tracks with sound", how: HOW.track, eval: () => ckN(ckTracks().length, 3, "tracks") },
@@ -1702,7 +1702,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       { id: "fx", label: "At least one effect", how: HOW.fx, eval: () => { const f = ckFx(); return ckYes(f.length > 0, f.length ? "On: " + f.join(", ") : ""); } },
       { id: "len", label: "1 minute or longer", how: "Keep adding bars until the song lasts at least a minute (watch the time readout).", eval: () => { const e = ckEnd(); return { part: e / 60, amt: ckLen(e), dt: "" }; } },
       { id: "notes", label: "Notes: 4–5 sentences about the tracks and timbre", how: HOW.notes + " Say what each track adds and how the instruments and effects shape the sound.", eval: () => ckN(Math.min(ckSent(), 5), 4, "sentences") },
-      { id: "name", label: "Your name typed in", how: "Type your name in the Your name box at the bottom.", eval: ckName },
+      { id: "name", label: "Name typed in", how: "Type a name in the Name box at the bottom.", eval: ckName },
       { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) }] },
     w3: { title: "Two Meters, Two Syncopated Melodies", items: [
       { id: "meter", label: "This project's meter: 4/4 (Project 1) or 6/8 (Project 2)", how: "Make two projects: Project 1 in 4/4, Project 2 in 6/8. " + HOW.meter, eval: () => ({ part: P.ts === "4/4" || P.ts === "6/8" ? 1 : 0, amt: P.ts, dt: P.ts === "4/4" ? "This is Project 1 (simple: each beat divides in two)." : P.ts === "6/8" ? "This is Project 2 (compound: each beat divides in three)." : "Use 4/4 or 6/8." }) },
@@ -1717,7 +1717,7 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       { id: "beat", label: "A beat track", how: "Click + Drums for a beat track.", eval: () => ckYes(ckBeat()) },
       { id: "mm", label: "Melody entered with the Melody Maker", how: HOW.mm + " Choose Notes “D, E, F♯, G, A, B♭, C♯”.", eval: () => ckYes(ckMMS() > 0) },
       { id: "pcs", label: "Only D, E, F♯, G, A, B♭ and C♯", how: "Use only those seven pitches, in any octave.", eval: () => { const ok = new Set([2, 4, 6, 7, 9, 10, 1]), bad = new Set(); ckTracks().filter(t => t.mm).forEach(t => t.notes.forEach(n => { if (!ok.has(((n.m % 12) + 12) % 12)) bad.add(NOTE12[((n.m % 12) + 12) % 12]); })); return ckMMS() ? ckYes(!bad.size, bad.size ? "Other notes: " + [...bad].join(", ") : "") : { part: 0, amt: "no melody yet", dt: "" }; } },
-      { id: "match", label: "Matches your staff-paper melody", how: "Play it back while you read your handwritten copy; fix any note or rhythm that differs.", self: true },
+      { id: "match", label: "Matches the staff-paper melody", how: "Play it back while reading the handwritten copy; fix any note or rhythm that differs.", self: true },
       { id: "exp", label: "Both melodies exported (one per meter)", how: HOW.exp + " One project in 3/4, one in 6/8.", eval: () => { const m = new Set(ckExports().map(x => x.ts).filter(x => x === "3/4" || x === "6/8")); return { part: m.size / 2, amt: [...m].join(" + ") || "not yet", dt: "" }; } }] },
     w6: { title: "G Major and G Minor melody", items: [
       { id: "meter", label: "Meter 3/4", how: "In the Melody Maker set Meter to 3/4 (it sets the whole song).", eval: () => ckYes(P.ts === "3/4", P.ts !== "3/4" ? "Now: " + P.ts : "") },
@@ -1730,12 +1730,12 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       { id: "build", label: "Introduction builds in layers (at least 3 entrances)", how: "Start with one layer, then add a new layer at least twice, each at the start of a phrase (every 4 or 8 bars).", eval: () => { const B = barT(1) - barT(0), st = new Set(ckTracks().map(t => t.type === "synth" && t.notes.length ? Math.floor(Math.min(...t.notes.map(n => n.t)) / B / 4) : t.type === "audio" ? Math.floor((t.start || 0) / B / 4) : 0)); return { part: st.size / 3, amt: `${st.size} entrance${st.size === 1 ? "" : "s"}`, dt: "Counted by the 4-bar phrase where each track starts." }; } },
       { id: "mm", label: "Melody made in the Melody Maker", how: HOW.mm, eval: () => ckYes(ckMMS() > 0) },
       { id: "majmin", label: "Melody twice: major, then its parallel minor (or the reverse)", how: "Same tonic, same rhythm and shape; change the notes to minor.", self: true },
-      { id: "groove", label: "A groove with a syncopation or dotted rhythm", how: "Add a beat, and put at least one off-beat accent or dotted rhythm in it.", eval: () => ckYes(ckBeat(), ckBeat() ? "Beat track found; check the syncopation yourself." : "") },
-      { id: "motive", label: "A motive built on a named interval that comes back", how: "Build your idea on one interval (say, a rising 4th) and bring it back at least once.", self: true },
+      { id: "groove", label: "A groove with a syncopation or dotted rhythm", how: "Add a beat, and put at least one off-beat accent or dotted rhythm in it.", eval: () => ckYes(ckBeat(), ckBeat() ? "Beat track found; check the syncopation by ear." : "") },
+      { id: "motive", label: "A motive built on a named interval that comes back", how: "Build the idea on one interval (say, a rising 4th) and bring it back at least once.", self: true },
       { id: "pan", label: "At least one panning choice", how: HOW.pan, eval: () => ckYes(ckPan() > 0) },
       { id: "fx", label: "At least one effect", how: HOW.fx, eval: () => { const f = ckFx(); return ckYes(f.length > 0, f.join(", ")); } },
       { id: "end", label: "An ending on purpose", how: "Subtraction, a bookend, a tag or a final cadence (Composition lesson).", self: true },
-      { id: "exp", label: "Export for an assignment", how: HOW.exp + " Also hand in your handwritten melodies and a 2-minute producer's commentary.", eval: () => ckExp(1) }] },
+      { id: "exp", label: "Export for an assignment", how: HOW.exp + " Also hand in the handwritten melodies and a 2-minute producer's commentary.", eval: () => ckExp(1) }] },
     w9: { title: "Score a Film Clip", items: [
       { id: "clip", label: "A clip chosen", how: "File › Film clips to score… and pick one. It plays in sync from bar 1.", eval: () => ckYes(!!VID.c, VID.c ? VID.c.title + (VID.c.hitLabel ? " · hit: " + VID.c.hitLabel : "") : "") },
       { id: "fit", label: "Tempo fitted so the hit lands on a downbeat (before adding music)", how: "Set a tempo, then click Fit the tempo so the hit lands on: a downbeat, in the video window.", self: true },
@@ -1748,26 +1748,26 @@ if (RENDER) try { Storage.prototype.setItem = function () {}; } catch (e) {}
       { id: "exp", label: "Export for an assignment", how: HOW.exp, eval: () => ckExp(1) },
       { id: "vid", label: "Video exported (film + music in one file)", how: "File › Export video: film + music (or the ⬇ button in the video window). Keep this tab in front while it records; it takes as long as the clip. Upload the .mp4 to D2L with Insert Stuff › Upload so it plays right in D2L.", eval: () => { const v = ckExports().filter(x => x.vid).length; return ckYes(v > 0, v ? "" : "No video export yet."); } }] },
     w11: { title: "Seventh-chord progression with a melody", items: [
-      { id: "groove", label: "Your Groove Maker progression on a track", how: "In the Groove Maker, build the 8 seventh chords and your drum beat, then click Open in Multitrack Studio.", eval: () => { const F = melFit(); return ckYes(!!F, F ? F.gm.ch.map(c => c.rn).join(" – ") : "No Groove Maker track yet (an audio file doesn't count: the chords have to come from the Groove Maker)."); } },
+      { id: "groove", label: "The Groove Maker progression on a track", how: "In the Groove Maker, build the 8 seventh chords and the drum beat, then click Open in Multitrack Studio.", eval: () => { const F = melFit(); return ckYes(!!F, F ? F.gm.ch.map(c => c.rn).join(" – ") : "No Groove Maker track yet (an audio file doesn't count: the chords have to come from the Groove Maker)."); } },
       { id: "prog", label: "8 seventh chords, I△7 at both ends, 5+ roots, inversions", how: "Fix these in the Groove Maker, then send the groove again.", eval: () => { const F = melFit(); if (!F) return { part: 0, amt: "no groove", dt: "" }; const g = F.gm, ok = [g.n === 8, g.sevenths === g.n, g.tonicStart && g.tonicEnd, g.roots >= 5, g.invs.filter(x => x > 0).length >= 2]; return { part: ok.filter(Boolean).length / ok.length, amt: `${ok.filter(Boolean).length} of 5`, dt: [ok[0] ? "" : "8 chords", ok[1] ? "" : "all 7ths", ok[2] ? "" : "I△7 first and last", ok[3] ? "" : "5 roots", ok[4] ? "" : "2+ kinds of inversion"].filter(Boolean).join(", ") }; } },
-      { id: "beat", label: "Your own drum beat (not a ready-made one)", how: "Tap boxes in the Groove Maker's Beat grid until it's your own pattern.", eval: () => { const F = melFit(); if (!F) return { part: 0, amt: "no groove", dt: "" }; const d = F.gm.drums.closest; return { part: Math.min(1, d / 3), amt: `${d} box${d === 1 ? "" : "es"} from the nearest preset`, dt: "" }; } },
-      { id: "mel", label: "A melody over all 8 bars", how: "Click + Melody Maker, set Bars to 8, choose Notes in your key, write the melody and press Put the melody on a track (starting at bar 1).", eval: () => { const F = melFit(); return F ? { part: Math.min(1, F.n / 12), amt: `${F.n} note${F.n === 1 ? "" : "s"}`, dt: "" } : { part: 0, amt: "no groove", dt: "" }; } },
+      { id: "beat", label: "An original drum beat (not a ready-made one)", how: "Tap boxes in the Groove Maker's Beat grid until the pattern is original.", eval: () => { const F = melFit(); if (!F) return { part: 0, amt: "no groove", dt: "" }; const d = F.gm.drums.closest; return { part: Math.min(1, d / 3), amt: `${d} box${d === 1 ? "" : "es"} from the nearest preset`, dt: "" }; } },
+      { id: "mel", label: "A melody over all 8 bars", how: "Click + Melody Maker, set Bars to 8, choose Notes in the key, write the melody and press Put the melody on a track (starting at bar 1).", eval: () => { const F = melFit(); return F ? { part: Math.min(1, F.n / 12), amt: `${F.n} note${F.n === 1 ? "" : "s"}`, dt: "" } : { part: 0, amt: "no groove", dt: "" }; } },
       { id: "fit", label: "Most melody notes belong to the chord underneath", how: "Play it back and listen: on each chord, use mostly its own notes (the report shows which notes fit). Passing notes in between are fine.", eval: () => { const F = melFit(); return F && F.n ? { part: Math.min(1, F.pct / 60), amt: `${F.pct}% of the notes`, dt: F.pct < 60 ? "Aim for at least 60%." : "" } : { part: 0, amt: "no melody", dt: "" }; } },
-      { id: "name", label: "Your name typed in", how: "Type your name in the Your name box.", eval: ckName },
+      { id: "name", label: "Name typed in", how: "Type a name in the Name box.", eval: ckName },
       { id: "exp", label: "MP3 and the report for grading exported", how: "File › Export for an assignment (it saves the MP3), then File › Export a report for grading (HTML). Hand in the MP3 and the report.", eval: () => { const r = +(localStorage.getItem("sacheck:multitrack-studio:report") || 0), m = ckExports().length; return { part: (r ? .5 : 0) + (m ? .5 : 0), amt: `${m ? "MP3 ✓" : "MP3 ✗"} · ${r ? "report ✓" : "report ✗"}`, dt: "" }; } }] },
     w16song: { title: "Final Project: Song", items: [
-      { id: "form", label: "A verse and a chorus with your own lyrics", how: "Write both sections; record the vocal on a microphone track or play the melody.", self: true },
-      { id: "chords", label: "Triads and at least one seventh chord", how: "Label them with chord symbols and Roman numerals on your lead sheet.", self: true },
+      { id: "form", label: "A verse and a chorus with original lyrics", how: "Write both sections; record the vocal on a microphone track or play the melody.", self: true },
+      { id: "chords", label: "Triads and at least one seventh chord", how: "Label them with chord symbols and Roman numerals on the lead sheet.", self: true },
       { id: "cad", label: "Verse ends with a half cadence, chorus with an authentic cadence", how: "Half cadence: end on V. Authentic: V (or V7) to I.", self: true },
       { id: "acc", label: "An accompaniment pattern or groove", how: "Build it here or in the Groove Maker (Open in Multitrack Studio brings it over).", eval: () => ckYes(ckTracks().length >= 2, `${ckTracks().length} tracks`) },
-      { id: "credits", label: "Credits note for any loops or samples", how: "In Notes, list any loops or samples you used (or say there are none).", eval: () => ckYes(/credit|loop|sample|none/i.test($("notes").value)) },
+      { id: "credits", label: "Credits note for any loops or samples", how: "In Notes, list any loops or samples used (or say there are none).", eval: () => ckYes(/credit|loop|sample|none/i.test($("notes").value)) },
       { id: "exp", label: "Export for an assignment", how: HOW.exp + " Also: handwritten lead sheet and a 2-minute walkthrough.", eval: () => ckExp(1) }] },
     w16score: { title: "Final Project: Score", items: [
       { id: "clip", label: "The clip from D2L loaded", how: "Load the posted clip as instructed in D2L.", self: true },
       { id: "len", label: "45–60 seconds", how: "Make the cue 45 to 60 seconds long.", eval: () => { const e = ckEnd(); return { part: e >= 45 && e <= 62 ? 1 : Math.min(.9, e / 45), amt: ckLen(e), dt: e > 62 ? "A little long." : "" }; } },
       { id: "change", label: "The mood changes at the marked moment (texture, or major ↔ minor)", how: "Plan the music before and after the change; make the change land on time.", self: true },
       { id: "tracks", label: "At least 2 tracks", how: HOW.track, eval: () => ckN(Math.min(ckTracks().length, 2), 2, "tracks") },
-      { id: "credits", label: "Credits note for any loops or samples", how: "In Notes, list any loops or samples you used (or say there are none).", eval: () => ckYes(/credit|loop|sample|none/i.test($("notes").value)) },
+      { id: "credits", label: "Credits note for any loops or samples", how: "In Notes, list any loops or samples used (or say there are none).", eval: () => ckYes(/credit|loop|sample|none/i.test($("notes").value)) },
       { id: "exp", label: "Export for an assignment", how: HOW.exp + " Also: cue sheet and a 2-minute walkthrough.", eval: () => ckExp(1) }] } };
   const CK = window.SACheck ? SACheck.create({ app: "multitrack-studio", before: $("subRow"), tasks: TASKS, features: "an assignment checklist for each assignment (what’s done and what’s left, with how-to tips) and puts that checklist in the grading report" }) : null;
   $("kit").addEventListener("click", () => { const x = ckExports(); x.push({ t: Date.now(), ts: P.ts, c: ckCompound() }); try { localStorage.setItem(CK_EXP, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh(); });
@@ -1830,10 +1830,10 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
 <script src="${h(opt.viewer || new URL("assets/report-view.js?v=daa64915", location.href).href)}"><\/script>` : ""}</body></html>`;
   }
   $("mReport").onclick = () => {
-    if (!$("who").value.trim()) { status("Type your name in the box at the top first, then export the report."); $("who").focus(); return; }
+    if (!$("who").value.trim()) { status("Type a name in the box at the top first, then export the report."); $("who").focus(); return; }
     const S = summary(); save(new Blob([reportHTML()], { type: "text/html" }), slug(`${S.who} - Multitrack Studio report`) + ".html");
     if (PRM) PRM.log("report", "report exported", false); try { localStorage.setItem("sacheck:multitrack-studio:report", String(Date.now())); } catch (e) {} if (CK) CK.refresh();
-    status("Saved the report for grading (an HTML page) to your Downloads folder.");
+    status("Saved the report for grading (an HTML page) to the Downloads folder.");
   };
 
   // ---------- film clips to score: a muted video in a floating window, kept in sync with the song, with a hit point ----------
@@ -1879,17 +1879,17 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
   function vidInfo() { const c = VID.c; if (!c) return;
     $("vidT").textContent = c.title; $("vidCred").innerHTML = c.page ? `${esc(c.credit)} <a href="${c.page}" target="_blank" rel="noopener" style="color:#9ecbff">Source</a>` : esc(c.credit || "");
     $("vidSetHit").hidden = !c.own; $("vidFitRow").hidden = c.hit == null; $("vidBar1").value = VID.bar;
-    $("vidHit").textContent = c.hit == null ? "No hit point yet: play to the moment you want to catch, stop, and press “Mark the hit here”." : `Hit point: ${c.hitLabel ? c.hitLabel + ", " : ""}at ${vidHitTxt()} (${P.bpm} BPM, ${P.ts}).`; }
+    $("vidHit").textContent = c.hit == null ? "No hit point yet: play to the moment to catch, stop, and press “Mark the hit here”." : `Hit point: ${c.hitLabel ? c.hitLabel + ", " : ""}at ${vidHitTxt()} (${P.bpm} BPM, ${P.ts}).`; }
   function vidOpen(c) { if (VID.url) { URL.revokeObjectURL(VID.url); VID.url = null; } VID.c = c; const v = $("vidV"); v.src = c.src; $("vid").hidden = false; vidInfo();
     v.addEventListener("loadedmetadata", () => { if (c.own) { c.out = v.duration; } vidSync(P.pos); draw(); }, { once: true });
-    v.onerror = () => status("That video couldn't be loaded. Check your internet connection (the clips stream from Wikimedia Commons), or try Safari/Chrome/Firefox/Edge up to date.");
-    draw(); drawTracks(); status(`Film clip “${c.title}” is open. Press Play: the picture runs with your song from bar ${VID.bar}. The yellow line on the timeline is the hit point.`); }
+    v.onerror = () => status("That video couldn't be loaded. Check the internet connection (the clips stream from Wikimedia Commons), or try Safari/Chrome/Firefox/Edge up to date.");
+    draw(); drawTracks(); status(`Film clip “${c.title}” is open. Press Play: the picture runs with the song from bar ${VID.bar}. The yellow line on the timeline is the hit point.`); }
   function vidClose() { const v = $("vidV"); v.pause(); v.removeAttribute("src"); v.load(); if (VID.url) URL.revokeObjectURL(VID.url); VID.url = null; VID.c = null; $("vid").hidden = true; draw(); status("Closed the film clip."); }
   $("filmList").innerHTML = FILMS.map((c, i) => `<label><input type="radio" name="film" value="${c.id}"${i ? "" : " checked"}><span class="ft">${esc(c.style)}: ${esc(c.title)}</span><span class="fd">${esc(c.desc)}</span><span class="fm">${Math.round(c.out - c.in)} seconds · hit at ${mmss1(c.hit - c.in)}: ${esc(c.hitLabel)}</span></label>`).join("");
   $("mFilm").onclick = () => { const d = $("filmPick"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
   $("filmPick").addEventListener("close", () => { if ($("filmPick").returnValue !== "go") return; const id = (document.querySelector("#filmList input:checked") || {}).value, c = FILMS.find(x => x.id === id); if (c) vidOpen(Object.assign({}, c)); });
   $("mVid").onclick = () => $("vidFile").click();
-  $("vidFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f); vidOpen({ title: f.name.replace(/\.[^.]+$/, ""), src: url, in: 0, out: 60, hit: null, own: true, credit: "Your own video (it stays on this computer)." }); VID.url = url; e.target.value = ""; };
+  $("vidFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f); vidOpen({ title: f.name.replace(/\.[^.]+$/, ""), src: url, in: 0, out: 60, hit: null, own: true, credit: "Another video (it stays on this computer)." }); VID.url = url; e.target.value = ""; };
   $("vidX").onclick = vidClose;
   $("vidMin").onclick = () => { const m = $("vid").classList.toggle("min"); $("vidMin").textContent = m ? "+" : "–"; $("vidMin").setAttribute("aria-expanded", String(!m)); };
   $("vidSize").onclick = () => { const w = $("vid"), k = w.classList.contains("sm") ? "" : w.classList.contains("lg") ? "sm" : "lg"; w.classList.remove("sm", "lg"); if (k) w.classList.add(k); };
@@ -1908,17 +1908,17 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
     if (!VID.c) { status("Open a film clip first (File › Film clips to score…), then export the video."); return; }
     if (VX) return; const mime = vidMime(), c = VID.c;
     if (!mime || !HTMLCanvasElement.prototype.captureStream) { status("This browser can't record video. Use Chrome, Edge or Safari (up to date) on a computer."); return; }
-    if (!P.tracks.length) { status("Add your music first: there's nothing to put with the film yet."); return; }
+    if (!P.tracks.length) { status("Add music first: there's nothing to put with the film yet."); return; }
     if (playing) stopAll(true);
     const box = document.createElement("div"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Exporting the video");
     box.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center";
-    box.innerHTML = `<div style="background:#fff;color:#1d1d1f;border-radius:6px;padding:18px 22px;max-width:440px;font:15px/1.45 system-ui,sans-serif"><b style="font-size:1.1rem">Exporting the video</b><p id="vxMsg" aria-live="polite" style="margin:8px 0">Mixing your music…</p><div style="height:10px;background:#ddd;border-radius:5px;overflow:hidden"><div id="vxBar" style="height:100%;width:0;background:#c4242a"></div></div><p style="margin:10px 0 12px;font-size:.9rem">Keep this tab open and in front: the video records in real time, so it takes as long as the clip.</p><button type="button" id="vxStop" class="tbtn sm">Cancel</button></div>`;
+    box.innerHTML = `<div style="background:#fff;color:#1d1d1f;border-radius:6px;padding:18px 22px;max-width:440px;font:15px/1.45 system-ui,sans-serif"><b style="font-size:1.1rem">Exporting the video</b><p id="vxMsg" aria-live="polite" style="margin:8px 0">Mixing the music…</p><div style="height:10px;background:#ddd;border-radius:5px;overflow:hidden"><div id="vxBar" style="height:100%;width:0;background:#c4242a"></div></div><p style="margin:10px 0 12px;font-size:.9rem">Keep this tab open and in front: the video records in real time, so it takes as long as the clip.</p><button type="button" id="vxStop" class="tbtn sm">Cancel</button></div>`;
     document.body.appendChild(box); const msg = t => { box.querySelector("#vxMsg").textContent = t; }; let cancel = false; box.querySelector("#vxStop").onclick = () => { cancel = true; }; box.querySelector("#vxStop").focus();
     VX = box; let vctx = null, v = null;
     try {
       const buf = await renderMix(), off = vidOff(), len = c.out - c.in;
       v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; if (!c.own) v.crossOrigin = "anonymous"; v.src = c.src;
-      await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error("the clip couldn't be loaded (check your internet connection)")); });
+      await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error("the clip couldn't be loaded (check the internet connection)")); });
       v.currentTime = c.in; await new Promise(ok => { v.onseeked = ok; });
       const W = v.videoWidth || 854, H = v.videoHeight || 480, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
       const who = $("who").value.trim(), cred = (c.own ? "" : "Film: " + (c.credit || c.title)) + (who ? (c.own ? "" : "   ·   ") + "Music: " + who : "");
@@ -1929,7 +1929,7 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
       const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 192000 }), parts = [];
       rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
       const done = new Promise(ok => { rec.onstop = ok; });
-      msg("Recording the video with your music…"); rec.start(250);
+      msg("Recording the video with the music…"); rec.start(250);
       await v.play(); src.start(0, Math.max(0, off + (v.currentTime - c.in)));
       await new Promise(ok => { let fin = false; const end = () => { if (!fin) { fin = true; clearInterval(iv); ok(); } };
         const tick = () => { if (fin) return; frame(); const el = v.currentTime - c.in; box.querySelector("#vxBar").style.width = Math.min(100, el / len * 100) + "%";
@@ -1941,7 +1941,7 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
       const ext = /mp4/.test(mime) ? "mp4" : "webm", blob = new Blob(parts, { type: mime.split(";")[0] });
       save(blob, slug(`${who || "my"} - ${c.title} - film score`) + "." + ext);
       const x = ckExports(); x.push({ t: Date.now(), ts: P.ts, c: ckCompound(), vid: ext }); try { localStorage.setItem(CK_EXP, JSON.stringify(x.slice(-20))); } catch (e) {} if (CK) CK.refresh();
-      status(`Saved the video (${ext.toUpperCase()}, ${(blob.size / 1048576).toFixed(1)} MB) to your Downloads folder.${ext === "webm" ? " This browser makes WebM files; for an MP4 that plays everywhere (and streams in D2L), export again in Chrome, Edge or Safari." : ""}`);
+      status(`Saved the video (${ext.toUpperCase()}, ${(blob.size / 1048576).toFixed(1)} MB) to the Downloads folder.${ext === "webm" ? " This browser makes WebM files; for an MP4 that plays everywhere (and streams in D2L), export again in Chrome, Edge or Safari." : ""}`);
       window.__lastVid = { size: blob.size, mime, dur: len };
     } catch (e) { status("The video export didn't work: " + (e && e.message || e) + ". Try Chrome or Edge, up to date."); }
     finally { if (v) { v.pause(); v.removeAttribute("src"); v.load(); } if (vctx) vctx.close(); box.remove(); VX = null; }
@@ -2029,7 +2029,7 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
     if (on) $("tt").scrollIntoView({ block: "nearest" });
   }
   $("addTT").onclick = () => ttShow($("tt").hidden); $("ttClose").onclick = () => ttShow(false);
-  window.addEventListener("message", async e => { if (e.origin !== location.origin || !e.data || e.data.type !== "sa-tt") return; ttShow(true); if (TTD) { await TTD.setSource(1, "gm"); status("Your groove is on deck B of the turntables."); } });
+  window.addEventListener("message", async e => { if (e.origin !== location.origin || !e.data || e.data.type !== "sa-tt") return; ttShow(true); if (TTD) { await TTD.setSource(1, "gm"); status("The groove is on deck B of the turntables."); } });
 
   // ---------- incoming backing track from the Groove Maker ----------
   const idb = (mode, fn) => new Promise((ok, no) => { const r = indexedDB.open("silverapps-studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("x"); r.onerror = () => no(r.error); r.onsuccess = () => { const tx = r.result.transaction("x", mode), st = tx.objectStore("x"), q = fn(st); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }; });
@@ -2042,13 +2042,13 @@ ${window.SAProc && procData() ? SAProc.html(procData(), { title: "How it was mad
         { P.bpm = x.bpm; $("bpm").value = x.bpm; setTs(x.ts || "4/4"); }
         x.tracks.forEach(t => { const b = AC.createBuffer(2, t.ch[0].length, x.sr); b.getChannelData(0).set(t.ch[0]); b.getChannelData(1).set(t.ch[1]); addTrack("audio", { name: t.name, buf: b, color: t.color, src: "Layer Lab" }); });
         addTrack("synth", { name: "Melody", inst: "lead" });
-        status("Your Layer Lab song arrived, one track per layer. To sing over it, add a microphone track and press Record; or play a melody on the new Melody track.");
+        status("The Layer Lab song arrived, one track per layer. To sing over it, add a microphone track and press Record; or play a melody on the new Melody track.");
         return;
       }
       const buf = AC.createBuffer(2, x.ch[0].length, x.sr); buf.getChannelData(0).set(x.ch[0]); buf.getChannelData(1).set(x.ch[1]);
       { const c = x.meter === 6 ? ["6/8", Math.round(x.bpm / 3)] : x.meter === 7 ? ["7/8", x.bpm] : [x.meter + "/4", x.bpm]; P.bpm = c[1]; $("bpm").value = c[1]; setTs(c[0]); }
       addTrack("audio", { name: x.name, buf, color: "#555", src: "Groove Maker", gm: x.gm || null }); addTrack("synth", { name: "Melody", inst: "lead" }); if (PRM) PRM.log("groove", "Groove Maker backing track", false);
-      status("Your progression is the backing track. The new Melody track is selected: press Record and play the keyboard, or add a microphone track to sing.");
+      status("The progression is the backing track. The new Melody track is selected: press Record and play the keyboard, or add a microphone track to sing.");
     } catch (e) { status("Couldn't load the backing track: " + e.message); }
   }
   drawKbd(); drawTracks(); draw(); clock();

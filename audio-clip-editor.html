@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audio Clip Editor · SilverApps Interactive Music Training</title>
-<meta name="description" content="Open an audio clip, trim it from the front, middle or end, normalize, change gain, fade, reverse, add reverb or delay (echo), change the sample rate or channels, and export WAV or MP3. Everything stays on your device.">
+<meta name="description" content="Open an audio clip, trim it from the front, middle or end, normalize, change gain, fade, reverse, add reverb or delay (echo), change the sample rate or channels, and export WAV or MP3. Everything stays on the device.">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -44,7 +44,7 @@ input[type=range]{accent-color:var(--fi-red-dk)}
 <main class="tool" id="main">
   <header>
     <h1>Audio Clip <span>Editor</span></h1>
-    <p>Open a recording, trim it, clean it up and export it in another format. Your audio never leaves your device: everything happens in this browser tab.</p>
+    <p>Open a recording, trim it, clean it up and export it in another format. The audio never leaves the device: everything happens in this browser tab.</p>
   </header>
 
   <section class="panel2" aria-labelledby="h-open">
@@ -95,7 +95,7 @@ input[type=range]{accent-color:var(--fi-red-dk)}
         <label class="fld" for="dlTone">Tone<select id="dlTone"><option value="12000">Bright</option><option value="5000" selected>Medium</option><option value="2000">Dark (tape echo)</option></select></label>
         <label class="fld" for="dlPing"><span>Ping-pong (echoes bounce left and right)</span><input type="checkbox" id="dlPing"></label>
         <div class="row"><button class="tbtn" id="dlPreview" type="button">▶ Preview with delay</button><button class="tbtn" data-op="delay" type="button">Apply delay</button></div>
-        <p class="note">Applied to the whole clip, the echoes ring on past the end. Feedback sets how many repeats you hear.</p></div>
+        <p class="note">Applied to the whole clip, the echoes ring on past the end. Feedback sets how many repeats sound.</p></div>
       <div class="grp"><h3>Format</h3><div class="row">
         <label class="fld" for="rate">Sample rate<select id="rate"><option value="">keep</option><option>22050</option><option>32000</option><option>44100</option><option>48000</option><option>88200</option><option>96000</option></select></label>
         <label class="fld" for="chans">Channels<select id="chans"><option value="">keep</option><option value="1">mono (mix down)</option><option value="2">stereo</option></select></label>

@@ -127,7 +127,7 @@
       <div class="il-row"><button type="button" class="pk" data-play="m">▶ One after the other</button><button type="button" class="pk" data-play="h">▶ Together</button><button type="button" class="pk" data-kb aria-pressed="false">Show keyboard</button><button type="button" class="pk" data-rand>🎲 Random interval</button></div>
       <div class="ilK" hidden></div>
       <div class="il-out" aria-live="polite"></div>
-      <p class="note" style="margin:0">Tip: you can also use the ↑ and ↓ arrow keys to move the selected note, and ♭ ♮ ♯ to change it.</p></div></div>`; }
+      <p class="note" style="margin:0">Tip: the ↑ and ↓ arrow keys also to move the selected note, and ♭ ♮ ♯ to change it.</p></div></div>`; }
   function wireExplorer(root) {
     const box = root.querySelector("#ilX"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     const N = [{ p: 2, a: 0 }, { p: 6, a: 0 }]; let sel = 0, kb = false;
@@ -182,7 +182,7 @@
   // ================= step 2: quick-fire shortcuts (5ths and 4ths, then 3rds) =================
   function quick() { return `${STY}<div class="il" id="ilQ"><div class="il-box">
     <div class="il-row" role="group" aria-label="Which shortcut to practice"><button type="button" class="pk" data-set="54" aria-pressed="true">4ths and 5ths</button><button type="button" class="pk" data-set="3" aria-pressed="false">3rds</button><span style="flex:1"></span><span class="il-score" aria-live="polite"></span></div>
-    <div class="ilS"></div><div class="il-row ilA" role="group" aria-label="Your answer"></div><div class="il-msg" aria-live="polite"></div>
+    <div class="ilS"></div><div class="il-row ilA" role="group" aria-label="Answer"></div><div class="il-msg" aria-live="polite"></div>
     <div class="il-row"><button type="button" class="pk" data-play="h">▶ Hear it</button><button type="button" class="pk" data-next>Next ›</button></div></div></div>`; }
   function wireQuick(root) {
     const box = root.querySelector("#ilQ"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
@@ -206,7 +206,7 @@
   // ================= step 3: big intervals from a landmark =================
   function landmark() { return `${STY}<div class="il" id="ilL"><div class="il-box">
     <p style="margin:0">Name the interval. Press <b>Show the landmark</b> to see the octave (for 7ths) or the perfect 5th (for 6ths) drawn in, then measure the short distance from there.</p>
-    <div class="ilS"></div><div class="il-row ilA" role="group" aria-label="Your answer"></div><div class="il-msg" aria-live="polite"></div>
+    <div class="ilS"></div><div class="il-row ilA" role="group" aria-label="Answer"></div><div class="il-msg" aria-live="polite"></div>
     <div class="il-row"><button type="button" class="pk" data-land>Show the landmark</button><button type="button" class="pk" data-play>▶ Hear it</button><button type="button" class="pk" data-next>Next ›</button><span style="flex:1"></span><span class="il-score"></span></div></div></div>`; }
   function wireLandmark(root) {
     const box = root.querySelector("#ilL"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
@@ -233,7 +233,7 @@
   const TARGETS = ["m2", "M2", "m3", "M3", "P4", "A4", "d5", "P5", "m6", "M6", "m7", "M7", "P8"];
   function writer() { return `${STY}<div class="il" id="ilW"><div class="il-box">
     <div class="il-big ilP" aria-live="polite"></div>
-    <div class="il-row"><b class="lab">Your note:</b><button type="button" class="pk acc" data-a="-1" aria-label="Flat">♭</button><button type="button" class="pk acc" data-a="0" aria-label="Natural">♮</button><button type="button" class="pk acc" data-a="1" aria-label="Sharp">♯</button><span style="flex:1"></span><span class="il-score"></span></div>
+    <div class="il-row"><b class="lab">Note entered:</b><button type="button" class="pk acc" data-a="-1" aria-label="Flat">♭</button><button type="button" class="pk acc" data-a="0" aria-label="Natural">♮</button><button type="button" class="pk acc" data-a="1" aria-label="Sharp">♯</button><span style="flex:1"></span><span class="il-score"></span></div>
     <div class="ilS"></div><div class="il-msg" aria-live="polite"></div>
     <div class="il-row"><button type="button" class="pk" data-check style="background:#231d19;color:#fff">Check</button><button type="button" class="pk" data-hint>Hint</button><button type="button" class="pk" data-play>▶ Hear it</button><button type="button" class="pk" data-kb aria-pressed="false">Keyboard</button><button type="button" class="pk" data-next>New one ›</button></div><div class="ilK" hidden></div>
     <p class="note" style="margin:0">Click the staff to place the upper note (↑ ↓ keys work too), add an accidental, then Check. Two steps every time: <b>size first</b> (count letters), <b>then quality</b> (fix with an accidental).</p></div></div>`; }
@@ -272,18 +272,18 @@
   const SING = [["m2", 1, "A half step: barely move. Think ti–do or mi–fa: lean up just a little."], ["M2", 2, "A whole step: do–re. The first two notes of a major scale."],
     ["m3", 3, "la–do, or sol–me: the sound of a minor chord's bottom. Darker than a major 3rd."], ["M3", 4, "do–mi: the bottom of a major chord. Bright; resist going too high."],
     ["P4", 5, "sol up to do: an 'arrival' sound. Many anthems start this way."], ["A4", 6, "The tritone, fa–ti: tense and unsettled. Aim a half step below the 5th."],
-    ["P5", 7, "do–sol: open and hollow, like tuning strings."], ["m6", 8, "mi up to do: a 5th plus a half step. Find sol first in your head, then lean up."],
-    ["M6", 9, "sol up to mi, or do–la: a 5th plus a whole step."], ["m7", 10, "sol up to fa: find the octave in your head, then come down a whole step."],
+    ["P5", 7, "do–sol: open and hollow, like tuning strings."], ["m6", 8, "mi up to do: a 5th plus a half step. Find sol first in the inner ear, then lean up."],
+    ["M6", 9, "sol up to mi, or do–la: a 5th plus a whole step."], ["m7", 10, "sol up to fa: find the octave in the inner ear, then come down a whole step."],
     ["M7", 11, "do–ti: think the octave, then come down just a half step. It wants to resolve up."], ["P8", 12, "do to high do: the same note, higher. Easy to sing a bit flat, so keep the energy up."]];
   function singer() { return `${STY}<div class="il" id="ilV"><div class="il-box">
-    <div class="il-row"><b class="lab">Your voice:</b><button type="button" class="pk" data-vr="hi" aria-pressed="true">Higher voice</button><button type="button" class="pk" data-vr="lo" aria-pressed="false">Lower voice</button>
+    <div class="il-row"><b class="lab">Voice:</b><button type="button" class="pk" data-vr="hi" aria-pressed="true">Higher voice</button><button type="button" class="pk" data-vr="lo" aria-pressed="false">Lower voice</button>
       <span style="flex:1"></span><label class="il-row"><b class="lab">Interval</b> <select class="ilSel">${SING.map(([n], k) => `<option value="${k}"${k === 4 ? " selected" : ""}>${n}</option>`).join("")}</select></label><button type="button" class="pk" data-rand>🎲</button></div>
     <div class="il-tip ilAdv"></div>
     <div class="il-row"><button type="button" class="pk" data-ref>▶ Hear the bottom note</button><button type="button" class="pk" data-both>▶ Hear the interval</button><button type="button" class="pk" data-mic style="background:#231d19;color:#fff">🎤 Start singing</button></div>
     <div class="il-meter" aria-hidden="true"><i></i><b></b><span class="ilNote">—</span></div>
     <div class="il-hold" aria-hidden="true"><i></i></div>
     <div class="il-msg" aria-live="polite">Press <b>Hear the bottom note</b>, hum it, then start the mic and sing the upper note. Hold it steady in the green band.</div>
-    <p class="note" style="margin:0">The microphone is only used in your browser to measure pitch; nothing is recorded or sent anywhere. Headphones help, so the mic doesn't hear the piano.</p></div></div>`; }
+    <p class="note" style="margin:0">The microphone is only used in this browser to measure pitch; nothing is recorded or sent anywhere. Headphones help, so the mic doesn't hear the piano.</p></div></div>`; }
   function wireSinger(root) {
     const box = root.querySelector("#ilV"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     let vr = "hi", k = 4, stream = null, an = null, buf = null, raf = 0, hold = 0, lastT = 0, wins = 0, party = 0;
@@ -328,12 +328,12 @@
       const inBand = Math.abs(cents) <= 70;   // very forgiving: anywhere within about three-quarters of a half step dot.classList.toggle("lock", inBand);
       if (inBand) hold += dt; else hold = Math.max(0, hold - dt * .5); bar.style.width = Math.min(100, hold / NEED * 100) + "%";
       if (hold >= NEED) celebrate(octOff);
-      else if (!inBand && Math.abs(cents) > 90) { msg.className = "il-msg"; msg.innerHTML = cents < 0 ? (cents < -150 ? "Too low: you may be singing a smaller interval. Hear the interval again, then try." : "A little <b>higher</b>…") : (cents > 150 ? "Too high: you may be singing a bigger interval. Hear it again." : "A little <b>lower</b>…"); } }
+      else if (!inBand && Math.abs(cents) > 90) { msg.className = "il-msg"; msg.innerHTML = cents < 0 ? (cents < -150 ? "Too low: maybe a smaller interval. Hear the interval again, then try." : "A little <b>higher</b>…") : (cents > 150 ? "Too high: maybe a bigger interval. Hear it again." : "A little <b>lower</b>…"); } }
     let MC = null;   // the mic gets its own audio context, made after permission: iPhones won't feed a mic into a playback-only context
     async function mic() { const btn = box.querySelector("[data-mic]"), say = (cls, html) => { const m = box.querySelector(".il-msg"); m.className = "il-msg" + (cls ? " " + cls : ""); m.innerHTML = html; };
       if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; an = null; cancelAnimationFrame(raf); if (MC) { try { MC.close(); } catch (e) {} MC = null; } btn.textContent = "🎤 Start singing"; return; }
       if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("no", "This browser doesn't let web pages use the microphone. Try an up-to-date Safari or Chrome."); return; }
-      btn.disabled = true; say("", "Starting the microphone… If your browser asks, choose <b>Allow</b>.");
+      btn.disabled = true; say("", "Starting the microphone… If the browser asks, choose <b>Allow</b>.");
       try {
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
         catch (e) { if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }   // some phones refuse the raw-mic settings: retry plain
@@ -362,20 +362,20 @@
   const T = (k, t) => TIP ? TIP(k, t) : `<div class="il-tip">${t}</div>`, B = (k, t) => BIG ? BIG(k, t) : `<p>${t}</p>`;
   const STEPS = [
     { title: "Interval Lab: size and quality", kick: "Explore on the staff", render: () => `${B("ruler", "Every interval has a <b>size</b> (count the letters) and a <b>quality</b> (count the half steps, or use a shortcut).")}
-      <p>Click the staff to move the lower or upper note, and add accidentals. The lab counts the letters for you, shows the half steps on a keyboard (switch it on), and explains the quickest way to get the quality.</p>${explorer()}`, after: root => wireExplorer(root) },
-    { title: "Shortcuts: 3rds, 4ths and 5ths", kick: "Lines, spaces and one exception", render: () => `${B("spark", "You rarely need to count half steps. A few patterns name most intervals at a glance.")}
+      <p>Click the staff to move the lower or upper note, and add accidentals. The lab counts the letters, shows the half steps on a keyboard (switch it on), and explains the quickest way to get the quality.</p>${explorer()}`, after: root => wireExplorer(root) },
+    { title: "Shortcuts: 3rds, 4ths and 5ths", kick: "Lines, spaces and one exception", render: () => `${B("spark", "Counting half steps is rarely needed. A few patterns name most intervals at a glance.")}
       ${CARDS ? CARDS([["note", "3rds", "Both notes on <b>neighboring lines</b> or <b>neighboring spaces</b>. On white keys only C–E, F–A and G–B are major; the rest are minor."], ["note", "5ths", "Both on lines (or both on spaces) with <b>one line or space skipped</b>. With matching accidentals they're all perfect, <b>except B up to F</b> (diminished)."], ["note", "4ths", "One on a line, one on a space. With matching accidentals they're all perfect, <b>except F up to B</b> (augmented): the reverse of the 5th rule."]]) : ""}
       ${T("hand", "<b>Matching accidentals</b> means both notes have the same one: both natural, both flat or both sharp. Then the interval has the same quality as the plain white-key version. If they don't match, start from the white-key version and adjust.")}
       <p>Click any example to hear it. Highlighted lines and spaces show the pattern.</p>${examples()}
-      <p>Quick-fire: name each one as fast as you can. Read the explanation, then press <b>Next ›</b> (or Enter) for another.</p>${quick()}`, after: root => { wireExamples(root); wireQuick(root); } },
-    { title: "Big intervals: think from a landmark", kick: "6ths and 7ths without counting", render: () => `${B("flag", "Counting 9 or 10 half steps is slow and easy to get wrong. Measure from a landmark you know instead.")}
+      <p>Quick-fire: name each one as fast as possible. Read the explanation, then press <b>Next ›</b> (or Enter) for another.</p>${quick()}`, after: root => { wireExamples(root); wireQuick(root); } },
+    { title: "Big intervals: think from a landmark", kick: "6ths and 7ths without counting", render: () => `${B("flag", "Counting 9 or 10 half steps is slow and easy to get wrong. Measure from a familiar landmark instead.")}
       ${CARDS ? CARDS([["stairs", "7ths: down from the octave", "Picture the octave above the bottom note. A whole step under it is a <b>minor 7th</b>; a half step under, a <b>major 7th</b>."], ["stairs", "6ths: up from the 5th", "Find the perfect 5th first. A whole step above it is a <b>major 6th</b>; a half step above, a <b>minor 6th</b>."], ["repeat", "Or invert", "Flip a big interval into a small one: a 6th becomes a 3rd and a 7th becomes a 2nd (they add up to 9), and major ↔ minor."]]) : ""}
       ${landmark()}`, after: root => wireLandmark(root) },
     { title: "Writing intervals on the staff", kick: "Size first, then quality", render: () => `${B("pencil", "To write an interval above a note: <b>1.</b> count letters to find the line or space, <b>2.</b> add an accidental to fix the quality.")}
       ${T("bulb", "Don't change the letter to fix the quality. A major 3rd above E is G♯, not A♭: A would make it a 4th, even though it's the same key.")}${writer()}`, after: root => wireWriter(root) },
-    { title: "Sing the intervals", kick: "Use your microphone", render: () => `${B("mic", "Singing intervals locks them into your ear, and it's the fastest way to hear them in music.")}
-      <p>Pick an interval, hear the bottom note, then sing the upper one. The dot shows your pitch: get it into the green band and hold it for a moment. You don't have to be exact: close is good enough. Each time you get one, you'll get a little celebration and a new interval to sing. Singing an octave higher or lower than the target is fine.</p>
-      ${T("hand", "<b>Advice:</b> hum the bottom note first and imagine the top one before you sing. For big intervals, think through a landmark: sing up to sol (the 5th) or high do (the octave) in your head, then step to the target. If you're off, slide slowly toward the green band instead of jumping.")}${singer()}`, after: root => wireSinger(root) },
+    { title: "Sing the intervals", kick: "Use the microphone", render: () => `${B("mic", "Singing intervals locks them into the ear, and it's the fastest way to hear them in music.")}
+      <p>Pick an interval, hear the bottom note, then sing the upper one. The dot shows the sung pitch: get it into the green band and hold it for a moment. Exact isn't needed: close is good enough. Each success brings a little celebration and a new interval to sing. Singing an octave higher or lower than the target is fine.</p>
+      ${T("hand", "<b>Advice:</b> hum the bottom note first and imagine the top one before singing. For big intervals, think through a landmark: sing up to sol (the 5th) or high do (the octave) in the inner ear, then step to the target. If the pitch is off, slide slowly toward the green band instead of jumping.")}${singer()}`, after: root => wireSinger(root) },
   ];
   const L = F.lesson.steps, at = L.findIndex(s => s.title === "Practice");
   L.splice(at < 0 ? L.length : at, 0, ...STEPS);

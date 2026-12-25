@@ -262,7 +262,7 @@ details.panel[open] summary::after { content: "−"; }
         <li><b>A long note that starts on the beat</b> may be written as one value: a half note on beat 1 or 3 of 4/4, a dotted quarter on beat 1 (or beat 3 of 4/4), a dotted or double-dotted half on beat 1. In 4/4, show the middle of the bar; the one exception is the familiar quarter–half–quarter.</li>
         <li><b>Dotted notes belong on strong beats.</b> A dotted note on a weak beat hides the next strong beat; write it as a tied pair instead.</li>
         <li><b>Rests</b> show each beat too. Finish the current beat with small rests, then use one rest per beat (a half rest may cover beats 1–2 or 3–4 of 4/4, and a whole rest fills any empty bar).</li>
-        <li><b>Hemiola</b> deliberately groups the beats against the meter, so you will see three half notes across two bars of 3/4, or three quarters in a bar of 6/8.</li>
+        <li><b>Hemiola</b> deliberately groups the beats against the meter, so three half notes appear across two bars of 3/4, or three quarters in a bar of 6/8.</li>
       </ol>
       <h2>Terms</h2>
       <dl class="examples">
@@ -285,7 +285,7 @@ details.panel[open] summary::after { content: "−"; }
 <script src="assets/qrcode.js?v=fbb6b69b"></script>
 <script src="assets/live.js?v=939195ec"></script>
 <script src="assets/site.js?v=1ab5d4a2"></script>
-<script src="assets/skilltest.js?v=19423725"></script>
+<script src="assets/skilltest.js?v=24dc6185"></script>
 <script>var __SA_APP = {"id": "rhythm", "name": "Rhythm Notation"};</script>
 <script>
 (() => {
@@ -735,7 +735,7 @@ details.panel[open] summary::after { content: "−"; }
         if (bars.some(b => !b)) continue;
         const opts = [0, 1, 2].map(i => ({ label: `Bars ${i + 1}–${i + 2}`, ok: i === k, why: i === k ? "" : `Bars ${i + 1}–${i + 2} keep the bar's three quarter-note beats.` }));
         return { mode: "find", type: "hemiola", m: m.id, bars, barNums: true, opts, ans: k,
-          explain: `Across bars ${k + 1}–${k + 2}, three half notes fill two bars of 3/4. Instead of two groups of three quarter-note beats, you hear three groups of two: a hemiola.`,
+          explain: `Across bars ${k + 1}–${k + 2}, three half notes fill two bars of 3/4. Instead of two groups of three quarter-note beats, three groups of two sound: a hemiola.`,
           hint: "A hemiola regroups the beats against the meter. In 3/4, look for two bars that move in twos (three long notes across two bars) rather than in threes." };
       }
       const k = rnd(4), bars = [];
@@ -925,7 +925,7 @@ details.panel[open] summary::after { content: "−"; }
    function drawMusic(el, spec) {
     el._spec = spec;
     el.innerHTML = "";
-    if (!window.Vex || !Vex.Flow) { el.innerHTML = '<p class="staff-msg">The notation engine didn\'t load. Check your connection and reload the page.</p>'; return null; }
+    if (!window.Vex || !Vex.Flow) { el.innerHTML = '<p class="staff-msg">The notation engine didn\'t load. Check the connection and reload the page.</p>'; return null; }
     const VF = Vex.Flow, ink = cssVar("--ink"), bad = cssVar("--bad"), muted = cssVar("--muted");
     const m = M[spec.m], bars = spec.bars, ts = spec.ts || "show";
     const avail = spec.snippet ? 9999 : Math.max(260, Math.min(spec.maxW || Infinity, Math.floor(el.clientWidth || 640)));

@@ -144,7 +144,7 @@
     let cls = "choice", mark = "";
     if (q.done) {
       if (value === q.correctValue) { cls += " right"; mark = `<span class="mark"><span aria-hidden="true">✓</span><span class="sr">correct answer</span></span>`; }
-      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">your answer, incorrect</span></span>`; }
+      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">answer given, incorrect</span></span>`; }
     }
     const sr = /^[A-G][♭♯]?-?\d$/.test(value) ? `<span aria-hidden="true">${accHTML(value)}</span><span class="sr">${esc(nmSpoken(parse(value)))}</span>` : accHTML(value);
     return `<button class="${cls}" data-v="${esc(value)}"${q.done ? " disabled" : ""}><span>${sr}</span>${mark}</button>`;
@@ -166,7 +166,7 @@
       <div class="pk-row" role="group" aria-label="Note letter"><span class="pk-lab" aria-hidden="true">Note</span>${LET.split("").map((L, i) => btn("l", i, L, "")).join("")}</div>
       <div class="pk-row" role="group" aria-label="Accidental"><span class="pk-lab" aria-hidden="true">Accidental</span>${[[-1, "♭", "flat"], [0, "♮", "natural"], [1, "♯", "sharp"]].map(([v, g, sr]) => btn("a", v, `<span class="acc">${g}</span>`, sr)).join("")}</div>
       <div class="pk-row" role="group" aria-label="Octave number"><span class="pk-lab" aria-hidden="true">Octave</span>${octs.map(o => btn("o", o, String(o), `octave ${o}`)).join("")}</div>
-      <div class="pk-row"><span class="pk-now" aria-live="polite">${ready ? `Your answer: <b>${accHTML(LET[P.l] + ACC[P.a] + P.o)}</b>` : "Choose a note and an octave."}</span>${q.done ? "" : `<button class="btn primary" id="pkCheck"${ready ? "" : " disabled"}>Check</button>`}</div>
+      <div class="pk-row"><span class="pk-now" aria-live="polite">${ready ? `Answer given: <b>${accHTML(LET[P.l] + ACC[P.a] + P.o)}</b>` : "Choose a note and an octave."}</span>${q.done ? "" : `<button class="btn primary" id="pkCheck"${ready ? "" : " disabled"}>Check</button>`}</div>
       <p class="legend">Octave numbers: middle C is C4; each octave number starts on C.</p></div>`;
   }
   work.addEventListener("click", e => {
@@ -206,7 +206,7 @@
     score(q, correct);
     q.tries++; q.done = true; q.chosen = value;
     renderWork();
-    fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", enh ? `${accHTML(value)} is the right pitch; it's usually spelled ${accHTML(c.answer)}.` : correct ? `${accHTML(c.answer)}.` : c.picker ? `You chose ${accHTML(value)}. The answer is ${accHTML(c.answer)}.` : `The answer is ${accHTML(c.answer)}.`);
+    fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", enh ? `${accHTML(value)} is the right pitch; it's usually spelled ${accHTML(c.answer)}.` : correct ? `${accHTML(c.answer)}.` : c.picker ? `Chosen: ${accHTML(value)}. The answer is ${accHTML(c.answer)}.` : `The answer is ${accHTML(c.answer)}.`);
     ansBox.innerHTML = `<div class="answer">${c.staffAns ? `<div class="staff" id="ansStaff"></div>` : ""}${c.staffAnsCap ? `<p class="legend">${accHTML(c.staffAnsCap)}</p>` : ""}${c.play ? PLAY_BTN(c.playLabel || "Play", "a") : ""}<p class="explain">${accHTML(c.explain)}</p></div>`;
     if (c.staffAns) drawStaff($("ansStaff"), c.staffAns);
     autoPlay(q);

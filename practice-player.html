@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice Player · SilverApps Interactive Music Training</title>
-<meta name="description" content="Slow down or speed up any recording without changing its pitch, transpose it, loop a passage, tap its tempo, play a drone, and record yourself along with it. Everything stays on your device.">
+<meta name="description" content="Slow down or speed up any recording without changing its pitch, transpose it, loop a passage, tap its tempo, play a drone, and record a performance along with it. Everything stays on the device.">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -68,7 +68,7 @@ kbd{font:600 11px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-wid
 <main class="tool" id="main">
   <header>
     <h1>Practice <span>Player</span></h1>
-    <p>Slow a recording down without changing its pitch, transpose it, loop a passage, tap its tempo, play a drone, and record yourself with it. Everything stays on your device. Time-stretching and pitch-shifting by <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener">Signalsmith Stretch</a><span class="sr"> (opens in a new tab)</span>.</p>
+    <p>Slow a recording down without changing its pitch, transpose it, loop a passage, tap its tempo, play a drone, and record a performance with it. Everything stays on the device. Time-stretching and pitch-shifting by <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener">Signalsmith Stretch</a><span class="sr"> (opens in a new tab)</span>.</p>
   </header>
 
   <section class="panel2" aria-label="Recording and playback">
@@ -107,7 +107,7 @@ kbd{font:600 11px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-wid
       <button role="tab" id="t-trn" aria-controls="p-trn" aria-selected="false" tabindex="-1">Speed trainer</button>
       <button role="tab" id="t-tap" aria-controls="p-tap" aria-selected="false" tabindex="-1">Tap tempo</button>
       <button role="tab" id="t-drn" aria-controls="p-drn" aria-selected="false" tabindex="-1">Drone</button>
-      <button role="tab" id="t-rec" aria-controls="p-rec" aria-selected="false" tabindex="-1">Record yourself</button>
+      <button role="tab" id="t-rec" aria-controls="p-rec" aria-selected="false" tabindex="-1">Record a take</button>
       <button role="tab" id="t-lis" aria-controls="p-lis" aria-selected="false" tabindex="-1">Listen for</button>
       <button role="tab" id="t-sav" aria-controls="p-sav" aria-selected="false" tabindex="-1">Save</button>
       <button role="tab" id="t-key" aria-controls="p-key" aria-selected="false" tabindex="-1">Shortcuts</button>
@@ -143,7 +143,7 @@ kbd{font:600 11px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-wid
         <span>At this speed <span class="bpm" id="bpmN">–</span> BPM</span>
         <button class="tbtn" id="tapClr" type="button">Reset</button>
       </div>
-      <p class="note">Tap along with the beat while it plays, at any speed: the original tempo is worked out from the speed you're listening at. Or type it in.</p>
+      <p class="note">Tap along with the beat while it plays, at any speed: the original tempo is worked out from the current playback speed. Or type it in.</p>
       <div class="row">
         <label class="mini" for="bpmIn">Original tempo<input type="number" id="bpmIn" min="20" max="400" step="0.5"></label>
         <label class="mini" for="bpmTarget">Play at<input type="number" id="bpmTarget" min="10" max="800" step="1"> BPM</label>
@@ -164,7 +164,7 @@ kbd{font:600 11px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-wid
         <div class="ctl"><label for="drVol">Drone volume</label><output id="drVolO">40%</output><input type="range" id="drVol" min="0" max="100" value="40"></div>
         <label class="chk"><input type="checkbox" id="drFollow" checked> Follow the transpose and fine-tune settings</label>
       </div>
-      <p class="note" id="drInfo">Set the drone to the recording's tonic to hear how each melody note sits against it, or tune a held note to it. With "Follow" on, the drone moves with the recording when you transpose.</p>
+      <p class="note" id="drInfo">Set the drone to the recording's tonic to hear how each melody note sits against it, or tune a held note to it. With "Follow" on, the drone moves with the recording when it's transposed.</p>
     </div>
 
     <div role="tabpanel" id="p-rec" aria-labelledby="t-rec" hidden>
@@ -173,9 +173,9 @@ kbd{font:600 11px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-wid
         <label class="chk"><input type="checkbox" id="recPlay" checked> Play the recording (or loop) while I record</label>
         <span id="meter" aria-hidden="true"><i></i></span>
       </div>
-      <p class="note">Use headphones so the microphone hears only you. Takes stay in this page until you close it; save the ones you want to keep.</p>
+      <p class="note">Use headphones so the microphone hears only the performer. Takes stay in this page until it closes; save the ones worth keeping.</p>
       <p class="status" id="recInfo" aria-live="polite"></p>
-      <ul class="takes" id="takes" aria-label="Your takes"></ul>
+      <ul class="takes" id="takes" aria-label="Takes"></ul>
     </div>
 
     <div role="tabpanel" id="p-lis" aria-labelledby="t-lis" hidden>
@@ -307,7 +307,7 @@ kbd{font:600 11px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-wid
   function trainerStep() {
     const every = +$("trEvery").value; if (passes % every) return;
     const to = +$("trTo").value, st = Math.max(1, +$("trStep").value), cur = Math.round(speed * 100);
-    if (cur >= to) { $("trInfo").textContent = `Pass ${passes}: you've reached ${to}%.`; return; }
+    if (cur >= to) { $("trInfo").textContent = `Pass ${passes}: reached ${to}%.`; return; }
     setSpeed(Math.min(to, cur + st), true); $("trInfo").textContent = `Pass ${passes}: speed now ${Math.round(speed * 100)}%.`;
   }
   $("trOn").onchange = () => { if ($("trOn").checked) { passes = 0; setSpeed(+$("trFrom").value, true); if (!loopOn && B > A) toggleLoop(true); $("trInfo").textContent = B > A ? `Starting at ${Math.round(speed * 100)}%. The speed goes up after each pass of the loop.` : "Mark a loop first: drag across the waveform."; } else $("trInfo").textContent = ""; };
@@ -457,7 +457,7 @@ kbd{font:600 11px var(--fi-ui);border:1px solid var(--fi-line);border-bottom-wid
     const iv = []; for (let i = 1; i < taps.length; i++) iv.push(taps[i] - taps[i - 1]); iv.sort((a, b) => a - b);
     const med = iv[iv.length >> 1], good = iv.filter(x => Math.abs(x - med) < med * 0.25), avg = good.reduce((a, b) => a + b, 0) / good.length;
     const heard = 60000 / avg; BPM = Math.round(heard / speed * 2) / 2; $("bpmIn").value = BPM; bpmShow();
-    $("tapInfo").textContent = `${taps.length} taps: you tapped ${heard.toFixed(0)} BPM at ${Math.round(speed * 100)}% speed.`;
+    $("tapInfo").textContent = `${taps.length} taps: ${heard.toFixed(0)} BPM tapped at ${Math.round(speed * 100)}% speed.`;
   }
   $("tap").onclick = tap;
   $("tapClr").onclick = () => { taps = []; BPM = 0; $("bpmIn").value = ""; bpmShow(); $("tapInfo").textContent = ""; };

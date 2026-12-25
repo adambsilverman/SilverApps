@@ -37,7 +37,7 @@
     function draw() { var on = course();
       w.innerHTML = '<button type="button" class="sw" role="switch" aria-checked="' + on + '" aria-describedby="sack-tip"><span class="kn" aria-hidden="true"></span>Course mode: ' + (on ? "on" : "off") + "</button>" +
         '<span class="tip" id="sack-tip" role="tooltip"><b>Course mode</b> is how this app works when it’s opened from a course: embedded in an LMS such as D2L, or from a course link (one with <b>?course=1</b>). It adds ' + esc(features) +
-        ". Links to drills and Test Yourself are hidden, because students take those inside the course, where scores are recorded. " + (on ? "Switch it off to see the public version." : "Switch it on to preview the course version; it lasts until you close this tab.") + "</span>"; }
+        ". Links to drills and Test Yourself are hidden, because students take those inside the course, where scores are recorded. " + (on ? "Switch it off to see the public version." : "Switch it on to preview the course version; it lasts until this tab closes.") + "</span>"; }
     w.addEventListener("click", function (e) { if (!e.target.closest("button.sw")) return;
       var u = new URL(location.href); u.searchParams.set("course", course() ? "0" : "1"); location.href = u.href; });
     before.parentNode.insertBefore(w, before); draw();
@@ -58,7 +58,7 @@
       if (!task) return [];
       var T = ticks();
       return tasks[task].items.map(function (it) {
-        var r; if (it.self) r = { part: T[it.id] ? 1 : 0, amt: T[it.id] ? "you checked it" : "check it yourself", dt: "" };
+        var r; if (it.self) r = { part: T[it.id] ? 1 : 0, amt: T[it.id] ? "checked" : "self-check", dt: "" };
         else { try { r = it.eval() || {}; } catch (e) { r = { part: 0, amt: "?", dt: "" }; } }
         var part = Math.max(0, Math.min(1, +r.part || 0));
         return { id: it.id, label: it.label, how: it.how || "", self: !!it.self, part: part, done: part >= 1, amt: r.amt || "", dt: r.dt || "" };
@@ -70,11 +70,11 @@
       var opts = Object.keys(tasks).map(function (k) { return '<option value="' + k + '"' + (k === task ? " selected" : "") + ">" + esc(tasks[k].title) + "</option>"; }).join("");
       box.innerHTML = '<h2 id="' + K + '-h">Assignment checklist' + (task ? '<span class="n">' + n + " of " + R.length + " done</span>" : "") + "</h2>" +
         '<p><label>Assignment: <select data-task><option value="">Choose…</option>' + opts + "</select></label></p>" +
-        (task ? "<p>Updates as you work. Point at an item (or tap it) to see how to do it. Items with a box are for you to check yourself.</p><ul>" + R.map(function (x) {
+        (task ? "<p>Updates while working. Point at an item (or tap it) to see how to do it. Items with a box are self-checked.</p><ul>" + R.map(function (x) {
           return '<li data-id="' + x.id + '" tabindex="0" class="' + (x.done ? "done" : x.part > 0 ? "part" : "") + (x.id === keep ? " open" : "") + '"><span class="mk" aria-hidden="true">' + (x.done ? "✓" : "") + "</span>" +
             '<b class="l">' + esc(x.label) + '<span class="sr">: ' + (x.done ? "done" : "still to do") + '</span></b><span class="amt">' + esc(x.amt) + "</span>" +
             (x.self ? '<label class="tick"><input type="checkbox" data-self="' + x.id + '"' + (x.done ? " checked" : "") + "> I did this</label>" : (x.part < 1 ? '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(x.part * 100) + '%"></i></span>' : "")) +
-            (x.dt ? '<span class="dt">' + esc(x.dt) + "</span>" : "") + (x.how ? '<span class="how"><b>How:</b> ' + esc(x.how) + "</span>" : "") + "</li>"; }).join("") + "</ul>" : "<p>Choose the assignment you're working on to see what it needs.</p>");
+            (x.dt ? '<span class="dt">' + esc(x.dt) + "</span>" : "") + (x.how ? '<span class="how"><b>How:</b> ' + esc(x.how) + "</span>" : "") + "</li>"; }).join("") + "</ul>" : "<p>Choose the assignment in progress to see what it needs.</p>");
     }
     box.addEventListener("change", function (e) {
       var t = e.target;

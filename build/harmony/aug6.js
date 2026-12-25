@@ -154,7 +154,7 @@
       const ger = A6(H, k, "Ger"), tw = twin(H, k), nb = H.chord(H.up(k.tonic, 1, 1), "M");
       return `<p>Play a German sixth and a dominant 7th on the same root: they sound <b>identical</b>. Only one note is spelled differently: <b>fi</b> (${H.esc(H.nm(ger.tones[3]))}) in the German sixth, <b>sol♭</b> (${H.esc(H.nm(tw.tones[3]))}) in the dominant 7th.</p>`
       + `<div class="lfigs">${U.fig(H.grand({ key: k, chords: [ger, H.diat(k, 1, false, 2), H.diat(k, 5)], labels: ["Ger+6", "i64", "V"], hl: 0 }), `${spell(H, ger)}: fi rises to sol`, { small: true })}${U.fig(H.grand({ key: k, chords: [tw, nb], labels: ["V7/♭II", "♭II"], hl: 0 }), `${spell(H, tw)}: the 7th falls`, { small: true })}</div>`
-      + `<p>The spelling tells you the direction: a raised note leads up, a lowered 7th leads down. Composers use this double identity to modulate (an <i>enharmonic modulation</i>). In lead sheets, augmented sixth chords are simply written as the dominant 7th they sound like: the German sixth in ${H.esc(k.label)} is {sym:${lead(H, k, "Ger")}}.</p>`;
+      + `<p>The spelling shows the direction: a raised note leads up, a lowered 7th leads down. Composers use this double identity to modulate (an <i>enharmonic modulation</i>). In lead sheets, augmented sixth chords are simply written as the dominant 7th they sound like: the German sixth in ${H.esc(k.label)} is {sym:${lead(H, k, "Ger")}}.</p>`;
     } },
     { title: "In major keys, and beyond", kick: "Borrowed le", keyed: "major", nokeys: true, defKey: "C", render: (H, k, U) => {
       if (!usable(H, k)) return `<p>Choose another key above.</p>`;

@@ -158,7 +158,7 @@ def body(f):
     <button class="btn" id="refClose">Close<span class="sr"> reference</span></button>
   </div>
   <div class="ref-slot"></div>
-  <p class="legend">Your answer stays as you left it. Press Escape or Close to return.</p>
+  <p class="legend">The answer stays as it was left. Press Escape or Close to return.</p>
 </dialog>
 '''
 

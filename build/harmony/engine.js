@@ -1115,7 +1115,7 @@
     let cls = "choice", mark = "";
     if (q.done) {
       if (value === q.correctValue) { cls += " right"; mark = `<span class="mark"><span aria-hidden="true">✓</span><span class="sr">correct answer</span></span>`; }
-      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">your answer, incorrect</span></span>`; }
+      else if (value === q.chosen) { cls += " wrong"; mark = `<span class="mark"><span aria-hidden="true">✗</span><span class="sr">answer given, incorrect</span></span>`; }
     }
     return `<button class="${cls}" data-v="${esc(value)}"${q.done ? " disabled" : ""}><span>${fmtVal(value, q.c.fmt)}</span>${mark}</button>`;
   }
@@ -1154,7 +1154,7 @@
     renderWork();
     const A = fmtVal(c.answer, c.fmt);
     const ns = correct ? "" : noSuchInterval(typeof value === "string" ? value : fmtVal(value, c.fmt));
-    fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${A}.` : `You chose ${fmtVal(value, c.fmt)}. The answer is ${A}.${ns ? " " + ns : ""}`);
+    fb.innerHTML = msg(correct ? "good" : "bad", correct ? "Correct" : "Not quite", correct ? `${A}.` : `Chosen: ${fmtVal(value, c.fmt)}. The answer is ${A}.${ns ? " " + ns : ""}`);
     ansBox.innerHTML = `<div class="answer">${c.staffAns ? `<div class="staff ${wideOf(c.staffAns)}" id="ansStaff"></div>` : ""}${c.play && (!c.staffAns || notesIn(c.play) > 1) ? PLAY_BTN(c.playLabel || "Play", "a") : ""}<p class="explain">${rich(c.explain)}</p></div>`;
     if (c.staffAns) drawStaff($("ansStaff"), c.staffAns);
     if (S.settings.auto && c.play) play(c.play);
@@ -1251,9 +1251,9 @@
   // every lesson ends on a page that leads to its drills
   if (!window.SA_EMBED && window.SA_PAGE && SA_PAGE.view === "lesson" && !QUIZ_PAGE && SA_PAGE.other && L && L.steps && !/^Practice/.test(L.steps[L.steps.length - 1].title)) {
     const modes = (FAM.modes || []).map(m => m.kicker).filter(Boolean);
-    L.steps.push({ title: "Practice", kick: "On to the drills", render: () => `<p>You've finished the lesson. Now practice what you learned in the <b>${esc(SA_PAGE.otherName || "drills")}</b>${modes.length ? ":" : "."}</p>${modes.length ? `<ul>${modes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
-      <p>Each question explains its answer, and items you miss come back for review. Your progress is saved in this browser, and you can print a completion report for your professor. ${SA_PAGE.cls !== false ? "Teachers can also host the drills as a <b>class game</b>: students join on their own devices." : ""}</p>
-      <p class="note">You can come back to any page of this lesson with the numbered buttons above.</p>` });
+    L.steps.push({ title: "Practice", kick: "On to the drills", render: () => `<p>That's the whole lesson. Now practice it in the <b>${esc(SA_PAGE.otherName || "drills")}</b>${modes.length ? ":" : "."}</p>${modes.length ? `<ul>${modes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+      <p>Each question explains its answer, and missed items come back for review. Progress is saved in this browser, and a completion report can be printed for the professor. ${SA_PAGE.cls !== false ? "Teachers can also host the drills as a <b>class game</b>: students join on their own devices." : ""}</p>
+      <p class="note">The numbered buttons above return to any page of this lesson.</p>` });
   }
   const lessonEl = $("lessonView"), drillEl = $("drillView");
   let LS = { step: 0, seen: [0], key: null, mode: null };

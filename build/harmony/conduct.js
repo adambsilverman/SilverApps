@@ -171,18 +171,18 @@ window.FAM = (() => {
   function cdReset() { Object.assign(CD, { i: -1, prep: false, taps: [], sizes: [], held: [], cut: [], lastXY: null, travel: 0, done: false, stopped: false, msg: "" }); Object.assign(CAM, { top: null, low: null, down: 0, downN: 0, lastBeat: performance.now() }); const H = HC(); if (H) H.play({ ev: [] }); }
   function cdBeat(size) {
     const H = HC(); if (!H || CD.done) return; const now = performance.now();
-    if (!CD.prep) { CD.prep = true; CD.taps = [now]; CD.msg = "Preparation beat. The ensemble breathes, and comes in on your next beat."; cdRender(); return; }
+    if (!CD.prep) { CD.prep = true; CD.taps = [now]; CD.msg = "Preparation beat. The ensemble breathes, and comes in on the next beat."; cdRender(); return; }
     // a beat after a cutoff that wasn't at a fermata still counts; after the last chord, nothing more
     CD.i++; CD.taps.push(now); CD.sizes.push(size);
     if (CD.i >= CHO.length) { CD.i = CHO.length - 1; CD.done = true; cdRender(); return; }
     const vel = .2 + .75 * Math.min(1, size), ch = CHO[CD.i];
     H.play({ ev: ch.map((x, v) => [H.midi(H.parse(x)), 0, 12, vel * (v === 0 ? 1 : .8), undefined, "strings", [-.25, -.08, .08, .25][v]]) });
-    CD.msg = CD.i === CHO.length - 1 ? "The last chord: hold it as long as you like, then cut off to end." : FERM.includes(CD.i) ? "Fermata: hold it as long as you like. Then cut off, or go straight on with the next beat." : ""; cdRender();
+    CD.msg = CD.i === CHO.length - 1 ? "The last chord: hold it as long as desired, then cut off to end." : FERM.includes(CD.i) ? "Fermata: hold it as long as desired. Then cut off, or go straight on with the next beat." : ""; cdRender();
   }
   function cdCut() {
     const H = HC(); if (!H || CD.i < 0 || CD.done) return; H.play({ ev: [] }); CD.cut.push(CD.i); CD.cutAt = performance.now();
     if (CD.i >= CHO.length - 1) { CD.done = true; CD.msg = ""; if (CAM.on) camStop(); }
-    else CD.msg = FERM.includes(CD.i) ? "Cut off. Give the next beat when you're ready: the ensemble waits for you." : "That cutoff stopped the music in the middle of a phrase. Give the next beat to go on.";
+    else CD.msg = FERM.includes(CD.i) ? "Cut off. Give the next beat when ready: the ensemble waits." : "That cutoff stopped the music in the middle of a phrase. Give the next beat to go on.";
     cdRender();
   }
   function cdReport() {
@@ -192,12 +192,12 @@ window.FAM = (() => {
     const ferm = FERM.filter(f => f < CHO.length - 1).map(f => { const x = iv.find(y => y.after === f); return x ? x.d / med : null; });
     const dyn = [0, 1, 2].map(p => { const s = CD.sizes.slice(p * 8, p * 8 + 8); return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null; });
     const out = [];
-    out.push(med ? `Your tempo: about ${Math.round(60000 / med)} beats per minute, ${dev < .08 ? "very steady" : dev < .16 ? "fairly steady" : "unsteady"} (beats varied by about ${Math.round(dev * 100)}%).` : "");
-    ferm.forEach((r, k) => { if (r != null) out.push(`Fermata ${k + 1}: held ${r.toFixed(1)} times a beat${r < 1.5 ? ", barely longer than a beat; let it breathe" : r > 4 ? ", a long hold" : ""}.${CD.cut.includes(FERM[k]) ? " You cut it off before going on." : " You went straight on without a cutoff."}`); });
-    const ord = dyn.every(x => x != null) ? (dyn[1] > dyn[0] && dyn[2] < dyn[0] ? "Your gestures followed the dynamics: medium for mp, large for f, small for p." : `Your gesture sizes didn't follow the dynamics (mp, f, p): average sizes ${dyn.map(x => Math.round(x * 100)).join(", ")}.`) : "";
+    out.push(med ? `Tempo: about ${Math.round(60000 / med)} beats per minute, ${dev < .08 ? "very steady" : dev < .16 ? "fairly steady" : "unsteady"} (beats varied by about ${Math.round(dev * 100)}%).` : "");
+    ferm.forEach((r, k) => { if (r != null) out.push(`Fermata ${k + 1}: held ${r.toFixed(1)} times a beat${r < 1.5 ? ", barely longer than a beat; let it breathe" : r > 4 ? ", a long hold" : ""}.${CD.cut.includes(FERM[k]) ? " It was cut off before going on." : " It went straight on without a cutoff."}`); });
+    const ord = dyn.every(x => x != null) ? (dyn[1] > dyn[0] && dyn[2] < dyn[0] ? "The gestures followed the dynamics: medium for mp, large for f, small for p." : `The gesture sizes didn't follow the dynamics (mp, f, p): average sizes ${dyn.map(x => Math.round(x * 100)).join(", ")}.`) : "";
     if (ord) out.push(ord);
-    if (CD.stopped) out.push(`You stopped at bar ${Math.floor(Math.max(0, CD.i) / 4) + 1} of 6.`);
-    else out.push(CD.cut.includes(CHO.length - 1) ? "You gave a final cutoff." : "The last chord had no cutoff: the ensemble is still holding it!");
+    if (CD.stopped) out.push(`Stopped at bar ${Math.floor(Math.max(0, CD.i) / 4) + 1} of 6.`);
+    else out.push(CD.cut.includes(CHO.length - 1) ? "A final cutoff was given." : "The last chord had no cutoff: the ensemble is still holding it!");
     return out.filter(Boolean);
   }
   function cdHTML() {
@@ -211,11 +211,11 @@ window.FAM = (() => {
       <div class="toy-row cd-ctl"><button type="button" class="pr-btn${last && !CD.done ? " cd-hot" : ""}" data-cd="cut"${CD.done ? " disabled" : ""}>Cut off</button>
         <button type="button" class="pr-btn" data-cd="stop"${CD.done || !CD.prep ? " disabled" : ""}>■ Stop</button>
         <button type="button" class="pr-btn" data-cd="again">Start over</button>
-        ${camOK ? `<button type="button" class="pr-btn" data-cd="cam" aria-pressed="${CAM.on}">${CAM.on ? "Turn off the camera" : "📷 Conduct with your camera"}</button>` : ""}</div>
+        ${camOK ? `<button type="button" class="pr-btn" data-cd="cam" aria-pressed="${CAM.on}">${CAM.on ? "Turn off the camera" : "📷 Conduct with the camera"}</button>` : ""}</div>
       ${CD.done ? `<div class="cd-rep"><h4>How it went</h4><ul>${cdReport().map(x => `<li>${esc(x)}</li>`).join("")}</ul><button type="button" class="pr-btn" data-cd="again">Conduct it again</button></div>` : ""}
       ${CAM.err ? `<p class="lnote" role="alert">${esc(CAM.err)}</p>` : ""}
-      ${CAM.on ? `<div class="cd-camw"><div><canvas id="cdCam" width="240" height="180" aria-label="Your camera, mirrored. The red dot follows your moving hand." role="img"></canvas>
-        <label class="lnote" style="display:block">Sensitivity <select id="cdCamS"><option value="1"${CAM.sens === 1 ? " selected" : ""}>low (big beats only)</option><option value="2"${CAM.sens === 2 ? " selected" : ""}>medium</option><option value="3"${CAM.sens === 3 ? " selected" : ""}>high</option></select></label></div><p class="lnote">Stand back so your conducting hand is in the picture, against a plain background if you can, and keep the rest of you still. Conduct the 4 pattern with clear, bouncing beats: a beat counts when your hand drops and then bounces back up, so drifting, swaying or small movements are ignored. Bigger gestures play louder. For a cutoff, press <b>Cut off</b> or C. The video stays on this device; nothing is recorded.</p></div>` : `<div class="cd-pad" id="cdPad" tabindex="0" role="button" aria-label="Conducting pad. Press Space or tap for each beat, C or Enter to cut off, Escape to stop; arrow keys change the size of your gesture." aria-describedby="cdHow">${patSVG("4", { size: 1.15 })}<span class="cd-ring" id="cdRing" aria-hidden="true"></span></div>
+      ${CAM.on ? `<div class="cd-camw"><div><canvas id="cdCam" width="240" height="180" aria-label="The camera view, mirrored. The red dot follows the moving hand." role="img"></canvas>
+        <label class="lnote" style="display:block">Sensitivity <select id="cdCamS"><option value="1"${CAM.sens === 1 ? " selected" : ""}>low (big beats only)</option><option value="2"${CAM.sens === 2 ? " selected" : ""}>medium</option><option value="3"${CAM.sens === 3 ? " selected" : ""}>high</option></select></label></div><p class="lnote">Stand back so the conducting hand is in the picture, against a plain background if possible, and keep the rest of the body still. Conduct the 4 pattern with clear, bouncing beats: a beat counts when the hand drops and then bounces back up, so drifting, swaying or small movements are ignored. Bigger gestures play louder. For a cutoff, press <b>Cut off</b> or C. The video stays on this device; nothing is recorded.</p></div>` : `<div class="cd-pad" id="cdPad" tabindex="0" role="button" aria-label="Conducting pad. Press Space or tap for each beat, C or Enter to cut off, Escape to stop; arrow keys change the size of the gesture." aria-describedby="cdHow">${patSVG("4", { size: 1.15 })}<span class="cd-ring" id="cdRing" aria-hidden="true"></span></div>
       <p id="cdHow" class="lnote">Tap (or click) the pad on each beat, following the 4 pattern. Tap the points far apart for a big gesture (loud), close together for a small one (soft). With a keyboard: Space for each beat, ↑ and ↓ for gesture size (now <b id="cdSz">${Math.round(CD.size * 100)}%</b>), C for a cutoff, Escape to stop.</p>`}</div>`;
   }
   function cdRender() { const el = document.getElementById("cdCO"); if (!el) return; const pad = document.activeElement && document.activeElement.id === "cdPad", dc = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cd; el.outerHTML = cdHTML(); const f = pad ? document.getElementById("cdPad") : dc ? document.querySelector(`[data-cd="${dc}"]`) : null; if (f) f.focus({ preventScroll: true }); }
@@ -261,7 +261,7 @@ window.FAM = (() => {
     { title: "What a conductor does", kick: "The conductor", render: (H) => `${BIG("wave", `A conductor makes one performance out of many players, making the decisions a group can't make by vote.`)}<p>A conductor is the one musician in the ensemble who makes no sound. Their job is to turn a group of players or singers into one performance: to set and change the tempo, show where the beat is, balance the parts, cue entrances, shape dynamics and phrasing, and make the interpretive decisions that a group can't make by vote.</p>
       <p>Much of the work happens before the concert. A conductor studies the score until they can hear it in their head, decides how each passage should go, plans rehearsals, and in rehearsal listens, diagnoses, and asks for changes. In performance, the gestures remind the ensemble of everything they rehearsed and react to what is happening now.</p>
       <p>Conducting with a stick is old. In 1687 the French composer Jean-Baptiste Lully beat time by striking a heavy staff on the floor, hit his own foot, and died of the infection. The light baton held in the hand became standard in the 19th century, with conductors such as Louis Spohr and Felix Mendelssohn.</p>
-      <figure class="lfig"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/hGwhmjqnGOY?rel=0" title="Demystifying Conducting: The Connection Between Gesture and Music (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption><i>Demystifying Conducting: The Connection Between Gesture and Music</i> (The New York Times, 2013), with Alan Gilbert, then music director of the New York Philharmonic. Watch for how each gesture connects to what you hear.</figcaption></figure>`
+      <figure class="lfig"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/hGwhmjqnGOY?rel=0" title="Demystifying Conducting: The Connection Between Gesture and Music (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption><i>Demystifying Conducting: The Connection Between Gesture and Music</i> (The New York Times, 2013), with Alan Gilbert, then music director of the New York Philharmonic. Watch for how each gesture connects to what is heard.</figcaption></figure>`
       + H.check("Which of these is part of a conductor's job before the concert?", "studying the score and planning rehearsals", ["tuning every instrument", "writing the program notes", "playing the hardest parts"], "In performance, the gestures recall what was rehearsed.") },
     { title: "The beat: preparation, ictus, rebound", kick: "The beat", render: (H) => `<p>Every beat a conductor gives has three parts:</p>
       <ul><li>The <b>preparation</b>: the motion before the beat, which tells the ensemble when it will arrive, how fast, how loud and in what style.</li>
@@ -313,12 +313,12 @@ window.FAM = (() => {
       <p>In rehearsal, a jazz director works on what notation can't fully show: swing feel, articulation and phrasing in the style, balance within the sections, and the shape of the solos.</p>
       <figure class="lfig"><div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/Ty8AgiDqOLQ?rel=0" title="Miho Hazama: I Said Cool, You Said... What? (Frankfurt Radio Big Band) (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption>Composer and arranger Miho Hazama leads the Frankfurt Radio Big Band in her own piece, <i>I Said Cool, You Said... What?</i> (2024), with solos by Oliver Leicht (clarinet), Sebastian Scobel (piano) and Martin Scales (guitar). Watch how she counts off, cues the soloists and sections, and when she conducts and when she lets the rhythm section carry the time.</figcaption></figure>`
       + H.check("Why doesn't a big band leader conduct beat patterns through a whole tune?", "the rhythm section keeps time, and patterns would get in the way of the swing", ["jazz has no meter", "players can't see a baton", "the tempo never changes"], "The leader counts off, cues and shows the form.") },
-    { title: "Try it: conduct the ensemble", kick: "Conduct the ensemble", render: (H) => { wire(); return `<p>Here is a short chorale for strings in three phrases, marked <b>mp</b>, <b>f</b> and <b>p</b>, each ending with a fermata. The ensemble plays one chord each time you give a beat, and holds it until the next one, so it follows your tempo exactly.</p>
+    { title: "Try it: conduct the ensemble", kick: "Conduct the ensemble", render: (H) => { wire(); return `<p>Here is a short chorale for strings in three phrases, marked <b>mp</b>, <b>f</b> and <b>p</b>, each ending with a fermata. The ensemble plays one chord with each beat given, and holds it until the next one, so it follows the conductor's tempo exactly.</p>
       <ol><li>Give one <b>preparation beat</b>; the ensemble comes in on the next.</li>
-      <li>Keep a steady tempo through each phrase, and match the size of your gesture to the dynamics.</li>
-      <li>At each fermata, hold as long as you like; then <b>cut off</b> and start again, or go straight on.</li>
-      <li>End with a final cutoff. You'll get a report on your tempo, fermatas, dynamics and cutoffs.</li></ol>
-      <p>Tap the pad for each beat, or press <b>Conduct with your camera</b> and conduct in the air: the low point of each gesture is the beat.</p>${cdHTML()}`; } },
+      <li>Keep a steady tempo through each phrase, and match the size of the gesture to the dynamics.</li>
+      <li>At each fermata, hold as long as desired; then <b>cut off</b> and start again, or go straight on.</li>
+      <li>End with a final cutoff. A report then covers tempo, fermatas, dynamics and cutoffs.</li></ol>
+      <p>Tap the pad for each beat, or press <b>Conduct with the camera</b> and conduct in the air: the low point of each gesture is the beat.</p>${cdHTML()}`; } },
   ] };
 
   // ---------- drills ----------

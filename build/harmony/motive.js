@@ -148,7 +148,7 @@ window.FAM = (() => {
     const G = [
       ["x", "Listen to the opening. Motive x has two parts. How is part 2 related to part 1? Where else does x appear?", "<b>x</b>: part 1 rises (E–A–C♯); part 2 is its <b>inversion</b>, falling (E–D–C♯–A). It comes back to begin the last section."],
       ["xp", "Where does x come back changed, to fit new chords?", "<b>x′</b>, adapted to new harmony (B minor to E7) and to tonic harmony (A/C♯ to D): twice in the first section and twice again in the last."],
-      ["y", "A closing gesture ends each third of the tune. Can you find it?", "<b>y</b>, a cadence figure: it closes the first section (on A), the middle section (on E), and the last section (on A)."],
+      ["y", "A closing gesture ends each third of the tune. Where is it?", "<b>y</b>, a cadence figure: it closes the first section (on A), the middle section (on E), and the last section (on A)."],
       ["z", "The middle section introduces a new idea and repeats it at lower and lower pitch levels. What's that called?", "<b>z</b>, repeated <b>sequentially</b> (three statements, each a step lower). Its last four beats resemble an inversion of x′."]];
     // melody [midi, beats] and chords per bar [bass, [chord]] x 3 beats; A major, 3/4
     const MEL = [[64,1],[69,1],[73,1],[76,.5],[74,.5],[73,1],[69,1],[69,1],[71,1],[74,.5],[73,.5],[71,.5],[69,.5],[68,1],[64,1],[64,1],

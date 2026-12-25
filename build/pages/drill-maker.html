@@ -1,4 +1,4 @@
-<!-- title: Drill Maker | desc: Make a drill from any mix of SilverApps units, practice it on your own, or run it as a live class game: questions on the projector, students answering on their phones. -->
+<!-- title: Drill Maker | desc: Make a drill from any mix of SilverApps units, practice it solo, or run it as a live class game: questions on the projector, students answering on their phones. -->
 <style>
 .dm{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
 .dm h1{font:400 clamp(44px,8vw,78px)/.92 var(--fi-display);margin:0;border-top:2px solid var(--fi-red);padding-top:12px}
@@ -86,7 +86,7 @@ body.dm-stage .dm-joke .saq-joke{font-size:clamp(20px,2.2vw,30px)}
 <main id="main" class="dm">
 <h1>Drill <span>maker</span></h1>
 <div class="dm-intro">
-<p>Make a drill from any mix of units, for example every orchestration family at once, or rhythm and meter together. Practice it on your own, or run it as a <b>class game</b>: you project each question, students answer anonymously on their phones, and everyone sees how the class did.</p>
+<p>Make a drill from any mix of units, for example every orchestration family at once, or rhythm and meter together. Practice it solo, or run it as a <b>class game</b>: the instructor projects each question, students answer anonymously on their phones, and everyone sees how the class did.</p>
 </div>
 
 <section class="dm-setup" aria-labelledby="dmH1">
@@ -100,7 +100,7 @@ body.dm-stage .dm-joke .saq-joke{font-size:clamp(20px,2.2vw,30px)}
 </section>
 
 <h2 class="dm-setup" id="dmH2">2. Drill, or play as a class</h2>
-<p class="dm-setup">To play as a class, press <b>Host a class game</b>: the page switches to a full-screen projector view, and students join on their phones with the code or the QR code. Each question you send comes from the units picked above; you can change them between questions.</p>
+<p class="dm-setup">To play as a class, press <b>Host a class game</b>: the page switches to a full-screen projector view, and students join on their phones with the code or the QR code. Each question sent comes from the units picked above; they can change between questions.</p>
 <div class="dm-stagebar" role="group" aria-label="Projector view"><p class="t">Class drill</p><p class="u" id="dmStageU"></p><button type="button" class="pr-btn" id="dmStageUnits">Change units</button><button type="button" class="pr-btn" id="dmStageExit">Leave projector view</button></div>
 <div class="row dm-proj"><button type="button" class="pr-btn primary" id="dmStageGo">Projector view</button></div>
 <div id="dmMount"></div>
@@ -194,7 +194,7 @@ body.dm-stage .dm-joke .saq-joke{font-size:clamp(20px,2.2vw,30px)}
   function mark(k) {
     const ok = k >= 0 && CUR.opts[k] === CUR.q.a;
     $("dmOpts").querySelectorAll(".dm-opt").forEach((b, i) => { b.disabled = true; const right = CUR.opts[i] === CUR.q.a; b.classList.toggle("right", right); b.classList.toggle("wrong", i === k && !right); b.classList.toggle("dim", !right && i !== k);
-      if (right) b.setAttribute("aria-label", "Correct answer: " + b.textContent.slice(1)); else if (i === k) b.setAttribute("aria-label", "Your answer: " + b.textContent.slice(1)); });
+      if (right) b.setAttribute("aria-label", "Correct answer: " + b.textContent.slice(1)); else if (i === k) b.setAttribute("aria-label", "Answer given: " + b.textContent.slice(1)); });
     $("dmFb").innerHTML = `${k < 0 ? "" : ok ? '<b class="ok">Right.</b> ' : '<b class="no">Not quite.</b> '}<b>Answer: ${"ABCD"[CUR.opts.indexOf(CUR.q.a)]}.</b> ${rich(CUR.q.why || "")}`;
     return ok;
   }
@@ -235,8 +235,8 @@ body.dm-stage .dm-joke .saq-joke{font-size:clamp(20px,2.2vw,30px)}
   if (window.LiveClass) LiveClass.register({
     id: "drill", name: "Drill Maker", mount: $("dmMount"), card: $("dmCard"),
     answerWhere: "The answer is marked in the question.", answerWhereStudent: "The answer and explanation are below.",
-    revealHint: "Change the units if you like, then send the next one.",
-    hostHint: "Each question you send is drawn from the units picked above. You can change the units between questions.",
+    revealHint: "Change the units if needed, then send the next one.",
+    hostHint: "Each question sent is drawn from the units picked above. The units can change between questions.",
     nextHint: "check the units picked above, then send the first question.",
     getConfig: () => { hostN++; return Object.assign({ n: hostN }, choose(pickedIds(), hostSeen)); },
     label: c => { const u = BANK.find(x => x.id === c.uid); return u ? short(u.title) : "Drill"; },

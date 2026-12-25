@@ -71,7 +71,7 @@
     ["In a major key, a minor chord changed to major (like II for ii) usually shows…", "a secondary dominant", ["mode mixture", "a Picardy third", "a Neapolitan"], "D major in C major is V/V, not a borrowed chord."],
     ["What is a Picardy third?", "a major tonic chord at the end of a minor-key passage", ["a minor tonic in a major key", "a chord on the third degree", "a third added above a melody"], "Many minor-key pieces end on I instead of i."],
     ["In minor, using the raised leading tone (V, vii°) is…", "normal in minor, not mode mixture", ["mode mixture", "a secondary function", "a Picardy third"], "The raised 7th (and melodic minor's raised 6th) are native to the minor mode."],
-    ["In C major, what does ♭VI tell you about the chord?", "it's major, built on A♭ (the lowered 6th degree)", ["it's minor, built on A", "it's major, built on A", "it's diminished, built on A♭"], "Capital = major; ♭ = the root is the lowered scale degree."],
+    ["In C major, what does ♭VI show about the chord?", "it's major, built on A♭ (the lowered 6th degree)", ["it's minor, built on A", "it's major, built on A", "it's diminished, built on A♭"], "Capital = major; ♭ = the root is the lowered scale degree."],
     ["Which borrowed chord shares two notes with V and leads well to it?", "iiø⁷", ["♭VII", "♭III", "i"], "iiø⁷ (borrowed from minor) is a strong pre-dominant."],
   ];
 
@@ -137,7 +137,7 @@
       <li><b>Different root:</b> the mediant, submediant and subtonic are a half step lower in minor. Add ♭ to show the lowered root, and a capital for the major quality: <b>♭III</b>, <b>♭VI</b>, <b>♭VII</b>.</li>
       <li>Compare: in ${H.esc(k.label)}, iii is {sym:${H.diat(k, 3).sym}}; ♭III is {sym:${b3.c.sym}}. vi is {sym:${H.diat(k, 6).sym}}; ♭VI is {sym:${b6.c.sym}}.</li></ul>`
       + U.fig(H.grand({ key: k, chords: [H.diat(k, 6), b6.c, H.diat(k, 3), b3.c], labels: ["vi", "♭VI", "iii", "♭III"], syms: [H.diat(k, 6).sym, b6.c.sym, H.diat(k, 3).sym, b3.c.sym] }), "Diatonic chord, then its borrowed replacement.")
-      + H.check(`In ${k.label}, how do you label {sym:${b6.c.sym}}?`, "♭VI", ["vi", "VI", "♭vi"], "Major (capital) on the lowered 6th degree (♭).", "rn");
+      + H.check(`In ${k.label}, how is {sym:${b6.c.sym}} labeled?`, "♭VI", ["vi", "VI", "♭vi"], "Major (capital) on the lowered 6th degree (♭).", "rn");
     } },
     { title: "The borrowed chords", kick: "From minor into major", keyed: "major", nokeys: true, defKey: "C", render: (H, k, U) => {
       const list = BOR.map(b => bor(H, k, b));
@@ -181,7 +181,7 @@
     { title: "The Mercury third", kick: "A term by Adam Silverman", render: (H, _k, U) => {
       // The end of the chorus of "We Are the Champions": Dr. Silverman's lead sheet (lyrics removed) and recording excerpt, used for educational purposes
       const fig = `<figure class="lfig"><audio controls preload="none" src="assets/audio/mixture/we-are-the-champions.mp3" aria-label="We Are the Champions, end of the chorus, excerpt" style="width:100%">This browser can't play this audio clip.</audio><img src="assets/img/mixture/we-are-the-champions.png" width="2248" height="500" alt="Lead sheet, F major: F, E-flat 9 sharp 11 over G, A-flat 6, B-flat 7, C 7 sus 4, then F minor and B-flat over F, twice. The melody's A falls to A-flat in bar 3 and the phrase lands on a long F." loading="lazy" style="width:100%;height:auto;background:#fff"><figcaption>Queen, “We Are the Champions” (Freddie Mercury), end of the chorus. Listen for the major tonic at the start and the minor one at the end. Excerpt used for educational purposes.</figcaption></figure>`;
-      return `<p>If a major tonic in a minor key is a Picardy third, what do you call the opposite: a <b>minor tonic chord (i) arriving in a major-key context</b>? Dr. Adam Silverman calls it the <b>Mercury third</b>, after Freddie Mercury, Queen's singer and the composer of <i>We Are the Champions</i>, whose chorus ends on one. (Dr. Silverman suggests the name; please pass it on!)</p>
+      return `<p>If a major tonic in a minor key is a Picardy third, what is the opposite called: a <b>minor tonic chord (i) arriving in a major-key context</b>? Dr. Adam Silverman calls it the <b>Mercury third</b>, after Freddie Mercury, Queen's singer and the composer of <i>We Are the Champions</i>, whose chorus ends on one. (Dr. Silverman suggests the name; please pass it on!)</p>
       <p>The chorus is in F major (as in the published version), and every diatonic chord of F major appears in it. Only at the end do borrowed chords take over:</p>`
       + fig
       + `<ul><li>{sym:E♭9(♯11)/G} is {rn:♭VII6}: borrowed from F minor, with color tones (9th and ♯11th) added.</li>
