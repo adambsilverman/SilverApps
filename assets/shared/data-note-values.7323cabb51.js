@@ -748,8 +748,8 @@ window.FAM = (() => {
       const sp = { type: "score", clefs: ["percussion", "percussion"], ids: ["t", "b"], brace: false, time: null, vf: "C", sig: {}, final: false, minBar: 108, rowW: 780, bars: V.map(([d, n]) => ({ t: [[{ k: [P], d, ly: n + " note", center: true }]], b: [[{ k: [], d, ly: n + " rest", center: true }]] })) };
       return U.fig(sp, "Each rest (below) lasts as long as the note value above it.", { small: false, play: false })
       + `<p>The half rest sits on the 3rd line (“a hat”); the whole rest hangs from the 4th line (“a hole”). The eighth and sixteenth rests have one and two flags, like their notes.</p>
-      <p>The whole-rest symbol is also the <b>bar rest</b>: a whole bar of silence in any meter, centered in the bar (see the next step).</p>
-      <p>Rests follow the same rule as notes: show the beats. In 4/4, two quarter rests (not a half rest) fill beats 2–3, so the middle of the bar stays visible.</p>`;
+      <p>The whole-rest symbol is also the <b>bar rest</b>: a whole bar of silence in any meter (it may be any number of beats), centered in the bar (see the next step).</p>
+      <p>Rests follow the same rule as notes: show the beats in the clearest manner possible. In 4/4, two quarter rests (not a half rest) fill beats 2–3, so the middle of the bar stays visible.</p>`;
     } },
     { title: "Bar lines and bar rests", kick: "Every bar is complete", render: (H, k, U) => {
       // bar rests: drawn as whole rests, but they last exactly one bar (3 beats in 3/4, two dotted-quarter beats in 6/8)
