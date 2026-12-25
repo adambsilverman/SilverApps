@@ -2,7 +2,7 @@ import json
 """Assemble the harmony / voice-leading apps into build/gen/*.html (then build_trainers.py adds the site look + class game).
 Each page = the Modes Trainer's CSS + transposition/extra.css + EXTRA below + a body with a Lesson view and a Drills view
 + VexFlow + <app>.js (content: lesson steps, question makers, reference) + engine.js (shared logic)."""
-import pathlib, html
+import pathlib, html, re
 B = pathlib.Path(__file__).resolve().parent; SRC = B.parent / "src"; GEN = B.parent / "gen"; GEN.mkdir(exist_ok=True)
 src = (SRC / "Modes Trainer.html").read_text(encoding="utf-8").split("\n")
 HEAD = "\n".join(src[:229]); VEX = "\n".join(src[351:360])
@@ -416,7 +416,7 @@ def body(f, view):
   <header class="top">
     <div class="brand">
       <h1>{"Test Yourself" if quiz else html.escape(f["lesson_title"] if lesson else f["title"])}</h1>
-      <p>{f'An open-note quiz on <a href="{f["lesson"]}">{html.escape(f["lesson_title"])}</a>. Each question links back to the part of the lesson that covers it.' if quiz else f["lesson_desc"] if lesson else f["desc"]}</p>
+      {"" if lesson and not quiz else "<p>" + (f'An open-note quiz on <a href="{f["lesson"]}">{html.escape(f["lesson_title"])}</a>. Each question links back to the part of the lesson that covers it.' if quiz else f["desc"]) + "</p>"}
     </div>
     <div class="score"{' style="display:none"' if lesson else ''}>
       <div aria-hidden="true"><b><span id="scRight">0</span><span style="opacity:.45">/</span><span id="scTotal">0</span></b><small>correct / answered</small></div>
@@ -491,6 +491,7 @@ for f in APPS:
 for f, view in [(f, v) for f in APPS for v in (("lesson",) if f.get("lesson_only") else ("drills", "lesson")) + (("quiz",) if f["_hasquiz"] else ())]:
     ttl = f"Test Yourself: {f['lesson_title']}" if view == "quiz" else f['lesson_title'] if view == 'lesson' else f['title']
     head = HEAD.replace("<title>Modes Trainer</title>", f"<title>{html.escape(ttl)}</title>")
+    if view == "lesson" and f.get("lesson_desc"): head = head.replace("</title>", '</title>\n<meta name="description" content="' + html.escape(re.sub(r"<[^>]+>", "", f["lesson_desc"])) + '">', 1)   # the summary stays out of the page itself (Adam, Dec 25), but search engines still get it
     head = head.replace("@media (min-width: 640px) { .modes { grid-template-columns: repeat(5, 1fr); } .modes button:first-child { grid-column: auto; } .modes button { padding: 9px 4px; } .modes button b { font-size: 1.1rem; } .modes button small { font-size: .72rem; white-space: nowrap; } }", "")
     head = head[:head.rstrip().rindex("</style>")] + EXTRA + MODES_CSS + "\n</style>"
     data = f["_data"]
