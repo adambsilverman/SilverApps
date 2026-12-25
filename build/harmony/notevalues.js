@@ -667,7 +667,7 @@ window.FAM = (() => {
       const bars2 = rh("6/8", ["qd qd", "hdr", "q 8 qd"]); Object.assign(bars2.bars[1].t[0][0], { barRest: true, center: true });
       const multi = rh("4/4", ["q q h", "w", "q q q q"]); multi.bars[1] = { multi: 8, minBar: 150 };
       return `<ul><li><b>Every bar ends with a bar line</b>, including the last bar on each line (system) of music. The very end of a piece gets a <b>final bar line</b> (thin–thick); a <b>double bar line</b> (two thin lines) marks the end of a section.</li>
-        <li>A bar must contain exactly the number of beats the time signature says (except a pick-up and the bar that balances it).</li>
+        <li>A bar must contain exactly the number of beats the time signature says (except a pick-up, and possibly and ending bar that balances it).</li>
         <li>A <b>bar rest</b> (the whole-rest symbol) means “rest for the whole bar” in <b>any</b> meter, even 3/4 or 6/8, where a whole note wouldn't fit. It's <b>centered</b> in the bar, not placed on beat 1.</li>
         <li>Several silent bars in a part become a <b>multi-bar rest</b>: a thick bar with the number of bars above it.</li></ul>
         <div class="lfigs">${fig(U, bars, "3/4: a centered bar rest fills the middle bar")}${fig(U, bars2, "6/8: the same symbol, still a full bar")}${fig(U, multi, "4/4: eight bars of rest, then the part comes back in")}</div>`;
