@@ -128,7 +128,7 @@ window.FAM = (() => {
   const GLASS_FIG = () => `<figure class="lfig gl-fig"><figcaption><b>Additive rhythm: Philip Glass, <i>Two Pages</i> (1969)</b></figcaption>
       <div class="gl-score"><img src="assets/img/Glass%20-%20Two%20Pages.jpg" alt="Opening of Two Pages at 160 beats per minute, in four bars of steady eighth notes on G, C, D, E flat and F. Bar 1 is one five-note unit, repeated 34 times in the score. Bar 2 adds a four-note unit (9 notes), repeated 18 times. Bar 3 adds a three-note unit (12 notes), repeated 14 times. Bar 4 adds a two-note unit (14 notes), repeated 15 times." width="1760" height="622">
         ${GLASS.map(g => `<button type="button" class="gl-bar" data-gl="${g.bar - 1}" style="left:${g.box[0]}%;top:${g.box[1]}%;width:${g.box[2]}%;height:${g.box[3]}%" aria-label="Play from bar ${g.bar}"></button>`).join("")}</div>
-      <audio controls preload="none" src="assets/audio/minimal/glass-two-pages.mp3" class="gl-audio">Your browser can't play this audio clip.</audio>
+      <audio controls preload="none" src="assets/audio/minimal/glass-two-pages.mp3" class="gl-audio">This browser can't play this audio clip.</audio>
       <p class="gl-now" aria-hidden="true">Press play: the bar you're hearing lights up, and its color changes with every repetition.</p>
       <p class="sr-only gl-live" aria-live="polite"></p>
       <p class="small lcite">Philip Glass, <i>Two Pages</i> (1969), opening (recording excerpt). Tap a bar to hear it from its first repetition.</p><p class="note lcite fair-use" data-fair-use></p></figure>

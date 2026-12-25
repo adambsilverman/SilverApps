@@ -137,7 +137,7 @@ window.FAM = (() => {
   // the box being heard lights up. Add ?tap=1 to the page address to record new bar times while listening (T or the Tap button). =====
   const BG = [1.88, 3.69, 5.71, 7.83, 9.78, 11.68, 13.61, 15.49, 17.37, 19.23, 21.06, 22.83, 24.59, 26.4, 28.24];   // And I Bid You Goodnight: the 15 strong beats
   const rhSync = (id, file, label, cols, rows, cap) => `<figure class="lfig rh-fig rh-sync" data-rh="${id}">
-      <audio controls preload="none" src="assets/audio/lyrics/${file}.mp3" aria-label="${label}" style="width:100%">Your browser can't play this audio clip.</audio>
+      <audio controls preload="none" src="assets/audio/lyrics/${file}.mp3" aria-label="${label}" style="width:100%">This browser can't play this audio clip.</audio>
       <div class="rh-grid" role="group" aria-label="${label}: one box per bar; the box you're hearing lights up. Click a box to play from there." style="--n:${cols}">
       ${rows.map(([lab, cells]) => `<span class="rh-lab">${lab}</span>${cells.map(([t, txt, k, span]) => `<button type="button" class="rh-c${k ? " " + k : ""}" data-t="${t}"${span ? ` style="grid-column:span ${span}"` : ""}>${txt}</button>`).join("")}${cells.reduce((n, c) => n + (c[3] || 1), 0) < cols ? `<span style="grid-column:span ${cols - cells.reduce((n, c) => n + (c[3] || 1), 0)}"></span>` : ""}`).join("")}
       </div><figcaption>${cap}</figcaption>${/[?&]tap=1/.test(location.search) ? `<p class="rh-tap"><button type="button" class="pr-btn" data-rhtap>Tap (T): mark a bar</button> <button type="button" class="pr-btn" data-rhclr>Clear</button><textarea readonly rows="2" style="width:100%"></textarea></p>` : ""}</figure>`;

@@ -141,7 +141,7 @@ window.FAM = (() => {
   };
 
   // figures from the Meter lesson's examples (assets/img|audio/meter); lyrics removed, excerpts used for educational purposes
-  const MX = (f, w, h, alt, cap, aud, max) => `<figure class="lfig"${max ? ` style="max-width:${max}px;margin-inline:auto"` : ""}>${aud ? `<audio controls preload="none" src="assets/audio/meter/${aud[0]}.mp3" aria-label="${aud[1]}" style="width:100%">Your browser can't play this audio clip.</audio>` : ""}<img src="assets/img/meter/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+  const MX = (f, w, h, alt, cap, aud, max) => `<figure class="lfig"${max ? ` style="max-width:${max}px;margin-inline:auto"` : ""}>${aud ? `<audio controls preload="none" src="assets/audio/meter/${aud[0]}.mp3" aria-label="${aud[1]}" style="width:100%">This browser can't play this audio clip.</audio>` : ""}<img src="assets/img/meter/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
   // ===== Polyrhythm generator (step "Polyrhythm"): two arpeggiated lines on one chord, the upper a little higher than the lower.
   // Either both lines play steady eighths, or the upper plays N notes in the time of the lower's M (one beat). Each line repeats an
   // arpeggio pattern of its own length, so even steady eighths can cross. Sound: the lesson engine's sampled piano (tools.play), lower

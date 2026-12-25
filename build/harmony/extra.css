@@ -157,6 +157,7 @@
 .mpd.beat { width: 26px; height: 26px; border-color: var(--ink, #222); }
 .mpd.one { background: var(--ink, #222); }
 .mpd.now { background: #ffb400; border-color: #c07a00; transform: scale(1.15); }
+.mpd.sub { width: 10px; height: 10px; border-width: 1.5px; align-self: center; }
 .mpkind { margin: 0; }
 details.ikbd { margin: 8px auto 0; max-width: 560px; }
 details.ikbd { text-align: center; }

@@ -19,3 +19,4 @@ python3 build/build_quizlist.py
 python3 build/build_search.py
 python3 build/build_readme.py
 python3 build/cachebust.py
+python3 build/check_voice.py | tail -1   # standing rule: no "you" phrasing (Adam, Dec 25 2026)

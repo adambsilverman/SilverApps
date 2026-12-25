@@ -3,7 +3,7 @@ window.FAM = (() => {
   // Betty, Wild World, In Bloom, Fast Car (his recordings in assets/audio/progressions/) and Prelude to a Kiss (Ella Fitzgerald).
   // Each step: listen, look, discuss, then open the analysis. Lyrics are left out of the chord charts typed here. =====
   const FU = `<p class="note lcite fair-use" data-fair-use></p>`;
-  const AUD = (f, label) => `<audio controls preload="none" src="assets/audio/progressions/${f}.mp3" aria-label="${label}">Your browser can't play this audio clip.</audio>`;
+  const AUD = (f, label) => `<audio controls preload="none" src="assets/audio/progressions/${f}.mp3" aria-label="${label}">This browser can't play this audio clip.</audio>`;
   const IMG = (f, w, h, alt) => `<img src="assets/img/progressions/${f}.png" width="${w}" height="${h}" alt="${alt}" loading="lazy">`;
   const FIG = (inner, cap) => `<figure class="lfig ps-fig">${inner}<figcaption><p>${cap}</p>${FU}</figcaption></figure>`;
   const QS = qs => `<div class="ps-q"><h3>Discuss</h3><ol>${qs.map(q => `<li>${q}</li>`).join("")}</ol></div>`;

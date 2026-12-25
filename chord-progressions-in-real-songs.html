@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link rel="stylesheet" href="assets/shared/styles-apps.b0677cba42.css">
+<link rel="stylesheet" href="assets/shared/styles-apps.2d84aa6172.css">
 <link rel="stylesheet" href="assets/indie.css?v=07f6d833">
 <script src="assets/embed.js?v=3cc78c82"></script>
 <script src="assets/audio-unlock.js?v=f3b265af"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="fa7addec-ea3a-4f95-87f0-9abe0eba386e" data-domains="adambsilverman.github.io"></script>
@@ -180,7 +180,7 @@ window.FAM = (() => {
   // Betty, Wild World, In Bloom, Fast Car (his recordings in assets/audio/progressions/) and Prelude to a Kiss (Ella Fitzgerald).
   // Each step: listen, look, discuss, then open the analysis. Lyrics are left out of the chord charts typed here. =====
   const FU = `<p class="note lcite fair-use" data-fair-use></p>`;
-  const AUD = (f, label) => `<audio controls preload="none" src="assets/audio/progressions/${f}.mp3" aria-label="${label}">Your browser can't play this audio clip.</audio>`;
+  const AUD = (f, label) => `<audio controls preload="none" src="assets/audio/progressions/${f}.mp3" aria-label="${label}">This browser can't play this audio clip.</audio>`;
   const IMG = (f, w, h, alt) => `<img src="assets/img/progressions/${f}.png" width="${w}" height="${h}" alt="${alt}" loading="lazy">`;
   const FIG = (inner, cap) => `<figure class="lfig ps-fig">${inner}<figcaption><p>${cap}</p>${FU}</figcaption></figure>`;
   const QS = qs => `<div class="ps-q"><h3>Discuss</h3><ol>${qs.map(q => `<li>${q}</li>`).join("")}</ol></div>`;

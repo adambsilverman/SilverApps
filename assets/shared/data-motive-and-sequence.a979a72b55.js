@@ -229,7 +229,7 @@ window.FAM = (() => {
   // real-music examples from Adam Silverman's course materials: annotated scores (assets/img/motive/) with recordings (assets/audio/motive/) or YouTube clips
   const FU = `<p class="note lcite fair-use" data-fair-use></p>`, PD = new Set(["angels-tonal", "angels-real", "schumann-first-loss", "ash-grove-motive-x"]);   // PD: public-domain music, Adam's own recordings
   const EX = (imgc, w, h, alt, cap, audio, audLabel) => { const [img, cls = ""] = imgc.split(" "); return `<figure class="lfig mvex ${cls}"><img src="assets/img/motive/${img}.png" width="${w}" height="${h}" alt="${alt}" loading="lazy">
-      <figcaption><p>${cap}</p>${audio ? `<audio controls preload="none" src="assets/audio/motive/${audio}.mp3" aria-label="${audLabel}">Your browser can't play this audio clip.</audio>` : ""}${PD.has(img) ? "" : FU}</figcaption></figure>`; };
+      <figcaption><p>${cap}</p>${audio ? `<audio controls preload="none" src="assets/audio/motive/${audio}.mp3" aria-label="${audLabel}">This browser can't play this audio clip.</audio>` : ""}${PD.has(img) ? "" : FU}</figcaption></figure>`; };
   const YT = (id, title, start) => `<div class="lvideo"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${start ? `&start=${start}` : ""}" title="${title} (YouTube)" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
 
   // ===== The Ash Grove (traditional Welsh): labels and brackets are separate transparent layers over a clean score,

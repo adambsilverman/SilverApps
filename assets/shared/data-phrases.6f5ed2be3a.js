@@ -92,7 +92,7 @@ window.FAM = (() => {
   // ===== Phrases and Phrase Combinations. Engine: build/harmony/engine.js =====
   // Adam's MTC 501 examples (assets/img|audio/phrases); lyric lines removed from the copyrighted songs' images
   const FU = `<p class="note lcite fair-use" data-fair-use></p>`;
-  const PX = (f, w, h, alt, cap, aud) => `<figure class="lfig ph-fig">${aud ? `<audio controls preload="none" src="assets/audio/phrases/${aud}.mp3" aria-label="${aud.replace(/-/g, " ")}, excerpt" style="width:100%">Your browser can't play this audio clip.</audio>` : ""}<img src="assets/img/phrases/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px;margin-top:8px"><figcaption><p>${cap}</p>${FU}</figcaption></figure>`;
+  const PX = (f, w, h, alt, cap, aud) => `<figure class="lfig ph-fig">${aud ? `<audio controls preload="none" src="assets/audio/phrases/${aud}.mp3" aria-label="${aud.replace(/-/g, " ")}, excerpt" style="width:100%">This browser can't play this audio clip.</audio>` : ""}<img src="assets/img/phrases/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px;margin-top:8px"><figcaption><p>${cap}</p>${FU}</figcaption></figure>`;
   const KEYS = ["C", "G", "D", "F", "B♭", "E♭", "A"];
   const dn = (H, k, i) => { const s = k.scale[H.mod(i, 7)]; return H.N(s.l, s.a, s.o + Math.floor(i / 7)); };
   const isCT = (d, i) => [0, 2, 4].includes(((i - (d - 1)) % 7 + 7) % 7);
@@ -212,7 +212,7 @@ window.FAM = (() => {
   ];
   function makeReal(H) {
     const [id, ext, title, ans] = H.rnd(REAL), main = RTYPE[ans[0]], also = ans.slice(1).map(a => RTYPE[a]);
-    const fig = `<figure class="ph-real"><img src="assets/img/phrases-real/${id}.${ext}" alt="Score excerpt: ${H.esc(title)}." loading="lazy"><audio controls preload="none" src="assets/audio/phrases-real/${id}.mp3">Your browser can't play this audio clip.</audio><figcaption>${H.esc(title)}</figcaption><p class="note lcite fair-use" data-fair-use></p></figure>`;
+    const fig = `<figure class="ph-real"><img src="assets/img/phrases-real/${id}.${ext}" alt="Score excerpt: ${H.esc(title)}." loading="lazy"><audio controls preload="none" src="assets/audio/phrases-real/${id}.mp3">This browser can't play this audio clip.</audio><figcaption>${H.esc(title)}</figcaption><p class="note lcite fair-use" data-fair-use></p></figure>`;
     const wrong = Object.values(RTYPE).filter(v => v !== main && !also.includes(v));
     return H.mc("Listen while you follow the score. What formal type is this?", main, wrong,
       `${main}: ${RTYPEW[ans[0]]}` + (also.length ? ` (It can also be heard as a ${also.join(" or a ").toLowerCase()}.)` : ""),
