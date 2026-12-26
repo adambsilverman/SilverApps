@@ -4,7 +4,7 @@ window.FAM = (() => {
   // ---------- audio kit ----------
   let AC = null, bus = null;
   function ac() { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!AC) AC = new C(); if (AC.state === "suspended") AC.resume(); return AC; }
-  function fresh() { if (bus) { const o = bus; o.gain.setTargetAtTime(0, AC.currentTime, .03); setTimeout(() => o.disconnect(), 400); } bus = AC.createGain(); bus.gain.value = .9; bus.connect(AC.destination); return bus; }
+  function fresh() { stemStop(); if (bus) { const o = bus; o.gain.setTargetAtTime(0, AC.currentTime, .03); setTimeout(() => o.disconnect(), 400); } bus = AC.createGain(); bus.gain.value = .9; bus.connect(AC.destination); return bus; }
   const mf = m => 440 * Math.pow(2, (m - 69) / 12);
   const PW = {};
   const pw = (k, amps) => { if (!PW[k] || PW[k].ctx !== AC) { const re = new Float32Array(amps.length + 1), im = new Float32Array(amps.length + 1); amps.forEach((a, i) => im[i + 1] = a); PW[k] = { w: AC.createPeriodicWave(re, im), ctx: AC }; } return PW[k].w; };
@@ -162,7 +162,10 @@ window.FAM = (() => {
       if (k === "new") { SEED = {}; LS.g = null; }
       if (k === "build") playBuilder();
       if (k === "stop") { if (ac()) fresh(); }
+      if (k === "stems") stemPlay();
     });
+    document.addEventListener("change", e => { const c = e.target.closest("[data-smlay]"); if (!c) return; const k = c.dataset.smlay; SM.on[k] = c.checked;
+      if (SM.g[k] && AC) SM.g[k].gain.setTargetAtTime(c.checked ? 1 : 0, AC.currentTime, .03); const o = document.getElementById("smName"); if (o) o.textContent = stemName(); });
     document.addEventListener("change", e => { const c = e.target.closest("[data-lay]"); if (!c) return; LS.on[c.dataset.lay] = c.checked; const o = document.getElementById("txName"); if (o) o.textContent = builderName(); });
   }
   const btn = (label, attrs) => `<button class="play" ${Object.entries(attrs).map(([k, v]) => `data-${k}="${v}"`).join(" ")}><span aria-hidden="true">▶ </span>${label}</button>`;
@@ -218,9 +221,27 @@ window.FAM = (() => {
     const alt = { mono: "one melodic line", hetero: "one melody with a decorated version of it at the same time", homo: "a melody on top of block chords", poly: "three independent melodic lines" }[k];
     return `<svg class="tx-svg${big ? " big" : ""}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Picture of the texture: ${alt}">${P[k].join("")}</svg>`; };
   const TXH = (k, name, idea) => `<div class="tx-head">${TXD(k, true)}<div><span class="ly-label">${name}</span><p>${idea}</p></div></div>`;
+  // "What is texture?": a real song split into stems (The Beatles, "Help!", 10-second excerpt), all looping in sync; each switch fades its layer in or out
+  const STEMS = [["melody", "Lead vocal (melody)"], ["counter", "Backing vocal (counterpoint)"], ["guitar", "Guitar (strummed chords)"], ["bass", "Bass"], ["drums", "Drums"]];
+  const SM = { on: { melody: true, counter: true, guitar: true, bass: true, drums: true }, buf: {}, src: [], g: {} };
+  function stemName() { const o = SM.on, mel = o.melody || o.counter, two = o.melody && o.counter, acc = o.guitar || o.bass;
+    if (!STEMS.some(([k]) => o[k])) return "Silence: switch on a layer";
+    if (!mel && !acc) return "Rhythm alone: drums, with no pitched line";
+    if (!mel) return "Accompaniment alone: chords, bass and groove, with the melody missing";
+    if (!acc) return two ? "Polyphony: two independent vocal lines" + (o.drums ? " (over drums)" : "") : "Monophony: one melodic line" + (o.drums ? " (over drums)" : "");
+    return two ? "Homophony (melody and accompaniment), with a polyphonic strand: the counter-melody" : "Homophony: melody and accompaniment"; }
+  function stemStop() { SM.src.forEach(s => { try { s.stop(); } catch (e) {} }); SM.src = []; SM.g = {}; }
+  async function stemPlay() { if (!ac()) return; const b = document.getElementById("smPlay"), A = AC; if (b) b.disabled = true;
+    try { await Promise.all(STEMS.map(async ([k]) => { if (!SM.buf[k]) SM.buf[k] = await A.decodeAudioData(await (await fetch(`assets/audio/texture/help-${k}.mp3`)).arrayBuffer()); })); }
+    catch (e) { if (b) b.disabled = false; return; }
+    if (b) b.disabled = false; const out = fresh(), t = A.currentTime + .08;
+    SM.src = STEMS.map(([k]) => { const s = A.createBufferSource(), g = A.createGain(); s.buffer = SM.buf[k]; s.loop = true; g.gain.value = SM.on[k] ? 1 : 0; s.connect(g); g.connect(out); SM.g[k] = g; s.start(t); return s; }); }
+  const stemMixer = () => `<figure class="lfig txex"><div class="toy"><fieldset class="txlay"><legend>Layers</legend>${STEMS.map(([k, l]) => `<label><input type="checkbox" data-smlay="${k}" ${SM.on[k] ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
+    <p class="lnote">Texture: <b id="smName" aria-live="polite">${stemName()}</b></p><div class="lbtns"><button class="play" id="smPlay" data-tx="stems"><span aria-hidden="true">▶ </span>Play (loops)</button>${stop}</div></div>
+    <figcaption>The Beatles, “Help!” (John Lennon and Paul McCartney, 1965): a ten-second excerpt split into its layers. Switching a layer off while it plays takes it out of the mix.<p class="note lcite fair-use" data-fair-use></p></figcaption></figure>`;
   const lesson = { steps: [
     { title: "What is texture?", kick: "The weave of the music", render: H => `${BIG("layers", "<b>Texture</b> is the weave of the music: how many layers there are, what each one does, and how they relate.")}<p>Like the weave of a fabric, a texture can be thin or thick, transparent or dense, and it can change from moment to moment.</p>
-      <ul class="tx-four">${[["mono", "Monophony", "one line"], ["hetero", "Heterophony", "one tune, decorated at once"], ["homo", "Homophony", "melody with support"], ["poly", "Polyphony", "independent lines"]].map(([k, n, d]) => `<li>${TXD(k)}<b>${n}</b><small>${d}</small></li>`).join("")}</ul><p>Musicians usually describe four basic textures: <b>monophony</b>, <b>heterophony</b>, <b>homophony</b> and <b>polyphony</b>. Build one: switch layers on and off over the same tune and see what the result is called.</p>${builder()}` + H.check("Texture describes…", "how layers of sound combine", ["how loud the music is", "one instrument's tone color", "the tempo"], "How many layers and how they relate.") },
+      <ul class="tx-four">${[["mono", "Monophony", "one line"], ["hetero", "Heterophony", "one tune, decorated at once"], ["homo", "Homophony", "melody with support"], ["poly", "Polyphony", "independent lines"]].map(([k, n, d]) => `<li>${TXD(k)}<b>${n}</b><small>${d}</small></li>`).join("")}</ul><p>Musicians usually describe four basic textures: <b>monophony</b>, <b>heterophony</b>, <b>homophony</b> and <b>polyphony</b>. Hear the layers of a real song: switch each one on and off and see what the texture is called.</p>${stemMixer()}` + H.check("Texture describes…", "how layers of sound combine", ["how loud the music is", "one instrument's tone color", "the tempo"], "How many layers and how they relate.") },
     { title: "Monophony", kick: "One line", render: H => `${TXH("mono", "Monophony", "<b>One line</b>, with no accompaniment. Doubling it in unison or octaves is still one line.")}<p><b>Monophony</b> ("one sound") is a single melodic line without accompaniment: plainchant, a lullaby sung alone, a solo flute, a crowd singing in unison. Doubling the line in unison or octaves doesn't change the texture: there's still only one line.</p>${ex("mono")}
       ${EXF("<b>Monophony in real music:</b> Hildegard von Bingen (1098–1179), <i>O virtus Sapientiae</i>, a single unaccompanied melodic line, sung by Hildegard von Blingin'.", YT("C9K9PfjRjxM", "Hildegard von Bingen, O virtus Sapientiae"))}
       <p>Monophony is the oldest and most widespread texture. The earliest notated Western music, such as Gregorian chant and the songs of Hildegard of Bingen (12th century), is monophonic.</p>` + H.check("Men and women sing the same melody an octave apart. The texture is…", "monophony", ["polyphony", "homophony", "heterophony"], "Octave doubling is still one line.") },
@@ -235,7 +256,9 @@ window.FAM = (() => {
       ${EXF("David Lang, <i>sunray</i>: clarinet, vibraphone and electric guitar all play the same line, while the piano's right hand plays a busier version of it (\"shadow the vibes\").", IMG("lang-sunray.jpg", "Score excerpt of David Lang's sunray for clarinet, piano, vibraphone, electric guitar, cello and double bass in changing meters (3/8, 2/4, 5/8). The clarinet, vibraphone and electric guitar share one melody, marked legato; the piano right hand plays a running eighth-note version of it; cello and double bass hold long bass notes."), AUD("lang-sunray"))}` + H.check("A fiddler and a singer perform the same tune, the fiddler adding runs and ornaments. The texture is…", "heterophony", ["homophony", "monophony", "imitative polyphony"], "Simultaneous variants of one melody.") },
     { title: "Homophony", kick: "Melody with support", render: H => `${TXH("homo", "Homophony", "<b>One main melody</b>, supported by other parts.")}<p>Homophony comes in two main kinds:</p>
       <p><b>Chordal homophony</b> (homorhythm): all voices move together in the same rhythm, in block chords, as in a hymn or a barbershop tag.</p>${ex("chordal", "Play chordal homophony")}
+      ${EXF("Frédéric Chopin, Prelude in C minor, Op. 28 No. 20: chordal homophony, block chords in both hands moving in one rhythm. Listen also for the many small moments where the melody moves slightly on its own, changing notes while the chord beneath it holds.", YT("XeX4X_1_lo0", "Chopin, Prelude in C minor, Op. 28 No. 20"))}
       <p><b>Melody and accompaniment</b>: a melody over chords that have their own rhythm: strummed guitar, block or broken piano chords, an Alberti bass, a pop band's groove.</p>${ex("melacc", "Play melody and accompaniment")}
+      ${EXF("Frédéric Chopin, Prelude in E minor, Op. 28 No. 4: melody and accompaniment. A slow, nearly static melody in the right hand floats over steady repeated chords in the left hand, whose slowly sliding harmonies carry much of the expression.", YT("Hj3daBN5F-o", "Chopin, Prelude in E minor, Op. 28 No. 4"))}
       <p>Homophony dominates most popular music and much music since about 1600: a singer with a band, an aria with orchestra, a piano piece with melody in the right hand.</p>` + H.check("A singer with strummed guitar chords is…", "homophony (melody and accompaniment)", ["polyphony", "heterophony", "monophony"], "One main melody, with the guitar supporting it.") },
     { title: "Polyphony", kick: "Independent lines", render: H => `${TXH("poly", "Polyphony", "<b>Two or more independent melodies</b> at once, each with its own rhythm and shape.")}<p><b>Polyphony</b> ("many sounds"), also called <b>counterpoint</b>, combines two or more independent melodies. Each has its own rhythm and shape, yet together they make harmony.</p>
       ${CARDS([["repeat", "Imitative polyphony", "Voices enter one after another with the same melody: rounds, canons, fugues, and the points of imitation in Renaissance motets."], ["shuffle", "Free (non-imitative) polyphony", "Different melodies at once, like a countermelody against a tune, or the independent lines of a jazz ensemble or a medieval motet."]])}

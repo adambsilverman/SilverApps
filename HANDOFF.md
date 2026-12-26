@@ -208,3 +208,5 @@ Moved to `HANDOFF-LOG.md` (append new entries there).
 - Dec 25: Meter Machine (meter.js mpView): "Subdivisions (shaker)" toggle splits every division in two (MP.sub; scheduler runs at twice the division rate, small .mpd.sub dots). Meter and Rhythm Notation lessons rewritten without "you" phrasing; "Your browser can't play…" → "This browser can't play…" site-wide; build/check_voice.py added to build_all.sh.
 
 - Dec 25: Site-wide "you" sweep (Adam: all of SilverApps). check_voice.py now scans everything under build/ and reports 0. Interface text uses neutral forms ("Answer given", "Chosen: …", "Joined!", "Name", "Score: x/y", "Type a name…"). Smoke test: all 200 pages load without script errors; lessons stepped through.
+
+- 2026-12-26: Slurs (engine.js) are anchored over the first and last noteheads; VexFlow's tie edges were pushed right by lyrics. Texture lesson: "What is texture?" uses a stem mixer of the Beatles' "Help!" (assets/audio/texture/help-*.mp3, 10-second excerpt, fair-use note) in place of the synthesized layer builder; Homophony step embeds Chopin Op. 28 No. 20 (chordal) and No. 4 (melody and accompaniment).

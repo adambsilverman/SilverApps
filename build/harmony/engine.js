@@ -558,7 +558,10 @@
         // a slur goes on the notehead side when all stems agree, above when they're mixed; n.slStem on the first note puts it on the stem side (a "wrong" example)
         const dirs = [S0.sn, L.sn].map(x => x.getStemDirection ? x.getStemDirection() : 1), above = S0.n.slStem ? dirs[0] === 1 : !(dirs[0] === 1 && dirs[1] === 1);
         const pos = d => (above ? (d === 1 ? 2 : 1) : (d === 1 ? 1 : 2));   // 1 = at the notehead, 2 = at the stem tip
-        const c = new VF.Curve(S0.sn, L.sn, { cps: [{ x: 0, y: 16 }, { x: 0, y: 16 }], position: pos(dirs[0]), position_end: pos(dirs[1]), invert: dirs[0] !== dirs[1] ? dirs[0] === -1 : above !== (dirs[0] === -1) }); st(c); c.setContext(ctx).draw(); } catch (e) {} delete slOpen[L.si]; } });
+        // VexFlow starts a slur at the first note's tie-right edge, which a lyric pushes far to the right: anchor both ends over the noteheads instead
+        const hx = n => { try { return (n.getNoteHeadBeginX() + n.getNoteHeadEndX()) / 2; } catch (e) { return null; } }, ha = hx(S0.sn), hz = hx(L.sn), oR = S0.sn.getTieRightX, oL = L.sn.getTieLeftX;
+        if (ha != null) S0.sn.getTieRightX = () => ha + 2; if (hz != null) L.sn.getTieLeftX = () => hz - 2;
+        const c = new VF.Curve(S0.sn, L.sn, { cps: [{ x: 0, y: 16 }, { x: 0, y: 16 }], position: pos(dirs[0]), position_end: pos(dirs[1]), invert: dirs[0] !== dirs[1] ? dirs[0] === -1 : above !== (dirs[0] === -1) }); st(c); c.setContext(ctx).draw(); S0.sn.getTieRightX = oR; L.sn.getTieLeftX = oL; } catch (e) {} delete slOpen[L.si]; } });
     let vb = `0 0 ${totalW} ${rows.length * rowH}`;
     try { const bb = svg.getBBox(); if (bb.width) vb = `${bb.x - 4} ${bb.y - 6} ${bb.width + 8} ${bb.height + 12}`; } catch (e) {}
     svg.setAttribute("viewBox", vb); svg.removeAttribute("width"); svg.removeAttribute("height");
