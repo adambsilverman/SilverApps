@@ -365,7 +365,13 @@
     const barW = bar => { if (!o.evenBars) return barW0(bar); const top = .75 * Math.max(...o.bars.map(barW0));
       if (evenOK === null) evenOK = o.bars.reduce((t, b) => t + Math.max(barW0(b), top), 0) + 120 <= (o.rowW || 680);
       return evenOK ? Math.max(barW0(bar), top) : barW0(bar); };
-    const barW0 = bar => (bar.time ? 26 : 0) + Math.max(bar.minBar || o.minBar || 70, propW(bar), ...ids.map(id => Math.max(0, ...((bar[id] || []).map(v => v.reduce((t, n) => t + wNote(n), 0)))))) + 26;
+    // o.natural: engraver's spacing, not strictly proportional: each note's room grows with the square root of its value (a half note
+    // gets about 1.4 times a quarter's room, a whole note twice), never less than the note and its syllable need
+    // and never so little that a syllable runs into the next one (half of each neighbouring syllable's width, plus a gap)
+    const lyW = n => n && n.ly != null && n.ly !== "" ? String(n.ly).length * 10 + (n.hy ? 22 : 6) : 0;
+    const natGaps = ns => ns.map((n, i) => Math.max(wNote0(n), (o.naturalK || 50) * Math.sqrt(durN(n)), (lyW(n) + lyW(ns[i + 1])) / 2 + 12));
+    const natBar = bar => Math.max(0, ...ids.map(id => Math.max(0, ...((bar[id] || []).map(v => natGaps(v).reduce((t, g) => t + g, 0))))));
+    const barW0 = bar => o.natural ? (bar.time ? 26 : 0) + Math.max(70, natBar(bar)) + 26 : (bar.time ? 26 : 0) + Math.max(bar.minBar || o.minBar || 70, propW(bar), ...ids.map(id => Math.max(0, ...((bar[id] || []).map(v => v.reduce((t, n) => t + wNote(n), 0)))))) + 26;
     const headW = first => 44 + sigN * 11 + (first && o.time !== null ? 28 : 0);
     const MAXW = o.rowW || 680, rows = [];
     let cur = [], w = 0;
@@ -467,6 +473,12 @@
         const fmt = new VF.Formatter(o.lyFit ? { softmaxFactor: 40 } : undefined);
         clefs.forEach((c, si) => { const vv = vlist.filter(x => x.si === si).map(x => x.v); if (vv.length) fmt.joinVoices(vv); });
         if (vlist.length) { const vs = vlist.map(x => x.v); justifyW(VF, fmt, vs, Math.max(20, staves[0].getNoteEndX() - startX - 12)); }
+        if (o.natural && vlist.length === 1) {   // o.natural: place each note by its share of the bar's natural widths (natW), so the space after a note reflects its value
+          const avail = Math.max(20, staves[0].getNoteEndX() - startX - 12), src = new Map(meta.map(m => [m.sn, m.n])), Q = VF.RESOLUTION / 4;
+          const ev = []; vlist[0].v.getTickables().forEach(nt => { const tc = nt.getTickContext && nt.getTickContext(); if (tc) ev.push({ tc, n: src.get(nt) || { d: "q", k: [] } }); });
+          const gs = natGaps(ev.map(e => e.n)); ev.forEach((e, i) => e.w = gs[i]);
+          if (ev.length) { const x0 = ev[0].tc.getX(), tot = ev.reduce((a, e) => a + e.w, 0), k = Math.max(.6, (avail - x0) / tot); let x = x0; ev.forEach(e => { e.tc.setX(x); x += e.w * k; }); }
+        }
         vlist.forEach(x => x.v.draw(ctx, x.s));
         // centered notes (n.center): VexFlow centers the notehead and ignores accidentals, so re-center the whole drawn chord (heads + accidentals) in the bar
         vlist.forEach(x => x.v.getTickables().forEach(n => { if (!n._saCenter) return; try { const el = n.getSVGElement && n.getSVGElement(); if (!el || !el.getBBox) return; const bb = el.getBBox(), a = x.s.getNoteStartX(), b = x.s.getNoteEndX(), dx = (a + b) / 2 - (bb.x + bb.width / 2);
