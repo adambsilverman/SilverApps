@@ -292,7 +292,7 @@ window.FAM = (() => {
     { title: "Stresses that push: syncopation", kick: "Ahead of the beat", render: (H, k, U) => `${BIG("pulse", `In much popular music the stressed syllable arrives <i>just before</i> the beat and holds through it.`)}<p>Syncopations in a sung melody can do a lot to enliven the music and have a strong effect on syllabic emphasis.</p>
       ${U.fig(straight, "Straight: MOR-, CAR- and HOME each land on a beat.", { play: H.withClick(straight) })}
       ${U.fig(pushed, "Pushed: the same stresses come an eighth note early and are held across the beat.", { play: H.withClick(pushed) })}
-      <p>A push works when the stressed syllable is held across the beat. A stressed syllable on a short offbeat note, with a weak syllable on the next beat, sounds like a mistake instead. Conversational styles (R&B, rap, country storytelling) use pushes and speech rhythms constantly.</p>`
+      <p>A push works when the stressed syllable is held across the beat. A stressed syllable on a short offbeat note, with a weak syllable on the next beat, sounds like a mistake instead.</p>`
       + H.check("What makes a pushed stress sound natural rather than wrong?", "it's held across the beat", ["it's very short", "it's on a rest", "it's in a different key"], "Early, but long.") },
     { title: "Try it: place the syllables", kick: "Hear the difference", render: () => `<p>Choose a line, then click the eighth note where each syllable starts, in order. Each syllable lasts until the next one starts. Stressed syllables are in capitals. Play it with the drums (kick on 1 and 3, snare on 2 and 4) and read what each stress lands on. Every syllable is sung at the same loudness, so only its placement can give it weight.</p>
       ${prToy()}
