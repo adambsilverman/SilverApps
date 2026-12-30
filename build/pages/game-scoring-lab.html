@@ -1533,7 +1533,7 @@ const stepSkip = {
   more() {   // the melody: mostly steps, some skips, a few repeated notes, kept between D4 and G5; two beats apart at first, then one
     const s = this.s; while (s.notes.length < s.k + 24) { const n = s.notes.length, last = s.notes[n - 1], p0 = last ? last.p : 5, r = Math.random();
       let iv = r < .15 && n ? 0 : r < .6 ? 1 : 2; if (Math.random() < .5) iv = -iv; if (p0 + iv > 9 || p0 + iv < -1) iv = -iv;
-      const gap = n < 16 ? 2 : 1, abs = last ? last.abs + gap * 4 : 16; s.notes.push({ p: n ? p0 + iv : 5, abs, d: gap }); } },
+      const gap = n < 16 ? 2 : 1, abs = last ? last.abs + last.d * 4 : 16; s.notes.push({ p: n ? p0 + iv : 5, abs, d: gap }); } },   // each note starts when the one before it ends, so every 4/4 bar adds up: two half notes, then four quarters
   nowStep: tapper.nowStep,
   step(I, emit) {
     const s = this.s; if (s.over || !A.ac) return; s.t++; if (s.msgT) s.msgT--;
