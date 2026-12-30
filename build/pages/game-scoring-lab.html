@@ -1,4 +1,4 @@
-<!-- title: Game Scoring Lab | app: game-lab | sound: 1 | desc: Score eleven vegetable-themed games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with the new score. Includes a rhythm game whose note chart is written by hand. | samp: 1 -->
+<!-- title: Game Scoring Lab | app: game-lab | sound: 1 | desc: Score thirteen vegetable-themed games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with the new score. Includes a rhythm game whose note chart is written by hand. | samp: 1 -->
 <style>
 .gsl{--bg:#10102a;--panel:#191940;--ink:#f4f4f4;--dim:#c8c8ff;--y:#ffd800;--c:#3fe0e0;--m:#ff5fd2;--b:#2b6bff;--r:#ff6b6b;--g:#7ee07e;--mono:ui-monospace,"Cascadia Mono","Courier New",monospace;
   max-width:1120px;margin:0 auto;padding:20px 16px 44px;display:grid;gap:14px}
@@ -102,7 +102,7 @@
   <button type="button" id="stopAll" class="gsl-stopall" hidden title="Stop all music and sound (Esc twice)">■ Stop music</button>
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose one of eleven vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear the score adapt. Each game comes with a starter score to take apart and rebuild.</p>
+    <p>Choose one of thirteen vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear the score adapt. Each game comes with a starter score to take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -268,6 +268,31 @@ function link(sc) {
   return sc;
 }
 const STARTERS = {
+  stepskip: () => link({
+    start: "Stroll", songBars: 24,
+    cues: [
+      cue("Stroll", 2, 88, 0, "major", {
+        bass: { n: "0.......4.......|5.......4.......", len: "held", lvl: 1 },
+        harm: { n: "..2...2...1...1.|..2...2...1...1.", lvl: 2, duty: .25, vol: .18 },
+        drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("..x...x...x...x.", 2), lvl: 2, vol: .5 } }),
+      cue("Finale", 1, 88, 0, "major", { lead: { n: "4.2.0.......7...", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Buzz", 0, "major", "0.0.", { duty: .5, duck: false }), sting("Cadence", 0, "major", "4.6.7.", { duty: .25 })],
+    rules: [rule("start", "int", "1"), rule("s10", "int", "+1", "bar"), rule("wrong", "sting", "Buzz"), rule("wrong", "int", "1", "bar"), rule("phrase", "sting", "Cadence", "beat"), rule("faster", "int", "2", "bar"), rule("end", "cue", "Finale", "bar")],
+  }),
+  tapper: () => link({
+    start: "Groove", songBars: 32,
+    cues: [
+      cue("Groove", 2, 96, 2, "dorian", {
+        drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 1, vol: .8 },
+        bass: { n: "0.......0.....3.|5.......4.....3.", lvl: 1 },
+        harm: { n: "..4...4...4...4.|..5...5...6...6.", lvl: 2, duty: .25, vol: .2 },
+        lead: { n: "7...9...a...9...|7...5...4.......", lvl: 3, len: "held", vol: .3 } }),
+      cue("Finale", 1, 96, 2, "dorian", { lead: { n: "0.2.4.7.e.......", len: "held" }, bass: { n: "0...............", len: "held" }, drums: { k: "x...x...x.x.x...", s: "....x.......x..." } }, "stop"),
+    ],
+    stingers: [sting("Tick", 2, "dorian", "7", { duty: .125, duck: false }), sting("Oops", 2, "dorian", "1.0.", { duty: .25, duck: false }), sting("Fanfare", 2, "dorian", "0.4.7.e.", { duty: .25 })],
+    rules: [rule("start", "int", "1"), rule("s10", "int", "+1", "bar"), rule("s25", "sting", "Fanfare", "beat"), rule("s25", "int", "3", "bar"), rule("break", "int", "1", "bar"), rule("extra", "sting", "Oops"), rule("harder", "tempo", "+5", "bar"), rule("end", "cue", "Finale", "bar")],
+  }),
   staff: () => link({
     start: "Run", songBars: 16,
     cues: [
@@ -295,7 +320,7 @@ const STARTERS = {
       cue("Game over", 1, 90, 5, "minor", { lead: { n: "4.3.2.1.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
     ],
     stingers: [sting("Hop", 5, "major", "47", { duty: .125, duck: false }), sting("Big leap", 5, "major", "0.2.4.7.", { duty: .25 }), sting("Plop", 5, "major", "7.4.0.", { len: "held" })],
-    rules: [rule("start", "int", "3"), rule("rest", "int", "1"), rule("land", "int", "3"), rule("r2", "sting", "Big leap"), rule("fall", "sting", "Plop"), rule("fall", "int", "3", "bar"), rule("m8", "tempo", "+5", "bar"),
+    rules: [rule("start", "int", "3"), rule("rest", "int", "1"), rule("land", "int", "3"), rule("r2", "sting", "Big leap"), rule("fall", "sting", "Plop"), rule("fall", "int", "3", "bar"), rule("m8", "tempo", "+5", "bar"), rule("meter", "sting", "Hop", "bar"),
       rule("lastlife", "cue", "Hurry home", "bar"), rule("over", "cue", "Game over")],
   }),
   tempo: () => link({
@@ -1207,48 +1232,53 @@ function nRest(ctx, d, x, my, sp, col) {   // d: 2 half, 1 quarter, .5 eighth; m
 // ================= game 9: Staff Runner (an endless runner on a treble staff) =================
 const SR_X = 26, srY = p => 84 - p * 5;   // staff positions: 0 = E4 (bottom line) … 8 = F5 (top line); -2 and 10 sit on ledger lines
 const SR_NAME = p => "CDEFGAB"[(p + 2 + 70) % 7];
+const SR_BEAT = 30;   // units per beat: the music is written in evenly spaced quarter notes, four to a bar
 const staff = {
-  id: "staff", name: "Staff Runner", tag: "Endless runner on a treble staff: Rosie the radish dashes along the lines and spaces catching notes (each one shows its letter name) and dodging sharps and flats. Notes above and below the staff sit on ledger lines.",
-  keys: "Up (or W) moves Rosie up one line or space; Down (or S) moves her down one. Catch the notes, dodge the sharps and flats.", pad: [["d", "▼", "Down"], ["a", "▲", "Up"]],
+  id: "staff", name: "Staff Runner", tag: "Endless runner on a treble staff: a melody in 4/4 scrolls toward Rosie the radish. She runs along the lines and spaces catching its notes (each shows its letter name), dodging any note with a sharp or flat in front of it. Notes above and below the staff sit on ledger lines.",
+  keys: "Up (or W) moves Rosie up one line or space; Down (or S) moves her down one. Catch the plain notes; dodge the notes with a sharp or flat.", pad: [["d", "▼", "Down"], ["a", "▲", "Up"]],
   icon: ["........", "wwwwwwww", "......D.", "wwwwwDDw", "....DDD.", "wwwwDDww", "........", "wwwwwwww"],
-  events: [["start", "Game starts"], ["note", "Catches a note"], ["gold", "Catches a golden note"], ["high", "Catches a note above the staff"], ["low", "Catches a note below the staff"], ["s10", "10 notes in a row"], ["miss", "Lets a note go by"], ["faster", "Runs faster (every 20 notes)"], ["ouch", "Bumps into a sharp or flat"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
-  init() { this.s = { p: 4, y: srY(4), items: [], bars: [], v: .7, t: 0, next: 60, bar: 40, score: 0, caught: 0, streak: 0, lives: 3, hurt: 0, over: false, pop: null, fx: [] }; },
+  events: [["start", "Game starts"], ["note", "Catches a note"], ["gold", "Catches a golden note"], ["high", "Catches a note above the staff"], ["low", "Catches a note below the staff"], ["s10", "10 notes in a row"], ["miss", "Lets a note go by"], ["faster", "Runs faster (every 20 notes)"], ["ouch", "Runs into a note with a sharp or flat"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
+  init() { this.s = { p: 4, y: srY(4), items: [], v: .7, t: 0, dist: SR_BEAT, beat: 0, last: 4, score: 0, caught: 0, streak: 0, lives: 3, hurt: 0, over: false, pop: null, fx: [] }; },
+  column() {   // the next beat of the melody: a quarter note (mostly steps and small leaps from the last one), sometimes a quarter rest; some notes carry a sharp or flat
+    const s = this.s, b = s.beat++, x = 166;
+    if (b < 4) { s.items.push({ x, k: "rest", b }); return; }   // a bar of rests to start
+    if (Math.random() < .14) { s.items.push({ x, k: "rest", b }); return; }
+    let p = s.last + [-2, -1, -1, 0, 1, 1, 2, 3, -3][Math.random() * 9 | 0]; if (p > 10) p = 8; if (p < -2) p = 0; s.last = p;
+    const r = Math.random(), acc = b > 8 && r < Math.min(.3, .12 + b / 600);
+    s.items.push({ x, p, b, k: acc ? (Math.random() < .5 ? "sharp" : "flat") : r > .94 ? "gold" : "note" });
+  },
   step(I, emit) {
     const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0); if (s.pop && !--s.pop.t) s.pop = null; if (s.hurt) s.hurt--;
     if (I.aP && s.p < 10) s.p++; if (I.dP && s.p > -2) s.p--;
     s.y += (srY(s.p) - s.y) * .45;
-    if (--s.next <= 0) {   // a new column: a note, a sharp or flat, or both on different positions
-      const r = Math.random(), np = () => { const q = Math.random(); return q < .1 ? -2 + (Math.random() * 2 | 0) : q < .2 ? 9 + (Math.random() * 2 | 0) : Math.random() * 9 | 0; };
-      const a = np(); s.items.push({ x: 164, p: a, k: Math.random() < .07 ? "gold" : "note" });
-      if (r < .55 + Math.min(.3, s.caught / 150)) { let b; do b = Math.random() * 11 - 1 | 0; while (Math.abs(b - a) < 3); s.items.push({ x: 164 + (Math.random() < .5 ? 0 : 14), p: b, k: Math.random() < .5 ? "sharp" : "flat" }); }
-      s.next = Math.round((34 + Math.random() * 22) / s.v);
-    }
-    if (--s.bar <= 0) { s.bars.push(164); s.bar = Math.round(60 / s.v); }
-    s.bars = s.bars.map(x => x - s.v).filter(x => x > -2);
+    s.dist += s.v; while (s.dist >= SR_BEAT) { s.dist -= SR_BEAT; this.column(); }
     for (const it of s.items) { it.x -= s.v;
-      if (it.done || Math.abs(it.x + 6 - (SR_X + 3.5)) > 5) continue;
-      const acc = it.k === "sharp" || it.k === "flat"; if (acc ? Math.abs(it.p - s.p) > 1 : it.p !== s.p) continue;
+      if (it.done || it.k === "rest" || Math.abs(it.x - (SR_X + 3.5)) > 5) continue;
+      if (it.p !== s.p) continue;
       it.done = true;
       if (it.k === "sharp" || it.k === "flat") { if (s.hurt) continue; s.lives--; s.hurt = 70; s.streak = 0; s.fx.push({ x: SR_X + 3, y: s.y, t: 20 }); emit("ouch"); if (s.lives === 1) emit("lastlife"); if (s.lives <= 0) { s.over = true; emit("over"); return; } continue; }
       it.caught = true; s.caught++; s.streak++; s.score += (it.k === "gold" ? 50 : 10) * (1 + Math.min(4, s.streak / 10 | 0)); s.pop = { n: SR_NAME(it.p), y: srY(it.p), t: 30 };
       emit("note"); if (it.k === "gold") emit("gold"); if (it.p > 8) emit("high"); if (it.p < 0) emit("low"); if (s.streak % 10 === 0) emit("s10");
-      if (s.caught % 20 === 0) { s.v = Math.min(1.7, s.v + .12); emit("faster"); }
+      if (s.caught % 20 === 0) { s.v = Math.min(1.6, s.v + .1); emit("faster"); }
     }
-    for (const it of s.items) if (!it.done && (it.k === "note" || it.k === "gold") && it.x + 6 < SR_X - 4) { it.done = true; s.streak = 0; emit("miss"); }
-    s.items = s.items.filter(it => it.x > -10);
+    for (const it of s.items) if (!it.done && (it.k === "note" || it.k === "gold") && it.x < SR_X - 4) { it.done = true; s.streak = 0; emit("miss"); }
+    s.items = s.items.filter(it => it.x > -14);
   },
   draw(ctx) {
-    const s = this.s; ctx.fillStyle = "#f3ead2"; ctx.fillRect(0, 0, 160, 120);
+    const s = this.s, SP = 10; ctx.fillStyle = "#f3ead2"; ctx.fillRect(0, 0, 160, 120);
     ctx.fillStyle = "#3a3346"; for (let p = 0; p <= 8; p += 2) ctx.fillRect(0, srY(p) - .65, 160, 1.3);   // staff lines: about 0.13 of a space thick
-    s.bars.forEach(x => ctx.fillRect(x, srY(8) - .65, 1.6, 41.3));
-    // a treble clef, drawn in pixels
-    nTreble(ctx, 13, srY(0), 10, "#3a3346");
-    s.items.forEach(it => { if (it.caught) return; const cx = it.x + 6, y = srY(it.p), col = it.k === "sharp" || it.k === "flat" ? "#c4242a" : it.k === "gold" ? "#c28a00" : NOTE_INK;
-      for (let q = -2; q >= it.p; q -= 2) nLedger(ctx, cx, srY(q), 10); for (let q = 10; q <= it.p; q += 2) nLedger(ctx, cx, srY(q), 10);
-      if (it.k === "sharp") { nSharp(ctx, cx, y, 10, col); return; } if (it.k === "flat") { nFlat(ctx, cx, y, 10, col); return; }
-      nHead(ctx, cx, y, 10, true, col); nStem(ctx, cx, y, 10, it.p < 4, col); });   // stems go up below the middle line, down from it and above
+    ctx.save(); ctx.beginPath(); ctx.rect(25, 0, 135, 120); ctx.clip();   // the music scrolls out of sight just after the clef
+    s.items.forEach(it => { if (it.b % 4 === 0 && it.b > 0) { ctx.fillStyle = "#3a3346"; ctx.fillRect(it.x - SR_BEAT / 2 - .8, srY(8) - .65, 1.6, 41.3); } });   // a bar line halfway between beat 4 and the next downbeat
+    s.items.forEach(it => { const x = it.x; if (x < -12 || x > 172 || it.caught) return;
+      if (it.k === "rest") { nRest(ctx, 1, x, srY(4), SP, "#3a3346"); return; }
+      const y = srY(it.p), acc = it.k === "sharp" || it.k === "flat", col = acc ? "#9a1f24" : it.k === "gold" ? "#b07c00" : NOTE_INK;
+      for (let q = -2; q >= it.p; q -= 2) nLedger(ctx, x, srY(q), SP, col); for (let q = 10; q <= it.p; q += 2) nLedger(ctx, x, srY(q), SP, col);
+      if (it.k === "sharp") nSharp(ctx, x - 1.6 * SP, y, SP, col); if (it.k === "flat") nFlat(ctx, x - 1.5 * SP, y, SP, col);   // the accidental sits just before its note, on the same line or space
+      nHead(ctx, x, y, SP, true, col); nStem(ctx, x, y, SP, it.p < 4, col); });   // stems go up below the middle line, down from it and above
+    ctx.restore();
+    nTreble(ctx, 12, srY(0), SP, "#3a3346");
+    for (let q = -2; q >= s.p; q -= 2) nLedger(ctx, SR_X + 3.5, srY(q), SP, "#3a3346"); for (let q = 10; q <= s.p; q += 2) nLedger(ctx, SR_X + 3.5, srY(q), SP, "#3a3346");
     if (!s.hurt || s.hurt % 8 < 4) spr(ctx, RAD[(s.t >> 3) & 1], SR_X - 2.1, s.y - 7, PAL, false, 1.6);   // Rosie, drawn at 1.6 times size so she reads next to the noteheads
-    for (let q = -2; q >= s.p; q -= 2) nLedger(ctx, SR_X + 3.5, srY(q), 10, "#3a3346"); for (let q = 10; q <= s.p; q += 2) nLedger(ctx, SR_X + 3.5, srY(q), 10, "#3a3346");
     s.fx.forEach(f => { ctx.fillStyle = f.t % 4 < 2 ? "#c4242a" : "#ffd800"; for (let k = 0; k < 8; k++) ctx.fillRect(f.x + Math.round(Math.cos(k) * (20 - f.t) / 3), f.y + Math.round(Math.sin(k) * (20 - f.t) / 3), 1, 1); });
     if (s.pop) text(ctx, s.pop.n, SR_X + 10, s.pop.y - 10 - (30 - s.pop.t) / 4, "#1a6b30");
     ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "ROW " + s.streak, 66, 2, s.streak >= 10 ? "#ffd800" : "#fff");
@@ -1260,24 +1290,38 @@ const staff = {
 // ================= game 10: Rest Stop (a runner: notes are the ground, rests are the gaps) =================
 const RB = 24;   // one beat = 24 units of ground
 const restStop = {
-  id: "rests", name: "Rest Stop", tag: "Rhythm runner: the carrot runs along a line of music in 4/4. Notes are the ground; rests are gaps to jump (an eighth rest is a hop, a quarter rest a jump, a half rest a long jump). Every measure adds up to four beats.",
+  id: "rests", name: "Rest Stop", tag: "Rhythm runner: the carrot runs along a line of music written as it would be engraved, in 4/4, 3/4 or 2/4 (the time signature changes as it goes). Notes are the ground; rests are gaps to jump (an eighth rest is a hop, a quarter rest a jump, a half rest a long jump). Every measure adds up to its time signature.",
   keys: "The carrot runs by itself. Space, Up or W jumps; hold it longer to jump farther (a half rest needs a long jump).", pad: [["a", "JUMP", "Jump"]],
   icon: ["........", ".....LL.", "....PP..", "..D.PP..", ".DD..P..", "..D.....", "kkk..kkk", "kkk..kkk"],
-  events: [["start", "Game starts"], ["jump", "Jumps"], ["rest", "Flies over a rest"], ["land", "Lands after a rest"], ["r8", "Clears an eighth rest"], ["r4", "Clears a quarter rest"], ["r2", "Clears a half rest"], ["m8", "Every 8 measures (runs faster)"], ["fall", "Falls into a rest"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
+  events: [["start", "Game starts"], ["jump", "Jumps"], ["rest", "Flies over a rest"], ["land", "Lands after a rest"], ["r8", "Clears an eighth rest"], ["r4", "Clears a quarter rest"], ["r2", "Clears a half rest"], ["m8", "Every 8 measures (runs faster)"], ["meter", "Time signature changes"], ["fall", "Falls into a rest"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
   init() { this.s = { cam: 0, x: 30, y: 86, vy: 0, ground: true, hold: 0, segs: [], meas: 0, end: 0, v: 1, t: 0, lives: 3, hurt: 0, over: false, score: 0, over1: null, fx: [] };
     for (let i = 0; i < 4; i++) this.measure(); },
-  measure() {   // one 4/4 measure of notes (ground) and rests (gaps); never more than two beats of rest in a row
-    const s = this.s, x0 = s.end, segs = []; let left = 4, run = 0; s.meas++;
-    while (left > 0) {
-      const ds = [2, 1, .5].filter(d => d <= left); let d = ds[Math.random() * ds.length | 0];
-      let rest = s.meas > 2 && Math.random() < .38 && run + d <= 2 && !(segs.length === 0 && s.segs.length && s.segs[s.segs.length - 1].rest);
-      const all = s.segs.concat(segs), p1 = all[all.length - 1], p2 = all[all.length - 2];
-      if (rest && p1 && !p1.rest && p1.d < 1 && p2 && p2.rest) rest = false;   // never rest, eighth note, rest: an eighth of ground is too short to land on and take off again
-      if (rest && d === 2 && s.meas < 5) d = 1;
-      if (rest && d > left) rest = false;
-      segs.push({ x: s.end, w: d * RB, d, rest, m: s.meas, off: 4 - left }); s.end += d * RB; left -= d; run = rest ? run + d : 0;
+  measure() {   // one measure written the way it would be engraved: every beat is a quarter, two eighths, or part of a half that starts on a strong beat
+    const s = this.s; s.meas++;
+    if (s.meas === 1) { s.ts = 4; s.tsNext = 9; }   // 4/4 for the first eight measures, then a new time signature every 4 to 8 measures
+    let ts = s.ts; if (s.meas >= s.tsNext) { const opts = [4, 4, 3, 3, 2].filter(n => n !== s.ts); ts = opts[Math.random() * opts.length | 0]; s.tsNext = s.meas + 4 + (Math.random() * 5 | 0); }
+    const strongHalf = pos => ts === 4 ? pos === 0 || pos === 2 : pos === 0;   // a half note or rest never hides the middle of a 4/4 bar; in 3/4 and 2/4 it starts the bar
+    const tail = s.segs.slice(-3);
+    for (let tries = 0; tries < 80; tries++) {
+      const segs = []; let pos = 0;
+      const R = () => s.meas > 2 && Math.random() < .36;   // the first two measures are all notes
+      while (pos < ts) {
+        const r = Math.random();
+        if (strongHalf(pos) && pos + 2 <= ts && r < .25) { segs.push({ d: 2, rest: s.meas > 4 && R(), off: pos }); pos += 2; }
+        else if (r < .7) { segs.push({ d: 1, rest: R(), off: pos }); pos += 1; }
+        else { const a = R(), b = !a && R(); segs.push({ d: .5, rest: a, off: pos }, { d: .5, rest: b, off: pos + .5 }); pos += 1; }   // an eighth pair fills one beat (never two eighth rests: that's a quarter rest)
+      }
+      // engraving: two quarter rests filling half a 4/4 bar (beats 1-2 or 3-4), or beats 1-2 of 3/4 or 2/4, are written as one half rest
+      for (let k = 0; k < segs.length - 1; k++) { const a = segs[k], b = segs[k + 1]; if (a.rest && b.rest && a.d === 1 && b.d === 1 && strongHalf(a.off) && s.meas > 4) { segs.splice(k, 2, { d: 2, rest: true, off: a.off }); } }
+      if (segs.every(x => x.rest)) continue;   // no fully silent bars
+      const all = tail.concat(segs); let ok = true, run = 0;
+      for (let k = 0; k < all.length && ok; k++) { const x = all[k]; run = x.rest ? run + x.d : 0; if (run > 2) ok = false;
+        if (x.rest && k >= 2 && !all[k - 1].rest && all[k - 1].d < 1 && all[k - 2].rest) ok = false; }   // never rest, eighth note, rest: an eighth of ground is too short to land on and take off again
+      if (!ok) continue;
+      segs.forEach((x, k) => { Object.assign(x, { x: s.end, w: x.d * RB, m: s.meas, ts }); s.end += x.d * RB; });
+      segs[0].bar = true; if (ts !== s.ts || s.meas === 1) segs[0].tsig = ts; s.ts = ts; s.segs.push(...segs); return;
     }
-    segs[0].bar = true; s.segs.push(...segs);
+    for (let k = 0; k < ts; k++) { s.segs.push({ x: s.end, w: RB, d: 1, rest: false, off: k, m: s.meas, ts, bar: k === 0, tsig: ts !== s.ts ? ts : undefined }); s.end += RB; } s.ts = ts;
   },
   segAt(x) { return this.s.segs.find(g => x >= g.x && x < g.x + g.w); },
   step(I, emit) {
@@ -1288,6 +1332,7 @@ const restStop = {
     if (s.ground && I.aP) { s.vy = -2.7; s.ground = false; s.hold = 1; emit("jump"); }
     if (!s.ground) { if (s.hold && I.a && s.vy < 0 && s.hold++ < 26) s.vy += .06; else { s.hold = 0; s.vy += .2; } s.vy = Math.min(4, s.vy); s.y += s.vy; }
     const under = [s.x + 1, s.x + 4].map(x => this.segAt(x)), onNote = under.some(g => g && !g.rest);
+    const here = this.segAt(s.x + 3); if (here && here.tsig && here.m > 1 && !here.tsSeen) { here.tsSeen = true; s.msg = here.tsig + "/4"; s.msgT = 60; emit("meter"); }
     const r = this.segAt(s.x + 3); if (r && r.rest && !r.seen) { r.seen = true; if (!s.ground) { s.over1 = r; emit("rest"); } }
     if (s.ground && !onNote) s.ground = false;
     if (!s.ground && s.vy >= 0 && s.y + 10 >= 96 && s.y + 10 - s.vy <= 96.5 && onNote) { s.y = 86; s.vy = 0; s.ground = true;
@@ -1304,19 +1349,19 @@ const restStop = {
     s.segs.forEach(g => { const x = g.x - cam; if (x > 162 || x + g.w < -8) return;
       if (g.bar && g.m > 1) { ctx.fillStyle = "#3a3346"; ctx.fillRect(x - 1, MID - 2 * SP - .4, .8, 4 * SP + .8); }
       if (g.bar) { text(ctx, String(g.m), x + .5, MID - 2 * SP - 8, "#6b6575");
-        if (g.m === 1) { ctx.save(); ctx.fillStyle = "#3a3346"; ctx.font = `900 ${2.4 * SP}px Georgia, "Times New Roman", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("4", x + 4, MID - SP + .5); ctx.fillText("4", x + 4, MID + SP + .5); ctx.restore(); } }
-      const hx = x + (g.m === 1 && g.bar ? 13 : 6);   // each note or rest is written at the start of its own stretch of time
+        if (g.tsig) { ctx.save(); ctx.fillStyle = "#3a3346"; ctx.font = `900 ${2.4 * SP}px Georgia, "Times New Roman", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(g.tsig), x + 4, MID - SP + .5); ctx.fillText("4", x + 4, MID + SP + .5); ctx.restore(); } }
+      const hx = x + (g.tsig ? 13 : 6);   // each note or rest is written at the start of its own stretch of time
       if (g.rest) nRest(ctx, g.d, hx, MID, SP);
       else { nHead(ctx, hx, MID, SP, g.d < 2); const e = nStem(ctx, hx, MID, SP, false);   // on the middle line the stem goes down
         if (g.d === .5) { const k = s.segs.indexOf(g), nx = s.segs[k + 1], pv = s.segs[k - 1];
-          if (g.off % 1 === 0 && nx && !nx.rest && nx.d === .5 && nx.m === g.m) { ctx.fillStyle = NOTE_INK; ctx.fillRect(e[0], e[1] - .5 * SP, nx.x - cam + (nx.m === 1 && nx.bar ? 13 : 6) - hx + .13 * SP / 2, .5 * SP); }   // two eighths in one beat share a beam
+          if (g.off % 1 === 0 && nx && !nx.rest && nx.d === .5 && nx.m === g.m) { ctx.fillStyle = NOTE_INK; ctx.fillRect(e[0], e[1] - .5 * SP, nx.x - cam + (nx.tsig ? 13 : 6) - hx + .13 * SP / 2, .5 * SP); }   // two eighths in one beat share a beam
           else if (!(g.off % 1 && pv && !pv.rest && pv.d === .5 && pv.m === g.m && pv.off % 1 === 0)) nFlag(ctx, e[0], e[1], SP, false); } }
       if (g.rest) return;
       ctx.fillStyle = "#7a5530"; ctx.fillRect(x, 96, g.w, 24); ctx.fillStyle = "#5fb84a"; ctx.fillRect(x, 94.5, g.w, 2.5); ctx.fillStyle = "#4a3018"; ctx.fillRect(x, 97, .8, 23);
       ctx.fillStyle = "rgba(60,40,20,.35)"; for (let b = 1; b < g.d; b++) ctx.fillRect(x + b * RB, 99, .8, 21); });
     if (!s.hurt || s.hurt % 8 < 4) spr(ctx, EXP[s.ground ? (s.t >> 3) & 1 : 0], s.x - cam, Math.round(s.y), PAL);
     ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff");
-    const m = (this.segAt(s.x + 3) || {}).m; if (m) text(ctx, "MEASURE " + m, 62, 2, "#ffd800");
+    const m = (this.segAt(s.x + 3) || {}).m; if (m) text(ctx, "MEASURE " + m, 62, 2, "#ffd800"); if (s.msgT) { s.msgT--; textC(ctx, "NOW IN " + s.msg, 78, "#3a3346"); }
     for (let i = 0; i < s.lives; i++) spr(ctx, EXP[0], 138 + i * 7, 0.5, PAL);
   },
 };
@@ -1374,8 +1419,136 @@ const tempoTamer = {
   },
 };
 
-if (document.fonts) document.fonts.load('20px "SA Music"').then(() => { if (!RUN && GAME && (GAME.id === "staff" || GAME.id === "rests")) idleScreen(); }).catch(() => {});
-const GAMES = [shooter, runner, jouster, climber, lanes, maze, racer, getaway, staff, restStop, tempoTamer];
+// ================= game 12: Beet Tapper (tap the written rhythm as it scrolls past) =================
+const BEET = [["..L.L..", "...L...", ".mmmmm.", "mmwmmmm", "mmDmDmm", "mmmmmmm", ".mmmmm.", "...m..."], ["..L.L..", "..LLL..", ".mmmmm.", "mmwmmmm", "mmDmDmm", "mmmDmmm", ".mmmmm.", "...m..."]];   // Bea the beet
+const BEETPAL = Object.assign({}, PAL, { m: "#8e1f4f" });
+const TAP_X = 34, TAP_BEAT = 26, TAP_Y = 52;   // the tap line, units per beat, the rhythm staff's line
+function rhythmBar(level) {   // one 4/4 bar written as it would be engraved: each beat a quarter or two eighths; a half note or rest only on beat 1 or 3
+  for (let tries = 0; tries < 50; tries++) {
+    const segs = []; let pos = 0; const rest = () => Math.random() < Math.min(.3, .08 + level * .02);
+    while (pos < 4) { const r = Math.random();
+      if (pos % 2 === 0 && r < .22) { segs.push({ d: 2, rest: level > 2 && rest(), off: pos }); pos += 2; }
+      else if (r < .62 || level < 2) { segs.push({ d: 1, rest: rest(), off: pos }); pos += 1; }
+      else { const a = rest(), b = !a && rest(); segs.push({ d: .5, rest: a, off: pos }, { d: .5, rest: b, off: pos + .5 }); pos += 1; } }
+    for (let k = 0; k < segs.length - 1; k++) { const a = segs[k], b = segs[k + 1]; if (a.rest && b.rest && a.d === 1 && b.d === 1 && a.off % 2 === 0) segs.splice(k, 2, { d: 2, rest: true, off: a.off }); }
+    if (segs.filter(x => !x.rest).length >= 2) return segs;
+  }
+  return [0, 1, 2, 3].map(off => ({ d: 1, rest: false, off }));
+}
+const tapper = {
+  id: "tapper", name: "Beet Tapper", tag: "Rhythm reading game: a line of rhythm in 4/4 scrolls toward Bea the beet. Tap on every note as it reaches the line, in time with the music; stay quiet through the rests. The counts (1 + 2 + …) are written underneath.",
+  keys: "Space (or Up, or the TAP button) taps. Tap each note as it reaches the line; don't tap on rests.", pad: [["a", "TAP", "Tap"]],
+  icon: ["..L.L...", "...L....", ".RRRRR..", "RRwRRRR.", "RRDRDRR.", ".RRRRR..", "........", "DDDDDDDD"],
+  events: [["start", "Game starts"], ["hit", "Taps a note in time"], ["perfect", "Perfect tap"], ["miss", "Misses a note"], ["extra", "Taps where there's no note (a rest)"], ["s10", "10 in a row"], ["s25", "25 in a row"], ["break", "Streak of 10+ broken"], ["harder", "Rhythms get harder (every 8 bars)"], ["end", "Song ends"]],
+  init() { this.s = { bars: {}, judged: {}, score: 0, streak: 0, best: 0, hits: 0, misses: 0, extras: 0, msg: "", msgT: 0, flash: 0, over: false, ended: false, lvl: 0, t: 0 }; },
+  bar(b) { const s = this.s; if (!s.bars[b]) s.bars[b] = b < 2 ? [0, 1, 2, 3].map(off => ({ d: 1, rest: false, off })) : rhythmBar(Math.min(6, b / 8 | 0)); return s.bars[b]; },
+  nowStep() {   // where the music is, in sixteenth-note steps since the game started
+    if (!A.ac || !M.hist.length) return -8; const now = audioNow(); let h = null; for (let i = M.hist.length - 1; i >= 0; i--) if (M.hist[i].t <= now) { h = M.hist[i]; break; }
+    if (!h) { h = M.hist[0]; return h.abs - (h.t - now) / (15 / h.bpm); } return h.abs + (now - h.t) / (15 / h.bpm);
+  },
+  attacks(from, to) { const out = []; for (let b = Math.max(0, Math.floor(from / 16)); b <= Math.floor(to / 16); b++) this.bar(b).forEach(x => { const a = b * 16 + x.off * 4; if (!x.rest && a >= from && a <= to) out.push(a); }); return out; },
+  stepTime(a) { const h = this.tl.get(Math.floor(a)); return h == null ? null : h; },
+  step(I, emit) {
+    const s = this.s; if (s.over || !A.ac) return; s.t++; if (s.msgT) s.msgT--; if (s.flash) s.flash--;
+    const now = audioNow(), ns = this.nowStep(), win = .13; this.tl = new Map(timeline(now - 1, now + .5).map(e => [e.abs, e.t]));
+    if (I.aP) { s.flash = 8; let best = null, bd = 9;
+      for (const a of this.attacks(ns - 4, ns + 4)) { if (s.judged[a]) continue; const t = this.stepTime(a); if (t == null) continue; const d = Math.abs(t - now); if (d < win && d < bd) { best = a; bd = d; } }
+      if (best != null) { s.judged[best] = bd <= .05 ? "P" : "G"; s.hits++; s.streak++; s.best = Math.max(s.best, s.streak); s.score += (bd <= .05 ? 300 : 100) * (1 + Math.min(3, s.streak / 10 | 0));
+        s.msg = bd <= .05 ? "PERFECT" : "GOOD"; s.msgT = 24; emit("hit"); if (bd <= .05) emit("perfect"); if (s.streak === 10) emit("s10"); if (s.streak === 25) emit("s25"); }
+      else { s.extras++; if (s.streak >= 10) emit("break"); s.streak = 0; s.msg = "REST!"; s.msgT = 24; emit("extra"); } }
+    for (const a of this.attacks(ns - 8, ns)) { if (s.judged[a]) continue; const t = this.stepTime(a); if (t != null && t < now - win) { s.judged[a] = "M"; s.misses++; if (s.streak >= 10) emit("break"); s.streak = 0; s.msg = "MISS"; s.msgT = 24; emit("miss"); } }
+    const lvl = Math.max(0, Math.floor(ns / 128)); if (lvl > s.lvl) { s.lvl = lvl; emit("harder"); }
+    if (!s.ended && ns >= (S.songBars || 16) * 16) { s.ended = true; s.endT = 150; emit("end"); }
+    if (s.ended && !--s.endT) s.over = true;
+    if (!M.on && !s.ended && s.t > 60) { s.ended = true; s.endT = 90; }
+  },
+  draw(ctx) {
+    const s = this.s, ns = this.nowStep(), SP = 6, X = a => TAP_X + (a - ns) / 4 * TAP_BEAT;
+    ctx.fillStyle = "#efe6d0"; ctx.fillRect(0, 0, 160, 120);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(0, TAP_Y - 26, 160, 48);
+    ctx.fillStyle = "#3a3346"; ctx.fillRect(0, TAP_Y - .4, 160, .8);   // a one-line rhythm staff: every note sits on the line, stems up
+    ctx.fillStyle = s.flash ? "rgba(196,36,42,.35)" : "rgba(196,36,42,.18)"; ctx.fillRect(TAP_X - 4, TAP_Y - 24, 8, 44); ctx.fillStyle = "#c4242a"; ctx.fillRect(TAP_X - .5, TAP_Y - 24, 1, 44);
+    const b0 = Math.max(0, Math.floor((ns - 8) / 16)), b1 = Math.floor((ns + 130 / TAP_BEAT * 4) / 16);
+    for (let b = b0; b <= b1; b++) { const segs = this.bar(b), bx = X(b * 16);
+      if (b > 0) { ctx.fillStyle = "#3a3346"; ctx.fillRect(bx - 9, TAP_Y - 12, .8, 24); }   // the bar line sits before the downbeat note
+      if (b === 0) { ctx.save(); ctx.fillStyle = "#3a3346"; ctx.font = `900 ${2.4 * SP}px Georgia, "Times New Roman", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("4", bx - 12, TAP_Y - SP + .5); ctx.fillText("4", bx - 12, TAP_Y + SP + .5); ctx.restore(); }
+      text(ctx, String(b + 1), bx - 10, TAP_Y - 24, "#8a8295");
+      segs.forEach((g, k) => { const x = X(b * 16 + g.off * 4), a = b * 16 + g.off * 4, j = s.judged[a]; if (x < -10 || x > 170) return;
+        const cnt = g.off % 1 ? "+" : String(g.off + 1); text(ctx, cnt, x - 1.5, TAP_Y + 15, g.rest ? "#b0a8b8" : "#5a5266");
+        if (g.rest) { nRest(ctx, g.d, x, TAP_Y, SP, "#3a3346"); return; }
+        const col = j === "P" ? "#1a8a3a" : j === "G" ? "#5a9a2a" : j === "M" ? "#c4242a" : NOTE_INK;
+        nHead(ctx, x, TAP_Y, SP, g.d < 2, col); const e = nStem(ctx, x, TAP_Y, SP, true, col);
+        if (g.d === .5) { const nx = segs[k + 1], pv = segs[k - 1];
+          if (g.off % 1 === 0 && nx && !nx.rest && nx.d === .5) { ctx.fillStyle = NOTE_INK; ctx.fillRect(e[0] - .065 * SP, e[1], X(b * 16 + nx.off * 4) - x + .13 * SP, .5 * SP); }   // two eighths in one beat share a beam
+          else if (!(g.off % 1 && pv && !pv.rest && pv.d === .5)) nFlag(ctx, e[0], e[1], SP, true, col); } });
+    }
+    spr(ctx, BEET[s.flash ? 1 : 0], TAP_X - 5.5, 84, BEETPAL, false, 1.6);
+    ctx.fillStyle = "#6b4a24"; ctx.fillRect(TAP_X - 9, 98, 18, 3); ctx.fillStyle = "#c9a26b"; ctx.fillRect(TAP_X - 8, 97, 16, 1.5);   // her drum
+    ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "ROW " + s.streak, 70, 2, s.streak >= 10 ? "#ffd800" : "#fff");
+    const tot = s.hits + s.misses + s.extras; text(ctx, (tot ? Math.round(s.hits / tot * 100) : 100) + "%", 136, 2, "#fff");
+    if (s.msgT) text(ctx, s.msg, TAP_X + 14, 90, s.msg === "MISS" || s.msg === "REST!" ? "#c4242a" : "#1a8a3a");
+    if (ns < 0 && M.on) textC(ctx, "GET READY: " + Math.ceil(-ns / 4), 106, "#3a3346");
+    if (s.ended) { textC(ctx, "SONG OVER", 100, "#3a3346"); textC(ctx, `HIT ${s.hits}  MISS ${s.misses}  EXTRA ${s.extras}`, 109, "#3a3346"); }
+  },
+};
+
+// ================= game 13: Step or Skip (play the melody by moving up and down the staff) =================
+const SS_X = 50, SS_BEAT = 22, ssY = p => 82 - p * 4;   // the play line; units per beat; staff positions (0 = E4 on the bottom line, one space = 8 units)
+const SS_MIDI = p => { const L = [64, 65, 67, 69, 71, 72, 74]; return L[((p % 7) + 7) % 7] + 12 * Math.floor(p / 7); };   // E4 F4 G4 A4 B4 C5 D5 … (C major, as written: no key signature)
+const SS_NAME = p => "EFGABCD"[((p % 7) + 7) % 7];
+const stepSkip = {
+  id: "stepskip", name: "Step or Skip", tag: "Melody reading game: Pip the pea plays a melody on the treble staff. Before each note reaches the line, press Up or Down once for a step (line to space) or twice for a skip (line to line, space to space); press nothing for a repeated note.",
+  keys: "Up (or W) moves Pip up one line or space; Down (or S) moves down one. One press is a step, two presses a skip, none a repeated note. Get there before the note reaches the line.", pad: [["d", "▼", "Down"], ["a", "▲", "Up"]],
+  icon: ["........", "DDDDDDDD", "......D.", "DDDDD.DD", "...D....", "DDDDDDDD", ".D......", "DDDDDDDD"],
+  events: [["start", "Game starts"], ["step", "Plays a step correctly"], ["skip", "Plays a skip correctly"], ["same", "Holds a repeated note correctly"], ["wrong", "Lands on the wrong note"], ["s10", "10 notes in a row"], ["phrase", "Every 8 notes (end of a phrase)"], ["faster", "Notes start coming every beat"], ["end", "Song ends"]],
+  init() { this.s = { cur: 5, notes: [], score: 0, streak: 0, best: 0, right: 0, wrong: 0, msg: "", msgT: 0, over: false, ended: false, k: 0, fast: false, t: 0 }; this.more(); },
+  more() {   // the melody: mostly steps, some skips, a few repeated notes, kept between D4 and G5; two beats apart at first, then one
+    const s = this.s; while (s.notes.length < s.k + 24) { const n = s.notes.length, last = s.notes[n - 1], p0 = last ? last.p : 5, r = Math.random();
+      let iv = r < .15 && n ? 0 : r < .6 ? 1 : 2; if (Math.random() < .5) iv = -iv; if (p0 + iv > 9 || p0 + iv < -1) iv = -iv;
+      const gap = n < 16 ? 2 : 1, abs = last ? last.abs + gap * 4 : 16; s.notes.push({ p: n ? p0 + iv : 5, abs, d: gap }); } },
+  nowStep: tapper.nowStep,
+  step(I, emit) {
+    const s = this.s; if (s.over || !A.ac) return; s.t++; if (s.msgT) s.msgT--;
+    if (I.aP && s.cur < 11) s.cur++; if (I.dP && s.cur > -3) s.cur--;
+    const ns = this.nowStep(), n = s.notes[s.k];
+    if (n && ns >= n.abs) {   // the note reaches the line: is Pip there?
+      const prev = s.k ? s.notes[s.k - 1].p : 5, iv = Math.abs(n.p - prev);
+      if (s.k === 0 || s.cur === n.p) { s.right++; s.streak++; s.best = Math.max(s.best, s.streak); s.score += 100 * (1 + Math.min(3, s.streak / 10 | 0)); n.ok = true;
+        voice(A.sting, A.ac.currentTime + .005, SS_MIDI(n.p), 15 / ((cueById(M.cue) || { bpm: 100 }).bpm * tmul()) * 4 * n.d * .9, "chip", .25, .16);   // Pip plays the note
+        s.msg = iv === 0 ? "SAME" : iv === 1 ? "STEP" : "SKIP"; s.msgT = 26; if (s.k) emit(iv === 0 ? "same" : iv === 1 ? "step" : "skip"); if (s.streak % 10 === 0) emit("s10"); }
+      else { s.wrong++; s.streak = 0; n.bad = true; s.msg = "IT WAS " + (iv === 0 ? "THE SAME NOTE" : (n.p > prev ? "UP " : "DOWN ") + (iv === 1 ? "A STEP" : iv === 2 ? "A SKIP" : "")); s.msgT = 40; emit("wrong"); s.cur = n.p; }
+      s.k++; if (s.k % 8 === 0) emit("phrase"); if (!s.fast && s.k === 16) { s.fast = true; emit("faster"); } this.more();
+    }
+    if (!s.ended && ns >= (S.songBars || 24) * 16) { s.ended = true; s.endT = 150; emit("end"); }
+    if (s.ended && !--s.endT) s.over = true;
+    if (!M.on && !s.ended && s.t > 60) { s.ended = true; s.endT = 90; }
+  },
+  draw(ctx) {
+    const s = this.s, ns = A.ac ? this.nowStep() : -16, SP = 8, X = a => SS_X + (a - ns) / 4 * SS_BEAT;
+    ctx.fillStyle = "#efe6d0"; ctx.fillRect(0, 0, 160, 120); ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(0, 22, 160, 76);
+    ctx.fillStyle = "#3a3346"; for (let q = 0; q <= 8; q += 2) ctx.fillRect(0, ssY(q) - .5, 160, 1);
+    ctx.fillStyle = "rgba(42,140,60,.16)"; ctx.fillRect(SS_X - 5, 22, 10, 76); ctx.fillStyle = "#2a8c3c"; ctx.fillRect(SS_X - .5, 22, 1, 76);
+    ctx.save(); ctx.beginPath(); ctx.rect(26, 0, 134, 120); ctx.clip();
+    s.notes.forEach((n, k) => { const x = X(n.abs); if (x < -10 || x > 170) return; const y = ssY(n.p), col = n.ok ? "#2a8c3c" : n.bad ? "#c4242a" : NOTE_INK;
+      for (let q = -2; q >= n.p; q -= 2) nLedger(ctx, x, ssY(q), SP); for (let q = 10; q <= n.p; q += 2) nLedger(ctx, x, ssY(q), SP);
+      nHead(ctx, x, y, SP, n.d < 2, col); nStem(ctx, x, y, SP, n.p < 4, col);   // half notes while they come two beats apart, then quarters
+      if (k > 0 && k >= s.k && x < 150) { const iv = n.p - s.notes[k - 1].p; if (k === s.k && k <= 4) text(ctx, iv === 0 ? "=" : (iv > 0 ? "▲" : "▼").repeat(Math.abs(iv) > 2 ? 0 : Math.abs(iv)) || "?", x - 2, 100, "#8a8295"); } });
+    ctx.fillStyle = "#3a3346"; for (let b = 2; b < 200; b++) { const x = X(b * 16) - SS_BEAT * .5; if (x > 160) break; if (x > 0) ctx.fillRect(x - .4, ssY(8) - .5, .8, 32 + 1); }   // bar lines in 4/4 (half notes two to a bar, then quarters four to a bar)
+    ctx.restore(); nTreble(ctx, 10, ssY(0), SP, "#3a3346");
+    if (ns < 20) { ctx.save(); ctx.fillStyle = "#3a3346"; ctx.font = `900 ${2.4 * SP}px Georgia, "Times New Roman", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const tx = Math.max(32, X(16) - SS_BEAT); if (tx < 150) { ctx.fillText("4", tx, ssY(6) + .5); ctx.fillText("4", tx, ssY(2) + .5); } ctx.restore(); }
+    const cy = ssY(s.cur); for (let q = -2; q >= s.cur; q -= 2) nLedger(ctx, SS_X, ssY(q), SP, "#2a8c3c"); for (let q = 10; q <= s.cur; q += 2) nLedger(ctx, SS_X, ssY(q), SP, "#2a8c3c");
+    ctx.save(); ctx.strokeStyle = "#2a8c3c"; ctx.lineWidth = 1.3; ctx.setLineDash([1.6, 1.2]); ctx.beginPath(); ctx.ellipse(SS_X, cy, .62 * SP + 1.2, .44 * SP + 1.2, -22 * Math.PI / 180, 0, 7); ctx.stroke(); ctx.restore();   // where Pip is now
+    spr(ctx, PEA[s.msgT && s.msg !== "SAME" && s.msg.length < 6 ? 1 : 0], SS_X - 16, cy - 7, PAL, false, 1.5);
+    text(ctx, SS_NAME(s.cur), SS_X - 22, cy - 3, "#2a8c3c");
+    ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "ROW " + s.streak, 70, 2, s.streak >= 10 ? "#ffd800" : "#fff");
+    if (s.msgT) textC(ctx, s.msg, 106, s.msg.startsWith("IT WAS") ? "#c4242a" : "#2a8c3c");
+    if (ns < 16 && M.on) textC(ctx, "GET READY: " + Math.max(1, Math.ceil((16 - ns) / 4)), 14, "#3a3346");
+    if (s.ended) { textC(ctx, "SONG OVER", 106, "#3a3346"); textC(ctx, `RIGHT ${s.right}  WRONG ${s.wrong}`, 113, "#3a3346"); }
+  },
+};
+
+if (document.fonts) document.fonts.load('20px "SA Music"').then(() => { if (!RUN && GAME && (GAME.id === "staff" || GAME.id === "rests" || GAME.id === "tapper" || GAME.id === "stepskip")) idleScreen(); }).catch(() => {});
+const GAMES = [shooter, runner, jouster, climber, lanes, maze, racer, getaway, staff, restStop, tempoTamer, tapper, stepSkip];
 
 // ================= the game loop and input =================
 const I = {}; let PRESS = {}, GAME = shooter, RUN = false, raf = 0, last = 0, acc = 0, T0 = 0;
