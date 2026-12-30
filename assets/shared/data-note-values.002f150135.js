@@ -845,12 +845,14 @@ window.FAM = (() => {
       return `<ul><li>Notes and rests that happen at the same moment line up <b>vertically</b>, across every staff of a system.</li><li>Horizontal space follows time: longer values get more room (though not strictly in proportion), so the beat is easy to see.</li><li>Beam by beat, and don't hide the middle of a 4/4 bar (see the Rhythm Notation lesson for more).</li></ul>`
         + U.fig(sp, "Beat 3 lines up in both staves, even though the hands have different rhythms.");
     } },
+    { title: "Tap the rhythm", kick: "Read it in time", render: () => `<p>Reading rhythm means placing each note against the beat. In <b>Beet Tapper</b>, a line of rhythm scrolls toward a tap line in time with the music: tap on every note and stay silent through the rests. The counts are written under the notes (1 &amp; 2 &amp; in simple meter, 1 &amp; a 2 &amp; a in compound meter), and the rhythms get harder as the song goes on.</p>
+      <p class="nv-tap">Play Beet Tapper in ${["2/4", "3/4", "4/4", "6/8", "9/8", "12/8"].map(m => `<a class="lk" href="game-scoring-lab.html?game=tapper&amp;meter=${encodeURIComponent(m)}" target="_blank" rel="noopener">${m}</a>`).join(" · ")} <span class="lnote">(opens the Game Scoring Lab in a new tab; simple meters first, then compound)</span></p>` },
     { title: "Quick check", kick: "Before the drills", render: (H) => H.check("How many sixteenth notes equal a dotted quarter?", "6", ["4", "3", "8"], "1½ beats = 6 sixteenths.") + H.check(FACTS[7][0], FACTS[7][1], FACTS[7][2], FACTS[7][3]) + H.check(FACTS[5][0], FACTS[5][1], FACTS[5][2], FACTS[5][3]) + H.check(FACTS[10][0], FACTS[10][1], FACTS[10][2], FACTS[10][3]) },
   ] };
-  // 17 steps condensed to 9: related steps are combined, each later part under its own subheading
+  // 18 steps condensed to 10: related steps are combined, each later part under its own subheading
   lesson.steps = [["Note values", "Each one half the last", [0, 1]], ["Rests and bar lines", "Measured silence, complete bars", [2, 3]], ["Dots and ties", "Longer values", [4]],
     ["Time signatures", "Two numbers, two jobs", [5, 6]], ["Simple and compound meter", "Beats that divide in two or three", [7, 8, 10]], ["3/4 or 6/8?", "Same six eighths, different beats", [9]],
-    ["Tempo, tuplets and counting", "How fast, three in two, saying it", [11, 12, 13]], ["Rhythm grid", "Build a rhythm, line it up", [14, 15]], ["Quick check", "Before the drills", [16]]]
+    ["Tempo, tuplets and counting", "How fast, three in two, saying it", [11, 12, 13]], ["Rhythm grid", "Build a rhythm, line it up", [14, 15]], ["Tap the rhythm", "Read it in time", [16]], ["Quick check", "Before the drills", [17]]]
     .map(([title, kick, ix]) => { const st = ix.map(i => lesson.steps[i]); if (st.length === 1) return Object.assign({}, st[0], { title, kick });
       return { title, kick, render: (...a) => st.map((x, j) => (j ? `<h3 class="nv-part">${x.title}</h3>` : "") + x.render(...a)).join(""),
         after: (...a) => st.forEach(x => x.after && x.after(...a)) }; });

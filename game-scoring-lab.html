@@ -107,6 +107,7 @@
 .gsl-help{font:500 .82rem/1.45 var(--mono);color:var(--dim)}
 .gsl-note{background:#0a0a2a;border-left:6px solid var(--y);padding:8px 10px;font-size:.88rem}
 @font-face{font-family:"SA Music";src:url(assets/fonts/noto-music.woff2) format("woff2");font-display:block}
+.gsl-choose{display:flex;align-items:center;gap:6px;font-weight:700;margin-right:8px}.gsl-choose select{min-height:44px;font-size:1rem}
 .gsl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .gsl-file{display:none}
 </style>
@@ -293,19 +294,30 @@ const STARTERS = {
     stingers: [sting("Buzz", 0, "major", "0.0.", { duty: .5, duck: false }), sting("Cadence", 0, "major", "4.6.7.", { duty: .25 })],
     rules: [rule("start", "int", "1"), rule("s10", "int", "+1", "bar"), rule("wrong", "sting", "Buzz"), rule("wrong", "int", "1", "bar"), rule("phrase", "sting", "Cadence", "beat"), rule("faster", "int", "2", "bar"), rule("end", "cue", "Finale", "bar")],
   }),
-  tapper: () => link({
-    start: "Groove", songBars: 32,
-    cues: [
-      cue("Groove", 2, 96, 2, "dorian", {
-        drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 1, vol: .8 },
-        bass: { n: "0.......0.....3.|5.......4.....3.", lvl: 1 },
-        harm: { n: "..4...4...4...4.|..5...5...6...6.", lvl: 2, duty: .25, vol: .2 },
-        lead: { n: "7...9...a...9...|7...5...4.......", lvl: 3, len: "held", vol: .3 } }),
-      cue("Finale", 1, 96, 2, "dorian", { lead: { n: "0.2.4.7.e.......", len: "held" }, bass: { n: "0...............", len: "held" }, drums: { k: "x...x...x.x.x...", s: "....x.......x..." } }, "stop"),
-    ],
-    stingers: [sting("Tick", 2, "dorian", "7", { duty: .125, duck: false }), sting("Oops", 2, "dorian", "1.0.", { duty: .25, duck: false }), sting("Fanfare", 2, "dorian", "0.4.7.e.", { duty: .25 })],
-    rules: [rule("start", "int", "1"), rule("s10", "int", "+1", "bar"), rule("s25", "sting", "Fanfare", "beat"), rule("s25", "int", "3", "bar"), rule("break", "int", "1", "bar"), rule("extra", "sting", "Oops"), rule("harder", "tempo", "+5", "bar"), rule("end", "cue", "Finale", "bar")],
-  }),
+  tapper: () => {   // one cue per time signature, named for it ("6/8 jig"): the game starts the one that matches the player's choice
+    const pat = (bar, meas, f) => { let o = ""; for (let m = 0; m < meas; m++) for (let k = 0; k < bar; k++) o += f(k, m) || "."; return o; };   // a pattern string, bar by bar
+    const R = [0, 3, 4, 0, 5, 3, 4, 0];   // roots, one per bar (scale degrees)
+    const meter = (name, bar, meas, bpm, beat, style) => { const n = pat(bar, meas, () => "."), d = k => k % beat === 0, on = (k, list) => list.includes(k);
+      return cue(name, bar * meas / 16, bpm, 2, "dorian", {
+        drums: { k: pat(bar, meas, k => k === 0 || (style.k || []).includes(k) ? "x" : ""), s: pat(bar, meas, k => (style.s || []).includes(k) ? "x" : ""), h: pat(bar, meas, k => k % 2 === 0 ? "x" : ""), lvl: 1, vol: .8 },
+        bass: { n: pat(bar, meas, (k, m) => k === 0 ? String(R[m % 8]) : on(k, style.b || []) ? String(R[m % 8] + 4 > 9 ? R[m % 8] : R[m % 8] + 4) : ""), lvl: 1 },
+        harm: { n: pat(bar, meas, (k, m) => d(k) && k ? String(R[m % 8] + 2) : ""), lvl: 2, duty: .25, vol: .18 } }); };
+    return link({
+      start: "4/4 groove", songBars: 32,
+      cues: [
+        meter("2/4 march", 8, 4, 100, 4, { s: [4], b: [4] }),
+        meter("3/4 waltz", 12, 4, 100, 4, { s: [4, 8] }),
+        meter("4/4 groove", 16, 2, 96, 4, { k: [8], s: [4, 12], b: [8] }),
+        meter("6/8 jig", 12, 4, 108, 6, { s: [6], b: [6] }),
+        meter("9/8 slip jig", 18, 8, 108, 6, { s: [6, 12] }),
+        meter("12/8 shuffle", 24, 2, 96, 6, { k: [12], s: [6, 18], b: [12] }),
+        cue("Finale", 1, 96, 2, "dorian", { lead: { n: "0.2.4.7.e.......", len: "held" }, bass: { n: "0...............", len: "held" }, drums: { k: "x...x...x.x.x...", s: "....x.......x..." } }, "stop"),
+      ],
+      stingers: [sting("Tick", 2, "dorian", "7", { duty: .125, duck: false }), sting("Oops", 2, "dorian", "1.0.", { duty: .25, duck: false }), sting("Fanfare", 2, "dorian", "0.4.7.e.", { duty: .25 })],
+      rules: [rule("start", "int", "1"), rule("s10", "int", "+1", "bar"), rule("s25", "sting", "Fanfare", "beat"), rule("s25", "int", "3", "bar"), rule("break", "int", "1", "bar"), rule("extra", "sting", "Oops"), rule("harder", "tempo", "+5", "bar"), rule("end", "cue", "Finale", "bar")],
+    });
+  },
+
   staff: () => link({
     start: "Run", songBars: 16,
     cues: [
@@ -1436,30 +1448,42 @@ const tempoTamer = {
 const BEET = [["..L.L..", "...L...", ".mmmmm.", "mmwmmmm", "mmDmDmm", "mmmmmmm", ".mmmmm.", "...m..."], ["..L.L..", "..LLL..", ".mmmmm.", "mmwmmmm", "mmDmDmm", "mmmDmmm", ".mmmmm.", "...m..."]];   // Bea the beet
 const BEETPAL = Object.assign({}, PAL, { m: "#8e1f4f" });
 const TAP_X = 28, TAP_BEAT = 34, TAP_Y = 52;   // the tap line, units per beat, the rhythm staff's line
-function rhythmBar(level) {   // one 4/4 bar written as it would be engraved: each beat a quarter or two eighths; a half note or rest only on beat 1 or 3
-  for (let tries = 0; tries < 50; tries++) {
-    const segs = []; let pos = 0; const rest = () => Math.random() < Math.min(.3, .08 + level * .02);
-    while (pos < 4) { const r = Math.random();
-      if (pos % 2 === 0 && r < .22) { segs.push({ d: 2, rest: level > 2 && rest(), off: pos }); pos += 2; }
-      else if (r < .62 || level < 2) { segs.push({ d: 1, rest: rest(), off: pos }); pos += 1; }
-      else { const a = rest(), b = !a && rest(); segs.push({ d: .5, rest: a, off: pos }, { d: .5, rest: b, off: pos + .5 }); pos += 1; } }
-    for (let k = 0; k < segs.length - 1; k++) { const a = segs[k], b = segs[k + 1]; if (a.rest && b.rest && a.d === 1 && b.d === 1 && a.off % 2 === 0) segs.splice(k, 2, { d: 2, rest: true, off: a.off }); }
+// meters for Beet Tapper: positions and lengths are in sixteenth-note steps; a compound beat is a dotted quarter (6 steps)
+const METERS = { "2/4": { top: 2, beat: 4, n: 2 }, "3/4": { top: 3, beat: 4, n: 3 }, "4/4": { top: 4, beat: 4, n: 4 }, "6/8": { top: 6, beat: 6, n: 2 }, "9/8": { top: 9, beat: 6, n: 3 }, "12/8": { top: 12, beat: 6, n: 4 } };
+for (const k in METERS) { const m = METERS[k]; m.name = k; m.comp = m.beat === 6; m.bar = m.beat * m.n; m.bot = m.comp ? 8 : 4; }
+function rhythmBar(mt, level) {   // one bar written as it would be engraved (see the comments on each choice)
+  for (let tries = 0; tries < 60; tries++) {
+    const segs = [], rest = () => Math.random() < Math.min(.28, .07 + level * .03), B = mt.beat;
+    for (let b = 0; b < mt.n; b++) {
+      const at = b * B, r = Math.random(), strong = mt.n === 4 ? b % 2 === 0 : b === 0;   // a half (or dotted half) starts on a strong beat: beat 1, or beat 3 of a four-beat bar
+      if (strong && b + 1 < mt.n && r < .18) { segs.push({ off: at, d: 2 * B, rest: level > 2 && rest() }); b++; continue; }   // half note (simple) or dotted half (compound) over two beats
+      if (!mt.comp && mt.n === 3 && b === 0 && r < .24) { segs.push({ off: 0, d: 12, rest: false }); b += 2; continue; }   // 3/4: a dotted half fills the bar
+      if (level < 1 || r < .5) { segs.push({ off: at, d: B, rest: rest() }); continue; }   // one note (or rest) on the beat: quarter, or dotted quarter
+      if (!mt.comp) { const a = rest(), c = !a && rest(); segs.push({ off: at, d: 2, rest: a }, { off: at + 2, d: 2, rest: c }); continue; }   // two eighths (never two eighth rests: that's a quarter rest)
+      const q = Math.random();   // compound beat divisions: three eighths (one may be a rest), quarter + eighth, or eighth + quarter
+      if (q < .5) { const k = rest() ? 1 + (Math.random() * 2 | 0) : -1; [0, 2, 4].forEach((o, i) => segs.push({ off: at + o, d: 2, rest: i === k })); }
+      else if (q < .8) segs.push({ off: at, d: 4, rest: false }, { off: at + 4, d: 2, rest: rest() });
+      else segs.push({ off: at, d: 2, rest: false }, { off: at + 2, d: 4, rest: false });
+    }
+    if (mt.name === "4/4") for (let k = 0; k < segs.length - 1; k++) { const a = segs[k], b = segs[k + 1]; if (a.rest && b.rest && a.d === 4 && b.d === 4 && a.off % 8 === 0) segs.splice(k, 2, { off: a.off, d: 8, rest: true }); }   // two quarter rests on beats 1-2 or 3-4 are a half rest
     if (segs.filter(x => !x.rest).length >= 2) return segs;
   }
-  return [0, 1, 2, 3].map(off => ({ d: 1, rest: false, off }));
+  return Array.from({ length: mt.n }, (_, b) => ({ off: b * mt.beat, d: mt.beat, rest: false }));
 }
 const tapper = {
-  id: "tapper", name: "Beet Tapper", tag: "Rhythm reading game: a line of rhythm in 4/4 scrolls toward Bea the beet. Tap on every note as it reaches the line, in time with the music; stay quiet through the rests. The counts (1 + 2 + …) are written underneath.",
-  keys: "Space (or Up, or the TAP button) taps. Tap each note as it reaches the line; don't tap on rests.", pad: [["a", "TAP", "Tap"]],
+  id: "tapper", name: "Beet Tapper", tag: "Rhythm reading game: choose a time signature (2/4, 3/4, 4/4, 6/8, 9/8 or 12/8), then tap the written rhythm as it scrolls toward Bea the beet, in time with the music; stay quiet through the rests. The counts (1 & 2 &, or 1 & a 2 & a) are written underneath.",
+  keys: "Choose a time signature, then press Start. Space (or Up, or the TAP button) taps. Tap each note as it reaches the line; don't tap on rests.", pad: [["a", "TAP", "Tap"]],
   icon: ["..L.L...", "...L....", ".RRRRR..", "RRwRRRR.", "RRDRDRR.", ".RRRRR..", "........", "DDDDDDDD"],
   events: [["start", "Game starts"], ["hit", "Taps a note in time"], ["perfect", "Perfect tap"], ["miss", "Misses a note"], ["extra", "Taps where there's no note (a rest)"], ["s10", "10 in a row"], ["s25", "25 in a row"], ["break", "Streak of 10+ broken"], ["harder", "Rhythms get harder (every 8 bars)"], ["end", "Song ends"]],
-  init() { this.s = { bars: {}, judged: {}, score: 0, streak: 0, best: 0, hits: 0, misses: 0, extras: 0, msg: "", msgT: 0, flash: 0, over: false, ended: false, lvl: 0, t: 0 }; },
-  bar(b) { const s = this.s; if (!s.bars[b]) s.bars[b] = b < 2 ? [0, 1, 2, 3].map(off => ({ d: 1, rest: false, off })) : rhythmBar(Math.min(6, b / 8 | 0)); return s.bars[b]; },
+  meter: "4/4", choose: { label: "Time signature", opts: Object.keys(METERS) },
+  startCue() { const c = S.cues.find(c => c.name.split(" ")[0] === this.meter); return c && c.id; },   // the cue named for the chosen time signature (e.g. "6/8 jig") starts the music
+  init() { this.mt = METERS[this.meter] || METERS["4/4"]; this.s = { bars: {}, judged: {}, score: 0, streak: 0, best: 0, hits: 0, misses: 0, extras: 0, msg: "", msgT: 0, flash: 0, over: false, ended: false, lvl: 0, t: 0 }; },
+  bar(b) { const s = this.s, mt = this.mt; if (!s.bars[b]) s.bars[b] = b < 2 ? Array.from({ length: mt.n }, (_, k) => ({ off: k * mt.beat, d: mt.beat, rest: false })) : rhythmBar(mt, Math.min(6, b / 6 | 0)); return s.bars[b]; },
   nowStep() {   // where the music is, in sixteenth-note steps since the game started
     if (!A.ac || !M.hist.length) return -8; const now = audioNow(); let h = null; for (let i = M.hist.length - 1; i >= 0; i--) if (M.hist[i].t <= now) { h = M.hist[i]; break; }
     if (!h) { h = M.hist[0]; return h.abs - (h.t - now) / (15 / h.bpm); } return h.abs + (now - h.t) / (15 / h.bpm);
   },
-  attacks(from, to) { const out = []; for (let b = Math.max(0, Math.floor(from / 16)); b <= Math.floor(to / 16); b++) this.bar(b).forEach(x => { const a = b * 16 + x.off * 4; if (!x.rest && a >= from && a <= to) out.push(a); }); return out; },
+  attacks(from, to) { const out = [], L = this.mt.bar; for (let b = Math.max(0, Math.floor(from / L)); b <= Math.floor(to / L); b++) this.bar(b).forEach(x => { const a = b * L + x.off; if (!x.rest && a >= from && a <= to) out.push(a); }); return out; },
   stepTime(a) { const h = this.tl.get(Math.floor(a)); return h == null ? null : h; },
   step(I, emit) {
     const s = this.s; if (s.over || !A.ac) return; s.t++; if (s.msgT) s.msgT--; if (s.flash) s.flash--;
@@ -1470,40 +1494,42 @@ const tapper = {
         s.msg = bd <= .05 ? "PERFECT" : "GOOD"; s.msgT = 24; emit("hit"); if (bd <= .05) emit("perfect"); if (s.streak === 10) emit("s10"); if (s.streak === 25) emit("s25"); }
       else { s.extras++; if (s.streak >= 10) emit("break"); s.streak = 0; s.msg = "REST!"; s.msgT = 24; emit("extra"); } }
     for (const a of this.attacks(ns - 8, ns)) { if (s.judged[a]) continue; const t = this.stepTime(a); if (t != null && t < now - win) { s.judged[a] = "M"; s.misses++; if (s.streak >= 10) emit("break"); s.streak = 0; s.msg = "MISS"; s.msgT = 24; emit("miss"); } }
-    const lvl = Math.max(0, Math.floor(ns / 128)); if (lvl > s.lvl) { s.lvl = lvl; emit("harder"); }
+    const lvl = Math.max(0, Math.floor(ns / (this.mt.bar * 8))); if (lvl > s.lvl) { s.lvl = lvl; emit("harder"); }
     if (!s.ended && ns >= (S.songBars || 16) * 16) { s.ended = true; s.endT = 150; emit("end"); }
     if (s.ended && !--s.endT) s.over = true;
     if (!M.on && !s.ended && s.t > 60) { s.ended = true; s.endT = 90; }
   },
   draw(ctx) {
-    const s = this.s, ns = this.nowStep(), SP = 6, G = 8;
-    const P = a => { const b = Math.floor(a / 16), r = a - 16 * b; return a / 4 * TAP_BEAT + G * b + (r > 12 ? G * (r - 12) / 4 : 0); };   // like an engraver, add a little room around each bar line (spread over beat 4, so notes still reach the line on time)
+    const s = this.s, mt = this.mt, L = mt.bar, B = mt.beat, ns = this.nowStep(), SP = 6, G = 8, dk = "#3a3346";
+    const P = a => { const b = Math.floor(a / L), r = a - L * b; return a / 4 * TAP_BEAT + G * b + (r > L - B ? G * (r - (L - B)) / B : 0); };   // like an engraver, add a little room around each bar line (spread over the last beat, so notes still reach the line on time)
     const X = a => TAP_X + P(a) - P(ns);
     ctx.fillStyle = "#efe6d0"; ctx.fillRect(0, 0, 160, 120);
     ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(0, TAP_Y - 26, 160, 48);
-    ctx.fillStyle = "#3a3346"; ctx.fillRect(0, TAP_Y - .4, 160, .8);   // a one-line rhythm staff: every note sits on the line, stems up
+    ctx.fillStyle = dk; ctx.fillRect(0, TAP_Y - .4, 160, .8);   // a one-line rhythm staff: every note sits on the line, stems up
     ctx.fillStyle = s.flash ? "rgba(196,36,42,.35)" : "rgba(196,36,42,.18)"; ctx.fillRect(TAP_X - 4, TAP_Y - 24, 8, 44); ctx.fillStyle = "#c4242a"; ctx.fillRect(TAP_X - .5, TAP_Y - 24, 1, 44);
-    const b0 = Math.max(0, Math.floor((ns - 8) / 16)), b1 = Math.floor((ns + 130 / TAP_BEAT * 4) / 16);
-    for (let b = b0; b <= b1; b++) { const segs = this.bar(b), bx = X(b * 16);
-      if (b > 0) { ctx.fillStyle = "#3a3346"; ctx.fillRect((X(b * 16 - 2) + bx) / 2 - .4, TAP_Y - 12, .8, 24); }   // the bar line sits midway between the last eighth-note position and the downbeat
-      if (b === 0) { ctx.save(); ctx.fillStyle = "#3a3346"; ctx.font = `900 ${2.4 * SP}px Georgia, "Times New Roman", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("4", bx - 14, TAP_Y - SP + .5); ctx.fillText("4", bx - 14, TAP_Y + SP + .5); ctx.restore(); }
-      text(ctx, String(b + 1), (X(b * 16 - 2) + bx) / 2 - 1.5, TAP_Y - 24, "#8a8295");
-      segs.forEach((g, k) => { const x = X(b * 16 + g.off * 4), a = b * 16 + g.off * 4, j = s.judged[a]; if (x < -10 || x > 170) return;
-        const cnt = g.off % 1 ? "+" : String(g.off + 1); text(ctx, cnt, x - 1.5, TAP_Y + 15, g.rest ? "#b0a8b8" : "#5a5266");
-        if (g.rest) { nRest(ctx, g.d, x, TAP_Y, SP, "#3a3346"); return; }
-        const col = j === "P" ? "#1a8a3a" : j === "G" ? "#5a9a2a" : j === "M" ? "#c4242a" : NOTE_INK;
-        nHead(ctx, x, TAP_Y, SP, g.d < 2, col); const e = nStem(ctx, x, TAP_Y, SP, true, col);
-        if (g.d === .5) { const nx = segs[k + 1], pv = segs[k - 1];
-          if (g.off % 1 === 0 && nx && !nx.rest && nx.d === .5) { ctx.fillStyle = NOTE_INK; ctx.fillRect(e[0] - .065 * SP, e[1], X(b * 16 + nx.off * 4) - x + .13 * SP, .5 * SP); }   // two eighths in one beat share a beam
-          else if (!(g.off % 1 && pv && !pv.rest && pv.d === .5)) nFlag(ctx, e[0], e[1], SP, true, col); } });
+    const b0 = Math.max(0, Math.floor((ns - 8) / L)), b1 = Math.floor((ns + 140 / TAP_BEAT * 4) / L);
+    for (let b = b0; b <= b1; b++) { const segs = this.bar(b), bx = X(b * L), lx = (X(b * L - 2) + bx) / 2;
+      if (b > 0) { ctx.fillStyle = dk; ctx.fillRect(lx - .4, TAP_Y - 12, .8, 24); text(ctx, String(b + 1), lx - 1.5, TAP_Y - 24, "#8a8295"); }   // the bar line sits midway between the last eighth-note position and the downbeat
+      else { ctx.save(); ctx.fillStyle = dk; ctx.font = `900 ${2.4 * SP}px Georgia, "Times New Roman", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(mt.top), bx - 14, TAP_Y - SP + .5); ctx.fillText(String(mt.bot), bx - 14, TAP_Y + SP + .5); ctx.restore(); }
+      const groups = {};   // eighth notes in the same beat share a beam
+      segs.forEach((g, k) => { if (g.d === 2 && !g.rest) { const key = Math.floor(g.off / B), prev = segs[k - 1]; if (prev && prev.d === 2 && !prev.rest && Math.floor(prev.off / B) === key) groups[k] = groups[k - 1]; else groups[k] = k; } });
+      segs.forEach((g, k) => { const a = b * L + g.off, x = X(a), j = s.judged[a]; if (x < -12 || x > 172) return;
+        const p = g.off % B, cnt = p === 0 ? String(g.off / B + 1) : mt.comp ? (p === 2 ? "&" : "a") : "&"; text(ctx, cnt, x - 1.5, TAP_Y + 15, g.rest ? "#b0a8b8" : "#5a5266");
+        const dot = g.d === 6 || g.d === 12, col = g.rest ? dk : j === "P" ? "#1a8a3a" : j === "G" ? "#5a9a2a" : j === "M" ? "#c4242a" : NOTE_INK;
+        if (dot) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + (g.rest ? 1.3 : 1.25) * SP, TAP_Y - .5 * SP, .2 * SP, 0, 7); ctx.fill(); }   // the dot goes in the space just above the line
+        if (g.rest) { nRest(ctx, g.d >= 8 ? 2 : g.d >= 4 ? 1 : .5, x, TAP_Y, SP, dk); return; }   // dotted quarter rest = quarter rest + dot; dotted half rest = half rest + dot
+        nHead(ctx, x, TAP_Y, SP, g.d < 8, col); const e = nStem(ctx, x, TAP_Y, SP, true, col);
+        if (g.d === 2) { const gr = groups[k], last = Object.keys(groups).filter(i => groups[i] === gr).map(Number).pop();
+          if (last !== gr && k === gr) { ctx.fillStyle = NOTE_INK; ctx.fillRect(e[0] - .065 * SP, e[1], X(b * L + segs[last].off) - x + .13 * SP, .5 * SP); }
+          else if (last === gr) nFlag(ctx, e[0], e[1], SP, true, col); } });
     }
     spr(ctx, BEET[s.flash ? 1 : 0], TAP_X - 5.5, 84, BEETPAL, false, 1.6);
     ctx.fillStyle = "#6b4a24"; ctx.fillRect(TAP_X - 9, 98, 18, 3); ctx.fillStyle = "#c9a26b"; ctx.fillRect(TAP_X - 8, 97, 16, 1.5);   // her drum
-    ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "ROW " + s.streak, 70, 2, s.streak >= 10 ? "#ffd800" : "#fff");
-    const tot = s.hits + s.misses + s.extras; text(ctx, (tot ? Math.round(s.hits / tot * 100) : 100) + "%", 136, 2, "#fff");
+    ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "ROW " + s.streak, 64, 2, s.streak >= 10 ? "#ffd800" : "#fff"); text(ctx, mt.name, 110, 2, "#ffd800");
+    const tot = s.hits + s.misses + s.extras; text(ctx, (tot ? Math.round(s.hits / tot * 100) : 100) + "%", 138, 2, "#fff");
     if (s.msgT) text(ctx, s.msg, TAP_X + 14, 90, s.msg === "MISS" || s.msg === "REST!" ? "#c4242a" : "#1a8a3a");
-    if (ns < 0 && M.on) textC(ctx, "GET READY: " + Math.ceil(-ns / 4), 106, "#3a3346");
-    if (s.ended) { textC(ctx, "SONG OVER", 100, "#3a3346"); textC(ctx, `HIT ${s.hits}  MISS ${s.misses}  EXTRA ${s.extras}`, 109, "#3a3346"); }
+    if (ns < 0 && M.on) textC(ctx, "GET READY", 106, dk);
+    if (s.ended) { textC(ctx, "SONG OVER", 100, dk); textC(ctx, `HIT ${s.hits}  MISS ${s.misses}  EXTRA ${s.extras}`, 109, dk); }
   },
 };
 
@@ -1602,7 +1628,7 @@ function finish(c) {   // soft light from above and a gentle vignette: a less fl
 function startGame() {
   audio(); if (!soundsReady()) { $("#go").disabled = true; loadSounds().then(() => { $("#go").disabled = false; startGame(); statLoop(); }); return; }
   stopMusic(); GAME.init(); RUN = true; act().games++; actSave(); last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
-  $("#log").innerHTML = ""; startMusic(S.start); emit("start");
+  $("#log").innerHTML = ""; startMusic((GAME.startCue && GAME.startCue()) || S.start); emit("start");
   $("#go").textContent = "■ Stop game"; $("#go").setAttribute("aria-pressed", "true"); $("#screen").focus({ preventScroll: true }); say(`${GAME.name} started. ${GAME.keys}`);
   cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
@@ -1783,6 +1809,7 @@ const pxIcon = rows => { let r = ""; rows.forEach((row, y) => [...row].forEach((
 function drawGames() { $("#games").innerHTML = GAMES.map(g => `<button type="button" data-game="${g.id}" aria-pressed="${g === GAME}" title="${esc(g.tag)}">${pxIcon(g.icon)}<b>${g.name}</b></button>`).join(""); $("#gTag").innerHTML = `<b>${esc(GAME.name)}:</b> ${esc(GAME.tag)}`; }
 function drawPad() {
   $("#pad").toggleAttribute("data-dpad", GAME.id === "maze"); $("#pad").innerHTML = GAME.pad.map(([k, l, n]) => `<button type="button" data-k="${k}" aria-label="${n}">${l}</button>`).join("");
+  if (GAME.choose) $("#pad").insertAdjacentHTML("afterbegin", `<label class="gsl-choose">${GAME.choose.label} <select id="gChoose">${GAME.choose.opts.map(o => `<option${o === GAME.meter ? " selected" : ""}>${o}</option>`).join("")}</select></label>`);   // a game setting chosen before play (Beet Tapper's time signature)
   $("#keys").textContent = GAME.keys; $("#screen").setAttribute("aria-label", `${GAME.name} game screen`);
 }
 function chooseGame(id) {
@@ -1790,6 +1817,7 @@ function chooseGame(id) {
   E.cue = S.start; E.sting = null; E.chartCue = null; E.bar = 0; E.cbar = 0; E.ch = "lead"; E.rec = false;
   drawGames(); drawPad(); tabs(); idleScreen(); showStat(); $("#log").innerHTML = ""; store(); ckSoon();
 }
+$("#pad").addEventListener("change", e => { if (e.target.id !== "gChoose") return; if (RUN) endGame(true); GAME.meter = e.target.value; idleScreen(); say(`${GAME.choose.label}: ${GAME.meter}.`); });
 $("#games").addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (b) { chooseGame(b.dataset.game); say(GAME.name + " chosen."); } });
 const padDown = e => { const b = e.target.closest("[data-k]"); if (!b) return; e.preventDefault(); if (!RUN) return; press(b.dataset.k, true); b.setPointerCapture && b.setPointerCapture(e.pointerId); };
 const padUp = e => { const b = e.target.closest("[data-k]"); if (b) I[b.dataset.k] = false; };
@@ -1821,6 +1849,7 @@ function valid(sc) { return sc && Array.isArray(sc.cues) && sc.cues.length && Ar
 function load() {
   try { const d = JSON.parse(localStorage.getItem(LS) || "null"); if (d && d.scores) for (const k in d.scores) if (valid(d.scores[k])) SC[k] = d.scores[k]; if (d && d.game) GAME = GAMES.find(g => g.id === d.game) || shooter; } catch (e) {}
   const m = location.hash.match(/g=(\w+)&s=([^&]+)/); if (m) { try { const sc = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[2]))))); if (valid(sc) && GAMES.some(g => g.id === m[1])) { SC[m[1]] = sc; GAME = GAMES.find(g => g.id === m[1]); history.replaceState(null, "", location.pathname); setTimeout(() => say("Score opened from the link."), 400); } } catch (e) {} }
+  { const q = new URLSearchParams(location.search), gm = GAMES.find(g => g.id === q.get("game")); if (gm) { GAME = gm; const mt = q.get("meter"); if (mt && gm.choose && gm.choose.opts.includes(mt)) gm.meter = mt; } }   // links from lessons: ?game=tapper&meter=6/8
 }
 $("#save").addEventListener("click", () => { const blob = new Blob([JSON.stringify({ app: "game-scoring-lab", v: 1, game: GAME.id, score: S }, null, 1)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${GAME.name.replace(/\s+/g, "-").toLowerCase()}-score.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); say("Score saved."); });
 $("#open").addEventListener("click", () => $("#file").click());
