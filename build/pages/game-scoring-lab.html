@@ -1,4 +1,4 @@
-<!-- title: Game Scoring Lab | app: game-lab | sound: 1 | desc: Score eight vegetable-themed games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with the new score. Includes a rhythm game whose note chart is written by hand. | samp: 1 -->
+<!-- title: Game Scoring Lab | app: game-lab | sound: 1 | desc: Score eleven vegetable-themed games with adaptive music: write loops in four channels with 8-bit chip sounds or real instruments (piano, Fender Rhodes, guitars, brass, drum kit, beatbox), set layers by intensity, write stingers, then connect game events to musical changes and play the game with the new score. Includes a rhythm game whose note chart is written by hand. | samp: 1 -->
 <style>
 .gsl{--bg:#10102a;--panel:#191940;--ink:#f4f4f4;--dim:#c8c8ff;--y:#ffd800;--c:#3fe0e0;--m:#ff5fd2;--b:#2b6bff;--r:#ff6b6b;--g:#7ee07e;--mono:ui-monospace,"Cascadia Mono","Courier New",monospace;
   max-width:1120px;margin:0 auto;padding:20px 16px 44px;display:grid;gap:14px}
@@ -93,6 +93,7 @@
 .gsl-rule button{min-height:32px!important;padding:2px 8px!important}
 .gsl-help{font:500 .82rem/1.45 var(--mono);color:var(--dim)}
 .gsl-note{background:#0a0a2a;border-left:6px solid var(--y);padding:8px 10px;font-size:.88rem}
+@font-face{font-family:"SA Music";src:url(assets/fonts/noto-music.woff2) format("woff2");font-display:block}
 .gsl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .gsl-file{display:none}
 </style>
@@ -101,7 +102,7 @@
   <button type="button" id="stopAll" class="gsl-stopall" hidden title="Stop all music and sound (Esc twice)">■ Stop music</button>
   <header>
     <h1>Game Scoring <span>Lab</span></h1>
-    <p>Choose one of eight vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear the score adapt. Each game comes with a starter score to take apart and rebuild.</p>
+    <p>Choose one of eleven vegetable-themed games, write its music in four channels (8-bit chip sounds, or real instruments such as Fender Rhodes, guitar, drum kit and beatbox), then decide how the music reacts to what happens in the game. Play the game to hear the score adapt. Each game comes with a starter score to take apart and rebuild.</p>
   </header>
 
   <section class="gsl-box" aria-labelledby="gH">
@@ -114,7 +115,7 @@
     <section class="gsl-box" aria-labelledby="pH">
       <h2 id="pH">2 · Play</h2>
       <div class="gsl-stage" id="stage">
-      <div class="gsl-screen" id="screen" tabindex="0" role="application" aria-roledescription="game" aria-describedby="keys"><canvas id="cv" width="640" height="480" aria-hidden="true"></canvas></div>
+      <div class="gsl-screen" id="screen" tabindex="0" role="application" aria-roledescription="game" aria-describedby="keys"><canvas id="cv" width="1280" height="960" aria-hidden="true"></canvas></div>
       <p class="gsl-help" id="keys"></p>
       <div class="gsl-row"><button type="button" id="go">▶ Start game</button><button type="button" id="hear">♪ Music only</button>
         <button type="button" id="fs" aria-pressed="false">⛶ Full screen</button>
@@ -267,6 +268,51 @@ function link(sc) {
   return sc;
 }
 const STARTERS = {
+  staff: () => link({
+    start: "Run", songBars: 16,
+    cues: [
+      cue("Run", 2, 132, 7, "major", {
+        bass: { n: "0...0...4...4...|3...3...4...4..." },
+        lead: { n: "0.2.4.2.7...4...|5.4.2.4.0.......", lvl: 2, vol: .4 },
+        harm: { n: "..2...2...4...4.|..3...3...1...1.", lvl: 3, duty: .25, vol: .2 },
+        drums: { k: rep("x...x...x...x...", 2), s: rep("....x.......x...", 2), h: rep("..x...x...x...x.", 2), lvl: 1 } }),
+      cue("Last life", 2, 140, 7, "minor", { bass: { n: "0.0.0.0.3.3.3.3.|4.4.4.4.4.4.4.4." }, lead: { n: "7...6...5...4...|3...4...5.......", len: "held", vol: .35 }, drums: { k: rep("x.x.x.x.x.x.x.x.", 2), s: rep("....x.......x...", 2) } }),
+      cue("Game over", 1, 90, 7, "minor", { lead: { n: "4.3.2.1.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Blip", 7, "major", "7b", { duty: .125, duck: false }), sting("Sparkle", 7, "major", "7.9.b.e.", { duty: .25 }), sting("Rumble", 7, "major", "0.0.", { duty: .5, duck: false }), sting("Ouch", 7, "major", "6.5.", { duty: .25 })],
+    rules: [rule("note", "sting", "Blip"), rule("high", "sting", "Sparkle"), rule("low", "sting", "Rumble"), rule("s10", "int", "+1", "bar"), rule("ouch", "sting", "Ouch"), rule("ouch", "int", "1", "bar"), rule("faster", "tempo", "+5", "bar"),
+      rule("lastlife", "cue", "Last life", "bar"), rule("over", "cue", "Game over")],
+  }),
+  rests: () => link({
+    start: "Stroll", songBars: 16,
+    cues: [
+      cue("Stroll", 2, 104, 5, "major", {
+        lead: { n: "0...2...4...2...|0.2.4.5.7.......", len: "held", vol: .4 },
+        bass: { n: "0...4...0...4...|3...4...0...4...", lvl: 2 },
+        harm: { n: "..2...2...2...2.|..3...3...1...1.", lvl: 3, duty: .25, vol: .2 },
+        drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 2 } }),
+      cue("Hurry home", 2, 124, 5, "minor", { bass: { n: rep("0.0.4.4.", 4) }, lead: { n: "7.6.5.4.3...4...|5.4.3.2.0.......", vol: .35 }, drums: { k: rep("x...x...x...x...", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2) } }),
+      cue("Game over", 1, 90, 5, "minor", { lead: { n: "4.3.2.1.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Hop", 5, "major", "47", { duty: .125, duck: false }), sting("Big leap", 5, "major", "0.2.4.7.", { duty: .25 }), sting("Plop", 5, "major", "7.4.0.", { len: "held" })],
+    rules: [rule("start", "int", "3"), rule("rest", "int", "1"), rule("land", "int", "3"), rule("r2", "sting", "Big leap"), rule("fall", "sting", "Plop"), rule("fall", "int", "3", "bar"), rule("m8", "tempo", "+5", "bar"),
+      rule("lastlife", "cue", "Hurry home", "bar"), rule("over", "cue", "Game over")],
+  }),
+  tempo: () => link({
+    start: "Overture", songBars: 16,
+    cues: [
+      cue("Overture", 4, 112, 0, "major", {
+        lead: { n: "0.2.4.5.7...7...|9.7.5.4.2.......|4.5.7.9.b...b...|c.b.9.7.e.......", len: "held", vol: .4 },
+        bass: { n: "0.......4.......|5.......4.......|0.......4.......|5...4...0.......", len: "held" },
+        harm: { n: "..4...4...4...4.|..5...5...6...6.|..4...4...4...4.|..5...6...4.....", lvl: 2, duty: .25, vol: .2 },
+        drums: { k: rep("x.......x.......", 4), s: rep("....x.......x...", 4), h: rep("x.x.x.x.x.x.x.x.", 4), lvl: 3 } }),
+      cue("Curtain", 1, 90, 0, "major", { lead: { n: "7.4.2.0.........", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
+    ],
+    stingers: [sting("Baton tap", 0, "major", "7.7.7.7.", { duty: .25, duck: false }), sting("Rushing", 0, "major", "0246", { duty: .125, duck: false }), sting("Dragging", 0, "major", "6420", { duty: .125, duck: false }),
+      sting("Back in time", 0, "major", "0.4.7.", { duty: .25 }), sting("Walkout", 0, "major", "4.3.2.1.0...", { len: "held" })],
+    rules: [rule("start", "sting", "Baton tap"), rule("start", "int", "3"), rule("marking", "sting", "Baton tap", "beat"), rule("rush", "sting", "Rushing"), rule("drag", "sting", "Dragging"), rule("off", "int", "1", "bar"),
+      rule("intune", "int", "3", "bar"), rule("intune", "sting", "Back in time", "beat"), rule("walkout", "sting", "Walkout"), rule("over", "cue", "Curtain")],
+  }),
   racer: () => link({
     start: "Grid", songBars: 16,
     cues: [
@@ -423,7 +469,8 @@ const M = { on: false, cue: null, step: 0, abs: 0, next: 0, mul: 1, int: 1, pend
 let S = null;   // the current game's score
 const cueById = id => S.cues.find(c => c.id === id);
 const stingById = id => S.stingers.find(s => s.id === id);
-const stepDur = c => 15 / (c.bpm * M.mul);
+const tmul = () => M.mul * (M.drift || 1);   // tempo rules times the drift that Tempo Tamer gives the orchestra
+const stepDur = c => 15 / (c.bpm * tmul());
 function playStep(c, s, at) {
   const sd = stepDur(c), N = c.bars * 16;
   for (const k of ["lead", "harm", "bass"]) {
@@ -444,7 +491,7 @@ function sched() {
     let c = cueById(M.cue); if (!c) { stopMusic(); return; }
     if (M.step % 4 === 0) { boundary(M.step % 16 === 0 ? "bar" : "beat", M.next); c = cueById(M.cue); if (!M.on || !c) return; }
     playStep(c, M.step, M.next);
-    M.hist.push({ t: M.next, abs: M.abs, cue: c.id, step: M.step, bpm: c.bpm * M.mul, int: M.int });
+    M.hist.push({ t: M.next, abs: M.abs, cue: c.id, step: M.step, bpm: c.bpm * tmul(), int: M.int });
     M.next += stepDur(c); M.abs++; M.step++;
     if (M.step >= c.bars * 16) {
       M.step = 0;
@@ -467,7 +514,7 @@ function stopMusic() {
   if (A.ac) { for (const k of ["music", "sting"]) { try { A[k].disconnect(); } catch (e) {} A[k] = A.ac.createGain(); A[k].connect(A.master); } }
 }
 function playSting(st, at) {
-  audio(); const AC = A.ac, c = cueById(M.cue), bpm = M.on && c ? c.bpm * M.mul : 120, sd = 15 / bpm; at = Math.max(at || 0, AC.currentTime + .01);
+  audio(); const AC = A.ac, c = cueById(M.cue), bpm = M.on && c ? c.bpm * tmul() : 120, sd = 15 / bpm; at = Math.max(at || 0, AC.currentTime + .01);
   for (let s = 0; s < st.steps; s++) { const r = st.notes[s]; if (r == null) continue; let len = 1; if (st.len === "held") while (s + len < st.steps && st.notes[s + len] == null) len++;
     voice(A.sting, at + s * sd, midiOf(st, CH.lead.base, r), sd * len * (st.len === "held" ? .97 : .75), st.snd, st.duty, .2); }
   const end = at + st.steps * sd;
@@ -519,16 +566,17 @@ function scale2x(g, w, h) {   // g: array of color strings ("" = clear), w x h -
     o[2 * y * W + 2 * x] = e0; o[2 * y * W + 2 * x + 1] = e1; o[(2 * y + 1) * W + 2 * x] = e2; o[(2 * y + 1) * W + 2 * x + 1] = e3; }
   return o;
 }
+const SPRK = 8;   // sprites are smoothed to 8 times their pixel size (the canvas scale), so no pixel steps show
 function sprImg(rows, pal, flip) {
   const key = rows.join("/") + (flip ? "|f" : "") + (pal === PAL ? "" : JSON.stringify(pal)); let c = SPRC.get(key); if (c) return c;
   const w = Math.max(...rows.map(r => r.length)), h = rows.length; let g = [];
   rows.forEach(r => { for (let x = 0; x < w; x++) { const ch = r[flip ? r.length - 1 - x : x]; g.push(ch && ch !== "." ? pal[ch] : ""); } });
-  g = scale2x(g, w, h); g = scale2x(g, w * 2, h * 2);
-  c = document.createElement("canvas"); c.width = w * 4; c.height = h * 4; const x = c.getContext("2d");
-  g.forEach((col, i) => { if (col) { x.fillStyle = col; x.fillRect(i % (w * 4), Math.floor(i / (w * 4)), 1, 1); } });
-  SPRC.set(key, c); return c;
+  for (let k = 1; k < SPRK; k *= 2) g = scale2x(g, w * k, h * k);   // three rounds of EPX: diagonals and curves come out smooth
+  c = document.createElement("canvas"); c.width = w * SPRK; c.height = h * SPRK; const x = c.getContext("2d"), im = x.createImageData(c.width, c.height), rgb = {};
+  g.forEach((col, i) => { if (!col) return; let v = rgb[col]; if (!v) { x.fillStyle = col; v = rgb[col] = (x.fillStyle.match(/[0-9a-f]{2}/gi) || ["0", "0", "0"]).map(h => parseInt(h, 16)); } im.data.set([v[0], v[1], v[2], 255], i * 4); });
+  x.putImageData(im, 0, 0); SPRC.set(key, c); return c;
 }
-function spr(ctx, rows, X, Y, pal, flip) { const c = sprImg(rows, pal, flip); ctx.save(); ctx.shadowColor = "rgba(0,0,0,.32)"; ctx.shadowBlur = 1.4; ctx.shadowOffsetY = .6; ctx.drawImage(c, X, Y, c.width / 4, c.height / 4); ctx.restore(); }   // smooth sprites with a soft drop shadow
+function spr(ctx, rows, X, Y, pal, flip, k) { k = k || 1; const c = sprImg(rows, pal, flip); ctx.save(); ctx.shadowColor = "rgba(0,0,0,.32)"; ctx.shadowBlur = 1.4; ctx.shadowOffsetY = .6; ctx.drawImage(c, X, Y, c.width / SPRK * k, c.height / SPRK * k); ctx.restore(); }   // smooth sprites with a soft drop shadow
 const rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -646,8 +694,8 @@ const runner = {
   },
   draw(ctx) {
     const s = this.s, ty = s.under ? "tunnel" : this.type(s.i);
-    ctx.fillStyle = "#24507e"; ctx.fillRect(0, 0, 160, 120); ctx.fillStyle = "#ffe27a"; ctx.fillRect(132, 12, 8, 8);
-    ctx.fillStyle = "#2f6b2f"; for (let x = 0; x < 160; x += 8) ctx.fillRect(x, 66 - ((x * 5) % 7), 8, 14);   // hedges
+    ctx.fillStyle = "#24507e"; ctx.fillRect(0, 0, 160, 120); ctx.fillStyle = "#ffe27a"; ctx.beginPath(); ctx.arc(136, 16, 4.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2f6b2f"; ctx.beginPath(); ctx.moveTo(0, 80); for (let x = 0; x <= 168; x += 8) { const h = 66 - ((x * 5) % 7); ctx.ellipse(x + 4, h + 3, 5.5, 4, 0, Math.PI, 0); } ctx.lineTo(168, 80); ctx.closePath(); ctx.fill(); ctx.fillRect(0, 69, 160, 11);   // hedges: rounded bushes
     [14, 46, 112, 146].forEach(x => { ctx.fillStyle = "#3d8b3d"; ctx.fillRect(x, 20, 2, 60); for (let y = 30; y < 76; y += 10) { ctx.fillRect(x - 3, y + 2, 3, 1); ctx.fillRect(x + 2, y - 3, 3, 1); } ctx.fillStyle = "#f5d442"; ctx.fillRect(x + 2, 38, 2, 6); ctx.fillStyle = "#d9b04a"; ctx.fillRect(x - 1, 16, 4, 4); });   // corn stalks
     ctx.fillStyle = "#4fae3a"; ctx.fillRect(0, 80, 160, 2); ctx.fillStyle = "#7a5230"; ctx.fillRect(0, 82, 160, 4); ctx.fillStyle = "#3a2410"; ctx.fillRect(0, 86, 160, 34);
     ctx.fillStyle = "#6b4a24"; for (let x = 0; x < 160; x += 8) ctx.fillRect(x + ((x / 8) % 2) * 4, 88, 4, 1);
@@ -724,7 +772,7 @@ const audioNow = () => A.ac.currentTime - (A.ac.outputLatency || A.ac.baseLatenc
 function timeline(from, to) {   // the steps already scheduled, plus a prediction of the steps still to come
   const out = M.hist.filter(h => h.t >= from && h.t <= to);
   if (M.on) { let t = M.next, abs = M.abs, cid = M.cue, st = M.step, n = 0;
-    while (t <= to && n++ < 400) { const c = cueById(cid); if (!c) break; out.push({ t, abs, cue: cid, step: st, pred: 1 }); t += 15 / (c.bpm * M.mul); abs++; st++;
+    while (t <= to && n++ < 400) { const c = cueById(cid); if (!c) break; out.push({ t, abs, cue: cid, step: st, pred: 1 }); t += 15 / (c.bpm * tmul()); abs++; st++;
       if (st >= c.bars * 16) { st = 0; if (c.after === "stop") break; if (c.after !== "loop" && cueById(c.after)) cid = c.after; } } }
   return out;
 }
@@ -831,8 +879,8 @@ const climber = {
     const s = this.s, m = this.height(), k = Math.min(1, m / 1500), cam = s.cam;
     const sky = m >= 1500 ? "#0c1030" : m >= 500 ? "#6fa8e8" : "#9ad8ff"; ctx.fillStyle = sky; ctx.fillRect(0, 0, 160, 120);
     if (m >= 1200) { for (let i = 0; i < 40; i++) { ctx.fillStyle = i % 3 ? "#8890c0" : "#ffffff"; ctx.fillRect((i * 53) % 160, ((i * 37 - cam * .2) % 120 + 120) % 120, 1, 1); } }
-    else { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 4; i++) { const cy = ((i * 41 - cam * .3) % 150 + 150) % 150 - 15, cx = (i * 67) % 140; ctx.fillRect(cx, cy, 16, 4); ctx.fillRect(cx + 4, cy - 3, 8, 3); } }
-    ctx.fillStyle = m >= 1500 ? "#2a5a3a" : "#5aa86a"; const sx = 78; for (let y = 0; y < 120; y++) ctx.fillRect(sx + Math.round(Math.sin((y + cam) / 9) * 3), y, 3, 1);   // the beanstalk
+    else { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 4; i++) { const cy = ((i * 41 - cam * .3) % 150 + 150) % 150 - 15, cx = (i * 67) % 140; ctx.beginPath(); ctx.ellipse(cx + 8, cy + 2, 8, 2.6, 0, 0, 7); ctx.ellipse(cx + 8, cy - .5, 4.5, 3, 0, 0, 7); ctx.fill(); } }
+    ctx.save(); ctx.strokeStyle = m >= 1500 ? "#2a5a3a" : "#5aa86a"; ctx.lineWidth = 3; ctx.beginPath(); for (let y = -2; y <= 122; y += 2) ctx[y < 0 ? "moveTo" : "lineTo"](79.5 + Math.sin((y + cam) / 9) * 3, y); ctx.stroke(); ctx.restore();   // the beanstalk: a smooth curve
     if (cam > -30) { ctx.fillStyle = "#4fae3a"; ctx.fillRect(0, 110 - cam, 160, 2); ctx.fillStyle = "#3a2410"; ctx.fillRect(0, 112 - cam, 160, 40); }
     s.plats.forEach(p => { const y = Math.round(p.y - cam); if (y < -4 || y > 122) return;
       if (p.k === "leaf") { ctx.fillStyle = "#3a9a3a"; ctx.fillRect(p.x + 1, y, p.w - 2, 3); ctx.fillRect(p.x, y + 1, p.w, 1); ctx.fillStyle = "#7ee07e"; ctx.fillRect(p.x + 2, y + 1, p.w - 4, 1); }
@@ -1048,7 +1096,7 @@ const BEETLE = [["..DD..", ".bbbb.", "bwbbwb", "bbbbbb", ".b..b."], ["..DD..", "
 const FLOORS = 12, FH = 20, SHAFTS = [{ x: 36, top: 0, bot: 6 }, { x: 112, top: 5, bot: 11 }, { x: 74, top: 8, bot: 11 }];
 const getaway = {
   id: "getaway", name: "Greenhouse Getaway", tag: "Elevator spy game: the hero is a pea agent sneaking down a 12-floor greenhouse tower. Ride the elevators, slip into the red doors to grab the secret seed packets, soak the beetle guards with a water pistol, and reach the getaway cart in the basement.",
-  keys: "Left and Right (or A and D) walk; Up, W or Space sprays water; Down or S goes through a red door. Step onto an elevator when its doors are open to ride it.", pad: [["l", "◀", "Left"], ["d", "DOOR", "Enter door"], ["a", "SPRAY", "Spray"], ["r", "▶", "Right"]],
+  keys: "Left and Right (or A and D) walk; Up, W or Space sprays water; Down or S goes through a red door. Step onto an elevator when its doors are open to ride it; to get off, let go of the arrow, then press it again when the doors open.", pad: [["l", "◀", "Left"], ["d", "DOOR", "Enter door"], ["a", "SPRAY", "Spray"], ["r", "▶", "Right"]],
   icon: ["..LL....", ".GGGG.rr", "GGwGG.rr", ".GGGG.rr", ".kkkk.rr", ".k..k...", "nnnnnnnn", "........"],
   events: [["start", "Game starts"], ["ride", "Rides an elevator"], ["floor", "Reaches a new lower floor"], ["secret", "Grabs a seed packet"], ["allsecrets", "All seed packets found"], ["guard", "A beetle guard comes out"], ["spray", "Sprays water"], ["soak", "Soaks a guard"], ["near", "A guard gets close"], ["caught", "Caught by a guard"], ["escape", "Escapes in the getaway cart"], ["over", "Game over"]],
   init() { this.s = { lvl: 1, score: 0, lives: 3, over: false, fx: [] }; this.build(); },
@@ -1070,11 +1118,12 @@ const getaway = {
     s.cars.forEach(c => { if (c.wait) { c.wait--; return; } c.y += c.dir * .6; const f = c.y / FH;
       if (Math.abs(f - Math.round(f)) < .02) { c.y = Math.round(f) * FH; c.wait = 55; if (Math.round(f) >= c.sh.bot) c.dir = -1; if (Math.round(f) <= c.sh.top) c.dir = 1; } });
     if (p.ride) { const c = this.carAt(p.ride); p.f = c.y / FH; p.x = p.ride.x - 3;
-      if (c.wait && (I.l || I.r) && Math.abs(p.f - Math.round(p.f)) < .01) { p.f = Math.round(p.f); p.ride = null; p.x += I.l ? -9 : 9; }
+      if (!I.l && !I.r) p.hold = false;   // the key that walked Pip in must be let go before a new press walks Pip out
+      if (c.wait && !p.hold && (I.l || I.r) && Math.abs(p.f - Math.round(p.f)) < .01) { p.f = Math.round(p.f); p.ride = null; p.x += I.l ? -9 : 9; }
     } else {
       const sp = .7, nx = p.x + (I.l ? -sp : I.r ? sp : 0); if (I.l) p.dir = -1; if (I.r) p.dir = 1;
       const sh = this.shaftAt(nx, p.f);
-      if (sh) { const c = this.carAt(sh); if (c.wait && Math.abs(c.y / FH - p.f) < .01) { p.ride = sh; emit("ride"); } }
+      if (sh) { const c = this.carAt(sh); if (c.wait && Math.abs(c.y / FH - p.f) < .01) { p.ride = sh; p.hold = true; emit("ride"); } }
       else p.x = Math.max(2, Math.min(152, nx));
       if (I.l || I.r) p.fr = (s.t >> 3) & 1;
       if (I.d) { const d = s.doors.find(d => d.red && !d.done && d.f === p.f && Math.abs(d.x - p.x) < 6); if (d) { d.done = true; s.found++; s.score += 500; s.fx.push({ x: d.x + 3, y: d.f * FH + 8, t: 20 }); emit("secret"); if (s.found === s.need) emit("allsecrets"); } }
@@ -1124,7 +1173,209 @@ const getaway = {
   },
 };
 
-const GAMES = [shooter, runner, jouster, climber, lanes, maze, racer, getaway];
+// ================= notation: hand-drawn notes (as in the lesson Writing Music by Hand) and engraved clefs, accidentals and rests =================
+// sp = one staff space in game units. Notes follow the lesson: a notehead is a tilted oval one space tall, a stem is 3.5 spaces long (right side going up, left side going down),
+// a flag sits on the right of the stem and curves back toward the notehead. Clefs, accidentals and rests come from the Noto Music font (U+1D11E etc.), sized so 1 em = 4 spaces.
+const NOTE_INK = "#1d1b26", MUSIC_FONT = '"SA Music", "Noto Music", "Bravura Text", serif';
+const musicReady = () => !document.fonts || document.fonts.check('20px "SA Music"');
+function nHead(ctx, x, y, sp, filled, col) {   // x, y: center of the notehead
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = col || NOTE_INK; ctx.beginPath(); ctx.ellipse(x, y, .62 * sp, .44 * sp, -22 * Math.PI / 180, 0, Math.PI * 2);
+  if (filled) { ctx.fill(); ctx.lineWidth = .1 * sp; ctx.stroke(); } else { ctx.lineWidth = .16 * sp; ctx.stroke(); } ctx.restore();
+}
+function nStem(ctx, x, y, sp, up, col) {   // returns the far end of the stem
+  const sx = x + (up ? .56 : -.56) * sp, ey = y + (up ? -3.5 : 3.5) * sp;
+  ctx.save(); ctx.strokeStyle = col || NOTE_INK; ctx.lineWidth = .13 * sp; ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(sx, ey); ctx.stroke(); ctx.restore(); return [sx, ey];
+}
+function nFlag(ctx, sx, sy, sp, up, col) {   // the flag of an eighth note: on the right of the stem, curving back toward the notehead
+  const d = up ? 1 : -1; ctx.save(); ctx.strokeStyle = col || NOTE_INK; ctx.lineWidth = .22 * sp; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(sx, sy);
+  ctx.bezierCurveTo(sx + .24 * sp, sy + d * 1.0 * sp, sx + 1.44 * sp, sy + d * 1.2 * sp, sx + 1.24 * sp, sy + d * 2.6 * sp); ctx.stroke(); ctx.restore();
+}
+function nLedger(ctx, x, y, sp, col) { ctx.save(); ctx.strokeStyle = col || NOTE_INK; ctx.lineWidth = .13 * sp; ctx.beginPath(); ctx.moveTo(x - 1.05 * sp, y); ctx.lineTo(x + 1.05 * sp, y); ctx.stroke(); ctx.restore(); }
+function nGlyph(ctx, ch, x, y, sp, how, col) {   // how: "base" puts the font baseline at y; "mid" centers the glyph's ink on y; "bottom" puts the ink's bottom at y
+  ctx.save(); ctx.fillStyle = col || NOTE_INK; ctx.font = `${4 * sp}px ${MUSIC_FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  let by = y; if (how !== "base") { const m = ctx.measureText(ch), a = m.actualBoundingBoxAscent, dsc = m.actualBoundingBoxDescent; by = how === "mid" ? y + (a - dsc) / 2 : y - dsc; }
+  ctx.fillText(ch, x, by); ctx.restore();
+}
+const nTreble = (ctx, x, bottomLine, sp, col) => nGlyph(ctx, "\u{1D11E}", x, bottomLine, sp, "base", col);   // the font's baseline is the bottom line; the curl circles the G line
+const nSharp = (ctx, x, y, sp, col) => nGlyph(ctx, "\u266F", x, y, sp, "mid", col);   // centered on its line or space
+const nFlat = (ctx, x, y, sp, col) => nGlyph(ctx, "\u266D", x, y + .45 * sp, sp, "bottom", col);   // its round belly sits on the line or space
+function nRest(ctx, d, x, my, sp, col) {   // d: 2 half, 1 quarter, .5 eighth; my: the staff's middle line
+  if (d === 2) nGlyph(ctx, "\u{1D13C}", x, my + sp, sp, "base", col);   // a half rest sits on the middle line
+  else nGlyph(ctx, d === 1 ? "\u{1D13D}" : "\u{1D13E}", x, my, sp, "mid", col);
+}
+
+// ================= game 9: Staff Runner (an endless runner on a treble staff) =================
+const SR_X = 26, srY = p => 84 - p * 5;   // staff positions: 0 = E4 (bottom line) … 8 = F5 (top line); -2 and 10 sit on ledger lines
+const SR_NAME = p => "CDEFGAB"[(p + 2 + 70) % 7];
+const staff = {
+  id: "staff", name: "Staff Runner", tag: "Endless runner on a treble staff: Rosie the radish dashes along the lines and spaces catching notes (each one shows its letter name) and dodging sharps and flats. Notes above and below the staff sit on ledger lines.",
+  keys: "Up (or W) moves Rosie up one line or space; Down (or S) moves her down one. Catch the notes, dodge the sharps and flats.", pad: [["d", "▼", "Down"], ["a", "▲", "Up"]],
+  icon: ["........", "wwwwwwww", "......D.", "wwwwwDDw", "....DDD.", "wwwwDDww", "........", "wwwwwwww"],
+  events: [["start", "Game starts"], ["note", "Catches a note"], ["gold", "Catches a golden note"], ["high", "Catches a note above the staff"], ["low", "Catches a note below the staff"], ["s10", "10 notes in a row"], ["miss", "Lets a note go by"], ["faster", "Runs faster (every 20 notes)"], ["ouch", "Bumps into a sharp or flat"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
+  init() { this.s = { p: 4, y: srY(4), items: [], bars: [], v: .7, t: 0, next: 60, bar: 40, score: 0, caught: 0, streak: 0, lives: 3, hurt: 0, over: false, pop: null, fx: [] }; },
+  step(I, emit) {
+    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0); if (s.pop && !--s.pop.t) s.pop = null; if (s.hurt) s.hurt--;
+    if (I.aP && s.p < 10) s.p++; if (I.dP && s.p > -2) s.p--;
+    s.y += (srY(s.p) - s.y) * .45;
+    if (--s.next <= 0) {   // a new column: a note, a sharp or flat, or both on different positions
+      const r = Math.random(), np = () => { const q = Math.random(); return q < .1 ? -2 + (Math.random() * 2 | 0) : q < .2 ? 9 + (Math.random() * 2 | 0) : Math.random() * 9 | 0; };
+      const a = np(); s.items.push({ x: 164, p: a, k: Math.random() < .07 ? "gold" : "note" });
+      if (r < .55 + Math.min(.3, s.caught / 150)) { let b; do b = Math.random() * 11 - 1 | 0; while (Math.abs(b - a) < 3); s.items.push({ x: 164 + (Math.random() < .5 ? 0 : 14), p: b, k: Math.random() < .5 ? "sharp" : "flat" }); }
+      s.next = Math.round((34 + Math.random() * 22) / s.v);
+    }
+    if (--s.bar <= 0) { s.bars.push(164); s.bar = Math.round(60 / s.v); }
+    s.bars = s.bars.map(x => x - s.v).filter(x => x > -2);
+    for (const it of s.items) { it.x -= s.v;
+      if (it.done || Math.abs(it.x + 6 - (SR_X + 3.5)) > 5) continue;
+      const acc = it.k === "sharp" || it.k === "flat"; if (acc ? Math.abs(it.p - s.p) > 1 : it.p !== s.p) continue;
+      it.done = true;
+      if (it.k === "sharp" || it.k === "flat") { if (s.hurt) continue; s.lives--; s.hurt = 70; s.streak = 0; s.fx.push({ x: SR_X + 3, y: s.y, t: 20 }); emit("ouch"); if (s.lives === 1) emit("lastlife"); if (s.lives <= 0) { s.over = true; emit("over"); return; } continue; }
+      it.caught = true; s.caught++; s.streak++; s.score += (it.k === "gold" ? 50 : 10) * (1 + Math.min(4, s.streak / 10 | 0)); s.pop = { n: SR_NAME(it.p), y: srY(it.p), t: 30 };
+      emit("note"); if (it.k === "gold") emit("gold"); if (it.p > 8) emit("high"); if (it.p < 0) emit("low"); if (s.streak % 10 === 0) emit("s10");
+      if (s.caught % 20 === 0) { s.v = Math.min(1.7, s.v + .12); emit("faster"); }
+    }
+    for (const it of s.items) if (!it.done && (it.k === "note" || it.k === "gold") && it.x + 6 < SR_X - 4) { it.done = true; s.streak = 0; emit("miss"); }
+    s.items = s.items.filter(it => it.x > -10);
+  },
+  draw(ctx) {
+    const s = this.s; ctx.fillStyle = "#f3ead2"; ctx.fillRect(0, 0, 160, 120);
+    ctx.fillStyle = "#3a3346"; for (let p = 0; p <= 8; p += 2) ctx.fillRect(0, srY(p) - .65, 160, 1.3);   // staff lines: about 0.13 of a space thick
+    s.bars.forEach(x => ctx.fillRect(x, srY(8) - .65, 1.6, 41.3));
+    // a treble clef, drawn in pixels
+    nTreble(ctx, 13, srY(0), 10, "#3a3346");
+    s.items.forEach(it => { if (it.caught) return; const cx = it.x + 6, y = srY(it.p), col = it.k === "sharp" || it.k === "flat" ? "#c4242a" : it.k === "gold" ? "#c28a00" : NOTE_INK;
+      for (let q = -2; q >= it.p; q -= 2) nLedger(ctx, cx, srY(q), 10); for (let q = 10; q <= it.p; q += 2) nLedger(ctx, cx, srY(q), 10);
+      if (it.k === "sharp") { nSharp(ctx, cx, y, 10, col); return; } if (it.k === "flat") { nFlat(ctx, cx, y, 10, col); return; }
+      nHead(ctx, cx, y, 10, true, col); nStem(ctx, cx, y, 10, it.p < 4, col); });   // stems go up below the middle line, down from it and above
+    if (!s.hurt || s.hurt % 8 < 4) spr(ctx, RAD[(s.t >> 3) & 1], SR_X - 2.1, s.y - 7, PAL, false, 1.6);   // Rosie, drawn at 1.6 times size so she reads next to the noteheads
+    for (let q = -2; q >= s.p; q -= 2) nLedger(ctx, SR_X + 3.5, srY(q), 10, "#3a3346"); for (let q = 10; q <= s.p; q += 2) nLedger(ctx, SR_X + 3.5, srY(q), 10, "#3a3346");
+    s.fx.forEach(f => { ctx.fillStyle = f.t % 4 < 2 ? "#c4242a" : "#ffd800"; for (let k = 0; k < 8; k++) ctx.fillRect(f.x + Math.round(Math.cos(k) * (20 - f.t) / 3), f.y + Math.round(Math.sin(k) * (20 - f.t) / 3), 1, 1); });
+    if (s.pop) text(ctx, s.pop.n, SR_X + 10, s.pop.y - 10 - (30 - s.pop.t) / 4, "#1a6b30");
+    ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff"); text(ctx, "ROW " + s.streak, 66, 2, s.streak >= 10 ? "#ffd800" : "#fff");
+    for (let i = 0; i < s.lives; i++) spr(ctx, RAD[0], 134 + i * 8, 1.5, PAL);
+    text(ctx, "ON: " + SR_NAME(s.p) + (s.p < 0 ? " (BELOW)" : s.p > 8 ? " (ABOVE)" : ""), 2, 110, "#3a3346");
+  },
+};
+
+// ================= game 10: Rest Stop (a runner: notes are the ground, rests are the gaps) =================
+const RB = 24;   // one beat = 24 units of ground
+const restStop = {
+  id: "rests", name: "Rest Stop", tag: "Rhythm runner: the carrot runs along a line of music in 4/4. Notes are the ground; rests are gaps to jump (an eighth rest is a hop, a quarter rest a jump, a half rest a long jump). Every measure adds up to four beats.",
+  keys: "The carrot runs by itself. Space, Up or W jumps; hold it longer to jump farther (a half rest needs a long jump).", pad: [["a", "JUMP", "Jump"]],
+  icon: ["........", ".....LL.", "....PP..", "..D.PP..", ".DD..P..", "..D.....", "kkk..kkk", "kkk..kkk"],
+  events: [["start", "Game starts"], ["jump", "Jumps"], ["rest", "Flies over a rest"], ["land", "Lands after a rest"], ["r8", "Clears an eighth rest"], ["r4", "Clears a quarter rest"], ["r2", "Clears a half rest"], ["m8", "Every 8 measures (runs faster)"], ["fall", "Falls into a rest"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
+  init() { this.s = { cam: 0, x: 30, y: 86, vy: 0, ground: true, hold: 0, segs: [], meas: 0, end: 0, v: 1, t: 0, lives: 3, hurt: 0, over: false, score: 0, over1: null, fx: [] };
+    for (let i = 0; i < 4; i++) this.measure(); },
+  measure() {   // one 4/4 measure of notes (ground) and rests (gaps); never more than two beats of rest in a row
+    const s = this.s, x0 = s.end, segs = []; let left = 4, run = 0; s.meas++;
+    while (left > 0) {
+      const ds = [2, 1, .5].filter(d => d <= left); let d = ds[Math.random() * ds.length | 0];
+      let rest = s.meas > 2 && Math.random() < .38 && run + d <= 2 && !(segs.length === 0 && s.segs.length && s.segs[s.segs.length - 1].rest);
+      const all = s.segs.concat(segs), p1 = all[all.length - 1], p2 = all[all.length - 2];
+      if (rest && p1 && !p1.rest && p1.d < 1 && p2 && p2.rest) rest = false;   // never rest, eighth note, rest: an eighth of ground is too short to land on and take off again
+      if (rest && d === 2 && s.meas < 5) d = 1;
+      if (rest && d > left) rest = false;
+      segs.push({ x: s.end, w: d * RB, d, rest, m: s.meas, off: 4 - left }); s.end += d * RB; left -= d; run = rest ? run + d : 0;
+    }
+    segs[0].bar = true; s.segs.push(...segs);
+  },
+  segAt(x) { return this.s.segs.find(g => x >= g.x && x < g.x + g.w); },
+  step(I, emit) {
+    const s = this.s; if (s.over) return; s.t++; s.fx = s.fx.filter(f => --f.t > 0); if (s.hurt) s.hurt--;
+    s.x += s.v; s.cam = s.x - 30;
+    while (s.end < s.cam + 200) { this.measure(); if (s.meas % 8 === 1 && s.meas > 8) { s.v = Math.min(1.8, s.v + .1); emit("m8"); } }
+    s.segs = s.segs.filter(g => g.x + g.w > s.cam - 40);
+    if (s.ground && I.aP) { s.vy = -2.7; s.ground = false; s.hold = 1; emit("jump"); }
+    if (!s.ground) { if (s.hold && I.a && s.vy < 0 && s.hold++ < 26) s.vy += .06; else { s.hold = 0; s.vy += .2; } s.vy = Math.min(4, s.vy); s.y += s.vy; }
+    const under = [s.x + 1, s.x + 4].map(x => this.segAt(x)), onNote = under.some(g => g && !g.rest);
+    const r = this.segAt(s.x + 3); if (r && r.rest && !r.seen) { r.seen = true; if (!s.ground) { s.over1 = r; emit("rest"); } }
+    if (s.ground && !onNote) s.ground = false;
+    if (!s.ground && s.vy >= 0 && s.y + 10 >= 96 && s.y + 10 - s.vy <= 96.5 && onNote) { s.y = 86; s.vy = 0; s.ground = true;
+      if (s.over1) { const d = s.over1.d; s.score += d === 2 ? 50 : d === 1 ? 20 : 10; emit("land"); emit(d === 2 ? "r2" : d === 1 ? "r4" : "r8"); s.over1 = null; } }
+    if (s.y > 124) { s.lives--; s.hurt = 80; s.over1 = null; emit("fall"); if (s.lives === 1) emit("lastlife");
+      if (s.lives <= 0) { s.over = true; emit("over"); return; }
+      const g = s.segs.find(g => !g.rest && g.x > s.x); s.x = g ? g.x + 2 : s.x; s.y = 86; s.vy = 0; s.ground = true; }
+  },
+  draw(ctx) {
+    const s = this.s, cam = s.cam, SP = 6, MID = 34; ctx.fillStyle = "#d6ecf6"; ctx.fillRect(0, 0, 160, 120);
+    ctx.fillStyle = "#ffffff"; for (let i = 0; i < 3; i++) { const cx = ((i * 71 - cam * .3) % 220 + 220) % 220 - 30; ctx.beginPath(); ctx.ellipse(cx, 66 + i * 6, 12, 3.5, 0, 0, 7); ctx.ellipse(cx + 6, 63 + i * 6, 7, 3.5, 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "rgba(255,255,255,.72)"; ctx.fillRect(0, MID - 2 * SP - 5, 160, 4 * SP + 10);   // the line of music, on a paper strip
+    ctx.fillStyle = "#3a3346"; for (let q = -2; q <= 2; q++) ctx.fillRect(0, MID + q * SP - .4, 160, .8);
+    s.segs.forEach(g => { const x = g.x - cam; if (x > 162 || x + g.w < -8) return;
+      if (g.bar && g.m > 1) { ctx.fillStyle = "#3a3346"; ctx.fillRect(x - 1, MID - 2 * SP - .4, .8, 4 * SP + .8); }
+      if (g.bar) { text(ctx, String(g.m), x + .5, MID - 2 * SP - 8, "#6b6575");
+        if (g.m === 1) { ctx.save(); ctx.fillStyle = "#3a3346"; ctx.font = `900 ${2.4 * SP}px Georgia, "Times New Roman", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("4", x + 4, MID - SP + .5); ctx.fillText("4", x + 4, MID + SP + .5); ctx.restore(); } }
+      const hx = x + (g.m === 1 && g.bar ? 13 : 6);   // each note or rest is written at the start of its own stretch of time
+      if (g.rest) nRest(ctx, g.d, hx, MID, SP);
+      else { nHead(ctx, hx, MID, SP, g.d < 2); const e = nStem(ctx, hx, MID, SP, false);   // on the middle line the stem goes down
+        if (g.d === .5) { const k = s.segs.indexOf(g), nx = s.segs[k + 1], pv = s.segs[k - 1];
+          if (g.off % 1 === 0 && nx && !nx.rest && nx.d === .5 && nx.m === g.m) { ctx.fillStyle = NOTE_INK; ctx.fillRect(e[0], e[1] - .5 * SP, nx.x - cam + (nx.m === 1 && nx.bar ? 13 : 6) - hx + .13 * SP / 2, .5 * SP); }   // two eighths in one beat share a beam
+          else if (!(g.off % 1 && pv && !pv.rest && pv.d === .5 && pv.m === g.m && pv.off % 1 === 0)) nFlag(ctx, e[0], e[1], SP, false); } }
+      if (g.rest) return;
+      ctx.fillStyle = "#7a5530"; ctx.fillRect(x, 96, g.w, 24); ctx.fillStyle = "#5fb84a"; ctx.fillRect(x, 94.5, g.w, 2.5); ctx.fillStyle = "#4a3018"; ctx.fillRect(x, 97, .8, 23);
+      ctx.fillStyle = "rgba(60,40,20,.35)"; for (let b = 1; b < g.d; b++) ctx.fillRect(x + b * RB, 99, .8, 21); });
+    if (!s.hurt || s.hurt % 8 < 4) spr(ctx, EXP[s.ground ? (s.t >> 3) & 1 : 0], s.x - cam, Math.round(s.y), PAL);
+    ctx.fillStyle = "rgba(29,27,38,.85)"; ctx.fillRect(0, 0, 160, 10); text(ctx, "SCORE " + s.score, 2, 2, "#fff");
+    const m = (this.segAt(s.x + 3) || {}).m; if (m) text(ctx, "MEASURE " + m, 62, 2, "#ffd800");
+    for (let i = 0; i < s.lives; i++) spr(ctx, EXP[0], 138 + i * 7, 0.5, PAL);
+  },
+};
+
+// ================= game 11: Tempo Tamer (keep the orchestra at the marked tempo) =================
+const BROC = ["..GGGGG..", ".GgGGgGG.", "GGGgGGGgG", ".GGGGGGG.", "...LLL...", "...LLL...", ".DDDDDDD.", "DDDDDDDDD", "DDDDDDDDD", ".DD...DD.", ".DD...DD."];   // the maestro, seen from behind, in tails
+const TERM = b => b < 60 ? "LARGO" : b < 76 ? "ADAGIO" : b < 108 ? "ANDANTE" : b < 120 ? "MODERATO" : b < 156 ? "ALLEGRO" : b < 176 ? "VIVACE" : "PRESTO";
+const PATTERN4 = [[0, 9], [-9, 3], [9, 3], [0, -6]];   // where the baton lands on beats 1-4 of a 4/4 pattern (down, left, right, up)
+const tempoTamer = {
+  id: "tempo", name: "Tempo Tamer", tag: "Conducting game: Maestro Broccoli keeps the veggie orchestra at the tempo marked in the score. The players rush and drag; slow them down or speed them up to stay in the green zone. The marking changes every 20 seconds.",
+  keys: "Left (or A) slows the orchestra down; Right (or D) speeds it up. Keep the needle in the green zone.", pad: [["l", "◀ SLOWER", "Slower"], ["r", "FASTER ▶", "Faster"]],
+  icon: ["....w...", "...w....", "GGGw....", "GgGG....", "GGGG....", ".LL.....", "DDDD....", "kkkkkkkk"],
+  events: [["start", "Game starts"], ["marking", "New tempo marking"], ["rush", "Orchestra starts rushing"], ["drag", "Orchestra starts dragging"], ["intune", "Back in tempo"], ["off", "Out of tempo"], ["steady", "10 seconds in tempo"], ["walkout", "A player walks out"], ["lastone", "One player left"], ["over", "Game over"]],
+  init() { this.s = { f: 1, tgt: 1, push: 0, pt: 120, mt: 1200, lvl: 0, in: true, off: 0, steady: 0, score: 0, players: [true, true, true, true], over: false, t: 0, msg: "", msgT: 0 }; M.drift = 1; },
+  base() { const c = M.cue && cueById(M.cue); return (c ? c.bpm : 120) * M.mul; },
+  step(I, emit) {
+    const s = this.s; if (s.over) return; s.t++; if (s.msgT) s.msgT--;
+    if (--s.pt <= 0) { const dir = Math.random() < .5 ? -1 : 1, was = Math.sign(s.push); s.push = dir * (.0006 + s.lvl * .00025 + Math.random() * .0006); s.pt = 150 + Math.random() * 200 | 0;
+      if (dir !== was) { emit(dir > 0 ? "rush" : "drag"); s.msg = dir > 0 ? "RUSHING!" : "DRAGGING!"; s.msgT = 50; } }
+    if (--s.mt <= 0) { const opts = [.7, .85, 1, 1.15, 1.3].filter(v => v !== s.tgt); s.tgt = opts[Math.random() * opts.length | 0]; s.mt = 1200; s.lvl++; emit("marking"); s.msg = "NEW MARKING"; s.msgT = 60; }
+    s.f += s.push; if (I.l) s.f -= .005; if (I.r) s.f += .005; s.f = Math.max(.5, Math.min(1.8, s.f)); M.drift = s.f;
+    const e = Math.abs(s.f / s.tgt - 1);
+    if (s.in && e > .08) { s.in = false; s.steady = 0; emit("off"); }
+    else if (!s.in && e < .05) { s.in = true; s.off = 0; emit("intune"); }
+    if (s.in) { if (s.t % 6 === 0) s.score++; if (++s.steady % 600 === 0) emit("steady"); }
+    else if (++s.off >= 480) { s.off = 0; const i = s.players.lastIndexOf(true); if (i >= 0) { s.players[i] = false; emit("walkout"); s.msg = "A PLAYER WALKS OUT"; s.msgT = 60; }
+      const n = s.players.filter(Boolean).length; if (n === 1) emit("lastone"); if (!n) { s.over = true; emit("over"); } }
+  },
+  beat() {   // where the music is now: beat 0-3 of the bar and how far through it
+    if (!A.ac || !M.hist.length) return [0, 0]; const now = audioNow(); let h = null; for (let i = M.hist.length - 1; i >= 0; i--) if (M.hist[i].t <= now) { h = M.hist[i]; break; }
+    if (!h) return [0, 0]; const sd = 15 / h.bpm, f = Math.min(1, ((h.step % 4) + (now - h.t) / sd) / 4); return [(h.step >> 2) % 4, f];
+  },
+  draw(ctx) {
+    const s = this.s; ctx.fillStyle = "#3a1420"; ctx.fillRect(0, 0, 160, 120);
+    ctx.fillStyle = "#5a1e2e"; for (let x = 0; x < 160; x += 10) ctx.fillRect(x, 0, 4, 40);   // the curtain
+    ctx.fillStyle = "#8a5a30"; ctx.fillRect(0, 74, 160, 46); ctx.fillStyle = "#a8743e"; for (let y = 78; y < 120; y += 6) ctx.fillRect(0, y, 160, 1);   // the stage floor
+    const [b, f] = this.beat(), bob = f < .15 ? 1 : 0, mates = [[EXP[0], 30], [PEA[0], 60], [RAD[0], 92], [AL[0][0], 122]];
+    mates.forEach(([sp, x], i) => { ctx.fillStyle = "#4a2a18"; ctx.fillRect(x - 1, 70, 10, 2); ctx.fillRect(x, 72, 1, 4); ctx.fillRect(x + 7, 72, 1, 4);   // a chair
+      if (!s.players[i]) return; const y = 58 - (s.in ? bob : (s.t >> 2) & 1); spr(ctx, sp, x, y, PAL);
+      ctx.fillStyle = ["#b0702a", "#d49a00", "#e8e8e8", "#6b4a24"][i]; ctx.fillRect(x + 7, y + 3, 4, 2); ctx.fillRect(x + 10, y + 1, 1, 6);
+      if (!s.in) { ctx.fillStyle = "#7ac0ff"; ctx.fillRect(x - 2, y + (s.t >> 3) % 4, 1, 2); } });
+    const cx = 76, cy = 86; spr(ctx, BROC, cx, cy, PAL);
+    const p0 = PATTERN4[b], p1 = PATTERN4[(b + 1) % 4], k = f * f * (3 - 2 * f), hx = cx + 12, hy = cy + 2, tx = hx + p0[0] + (p1[0] - p0[0]) * k, ty = hy - 6 + p0[1] + (p1[1] - p0[1]) * k;
+    ctx.fillStyle = "rgba(255,255,255,.25)"; PATTERN4.forEach(([dx, dy]) => ctx.fillRect(hx + dx, hy - 6 + dy, 1, 1));
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(hx - 2, hy + 3); ctx.lineTo(tx, ty); ctx.stroke();
+    text(ctx, "BEAT " + (b + 1), 116, 100, "#ffd800");
+    const base = this.base(), now = Math.round(base * s.f), want = Math.round(base * s.tgt);   // the tempo gauge
+    ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, 0, 160, 28);
+    text(ctx, "MARKING: " + TERM(want) + " " + want, 2, 2, "#ffd800"); text(ctx, "ORCHESTRA " + now + " BPM", 2, 10, s.in ? "#7ee07e" : "#ff8a5a");
+    const gx = 10, gw = 140, gy = 20, pos = v => gx + gw / 2 + (v / s.tgt - 1) / .3 * gw / 2;
+    ctx.fillStyle = "#552222"; ctx.fillRect(gx, gy, gw, 5); ctx.fillStyle = "#2e7d3a"; ctx.fillRect(pos(s.tgt * .95), gy, pos(s.tgt * 1.05) - pos(s.tgt * .95), 5);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(Math.round(Math.max(gx, Math.min(gx + gw - 1, pos(s.f)))), gy - 2, 1, 9);
+    text(ctx, "SLOW", gx, 109, "#e8c8a0"); text(ctx, "FAST", 136, 109, "#e8c8a0"); text(ctx, "SCORE " + s.score, 2, 30, "#fff");
+    if (s.msgT) textC(ctx, s.msg, 44, s.msg === "NEW MARKING" ? "#ffd800" : "#ff8a5a");
+  },
+};
+
+if (document.fonts) document.fonts.load('20px "SA Music"').then(() => { if (!RUN && GAME && (GAME.id === "staff" || GAME.id === "rests")) idleScreen(); }).catch(() => {});
+const GAMES = [shooter, runner, jouster, climber, lanes, maze, racer, getaway, staff, restStop, tempoTamer];
 
 // ================= the game loop and input =================
 const I = {}; let PRESS = {}, GAME = shooter, RUN = false, raf = 0, last = 0, acc = 0, T0 = 0;
@@ -1141,25 +1392,25 @@ function emit(ev) {
   { const A = act(); A.ev[ev] = (A.ev[ev] || 0) + 1; }
   const rs = S.rules.filter(r => r.ev === ev), name = (GAME.events.find(x => x[0] === ev) || [, ev])[1];
   rs.forEach(doRule);
-  if (ev !== "march" && ev !== "flap" && ev !== "jump" && ev !== "bounce" && ev !== "hit" && ev !== "perfect" && ev !== "seed" || rs.length) logLine(name, rs.map(actText).join("; "), "");
+  if (ev !== "march" && ev !== "flap" && ev !== "jump" && ev !== "bounce" && ev !== "hit" && ev !== "perfect" && ev !== "seed" && ev !== "note" && ev !== "miss" || rs.length) logLine(name, rs.map(actText).join("; "), "");
 }
 function frame(ts) {
   if (!RUN) return; raf = requestAnimationFrame(frame);
   acc += Math.min(100, ts - (last || ts)); last = ts;
   while (acc >= 1000 / 60) { acc -= 1000 / 60;
-    const inp = Object.assign({}, I, { aP: PRESS.a, p0: PRESS["0"], p1: PRESS["1"], p2: PRESS["2"], p3: PRESS["3"] }); PRESS = {};
+    const inp = Object.assign({}, I, { aP: PRESS.a, dP: PRESS.d, p0: PRESS["0"], p1: PRESS["1"], p2: PRESS["2"], p3: PRESS["3"] }); PRESS = {};
     GAME.step(inp, emit); if (GAME.s.over) { const c0 = ctx(); GAME.draw(c0); finish(c0); endGame(); return; } }
   if (M.on) { if (A.ac && A.ac.state !== "running") audio(); sched(); }   // watchdog: keep the music going even if the timer was throttled
   const c = ctx(); GAME.draw(c); finish(c); showStat();
 }
 const shadeHex = (h, k) => { const m = /^#([0-9a-f]{6})$/i.exec(h); if (!m) return h; const n = parseInt(m[1], 16), f = v => Math.max(0, Math.min(255, Math.round(v + (k > 0 ? (255 - v) * k : v * k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
-const ctx = () => { const c = $("#cv").getContext("2d"); c.setTransform(4, 0, 0, 4, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+const ctx = () => { const c = $("#cv").getContext("2d"); c.setTransform(8, 0, 0, 8, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
   if (!c.__soft) { c.__soft = true; const fr = c.fillRect.bind(c);   // a flat background filling the whole screen becomes a soft vertical gradient
     c.fillRect = (x, y, w, h) => { const st = c.fillStyle; if (x === 0 && y === 0 && w >= 160 && h >= 110 && typeof st === "string" && st[0] === "#") { const g = c.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, shadeHex(st, .16)); g.addColorStop(1, shadeHex(st, -.22)); c.fillStyle = g; fr(x, y, w, h); c.fillStyle = st; return; } fr(x, y, w, h); }; }
   return c; };
 function finish(c) {   // soft light from above and a gentle vignette: a less flat, less retro picture
   const g = c.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, "rgba(255,255,255,.07)"); g.addColorStop(.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.10)"); c.fillStyle = g; c.fillRect(1, 0, 159, 120);
-  const v = c.createRadialGradient(80, 60, 40, 80, 60, 105); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.28)"); c.fillStyle = v; c.fillRect(1, 0, 159, 120); }   // 4x canvas: games draw in 160 x 120 units, sharper than 1 unit = 1 pixel
+  const v = c.createRadialGradient(80, 60, 40, 80, 60, 105); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.28)"); c.fillStyle = v; c.fillRect(1, 0, 159, 120); }   // 8x canvas: games draw in 160 x 120 units, sharp on high-resolution screens
 function startGame() {
   audio(); if (!soundsReady()) { $("#go").disabled = true; loadSounds().then(() => { $("#go").disabled = false; startGame(); statLoop(); }); return; }
   stopMusic(); GAME.init(); RUN = true; act().games++; actSave(); last = 0; acc = 0; PRESS = {}; for (const k in I) I[k] = false; T0 = performance.now();
@@ -1169,7 +1420,7 @@ function startGame() {
 }
 function endGame(user) {
   { const A = act(); A.playSec += (performance.now() - T0) / 1000; A.best = Math.max(A.best || 0, gameScore()); actSave(); }
-  RUN = false; cancelAnimationFrame(raf); $("#go").textContent = "▶ Start game"; $("#go").setAttribute("aria-pressed", "false");
+  RUN = false; M.drift = 1; cancelAnimationFrame(raf); $("#go").textContent = "▶ Start game"; $("#go").setAttribute("aria-pressed", "false");
   if (user) { stopMusic(); showStat(); } else { const c = ctx(); c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(0, 100 - 50, 160, 22); textC(c, "GAME OVER", 54, "#ff4d4d"); textC(c, "PRESS START", 63, "#fff"); }
   say(user ? "Game stopped." : "Game over."); ckSoon();
   setTimeout(() => { if (!RUN && GAME.id !== "lanes") { /* let the game-over cue finish on its own */ } }, 0);
