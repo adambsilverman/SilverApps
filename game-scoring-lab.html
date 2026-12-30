@@ -1476,7 +1476,7 @@ const tapper = {
   icon: ["..L.L...", "...L....", ".RRRRR..", "RRwRRRR.", "RRDRDRR.", ".RRRRR..", "........", "DDDDDDDD"],
   events: [["start", "Game starts"], ["hit", "Taps a note in time"], ["perfect", "Perfect tap"], ["miss", "Misses a note"], ["extra", "Taps where there's no note (a rest)"], ["s10", "10 in a row"], ["s25", "25 in a row"], ["break", "Streak of 10+ broken"], ["harder", "Rhythms get harder (every 8 bars)"], ["end", "Song ends"]],
   meter: "4/4", choose: { label: "Time signature", opts: Object.keys(METERS) },
-  startCue() { const c = S.cues.find(c => c.name.split(" ")[0] === this.meter); return c && c.id; },   // the cue named for the chosen time signature (e.g. "6/8 jig") starts the music
+  startCue() { const c = S.cues.find(c => c.name.split(" ")[0] === this.meter); if (!c) setTimeout(() => say(`No cue in this score is named for ${this.meter} (for example "${this.meter} jig"), so the start cue plays. Back to the starter score adds one for every time signature.`), 600); return c && c.id; },   // the cue named for the chosen time signature (e.g. "6/8 jig") starts the music
   init() { this.mt = METERS[this.meter] || METERS["4/4"]; this.s = { bars: {}, judged: {}, score: 0, streak: 0, best: 0, hits: 0, misses: 0, extras: 0, msg: "", msgT: 0, flash: 0, over: false, ended: false, lvl: 0, t: 0 }; },
   bar(b) { const s = this.s, mt = this.mt; if (!s.bars[b]) s.bars[b] = b < 2 ? Array.from({ length: mt.n }, (_, k) => ({ off: k * mt.beat, d: mt.beat, rest: false })) : rhythmBar(mt, Math.min(6, b / 6 | 0)); return s.bars[b]; },
   nowStep() {   // where the music is, in sixteenth-note steps since the game started
