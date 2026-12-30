@@ -1223,7 +1223,7 @@ function nGlyph(ctx, ch, x, y, sp, how, col) {   // how: "base" puts the font ba
 }
 const nTreble = (ctx, x, bottomLine, sp, col) => nGlyph(ctx, "\u{1D11E}", x, bottomLine, sp, "base", col);   // the font's baseline is the bottom line; the curl circles the G line
 const nSharp = (ctx, x, y, sp, col) => nGlyph(ctx, "\u266F", x, y, sp, "mid", col);   // centered on its line or space
-const nFlat = (ctx, x, y, sp, col) => nGlyph(ctx, "\u266D", x, y + .45 * sp, sp, "bottom", col);   // its round belly sits on the line or space
+const nFlat = (ctx, x, y, sp, col) => nGlyph(ctx, "\u266D", x, y + .72 * sp, sp, "bottom", col);   // its round belly is centered on the line or space (measured from the font: the belly's center is 0.62 space above the glyph's bottom)
 function nRest(ctx, d, x, my, sp, col) {   // d: 2 half, 1 quarter, .5 eighth; my: the staff's middle line
   if (d === 2) nGlyph(ctx, "\u{1D13C}", x, my + sp, sp, "base", col);   // a half rest sits on the middle line
   else nGlyph(ctx, d === 1 ? "\u{1D13D}" : "\u{1D13E}", x, my, sp, "mid", col);
@@ -1232,13 +1232,13 @@ function nRest(ctx, d, x, my, sp, col) {   // d: 2 half, 1 quarter, .5 eighth; m
 // ================= game 9: Staff Runner (an endless runner on a treble staff) =================
 const SR_X = 26, srY = p => 84 - p * 5;   // staff positions: 0 = E4 (bottom line) … 8 = F5 (top line); -2 and 10 sit on ledger lines
 const SR_NAME = p => "CDEFGAB"[(p + 2 + 70) % 7];
-const SR_BEAT = 30;   // units per beat: the music is written in evenly spaced quarter notes, four to a bar
+const SR_BEAT = 40;   // units per beat: the music is written in evenly spaced quarter notes, four to a bar
 const staff = {
   id: "staff", name: "Staff Runner", tag: "Endless runner on a treble staff: a melody in 4/4 scrolls toward Rosie the radish. She runs along the lines and spaces catching its notes (each shows its letter name), dodging any note with a sharp or flat in front of it. Notes above and below the staff sit on ledger lines.",
   keys: "Up (or W) moves Rosie up one line or space; Down (or S) moves her down one. Catch the plain notes; dodge the notes with a sharp or flat.", pad: [["d", "▼", "Down"], ["a", "▲", "Up"]],
   icon: ["........", "wwwwwwww", "......D.", "wwwwwDDw", "....DDD.", "wwwwDDww", "........", "wwwwwwww"],
   events: [["start", "Game starts"], ["note", "Catches a note"], ["gold", "Catches a golden note"], ["high", "Catches a note above the staff"], ["low", "Catches a note below the staff"], ["s10", "10 notes in a row"], ["miss", "Lets a note go by"], ["faster", "Runs faster (every 20 notes)"], ["ouch", "Runs into a note with a sharp or flat"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
-  init() { this.s = { p: 4, y: srY(4), items: [], v: .7, t: 0, dist: SR_BEAT, beat: 0, last: 4, score: 0, caught: 0, streak: 0, lives: 3, hurt: 0, over: false, pop: null, fx: [] }; },
+  init() { this.s = { p: 4, y: srY(4), items: [], v: .93, t: 0, dist: SR_BEAT, beat: 0, last: 4, score: 0, caught: 0, streak: 0, lives: 3, hurt: 0, over: false, pop: null, fx: [] }; },
   column() {   // the next beat of the melody: a quarter note (mostly steps and small leaps from the last one), sometimes a quarter rest; some notes carry a sharp or flat
     const s = this.s, b = s.beat++, x = 166;
     if (b < 4) { s.items.push({ x, k: "rest", b }); return; }   // a bar of rests to start
@@ -1259,7 +1259,7 @@ const staff = {
       if (it.k === "sharp" || it.k === "flat") { if (s.hurt) continue; s.lives--; s.hurt = 70; s.streak = 0; s.fx.push({ x: SR_X + 3, y: s.y, t: 20 }); emit("ouch"); if (s.lives === 1) emit("lastlife"); if (s.lives <= 0) { s.over = true; emit("over"); return; } continue; }
       it.caught = true; s.caught++; s.streak++; s.score += (it.k === "gold" ? 50 : 10) * (1 + Math.min(4, s.streak / 10 | 0)); s.pop = { n: SR_NAME(it.p), y: srY(it.p), t: 30 };
       emit("note"); if (it.k === "gold") emit("gold"); if (it.p > 8) emit("high"); if (it.p < 0) emit("low"); if (s.streak % 10 === 0) emit("s10");
-      if (s.caught % 20 === 0) { s.v = Math.min(1.6, s.v + .1); emit("faster"); }
+      if (s.caught % 20 === 0) { s.v = Math.min(2.1, s.v + .13); emit("faster"); }
     }
     for (const it of s.items) if (!it.done && (it.k === "note" || it.k === "gold") && it.x < SR_X - 4) { it.done = true; s.streak = 0; emit("miss"); }
     s.items = s.items.filter(it => it.x > -14);
@@ -1268,7 +1268,7 @@ const staff = {
     const s = this.s, SP = 10; ctx.fillStyle = "#f3ead2"; ctx.fillRect(0, 0, 160, 120);
     ctx.fillStyle = "#3a3346"; for (let p = 0; p <= 8; p += 2) ctx.fillRect(0, srY(p) - .65, 160, 1.3);   // staff lines: about 0.13 of a space thick
     ctx.save(); ctx.beginPath(); ctx.rect(25, 0, 135, 120); ctx.clip();   // the music scrolls out of sight just after the clef
-    s.items.forEach(it => { if (it.b % 4 === 0 && it.b > 0) { ctx.fillStyle = "#3a3346"; ctx.fillRect(it.x - SR_BEAT / 2 - .8, srY(8) - .65, 1.6, 41.3); } });   // a bar line halfway between beat 4 and the next downbeat
+    s.items.forEach(it => { if (it.b % 4 === 0 && it.b > 0) { const acc = it.k === "sharp" || it.k === "flat"; ctx.fillStyle = "#3a3346"; ctx.fillRect(it.x - (acc ? 28 : 20) - .8, srY(8) - .65, 1.6, 41.3); } });   // a bar line between beat 4 and the next downbeat, moved left to leave room when the downbeat has a sharp or flat
     s.items.forEach(it => { const x = it.x; if (x < -12 || x > 172 || it.caught) return;
       if (it.k === "rest") { nRest(ctx, 1, x, srY(4), SP, "#3a3346"); return; }
       const y = srY(it.p), acc = it.k === "sharp" || it.k === "flat", col = acc ? "#9a1f24" : it.k === "gold" ? "#b07c00" : NOTE_INK;
