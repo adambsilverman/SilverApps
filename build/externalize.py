@@ -18,6 +18,21 @@ STYLE = re.compile(r"<style>(.*?)</style>", re.S)
 
 pages = sorted(ROOT.glob("*.html"))
 text = {p: p.read_text(encoding="utf-8") for p in pages}
+
+# hand-drawn noteheads and flags (build/shared/handnotes.js) go right after VexFlow in every page that has it
+HAND = (ROOT / "build" / "shared" / "handnotes.js").read_text(encoding="utf-8")
+HAND_TAG = "<script>" + HAND + "</script>"
+VEX_SRC = re.compile(r'<script src="assets/shared/vexflow\.[0-9a-f]+\.js"></script>')
+def add_hand(s):
+    if "SilverApps hand-drawn notation" in s: return s
+    for m in SCRIPT.finditer(s):
+        b = m.group(1)
+        if len(b) >= MIN and ("Vex.Flow" in b[:3000] or "VexFlow" in b[:3000]): return s[:m.end()] + HAND_TAG + s[m.end():]
+    m = VEX_SRC.search(s)
+    return s[:m.end()] + HAND_TAG + s[m.end():] if m else s
+for p, s in list(text.items()):
+    n = add_hand(s)
+    if n != s: p.write_text(n, encoding="utf-8"); text[p] = n
 uses = collections.defaultdict(set)   # (kind, content) -> pages using it
 for p, s in text.items():
     for kind, rx in (("js", SCRIPT), ("css", STYLE)):

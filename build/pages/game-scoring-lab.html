@@ -328,11 +328,21 @@ const STARTERS = {
         bass: { n: "0...4...0...4...|3...4...0...4...", lvl: 2 },
         harm: { n: "..2...2...2...2.|..3...3...1...1.", lvl: 3, duty: .25, vol: .2 },
         drums: { k: rep("x.......x.......", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2), lvl: 2 } }),
+      Object.assign(cue("Waltz in 3/4", 3, 104, 5, "major", {   // four bars of 3/4 (12 sixteenths each): bass on 1, chords on 2 and 3
+        lead: { n: "4.......2...|7...........|5...4...2...|0...........", len: "held", vol: .4 },
+        bass: { n: "0...........|4...........|3...........|0...........", lvl: 2 },
+        harm: { n: "....2...2...|....4...4...|....3...3...|....2...2...", lvl: 3, duty: .25, vol: .2 },
+        drums: { k: rep("x...........", 4), s: rep("....x...x...", 4), lvl: 2 } }), { barLen: 12 }),
+      Object.assign(cue("March in 2/4", 2, 104, 5, "major", {   // four bars of 2/4 (8 sixteenths each): oom-pah bass, strong-weak
+        lead: { n: "0.2.4...|4.5.7...|5.4.2.4.|0.......", len: "held", vol: .4 },
+        bass: { n: "0...4...|0...4...|3...4...|0...4...", lvl: 2 },
+        harm: { n: "..2...2.|..2...2.|..3...1.|..2.....", lvl: 3, duty: .25, vol: .2 },
+        drums: { k: rep("x.......", 4), s: rep("....x...", 4), h: rep("x.x.x.x.", 4), lvl: 2 } }), { barLen: 8 }),
       cue("Hurry home", 2, 124, 5, "minor", { bass: { n: rep("0.0.4.4.", 4) }, lead: { n: "7.6.5.4.3...4...|5.4.3.2.0.......", vol: .35 }, drums: { k: rep("x...x...x...x...", 2), s: rep("....x.......x...", 2), h: rep("x.x.x.x.x.x.x.x.", 2) } }),
       cue("Game over", 1, 90, 5, "minor", { lead: { n: "4.3.2.1.0.......", len: "held" }, bass: { n: "0...............", len: "held" } }, "stop"),
     ],
     stingers: [sting("Hop", 5, "major", "47", { duty: .125, duck: false }), sting("Big leap", 5, "major", "0.2.4.7.", { duty: .25 }), sting("Plop", 5, "major", "7.4.0.", { len: "held" })],
-    rules: [rule("start", "int", "3"), rule("rest", "int", "1"), rule("land", "int", "3"), rule("r2", "sting", "Big leap"), rule("fall", "sting", "Plop"), rule("fall", "int", "3", "bar"), rule("m8", "tempo", "+5", "bar"), rule("meter", "sting", "Hop", "bar"),
+    rules: [rule("start", "int", "3"), rule("rest", "int", "1"), rule("land", "int", "3"), rule("r2", "sting", "Big leap"), rule("fall", "sting", "Plop"), rule("fall", "int", "3", "bar"), rule("m8", "tempo", "+5", "bar"), rule("meter", "sting", "Hop", "bar"), rule("m4", "cue", "Stroll", "bar"), rule("m3", "cue", "Waltz in 3/4", "bar"), rule("m2", "cue", "March in 2/4", "bar"),
       rule("lastlife", "cue", "Hurry home", "bar"), rule("over", "cue", "Game over")],
   }),
   tempo: () => link({
@@ -526,7 +536,7 @@ function sched() {
   if (M.on && M.next < AC.currentTime - .25) { const c = cueById(M.cue); if (c) { const sd = stepDur(c), skip = Math.ceil((AC.currentTime + .05 - M.next) / sd); M.next += skip * sd; M.abs += skip; M.step = (M.step + skip) % (c.bars * 16); } }   // fell behind (the page was paused): skip ahead in time
   while (M.on && M.next < AC.currentTime + .12) {
     let c = cueById(M.cue); if (!c) { stopMusic(); return; }
-    if (M.step % 4 === 0) { boundary(M.step % 16 === 0 ? "bar" : "beat", M.next); c = cueById(M.cue); if (!M.on || !c) return; }
+    if (M.step % 4 === 0) { boundary(M.step % (c.barLen || 16) === 0 ? "bar" : "beat", M.next); c = cueById(M.cue); if (!M.on || !c) return; }
     playStep(c, M.step, M.next);
     M.hist.push({ t: M.next, abs: M.abs, cue: c.id, step: M.step, bpm: c.bpm * tmul(), int: M.int });
     M.next += stepDur(c); M.abs++; M.step++;
@@ -1305,7 +1315,7 @@ const restStop = {
   id: "rests", name: "Rest Stop", tag: "Rhythm runner: the carrot runs along a line of music written as it would be engraved, in 4/4, 3/4 or 2/4 (the time signature changes as it goes). Notes are the ground; rests are gaps to jump (an eighth rest is a hop, a quarter rest a jump, a half rest a long jump). Every measure adds up to its time signature.",
   keys: "The carrot runs by itself. Space, Up or W jumps; hold it longer to jump farther (a half rest needs a long jump).", pad: [["a", "JUMP", "Jump"]],
   icon: ["........", ".....LL.", "....PP..", "..D.PP..", ".DD..P..", "..D.....", "kkk..kkk", "kkk..kkk"],
-  events: [["start", "Game starts"], ["jump", "Jumps"], ["rest", "Flies over a rest"], ["land", "Lands after a rest"], ["r8", "Clears an eighth rest"], ["r4", "Clears a quarter rest"], ["r2", "Clears a half rest"], ["m8", "Every 8 measures (runs faster)"], ["meter", "Time signature changes"], ["fall", "Falls into a rest"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
+  events: [["start", "Game starts"], ["jump", "Jumps"], ["rest", "Flies over a rest"], ["land", "Lands after a rest"], ["r8", "Clears an eighth rest"], ["r4", "Clears a quarter rest"], ["r2", "Clears a half rest"], ["m8", "Every 8 measures (runs faster)"], ["meter", "Time signature changes"], ["m4", "Changes to 4/4"], ["m3", "Changes to 3/4"], ["m2", "Changes to 2/4"], ["fall", "Falls into a rest"], ["lastlife", "Down to the last life"], ["over", "Game over"]],
   init() { this.s = { cam: 0, x: 30, y: 86, vy: 0, ground: true, hold: 0, segs: [], meas: 0, end: 0, v: 1.42, t: 0, lives: 3, hurt: 0, over: false, score: 0, over1: null, fx: [] };
     for (let i = 0; i < 4; i++) this.measure(); },
   measure() {   // one measure written the way it would be engraved: every beat is a quarter, two eighths, or part of a half that starts on a strong beat
@@ -1344,7 +1354,7 @@ const restStop = {
     if (s.ground && I.aP) { s.vy = -2.7; s.ground = false; s.hold = 1; emit("jump"); }
     if (!s.ground) { if (s.hold && I.a && s.vy < 0 && s.hold++ < 26) s.vy += .06; else { s.hold = 0; s.vy += .2; } s.vy = Math.min(4, s.vy); s.y += s.vy; }
     const under = [s.x + 1, s.x + 4].map(x => this.segAt(x)), onNote = under.some(g => g && !g.rest);
-    const here = this.segAt(s.x + 3); if (here && here.tsig && here.m > 1 && !here.tsSeen) { here.tsSeen = true; s.msg = here.tsig + "/4"; s.msgT = 60; emit("meter"); }
+    const here = this.segAt(s.x + 3); if (here && here.tsig && here.m > 1 && !here.tsSeen) { here.tsSeen = true; s.msg = here.tsig + "/4"; s.msgT = 60; emit("meter"); if (s.lives > 1) emit("m" + here.tsig); }
     const r = this.segAt(s.x + 3); if (r && r.rest && !r.seen) { r.seen = true; if (!s.ground) { s.over1 = r; emit("rest"); } }
     if (s.ground && !onNote) s.ground = false;
     if (!s.ground && s.vy >= 0 && s.y + 10 >= 96 && s.y + 10 - s.vy <= 96.5 && onNote) { s.y = 86; s.vy = 0; s.ground = true;
