@@ -265,6 +265,78 @@ window.FAM = (() => {
     }));
   }
   const { icon, BIG, CARDS, TIP } = window.LV;
+  // ---------- Play by play: Beethoven, Symphony No. 5, movement 1 (Adam's walk-through, moved from adambsilverman.com) ----------
+  // one recording (assets/audio/forms/beethoven5-i.mp3); each passage plays [start, end] of it (times found by matching Adam's 16 clips)
+  const B5 = [
+    ["h", "The exposition"],
+    ["p", "The exposition is the first section of a sonata form movement and “exposes” the main musical themes, beginning in the key that gives the music its title. In this case, the music begins in C minor and the primary theme is heard."],
+    ["x", 1, 0, 28.11, "Primary theme, C minor"],
+    ["p", "This primary theme leads to a transition. Transitional music in a sonata movement tends to be less “shapely” than a melodic theme, relying more on scales and arpeggios, fragments and gestures. Transitions also include the key change. In this case, the music moves from the home key to a strange chord (remember it… this will be important again in about 5 minutes): Adim7/C."],
+    ["x", 2, 28.11, 37.46, "Transition to Adim7/C"],
+    ["p", "So, what is the function of Adim7/C? In C minor, it sounds like a transformation of our tonic chord since it has a tonic bass note (a common-tone dim7 chord?). It could function as a secondary leading-tone chord, and the most likely candidate would be vii°⁶₅/V, which would be spelled as F♯dim7/C. This is an enharmonic variant of that — the same sound, but spelled differently."],
+    ["p", "Since we have the notation, we know that it’s an Adim7/C, but a listener with no score isn’t privy to that information. The notation shows that the Adim7/C indeed leads us to the correct place: it is vii°7/V in the key of E♭ major. This relative major key — our secondary key — is the common modulation for the exposition of a minor-mode sonata form."],
+    ["p", "The secondary theme that follows is lyrical in nature, which is also common in sonata form movements."],
+    ["x", 3, 37.46, 59.72, "Secondary theme, E♭ major"],
+    ["p", "It moves quickly to the closing theme (sometimes at this point there may be a “closing group,” or series of themes)."],
+    ["x", 4, 59.72, 77.77, "Closing theme"],
+    ["h", "The exposition repeated"],
+    ["p", "At this point, the exposition is repeated. Sometimes in a sonata form there is a tonal transition added at this point to set up the return of the original key. This piece has a special feature, though; since the first notes of its famous motive are common to both C minor and E♭ chords, the transition is already smooth."],
+    ["p", "But that’s not how it progresses at the end of the repeat of the exposition."],
+    ["x", 5, 155.13, 158.11, "End of the repeated exposition"],
+    ["h", "The development"],
+    ["p", "Beethoven moves to the development section by shifting these same notes up a third, and using them as part of a C7 chord, beginning the development in yet a third key: F minor. From a thematic standpoint, the development begins entirely based around the primary theme."],
+    ["x", 6, 158.11, 168.14, "Development begins, F minor"],
+    ["p", "And then moves to C minor."],
+    ["x", 7, 168.14, 173.60, "C minor"],
+    ["p", "And then to G minor."],
+    ["x", 8, 173.60, 176.06, "G minor"],
+    ["p", "At this point, a grand crescendo begins, continuing in the key of G minor…"],
+    ["x", 9, 176.06, 188.94, "Crescendo in G minor"],
+    ["p", "…eventually culminating with the return of the secondary theme, now in a more forceful guise (and in the minor mode). This theme dominates the next section, progressing in a reverse-circle-of-fifths to pass through several keys: G minor, C minor and F minor, then side-stepping via an enharmonic shift to F♯ minor…"],
+    ["x", 10, 188.94, 220.11, "Secondary theme through G, C, F and F♯ minor"],
+    ["p", "…settling on a D major triad, moving through an outburst on that chord, and finally settling quietly on a Bdim7 chord, which functions now as vii°7 in the original key of C minor."],
+    ["x", 11, 220.11, 237.74, "D major, then Bdim7 (vii°7 in C minor)"],
+    ["h", "The recapitulation"],
+    ["p", "The recapitulation brings back the primary theme, almost exactly the same as it was before (this piece has an intriguing digression – a small oboe “cadenza” has been inserted where there was none before)."],
+    ["x", 12, 237.74, 266.16, "Primary theme returns, with the oboe cadenza"],
+    ["p", "The transition in the recapitulation is always a pivotal point in the sonata form. Remember: this was the point in the exposition when a modulation occurred, bringing the music to its secondary key. But in the recapitulation, both themes are in the same key."],
+    ["p", "Because of this, many sonata form movements have an interesting “feint” at this point, using harmonies that sound like they are modulating, but that in fact return to the primary key."],
+    ["x", 13, 266.16, 280.97, "The transition in the recapitulation"],
+    ["p", "And, as the excerpt shows, this music is just like what we had before (the piano transcription has some textural differences, but the melody and harmony are identical)."],
+    ["p", "But examine that last chord… what originally was Adim7/C is now spelled as F♯dim7/C. These two chords are enharmonically the same; remember that this chord in the exposition had a dual “meaning” – it could have been used as a leading-tone chord to G (V in the primary key), but instead was used as the leading-tone chord to B♭ (V in the secondary key)."],
+    ["x", 14, 280.97, 284.29, "F♯dim7/C moves to G/B"],
+    ["p", "Here in the recapitulation, the dim7 chord progresses to G/B, which is the dominant chord in the primary key. The music is staying in C minor…"],
+    ["p", "…or so we expected! Beethoven decided at this point to not only maintain the primary key’s tonic, but also the secondary theme’s mode. The music actually progresses in C major."],
+    ["x", 15, 284.29, 324.31, "Secondary theme in C major"],
+    ["p", "And this brings the symphony to (what sounds like) a conclusion."],
+    ["p", "But the music actually continues for quite a bit more, back in the key of C minor, leading to an emphatic conclusion."],
+    ["x", 16, 324.31, 409.70, "Coda, C minor"],
+  ];
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  function b5HTML() {
+    return `<section class="b5-box"><h3>Play by play: Beethoven, Symphony No. 5, movement 1</h3>
+      <p>The first movement of Beethoven’s Symphony No. 5 is a great example of the classic structure of sonata form. Let’s begin by enjoying the whole thing before delving deeply into how this piece embodies that form so well.</p>
+      <audio controls preload="none" class="b5-audio" src="assets/audio/forms/beethoven5-i.mp3" aria-label="Beethoven, Symphony No. 5 in C minor, movement 1 (whole movement)" style="width:100%"></audio>
+      ${B5.map(([k, a, t0, t1, cap]) => k === "h" ? `<h4>${a}</h4>` : k === "p" ? `<p>${a}</p>`
+        : `<figure class="lfig b5-fig"><img data-lb="1" loading="lazy" src="assets/img/beethoven5-i/${String(a).padStart(2, "0")}.png" width="1240" alt="Beethoven, Symphony No. 5, movement 1, piano transcription: ${cap}"><figcaption><button type="button" class="play b5-play" data-t0="${t0}" data-t1="${t1}" aria-pressed="false">▶ Play ${mmss(t0)}–${mmss(t1)}</button> ${cap}</figcaption></figure>`).join("")}</section>`;
+  }
+  function b5Wire(root) {
+    const box = root.querySelector(".b5-box"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
+    const au = box.querySelector(".b5-audio"), btns = [...box.querySelectorAll(".b5-play")];
+    let stop = null, on = null;
+    const reset = () => { btns.forEach(b => { b.setAttribute("aria-pressed", "false"); b.textContent = b.textContent.replace(/^■ Stop/, "▶ Play").replace(/^■/, "▶"); }); on = null; stop = null; };
+    const label = (b, playing) => { b.setAttribute("aria-pressed", String(playing)); b.textContent = (playing ? "■ Stop " : "▶ Play ") + b.textContent.replace(/^(▶ Play|■ Stop) /, ""); };
+    const check = () => { if (stop != null && au.currentTime >= stop) { au.pause(); if (on) label(on, false); reset(); } };
+    au.addEventListener("timeupdate", check); setInterval(() => { if (!au.paused) check(); }, 20);   // timeupdate alone fires only about every 0.25 s
+    au.addEventListener("pause", () => { if (on && (stop == null || au.currentTime < stop - 0.3)) { label(on, false); on = null; stop = null; } });
+    btns.forEach(b => b.addEventListener("click", () => {
+      if (on === b && !au.paused) { au.pause(); return; }
+      if (on) label(on, false);
+      on = b; stop = +b.dataset.t1 - 0.1; label(b, true);
+      const go = () => { au.currentTime = +b.dataset.t0; au.play().catch(() => {}); };
+      if (au.readyState >= 1) go(); else { au.preload = "auto"; au.addEventListener("loadedmetadata", go, { once: true }); au.load(); }
+    }));
+  }
   // Sonata form at a glance: sections, parts, and the keys in a major-key and a minor-key movement (drawn, so it follows the page theme)
   function sonataChart() {
     const pw = 52.5, ex = [0, 1, 2, 3].map(i => 82 + i * (pw + 4)), rc = ex.map(x => x + 374), c = x => x + pw / 2;
@@ -321,7 +393,7 @@ window.FAM = (() => {
       ${feHTML(BACH)}
       <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Bars</th><th scope="col">Section</th><th scope="col">Voice and key</th><th scope="col">What happens</th></tr></thead><tbody>${BACH.s.map(([l, sub, k, , , , w, , b]) => `<tr><td style="white-space:nowrap">${b}</td><td><b>${l}</b></td><td>${sub || "—"}</td><td>${w}</td></tr>`).join("")}</tbody></table></div>
       <p>Sonata form, the largest of the Classical forms, has a step of its own next.</p>` },
-    { title: "Sonata form", kick: "Exposition, development, recapitulation", render: () => `<p>Over the centuries, the word “sonata” has meant many different things, but <b>sonata form</b> almost always means one thing: the plan of a single movement, as composers of the Classical period used it (roughly from Mozart’s birth in 1756 to Beethoven’s death in 1827).</p>
+    { title: "Sonata form", kick: "Exposition, development, recapitulation", after: (root) => b5Wire(root), render: () => `<p>Over the centuries, the word “sonata” has meant many different things, but <b>sonata form</b> almost always means one thing: the plan of a single movement, as composers of the Classical period used it (roughly from Mozart’s birth in 1756 to Beethoven’s death in 1827).</p>
       <p>A Classical sonata (for one or two instruments) or symphony (for orchestra) has several movements, usually three or four. Normally only the first is in sonata form.</p>
       <p>A sonata-form movement has three main sections, sometimes preceded by a slow introduction and followed by a coda:</p>
       <ul>
@@ -332,7 +404,8 @@ window.FAM = (() => {
       <li><b>Coda.</b> An optional closing section that confirms the tonic through repeated authentic cadences (V–I), a tonic pedal in the bass, fragments of the first theme, and final statements of the tonic chord.</li>
       </ul>
       ${sonataChart()}
-      <p>Composers frequently depart from this outline.</p>` },
+      <p>Composers frequently depart from this outline.</p>
+      ${b5HTML()}` },
     { title: "Popular song sections", kick: "Verse, chorus, bridge…", render: () => `<div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Section</th><th scope="col">Role</th></tr></thead><tbody>${POP.map(([d, a]) => `<tr><td><b>${a}</b></td><td>${d}</td></tr>`).join("")}</tbody></table></div>
       <p>A song may have a refrain or a chorus, and some have both. The intro and link often use the same music.</p>` },
     { title: "Larger units in songs", kick: "Repeating groups of sections", render: () => `${BIG("repeat", `Pop songs usually group sections into larger repeating units.`)}<p>A typical plan: intro; verse – pre-chorus – chorus; verse – pre-chorus – chorus; link – bridge; chorus – outro. Some songs open with the chorus before the first verse.</p>
