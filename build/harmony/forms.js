@@ -223,8 +223,10 @@ window.FAM = (() => {
     ["x", 16, 324.31, 409.70, "Coda, C minor"],
   ];
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  function b5HTML() {
-    return `<style>.b5-box p{margin:0 0 .9em}.b5-box h4{margin:1.4em 0 .5em}.b5-box .b5-fig{margin:.4em 0 1.1em}</style><section class="b5-box"><h3>Play by play: Beethoven, Symphony No. 5, movement 1</h3>
+  // ?sonata=about shows only the text and chart, ?sonata=b5 only the walk-through (MTC 501 13.5 embeds the step twice, with a video between)
+  const SONATA_PART = (() => { try { return new URLSearchParams(location.search).get("sonata") || ""; } catch (e) { return ""; } })();
+  function b5HTML(alone) {
+    return `<style>.b5-box p{margin:0 0 .9em}.b5-box h4{margin:1.4em 0 .5em}.b5-box .b5-fig{margin:.4em 0 1.1em}</style><section class="b5-box">${alone ? "" : "<h3>Play by play: Beethoven, Symphony No. 5, movement 1</h3>"}
       <p>The first movement of Beethoven’s Symphony No. 5 is a great example of the classic structure of sonata form. Let’s begin by enjoying the whole thing before delving deeply into how this piece embodies that form so well.</p>
       <audio controls preload="none" class="b5-audio" src="assets/audio/forms/beethoven5-i.mp3" aria-label="Beethoven, Symphony No. 5 in C minor, movement 1 (whole movement)" style="width:100%"></audio>
       ${B5.map(([k, a, t0, t1, cap]) => k === "h" ? `<h4>${a}</h4>` : k === "p" ? `<p>${a}</p>`
@@ -303,7 +305,7 @@ window.FAM = (() => {
       ${feHTML(BACH)}
       <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Bars</th><th scope="col">Section</th><th scope="col">Voice and key</th><th scope="col">What happens</th></tr></thead><tbody>${BACH.s.map(([l, sub, k, , , , w, , b]) => `<tr><td style="white-space:nowrap">${b}</td><td><b>${l}</b></td><td>${sub || "—"}</td><td>${w}</td></tr>`).join("")}</tbody></table></div>
       <p>Sonata form, the largest of the Classical forms, has a step of its own next.</p>` },
-    { title: "Sonata form", kick: "Exposition, development, recapitulation", after: (root) => b5Wire(root), render: () => `<p>Over the centuries, the word “sonata” has meant many different things, but <b>sonata form</b> almost always means one thing: the plan of a single movement, as composers of the Classical period used it (roughly from Mozart’s birth in 1756 to Beethoven’s death in 1827).</p>
+    { title: "Sonata form", kick: "Exposition, development, recapitulation", after: (root) => b5Wire(root), render: () => SONATA_PART === "b5" ? b5HTML(true) : `<p>Over the centuries, the word “sonata” has meant many different things, but <b>sonata form</b> almost always means one thing: the plan of a single movement, as composers of the Classical period used it (roughly from Mozart’s birth in 1756 to Beethoven’s death in 1827).</p>
       <p>A Classical sonata (for one or two instruments) or symphony (for orchestra) has several movements, usually three or four. Normally only the first is in sonata form.</p>
       <p>A sonata-form movement has three main sections, sometimes preceded by a slow introduction and followed by a coda:</p>
       <ul>
@@ -315,7 +317,7 @@ window.FAM = (() => {
       </ul>
       ${sonataChart()}
       <p>Composers frequently depart from this outline.</p>
-      ${b5HTML()}` },
+      ${SONATA_PART === "about" ? "" : b5HTML()}` },
     { title: "Popular song sections", kick: "Verse, chorus, bridge…", render: () => `<div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Section</th><th scope="col">Role</th></tr></thead><tbody>${POP.map(([d, a]) => `<tr><td><b>${a}</b></td><td>${d}</td></tr>`).join("")}</tbody></table></div>
       <p>A song may have a refrain or a chorus, and some have both. The intro and link often use the same music.</p>` },
     { title: "Larger units in songs", kick: "Repeating groups of sections", render: () => `${BIG("repeat", `Pop songs usually group sections into larger repeating units.`)}<p>A typical plan: intro; verse – pre-chorus – chorus; verse – pre-chorus – chorus; link – bridge; chorus – outro. Some songs open with the chorus before the first verse.</p>
