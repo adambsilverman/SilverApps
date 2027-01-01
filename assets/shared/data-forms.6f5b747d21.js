@@ -314,7 +314,7 @@ window.FAM = (() => {
   ];
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   function b5HTML() {
-    return `<section class="b5-box"><h3>Play by play: Beethoven, Symphony No. 5, movement 1</h3>
+    return `<style>.b5-box p{margin:0 0 .9em}.b5-box h4{margin:1.4em 0 .5em}.b5-box .b5-fig{margin:.4em 0 1.1em}</style><section class="b5-box"><h3>Play by play: Beethoven, Symphony No. 5, movement 1</h3>
       <p>The first movement of Beethoven’s Symphony No. 5 is a great example of the classic structure of sonata form. Let’s begin by enjoying the whole thing before delving deeply into how this piece embodies that form so well.</p>
       <audio controls preload="none" class="b5-audio" src="assets/audio/forms/beethoven5-i.mp3" aria-label="Beethoven, Symphony No. 5 in C minor, movement 1 (whole movement)" style="width:100%"></audio>
       ${B5.map(([k, a, t0, t1, cap]) => k === "h" ? `<h4>${a}</h4>` : k === "p" ? `<p>${a}</p>`
