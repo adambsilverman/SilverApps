@@ -161,10 +161,12 @@ window.FAM = (() => {
         const lt = c.tones.find(t => H.pc(t) === H.ltPC(k));
         return H.mc(`In ${k.label}, which tone of {rn:${c.rn}} (${c.sym}) should never be doubled?`, H.nm(lt), c.tones.map(H.nm), `${H.nm(lt)} is the leading tone (7̂). Doubled, both would resolve to 1̂: parallel octaves.`, { kicker: "Doubling and tendency tones", topic: "princ", order: c.tones.map(H.nm) });
       }
+      // chord symbol and inversion only (no key or Roman numeral): the doubling rules depend on the inversion alone
       const d = H.rnd(k.mode === "major" ? [1, 2, 4, 5, 6] : [1, 4, 5, 6]), c = H.tok(k, String(d) + (form === "first" ? "6" : form === "second" ? "64" : "")), names = c.tones.map(H.nm);
-      if (form === "root") return H.mc(`In ${k.label}, which note is best doubled in a four-voice {rn:${c.rn}} chord (${c.sym})?`, names[0], names, `Root position: double the root, ${names[0]} (the 5th is the next choice).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
-      if (form === "second") return H.mc(`In ${k.label}, which note is usually doubled in a four-voice {rn:${c.rn}} chord (${c.sym})?`, names[2], names, `Second inversion: double the bass, ${names[2]} (the chord's 5th).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
-      return H.mc(`In ${k.label}, which note should not be doubled in a four-voice {rn:${c.rn}} chord (${c.sym})?`, names[1], names, `First inversion: avoid doubling the bass, ${names[1]} (the chord's 3rd); double the root or 5th.`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
+      const inv = { root: "root position", first: "first inversion", second: "second inversion" }[form];
+      if (form === "root") return H.mc(`Which note is best doubled in a four-voice {sym:${c.sym}} chord in ${inv}?`, names[0], names, `Root position: double the root, ${names[0]} (the 5th is the next choice).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
+      if (form === "second") return H.mc(`Which note is usually doubled in a four-voice {sym:${c.sym}} chord in ${inv}?`, names[2], names, `Second inversion: double the bass, ${names[2]} (the chord's 5th).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
+      return H.mc(`Which note should not be doubled in a four-voice {sym:${c.sym}} chord in ${inv}?`, names[1], names, `First inversion: avoid doubling the bass, ${names[1]} (the chord's 3rd); double the root or 5th.`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
     }
     if (mode === "tend") {
       const k = H.randKey(["major", "minor"]), v = H.tok(k, "57"), lt = v.tones[1], sev = v.tones[3], s4 = H.deg(k, 4), s3 = H.deg(k, 3), s1 = H.deg(k, 1);

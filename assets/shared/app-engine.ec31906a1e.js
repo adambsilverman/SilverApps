@@ -262,7 +262,8 @@
           if (!sn || !nx || sn instanceof VF.GhostNote || nx instanceof VF.GhostNote || gEnd.includes(i + 1)) return;
           const y1 = Math.min(...sn.getYs()), y2 = Math.min(...nx.getYs()), x1 = sn.getAbsoluteX() + 21, x2 = nx.getAbsoluteX() - 7;
           if (x2 - x1 < 12) return;
-          const same = Math.abs(y1 - y2) < 1;
+          const pm = c => { try { return c && c[f] && c[f][0] ? midi(parse(c[f][0])) : null; } catch (e) { return null; } }, p1 = pm(cols[i]), p2 = pm(cols[i + 1]);
+          const same = Math.abs(y1 - y2) < 1 && (p1 == null || p2 == null || p1 === p2);   // a common tone is the same pitch: A♭ to A♮ on one line gets an arrow
           mk("line", same ? { x1, y1, x2, y2, stroke: red, "stroke-width": 1.6, "stroke-dasharray": "4 3" } : { x1, y1, x2, y2, stroke: red, "stroke-width": 1.6, "marker-end": `url(#${mid})` }, svg);
         }));
       }
