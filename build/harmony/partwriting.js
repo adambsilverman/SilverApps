@@ -113,7 +113,7 @@ window.FAM = (() => {
     ["Which tones should never be omitted from a chord?", "the root and the 3rd", ["the 5th", "the 7th", "the bass note"], "The 5th can be left out."],
     ["Why never double scale degree 7̂?", "it creates parallel octaves when both resolve to 1̂", ["it's too high to sing", "it makes the chord minor", "it hides the bass"], "The leading tone has only one good resolution."],
     ["In a root-position triad, double…", "the root (or the 5th if the root can't be doubled)", ["the 3rd", "the leading tone", "nothing"], "Root doubling is the default."],
-    ["In a first-inversion triad, avoid doubling…", "the bass (the 3rd of the chord)", ["the root", "the 5th", "the soprano"], "Double the root or 5th instead."],
+    ["In a first-inversion triad, never double…", "the leading tone (7̂)", ["the root", "the 5th", "the soprano"], "Any tone can be doubled except the leading tone; the root or 5th is usually best."],
     ["In a second-inversion triad, usually double…", "the bass (the 5th of the chord)", ["the 3rd", "the root", "the soprano"], "As in the cadential ⁶₄."],
     ["Chordal 7ths should resolve…", "down by step", ["up by step", "by leap", "to the root"], "Especially in an upper voice."],
     ["Parallel 4ths are acceptable…", "between inner voices, but not between the outer voices", ["between the outer voices only", "never", "only in the bass"], "Parallel P4s in the outer voices make parallel ⁶₄ chords."],
@@ -163,10 +163,11 @@ window.FAM = (() => {
       }
       // chord symbol and inversion only (no key or Roman numeral): the doubling rules depend on the inversion alone
       const d = H.rnd(k.mode === "major" ? [1, 2, 4, 5, 6] : [1, 4, 5, 6]), c = H.tok(k, String(d) + (form === "first" ? "6" : form === "second" ? "64" : "")), names = c.tones.map(H.nm);
-      const inv = { root: "root position", first: "first inversion", second: "second inversion" }[form];
-      if (form === "root") return H.mc(`Which note is best doubled in a four-voice {sym:${c.sym}} chord in ${inv}?`, names[0], names, `Root position: double the root, ${names[0]} (the 5th is the next choice).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
-      if (form === "second") return H.mc(`Which note is usually doubled in a four-voice {sym:${c.sym}} chord in ${inv}?`, names[2], names, `Second inversion: double the bass, ${names[2]} (the chord's 5th).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
-      return H.mc(`Which note should not be doubled in a four-voice {sym:${c.sym}} chord in ${inv}?`, names[1], names, `First inversion: avoid doubling the bass, ${names[1]} (the chord's 3rd); double the root or 5th.`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
+      if (form === "root") return H.mc(`{sym:${c.sym}}: which note is best doubled in a four-voice root-position chord?`, names[0], names, `Root position: double the root, ${names[0]} (the 5th is the next choice).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
+      if (form === "second") return H.mc(`{sym:${c.sym}}: which note is usually doubled in a four-voice second-inversion chord?`, names[2], names, `Second inversion: double the bass, ${names[2]} (the chord's 5th).`, { kicker: "Doubling and tendency tones", topic: "princ", order: names });
+      // first inversion: any tone may be doubled except the leading tone, so the question needs V⁶ and its key
+      const v6 = H.tok(k, "56"), vn = v6.tones.map(H.nm);
+      return H.mc(`In ${k.label}, {sym:${v6.sym}}: which note should not be doubled in a four-voice first-inversion chord?`, vn[1], vn, `First inversion: double any tone except the leading tone. ${vn[1]} is 7̂ in ${k.label}; double ${vn[0]} or ${vn[2]}.`, { kicker: "Doubling and tendency tones", topic: "princ", order: vn });
     }
     if (mode === "tend") {
       const k = H.randKey(["major", "minor"]), v = H.tok(k, "57"), lt = v.tones[1], sev = v.tones[3], s4 = H.deg(k, 4), s3 = H.deg(k, 3), s1 = H.deg(k, 1);
@@ -188,7 +189,7 @@ window.FAM = (() => {
 
   function reference() {
     return `<ul class="rules"><li><b>Never</b> omit the root or 3rd; never double 7̂ (or a chordal 7th).</li>
-      <li><b>Doubling:</b> root position → root (or 5th); first inversion → not the bass; second inversion → the bass.</li>
+      <li><b>Doubling:</b> root position → root (or 5th); first inversion → any tone but the leading tone (root or 5th usually best); second inversion → the bass.</li>
       <li><b>Spacing:</b> adjacent upper voices within an octave; no voice crosses above the soprano or below the bass.</li>
       <li><b>Tendency tones:</b> 7̂ up to 8̂, 4̂ down to 3̂, chordal 7ths down by step.</li>
       <li><b>Avoid</b> parallel (and consecutive) P1, P5, P8; direct 5ths/8ves in the outer voices with a soprano leap.</li>
@@ -211,7 +212,7 @@ window.FAM = (() => {
         { k: ["E4"], q: 1, sym: "C" }, { k: ["C4"], q: 1 }, { k: ["D4"], q: 1, sym: "G" }, { k: ["B3"], q: 1 },
         { k: ["C4"], q: 4, sym: "C" }]] }) },
         `① Simple rhythm: quarters, a half note and a whole note, nothing shorter than the beat. ② Passing tones (D between E and C; F between G and E), each resolved by step. ③ One climax, the high C. ④ A leap larger than a P4 (C up to A, a 6th) approached from above and left by step down: both in the opposite direction. ⑤ Smaller leaps in one direction (G–E–C) outline a C major triad.`) },
-    { title: "Spacing and doubling", kick: "Building each chord", keyed: "both", nokeys: true, render: (H, k, U) => `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Spacing and crossing</b><p>No voice crosses above the soprano or below the bass; keep adjacent upper voices (S–A, A–T) within an octave.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Never omit</b><p>The root or 3rd. <b>Never double</b> 7̂: it makes parallel octaves when it resolves to 1̂.</p></div></li><li><span class="pp-cic">${icon("mic")}</span><div><b>Root position</b><p>Double the root, unless that causes poor voice-leading; then the 5th.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>First inversion</b><p>Avoid doubling the bass (the 3rd).</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Second inversion</b><p>Double the bass (the 5th). Use a ⁶₄ chord only in its standard patterns (cadential, passing, pedal), and <b>never write two second-inversion chords in a row</b>: each needs a stable chord on one side.</p></div></li></ul>
+    { title: "Spacing and doubling", kick: "Building each chord", keyed: "both", nokeys: true, render: (H, k, U) => `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>Spacing and crossing</b><p>No voice crosses above the soprano or below the bass; keep adjacent upper voices (S–A, A–T) within an octave.</p></div></li><li><span class="pp-cic">${icon("spark")}</span><div><b>Never omit</b><p>The root or 3rd. <b>Never double</b> 7̂: it makes parallel octaves when it resolves to 1̂.</p></div></li><li><span class="pp-cic">${icon("mic")}</span><div><b>Root position</b><p>Double the root, unless that causes poor voice-leading; then the 5th.</p><p>IV in F major = B♭–D–F: double B♭.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>First inversion</b><p>Double any tone except the leading tone; the root or 5th is usually best.</p><p>V⁶ in C major = G–B–D with B in the bass: B is the leading tone, so double G or D.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Second inversion</b><p>Double the bass (the 5th). Use a ⁶₄ chord only in its standard patterns (cadential, passing, pedal), and <b>never write two second-inversion chords in a row</b>: each needs a stable chord on one side.</p><p>I⁶₄ in C major = C–E–G with G in the bass: double G.</p></div></li></ul>
       <p class="note">In the examples, arrows show where each voice moves from one chord to the next; a dashed line marks a common tone held in the same voice.</p>
       <div class="lfigs">${errFig(H, U, k, "dbl", "Doubled leading tone")}${errFig(H, U, k, "space", "Upper voices too far apart")}${errFig(H, U, k, "cross", "Voice crossing")}</div>
       <h3>Hidden crossing: voice overlap</h3>
