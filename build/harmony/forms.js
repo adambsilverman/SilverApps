@@ -228,7 +228,7 @@ window.FAM = (() => {
       <p>The first movement of Beethoven’s Symphony No. 5 is a great example of the classic structure of sonata form. Let’s begin by enjoying the whole thing before delving deeply into how this piece embodies that form so well.</p>
       <audio controls preload="none" class="b5-audio" src="assets/audio/forms/beethoven5-i.mp3" aria-label="Beethoven, Symphony No. 5 in C minor, movement 1 (whole movement)" style="width:100%"></audio>
       ${B5.map(([k, a, t0, t1, cap]) => k === "h" ? `<h4>${a}</h4>` : k === "p" ? `<p>${a}</p>`
-        : `<figure class="lfig b5-fig"><img data-lb="1" loading="lazy" src="assets/img/beethoven5-i/${String(a).padStart(2, "0")}.png" width="1240" alt="Beethoven, Symphony No. 5, movement 1, piano transcription: ${cap}"><figcaption><button type="button" class="play b5-play" data-t0="${t0}" data-t1="${t1}" aria-pressed="false">▶ Play ${mmss(t0)}–${mmss(t1)}</button> ${cap}</figcaption></figure>`).join("")}</section>`;
+        : `<figure class="lfig b5-fig"><img data-lb="1" loading="lazy" src="assets/img/beethoven5-i/${String(a).padStart(2, "0")}.png" width="1240" style="max-width:100%;height:auto;display:block;margin:0 auto" alt="Beethoven, Symphony No. 5, movement 1, piano transcription: ${cap}"><figcaption><button type="button" class="play b5-play" data-t0="${t0}" data-t1="${t1}" aria-pressed="false">▶ Play ${mmss(t0)}–${mmss(t1)}</button> ${cap}</figcaption></figure>`).join("")}</section>`;
   }
   function b5Wire(root) {
     const box = root.querySelector(".b5-box"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
