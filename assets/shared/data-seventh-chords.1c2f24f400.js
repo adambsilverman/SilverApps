@@ -344,11 +344,11 @@ window.FAM = (() => {
       <div class="lfigs">${sf(["4", "164", "5", "1"], "Cadential ⁶₄: IV – I⁶₄ – V – I.")}${sf(["1", "564", "16"], "Passing ⁶₄: I – V⁶₄ – I⁶, the bass steps up 1̂–2̂–3̂.")}${sf(["1", "464", "1"], "Pedal ⁶₄: I – IV⁶₄ – I over a repeated bass.")}</div>
       <p>In each pattern the bass of the ${F(6, 4)} is approached and left smoothly (by step, or by staying put), and the bass note is doubled.</p>`
       + H.check("In which pattern does a ⁶₄ chord fall on a strong beat right before V?", "the cadential ⁶₄", ["the passing ⁶₄", "the pedal ⁶₄", "the arpeggiated ⁶₄"], "The cadential ⁶₄ (I⁶₄ – V) delays the dominant; its 6th and 4th resolve down to the 5th and 3rd of V."); } },
-    { title: "How third-inversion chords are used", kick: "The 7th in the bass", render: (H, k, U) => { const kk = k && k.vf ? k : H.key("C", "major"), sf = (t, c) => H.satbFig(U, kk, t, c);
+    { title: "How third-inversion chords are used", kick: "The 7th in the bass", render: (H, k, U) => { const kk = k && k.vf ? k : H.key("C", "major"), sf = (t, c, o) => H.satbFig(U, kk, t, c, o);
       return `${BIG("stairs", `A <b>third-inversion</b> seventh chord (${F(4, 2)}) puts the 7th in the bass. The 7th wants to fall by step, so the bass usually <b>passes downward</b> into a first-inversion chord.`)}
       <ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("stairs")}</span><div><b>V – V${F(4, 2)} – I${F(6)}</b><p>The bass moves 5̂–4̂–3̂: V adds its 7th in the bass, which then resolves down to the 3rd of I. That's why V${F(4, 2)} is almost always followed by I${F(6)}.</p></div></li>
       <li><span class="pp-cic">${icon("chord")}</span><div><b>I – I${F(4, 2)} – vi</b><p>The bass walks down 1̂–7̂–6̂: the tonic adds its 7th in the bass and moves on to vi. Pop songs use the same descending line (${C("C")} – ${C("C△7/B")} – ${C("Am")}).</p></div></li></ul>
-      <div class="lfigs">${sf(["5", "542", "16"], "V – V⁴₂ – I⁶: the bass passes down 5̂–4̂–3̂.")}${sf(["1", "142", "6"], "I – I⁴₂ – vi: the bass passes down 1̂–7̂–6̂.")}</div>
+      <div class="lfigs">${sf(["5", "542", "16"], "V – V⁴₂ – I⁶: the bass passes down 5̂–4̂–3̂.", { bassStep: true })}${sf(["1", "142", "6"], "I – I⁴₂ – vi: the bass passes down 1̂–7̂–6̂.", { bassStep: true, firstB: 60 })}</div>
       <p>In both, the chord before the ${F(4, 2)} often has the same root, so the 7th arrives as a passing tone in the bass, and the chord after it is a step lower.</p>`
       + H.check("After V⁴₂, the bass (the 7th) usually…", "moves down by step to the 3rd of I (I⁶)", ["leaps up to the root of I", "stays on the same note", "moves up by step to 5̂"], "The 7th of V is 4̂; it falls to 3̂, so I appears in first inversion."); } },
     { title: "Practice", kick: "On to the drills", render: () => `<p>The <a href="chord-figures-and-symbols.html"><b>Chord Figures and Symbols</b></a> drills give chords to spell, name and figure, in solo practice or as a class game.</p>` },
@@ -859,4 +859,4 @@ window.figSplit = function (part) {
   window.FAM.quiz = quiz;
 };
 
-figSplit("triads");
+figSplit("sevenths");

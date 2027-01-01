@@ -220,7 +220,7 @@ window.CHR_ONLY = "med";   // which part of the chromatic-chords material this l
     { title: "Borrowing from the parallel key", kick: "Same tonic", keyed: "major", nokeys: true, defKey: "G", render: (H, k, U) => {
       const m = pm(H, k), maj = [1, 2, 3, 4, 5, 6, 7].map(d => H.diat(k, d)), min = [1, 2, 3, 4, 5, 6, 7].map(d => d === 7 ? H.chord(H.deg(m, 7), "M") : d === 5 ? H.chord(H.deg(m, 5), "m") : H.diat(m, d));
       return `<p><b>Mode mixture</b> (also called <i>modal borrowing</i>) means using chords from the <b>parallel</b> key, the key with the same tonic: a passage in ${H.esc(k.label)} using chords from ${H.esc(m.label)}. It is not a modulation: without a cadence in a new key, the chords are simply “borrowed.”</p>`
-      + `<div class="lfigs">${U.fig(H.grand({ key: k, chords: maj, labels: MAJRN, syms: maj.map(c => c.sym) }), `${k.label}`)}${U.fig(H.grand({ key: m, chords: min, labels: ["i", "ii°", "III", "iv", "v", "VI", "VII"], syms: min.map(c => c.sym) }), `${m.label} (natural minor)`)}</div>`
+      + `${U.fig(H.grand({ key: k, chords: maj, labels: MAJRN, syms: maj.map(c => c.sym) }), `${k.label}`)}${U.fig(H.grand({ key: m, chords: min, labels: ["i", "ii°", "III", "iv", "v", "VI", "VII"], syms: min.map(c => c.sym) }), `${m.label} (natural minor)`)}`
       + `<p class="note">Using the raised leading tone (V, vii°) or melodic minor (sol–la–ti–do) in a minor key is <i>not</i> mode mixture: those notes are native to minor.</p>`;
     } },
     { title: "How to label borrowed chords", kick: "Case and flats", keyed: "major", nokeys: true, defKey: "G", render: (H, k, U) => {
@@ -305,6 +305,9 @@ window.CHR_ONLY = "med";   // which part of the chromatic-chords material this l
   // ===== Neapolitan Chords: content (lesson + drills). Engine: build/harmony/engine.js =====
   const okSp = c => c.tones.every(n => Math.abs(n.a) < 2);
   const nRoot = (H, k) => H.up(k.tonic, 1, 1);                       // ♭2̂: the letter above the tonic, a half step up
+  // In major keys: the progression voiced by hand in C major (Adam, Dec 31 2026): ♭II⁶ F4 A♭4 D♭5 moves to I⁶₄ E4 G4 C5 by step in every voice
+  const MAJ_V = [["C3", "E4", "G4", "C5"], ["F3", "F4", "A4", "C5"], ["F3", "F4", "A♭4", "D♭5"], ["G3", "E4", "G4", "C5"], ["G3", "D4", "G4", "B4"], ["C3", "E4", "G4", "C5"]];
+  const handVoiced = (H, k, chords) => k.label !== "C major" ? chords : chords.map((c, i) => Object.assign({}, c, { v: { bass: H.parse(MAJ_V[i][0]), upper: MAJ_V[i].slice(1).map(H.parse) } }));
   const N = (H, k, inv = 1) => H.chord(nRoot(H, k), "M", inv, inv === 1 ? { rh: Math.random() < .5 ? [0, 2, 0] : [0, 2, 2] } : {});   // ♭II⁶: 3rd in the bass, right hand root + 5th with one of them doubled
   const usable = (H, k) => okSp(N(H, k));
   const T = k => k.mode === "minor" ? "i" : "I";
@@ -437,15 +440,13 @@ window.CHR_ONLY = "med";   // which part of the chromatic-chords material this l
       const n6 = N(H, k, 1), V = H.diat(k, 5), I = H.diat(k, 1), i64 = H.diat(k, 1, false, 2), lt = lt5(H, k), t = T(k);
       return `<p>♭II⁶ is a strong <b>pre-dominant</b>: it moves to <b>V</b>. Because ♭2̂ falls toward the leading tone, a melodic diminished 3rd (♭2̂ down to 7̂) can appear; composers often put a chord in between to fill it in:</p>
       <ul><li><b>${t}⁶₄</b> (cadential six-four): ♭2̂ → 1̂ → 7̂.</li><li><b>vii°⁷/V</b>: the bass moves up chromatically (4̂ → ♯4̂ → 5̂).</li></ul>
-      <div class="lfigs">${U.fig(H.grand({ key: k, chords: [n6, V, I], labels: ["♭II6", "V", t], hl: 0 }), "Straight to V", { small: true })}${U.fig(H.grand({ key: k, chords: [n6, i64, V, I], labels: ["♭II6", t + "64", "V", t], hl: 0 }), `Through ${t}⁶₄`, { small: true })}${U.fig(H.grand({ key: k, chords: [n6, lt, V, I], labels: ["♭II6", "vii°7/V", "V", t], hl: 0 }), "Through vii°⁷/V", { small: true })}</div>`
-      + `<p>An example from class, in E minor. ♭II⁶ passes through i⁶₄ on its way to V, so the F♮ drops to E before D♯ shows up.</p>`
-      + CX("neapolitan-sixth.png", 1032, 451, "Four-voice progression in E minor: iv, flat II 6, i 6 4, V, i. The F natural of the Neapolitan moves down to E in the six-four chord.", "E minor: iv – ♭II⁶ – i⁶₄ – V – i.", ["neapolitan-sixth", "Neapolitan sixth progression in E minor"], 560);
+      <div class="lfigs">${U.fig(H.grand({ key: k, chords: [n6, V, I], labels: ["♭II6", "V", t], hl: 0 }), "Straight to V", { small: true })}${U.fig(H.grand({ key: k, chords: [n6, i64, V, I], labels: ["♭II6", t + "64", "V", t], hl: 0 }), `Through ${t}⁶₄`, { small: true })}${U.fig(H.grand({ key: k, chords: [n6, lt, V, I], labels: ["♭II6", "vii°7/V", "V", t], hl: 0 }), "Through vii°⁷/V", { small: true })}</div>`;
     } },
     { title: "In major keys", kick: "Borrowed color", keyed: "major", nokeys: true, defKey: "C", render: (H, k, U) => {
       if (!usable(H, k)) return `<p>In ${H.esc(k.label)} the Neapolitan would need a double flat. Choose another key above.</p>`;
       const n6 = N(H, k, 1), n0 = N(H, k, 0);
       return `<p>The Neapolitan appears in major keys too. There it needs <b>two</b> lowered notes: ♭2̂ and ♭6̂ (borrowed from the parallel minor). In ${H.esc(k.label)}: {sym:${n0.sym}} = ${H.esc(tonesTxt(H, n0))}.</p>`
-      + U.fig(H.grand({ key: k, chords: [H.diat(k, 1), H.diat(k, 4), n6, H.diat(k, 1, false, 2), H.diat(k, 5), H.diat(k, 1)], labels: ["I", "IV", "♭II6", "I64", "V", "I"], hl: 2 }), `${k.label}: I – IV – ♭II⁶ – I⁶₄ – V – I`)
+      + U.fig(H.grand({ key: k, chords: handVoiced(H, k, [H.diat(k, 1), H.diat(k, 4), n6, H.diat(k, 1, false, 2), H.diat(k, 5), H.diat(k, 1)]), labels: ["I", "IV", "♭II6", "I64", "V", "I"], hl: 2 }), `${k.label}: I – IV – ♭II⁶ – I⁶₄ – V – I`)
       + `<p>Chords on other lowered degrees (♭III, ♭VI, ♭VII) are covered in the Mode Mixture part of this lesson. Popular music also uses ♭II in root position, and sometimes resolving straight to I.</p>`;
     } },
     { title: "Look-alike chords", kick: "Is it really ♭II?", keyed: "both", nokeys: true, defKey: "G", render: (H, k, U) => {

@@ -254,7 +254,7 @@ window.FAM = (() => {
   const ERRN = { par5: "Parallel 5ths", par8: "Parallel octaves or unisons", lt: "The leading tone doesn't resolve", sev: "A chordal 7th doesn't resolve down", dblLT: "Doubled leading tone", space: "Spacing: upper voices too far apart", none: "No errors" };
   const vtxt = (H, v) => `S ${H.nmO(v.S)} · A ${H.nmO(v.A)} · T ${H.nmO(v.T)}`;
   const vcol = (H, v, lab) => ({ t: [H.nmO(v.S)], a: [H.nmO(v.A)], tn: [H.nmO(v.T)], b: [H.nmO(v.B)], lab });
-  const vplay = (H, vs) => ({ chords: vs.map(v => [v.S, v.A, v.T, v.B].map(H.midi)), timbre: "voice", gap: .95 });
+  const vplay = (H, vs) => ({ chords: vs.map(v => [v.S, v.A, v.T, v.B].map(H.midi)), timbre: "organ", gap: .95 });
   function probs(H, k, c1, v1, c2, v2) {
     const out = new Set(); if (v1) H.pwIssues(k, c1, v1, c2, v2).forEach(x => { if (["par5", "con5"].includes(x.code)) out.add("par5"); if (["par8", "con8"].includes(x.code)) out.add("par8"); if (x.code === "lt") out.add("lt"); if (x.code === "sev") out.add("sev"); if (["aug2", "leap", "overlap", "dir5", "dir8"].includes(x.code)) out.add("other"); });
     (v2.flags || []).forEach(f => { if (f === "dblLT") out.add("dblLT"); else if (f === "space") out.add("space"); else out.add("other"); }); return out;

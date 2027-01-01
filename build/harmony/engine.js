@@ -167,7 +167,7 @@
     const v = realize(o.chords);
     return { type: "grand", vf: o.key ? o.key.vf : "C", sig: o.key ? o.key.sig : {}, cols: v.map((x, i) => ({ t: x.upper.map(nmO), b: [nmO(x.bass)], lab: o.labels ? o.labels[i] : null, sym: o.syms ? o.syms[i] : null, hl: o.hl === i || (Array.isArray(o.hl) && o.hl.includes(i)) })), label: o.label || "" };
   }
-  const playOf = spec => spec.type === "score" ? scorePlay(spec) : spec.type === "voices" ? { chords: spec.cols.map(c => ["t", "a", "tn", "b"].flatMap(f => c[f] || []).map(s => midi(parse(s)))), timbre: "voice", gap: spec.gap || 1 } : ({ chords: spec.cols.map(c => c.t.concat(c.b).map(s => midi(parse(s)))) });
+  const playOf = spec => spec.type === "score" ? scorePlay(spec) : spec.type === "voices" ? { chords: spec.cols.map(c => ["t", "a", "tn", "b"].flatMap(f => c[f] || []).map(s => midi(parse(s)))), timbre: "organ", gap: spec.gap || 1 } : ({ chords: spec.cols.map(c => c.t.concat(c.b).map(s => midi(parse(s)))) });
   const wideOf = spec => spec.type === "score" || spec.cols.length > 1 ? "wide" : "solo";
 
   // ---------- Staff drawing (VexFlow) ----------
@@ -794,6 +794,13 @@
       g.gain.setValueAtTime(lv, t); g.gain.setValueAtTime(lv, end); g.gain.setTargetAtTime(0, end, m < 48 ? .16 : .1);
       src.start(t); src.stop(Math.min(end + 1, t + buf.duration / src.playbackRate.value)); return;
     }
+    if (timbre === "organ") {   // the Multitrack Studio organ: sine drawbars on harmonics 1, 2, 3, 4 and 6, instant attack, full sustain
+      const fo = 440 * Math.pow(2, (m - 69) / 12), pk = .2 * Math.min(vel, 1);
+      [1, 2, 3, 4, 6].forEach((h, i) => { if (fo * h > 12000) return; const o = AC.createOscillator(), og = AC.createGain(); o.type = "sine"; o.frequency.value = fo * h; o.detune.value = (Math.random() - .5) * 3;
+        og.gain.value = [1, .6, .35, .25, .15][i] * .42; o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + dur + .4); });
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(pk, t0 + .01); g.gain.setValueAtTime(pk, t0 + dur); g.gain.setTargetAtTime(0, t0 + dur, .03);
+      return;
+    }
     const f = 440 * Math.pow(2, (m - 69) / 12), lp = AC.createBiquadFilter(), voice = timbre === "voice", reed = timbre === "reed", sus = voice || reed || timbre === "organ" || timbre === "strings";
     lp.type = "lowpass"; lp.frequency.value = Math.min(f * (reed ? 10 : 7) * (.6 + .4 * Math.min(vel, 1)), 8000); lp.connect(g);
     const parts = voice ? [[1, 1], [2, .35], [3, .15]] : reed ? [[1, 1], [3, .7], [5, .45], [7, .3], [9, .18]] : [[1, 1], [2, .45], [3, .22], [4, .12]];
@@ -926,7 +933,7 @@
   function satb(k, chords, opts = {}) {
     const C = chords.map((c, i) => satbCands(k, c, { sop: i === chords.length - 1 ? opts.sop : (opts.sops || [])[i], full: opts.full }));
     if (C.some(x => !x.length)) return null;
-    let prev = C[0].map(v => ({ v, cost: v.cost + Math.random() * 3 + (opts.firstS != null ? Math.abs(v.m[0] - opts.firstS) * .3 : Math.abs(v.m[0] - 70) * .15), back: null }));
+    let prev = C[0].map(v => ({ v, cost: v.cost + Math.random() * 3 + (opts.firstS != null ? Math.abs(v.m[0] - opts.firstS) * .3 : Math.abs(v.m[0] - 70) * .15) + (opts.firstB != null ? Math.abs(v.m[3] - opts.firstB) * 4 : 0), back: null }));
     const layers = [prev];
     for (let i = 1; i < C.length; i++) {
       const cur = C[i].map(v => {
@@ -936,7 +943,7 @@
           const iss = pwIssues(k, chords[i - 1], p.v, chords[i], v);
           if (iss.some(x => HARD.includes(x.code))) continue;
           const mv = [0, 1, 2].reduce((t, j) => { const d = Math.abs(v.m[j] - p.v.m[j]); return t + d + (d > 5 ? 4 : 0); }, 0);
-          const c = p.cost + v.cost + mv + (iss.length ? 6 : 0) + Math.random() * 1.2;
+          const c = p.cost + v.cost + mv + (iss.length ? 6 : 0) + Math.random() * 1.2 + (opts.bassStep && Math.abs(v.m[3] - p.v.m[3]) > 2 ? 40 : 0);   // bassStep: the bass moves by step (a passing bass line)
           if (!best || c < best.cost) best = { v, cost: c, back: p };
         }
         return best || { v, cost: Infinity, back: null };
@@ -950,7 +957,7 @@
   }
   // voices-spec columns from satb() output
   const satbCols = (vs, labs) => vs.map((v, i) => ({ t: [nmO(v.S)], a: [nmO(v.A)], tn: [nmO(v.T)], b: [nmO(v.B)], lab: labs ? labs[i] : null }));
-  const satbPlay = (vs, gap) => ({ chords: vs.map(v => v.m), timbre: "voice", gap: gap || 1 });
+  const satbPlay = (vs, gap) => ({ chords: vs.map(v => v.m), timbre: "organ", gap: gap || 1 });
 
 
   // flat note lists → bars. staffs: { t: [voice, voice?], b: [...] }; note: { k: ["C5"] or [], q: length in quarter notes, ...marks }.
