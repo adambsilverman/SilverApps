@@ -382,6 +382,13 @@
       for (let i = 0; i < N; i += per) even.push(o.bars.slice(i, i + per).map((_, j) => i + j));
       const fits = even.every(r => r.reduce((t, bi, j) => t + barW(o.bars[bi]) + (j ? 0 : headW(bi === 0)), 0) <= MAXW * 1.12);
       if (fits && even.length === rows.length) rows.splice(0, rows.length, ...even);
+      else if (el && el.clientWidth >= 500 && !o.oneBarRows) {   // lines of 2, 1, 1 bars (wide bars beside short ones) → fewer, even lines, the notation scaled down a little
+        for (let per2 = Math.ceil(N / (rows.length - 1)); per2 <= N; per2++) {
+          const ev = []; for (let i = 0; i < N; i += per2) ev.push(o.bars.slice(i, i + per2).map((_, j) => i + j));
+          if (ev.length >= rows.length) continue;
+          if (ev.every(r => r.reduce((t, bi, j) => t + barW(o.bars[bi]) + (j ? 0 : headW(bi === 0)), 0) <= MAXW * 1.4) && ev.at(-1).length >= Math.ceil(per2 / 2)) { rows.splice(0, rows.length, ...ev); break; }
+        }
+      }
     }
     // never one bar per line on a screen with room for more: when every line would hold a single bar, put two per line
     // (the notation scales down to fit). Phones (a narrow container) keep one large bar per line. o.oneBarRows opts out.
