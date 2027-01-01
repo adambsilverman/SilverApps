@@ -175,6 +175,27 @@ window.FAM = (() => {
     }));
   }
   const { icon, BIG, CARDS, TIP } = window.LV;
+  // Sonata form at a glance: sections, parts, and the keys in a major-key and a minor-key movement (drawn, so it follows the page theme)
+  function sonataChart() {
+    const pw = 52.5, ex = [0, 1, 2, 3].map(i => 82 + i * (pw + 4)), rc = ex.map(x => x + 374), c = x => x + pw / 2;
+    const box = (x, y, w, h, opt, acc) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${acc ? "var(--c, #c0392b)" : "none"}" fill-opacity="${acc ? .14 : 1}" stroke="${acc ? "var(--c, #c0392b)" : "currentColor"}" stroke-opacity="${acc ? 1 : .55}" stroke-width="${acc ? 2 : 1.25}"${opt ? ' stroke-dasharray="4 3"' : ""}/>`;
+    const tx = (x, y, w, size = 13, bold) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}"${bold ? ' font-weight="700"' : ""}>${w}</text>`;
+    const two = (x, y, a, b) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11.5"><tspan x="${x}">${a}</tspan><tspan x="${x}" dy="14">${b}</tspan></text>`;
+    const secs = [[24, 52, "Intro", 1], [82, 222, "Exposition"], [310, 140, "Development"], [456, 222, "Recapitulation"], [684, 52, "Coda", 1]];
+    const parts = [["First", "theme"], ["Tran-", "sition"], ["Second", "theme"], ["Closing", "theme"]];
+    const keyRow = (y, label, intro, e, d, r, coda) => `<line x1="24" x2="736" y1="${y - 18}" y2="${y - 18}" stroke="currentColor" stroke-opacity=".25"/><text x="24" y="${y - 24}" font-size="11.5" font-weight="700" opacity=".7">${label}</text>`
+      + tx(50, y, intro) + e.map((v, i) => tx(c(ex[i]), y, v)).join("") + tx(352, y, d[0]) + tx(424, y, d[1]) + r.map((v, i) => tx(c(rc[i]), y, v)).join("") + tx(710, y, coda);
+    return `<figure class="lfig" style="margin:14px 0"><svg viewBox="0 40 760 262" role="img" aria-labelledby="sfT" style="width:100%;max-width:760px;color:var(--ink,#222);font-family:inherit" fill="currentColor"><title id="sfT">Sonata form: introduction (optional), exposition (first theme in the tonic, transition, second theme and closing theme in the dominant, or the relative major in minor), development (themes in fragments through various keys, retransition over a dominant pedal), recapitulation (everything in the tonic) and coda (optional, final V–I cadences).</title>
+      ${secs.map(([x, w, n, o]) => box(x, 52, w, 32, o) + tx(x + w / 2, 73, n, 13, 1)).join("")}
+      ${box(24, 92, 52, 40, 1)}${two(50, 109, "slow", "tempo")}
+      ${parts.map(([a, b], i) => box(ex[i], 92, pw, 40, 0, i === 2) + two(c(ex[i]), 109, a, b) + box(rc[i], 92, pw, 40, 0, i === 2) + two(c(rc[i]), 109, a, b)).join("")}
+      ${box(310, 92, 84, 40)}${two(352, 109, "Themes in", "fragments")}${box(398, 92, 52, 40)}${two(424, 109, "Retran-", "sition")}
+      ${box(684, 92, 52, 40, 1)}${two(710, 109, "Final", "V–I")}
+      ${keyRow(184, "Keys in a major-key movement", "→ V", ["I", "I → V", "V", "V"], ["various", "V pedal"], ["I", "I", "I", "I"], "I")}
+      ${keyRow(238, "Keys in a minor-key movement", "→ V", ["i", "i → III", "III", "III"], ["various", "V pedal"], ["i", "i", "i", "i"], "i")}
+      <text x="24" y="274" font-size="11.5" opacity=".7">Dashed boxes are optional. The exposition is usually repeated.</text>
+      <text x="24" y="292" font-size="11.5" opacity=".7">Highlighted: the second theme, first in a new key, then in the tonic.</text></svg></figure>`;
+  }
   const lesson = { intro: { kick: "The shape of a piece", html: "<p>Form is the shape of a piece over time: which sections come back, which are new, and in what order. Listeners rely on it to know where they are, and composers and songwriters use it to balance repetition, which makes music familiar, with contrast, which keeps it interesting.</p><p>The lesson moves from small forms (binary, ternary and strophic) to larger ones, including sonata form, and then to the verses, choruses and bridges of popular songs. Letters such as A and B label the sections.</p>" }, steps: [
     { title: "Binary and rounded binary", kick: "Two parts", render: () => `${BIG("map", `<b>Binary form</b> has two contrasting sections, A and B.`)}<p>A introduces an idea; B contrasts and usually ends more decisively. Each section is usually repeated: <b>||: A :||: B :||</b>. It's common in Baroque dances (minuet, allemande) and in European and American folk music, which may repeat differently (for instance, looping the whole tune with only the second part repeated, varying ornaments and octaves each time).</p>
       <figure class="lfig"><img src="assets/img/Nancy%20Blevins.png" alt="Nancy Blevins, a fiddle tune in D major in cut time, 14 bars. Part A is bars 1 to 6, mostly in the upper register; part B, bars 7 to 14, is in a low register and is enclosed in repeat signs. Note: repeat entire tune again and again." loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:8px">
@@ -210,14 +231,18 @@ window.FAM = (() => {
       ${feHTML(BACH)}
       <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Bars</th><th scope="col">Section</th><th scope="col">Voice and key</th><th scope="col">What happens</th></tr></thead><tbody>${BACH.s.map(([l, sub, k, , , , w, , b]) => `<tr><td style="white-space:nowrap">${b}</td><td><b>${l}</b></td><td>${sub || "—"}</td><td>${w}</td></tr>`).join("")}</tbody></table></div>
       <p>Sonata form, the largest of the Classical forms, has a step of its own next.</p>` },
-    { title: "Sonata form", kick: "Exposition, development, recapitulation", render: () => `<p>Sonata form is central to Classical and Romantic music, especially first movements of sonatas, symphonies and concertos:</p>
-      <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Section</th><th scope="col">What happens</th></tr></thead><tbody>
-      <tr><td><i>Introduction</i> (optional)</td><td>precedes the exposition without affecting the sonata framework</td></tr>
-      <tr><td><b>Exposition</b></td><td>first theme (tonic), <b>transition</b> (modulating), second theme (dominant, or relative major in minor)</td></tr>
-      <tr><td><b>Development</b></td><td>themes explored, varied and taken through different keys; a <b>retransition</b> leads back to the tonic</td></tr>
-      <tr><td><b>Recapitulation</b></td><td>both themes return, now in the home key</td></tr>
-      <tr><td><i>Coda</i> (optional)</td><td>a strong conclusion, usually staying on the tonic</td></tr></tbody></table></div>
-      <p>We speak of <b>thematic groups</b> because each area can hold several ideas; a sonata can even use one theme for both areas. First themes are often bold, second themes more lyrical.</p>` },
+    { title: "Sonata form", kick: "Exposition, development, recapitulation", render: () => `<p>Over the centuries, the word “sonata” has meant many different things, but <b>sonata form</b> almost always means one thing: the plan of a single movement, as composers of the Classical period used it (roughly from Mozart’s birth in 1756 to Beethoven’s death in 1827).</p>
+      <p>A Classical sonata (for one or two instruments) or symphony (for orchestra) has several movements, usually three or four. Normally only the first is in sonata form.</p>
+      <p>A sonata-form movement has three main sections, sometimes preceded by a slow introduction and followed by a coda:</p>
+      <ul>
+      <li><b>Introduction (optional).</b> Some movements, especially first movements of symphonies, begin with a slow introduction. It usually avoids stating the first theme and often ends on V, so that the exposition begins with a strong arrival on the tonic.</li>
+      <li><b>Exposition.</b> Presents two contrasting themes (or <b>theme groups</b>, since each area can hold several ideas; a few sonatas even use the same theme for both). The themes usually differ in character: the first is often assertive and rhythmically driven, the second more lyrical and song-like. The first theme is in the tonic. A modulating <b>transition</b> leads to the second theme in a new key: the dominant in a major key, the relative major in a minor key. A closing theme confirms the new key, and the exposition is usually repeated.</li>
+      <li><b>Development.</b> Fragments and recombines the themes, moves through keys other than the tonic, and often shifts between major and minor with increased dissonance. It often ends with a <b>retransition</b> over a dominant pedal: the bass holds or repeats scale degree 5 while the harmony and texture above it build tension, so the return of the tonic and the first theme is strongly anticipated.</li>
+      <li><b>Recapitulation.</b> Restates the exposition with changes. The first theme returns in the tonic; the transition is altered so that it does not modulate, and the second theme also returns in the tonic, resolving the key contrast of the exposition.</li>
+      <li><b>Coda.</b> An optional closing section that confirms the tonic through repeated authentic cadences (V–I), a tonic pedal in the bass, fragments of the first theme, and final statements of the tonic chord.</li>
+      </ul>
+      ${sonataChart()}
+      <p>Composers frequently depart from this outline.</p>` },
     { title: "Popular song sections", kick: "Verse, chorus, bridge…", render: () => `<div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Section</th><th scope="col">Role</th></tr></thead><tbody>${POP.map(([d, a]) => `<tr><td><b>${a}</b></td><td>${d}</td></tr>`).join("")}</tbody></table></div>
       <p>A song may have a refrain or a chorus, and some have both. The intro and link often use the same music.</p>` },
     { title: "Larger units in songs", kick: "Repeating groups of sections", render: () => `${BIG("repeat", `Pop songs usually group sections into larger repeating units.`)}<p>A typical plan: intro; verse – pre-chorus – chorus; verse – pre-chorus – chorus; link – bridge; chorus – outro. Some songs open with the chorus before the first verse.</p>
