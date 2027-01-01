@@ -88,7 +88,7 @@ window.LV = (() => {
   return { IC, icon, BIG, CARDS, TIP, TL, STEPS, VS, CHIPS, FLOW, SHARE };
 })();
 
-window.CHR_ONLY = "aug";   // which part of the chromatic-chords material this lesson shows (read by chromatic.js)
+window.CHR_ONLY = "mix";   // which part of the chromatic-chords material this lesson shows (read by chromatic.js)
 
 (window.FAMS = window.FAMS || {}).mix = (() => {
   // examples from Dr. Silverman's course materials (assets/img|audio/chromatic); lyrics removed, excerpts used for educational purposes
@@ -641,7 +641,7 @@ window.CHR_ONLY = "aug";   // which part of the chromatic-chords material this l
       + (() => { const simple = n => n.a > 1 ? H.up(n, 1, 0) : n.a < -1 ? H.up(n, -1, 0) : n;   // no double flats or sharps: B𝄫7 is spelled A7, as in jazz
         const V7 = H.diat(k, 5, true), sub = H.chord(simple(H.up(k.tonic, 1, 1)), "7"), t0 = T(k);
         // SATB by hand in C major, moved to the chosen key: in both, the tritone F–B (B as the enharmonic 7th of D♭7, as jazz spells it) resolves to E–C
-        const TS = { V: [["C5", "G4", "C4", "C3"], ["B4", "F4", "D4", "G2"], ["C5", "E4", "C4", "C3"]], sub: [["C5", "G4", "C4", "C3"], ["B4", "F4", "A♭3", "D♭3"], ["C5", "E4", "G3", "C3"]] };
+        const TS = { V: [["C5", "G4", "E4", "C3"], ["B4", "F4", "D4", "G2"], ["C5", "E4", "C4", "C3"]], sub: [["C5", "E4", "G3", "C3"], ["B4", "F4", "A♭3", "D♭3"], ["C5", "E4", "G3", "C3"]] };
         const dl = k.tonic.l, ds = (H.pc(k.tonic) + 12) % 12, tr = n => ds > 6 ? H.down(n, (7 - dl) % 7, 12 - ds) : H.up(n, dl, ds);
         // the substitute's alto, tenor and bass are spelled as its own chord tones (C♯ and E in A7, not D♭ and F♭); its soprano keeps the spelling of the note the tritone leads from
         const asTone = (n, c) => { const t = c.tones.find(x => H.pc(x) === H.pc(n)); if (!t) return n; for (let o = n.o - 1; o <= n.o + 1; o++) { const y = H.N(t.l, t.a, o); if (H.midi(y) === H.midi(n)) return y; } return n; };
