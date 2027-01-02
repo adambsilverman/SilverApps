@@ -2,7 +2,7 @@
 
 Source: build/chordlab/src.html (the app, with /*@@VEXFLOW@@*/ etc. placeholders)
 Skin:   site/assets/chordlab-skin.css (indie theme for this app) + site/assets/indie.css
-Libs:   VexFlow is inlined (from build/chordlab/vexflow-bravura.js); mqtt + qrcode load from site/assets/.
+Libs:   VexFlow is inlined (from build/chordlab/vexflow-full.js, the full build with Petaluma); mqtt + qrcode load from site/assets/.
 Output: site/chord-figures-and-symbols.html          Run: python3 build/build_chordlab.py
 """
 import re, sys, pathlib
@@ -47,7 +47,7 @@ rep("""const FONT = '"Young Serif", Georgia, "Times New Roman", serif';""", """c
 s = force_light(s)
 s = before_head_close(s, HEAD_ASSETS + '\n<link rel="stylesheet" href="assets/chordlab-skin.css">')
 # --- libraries ---
-vex = (D / "vexflow-bravura.js").read_text(encoding="utf-8")
+vex = (D / "vexflow-full.js").read_text(encoding="utf-8")
 vex = re.sub(r"//# sourceMappingURL=.*", "", vex).replace("</script", "<\\/script")
 rep("<script>/*@@VEXFLOW@@*/</script>", "<script>" + vex + "</script>")
 rep("<script>/*@@MQTT@@*/</script>", '<script src="assets/mqtt.min.js"></script>')

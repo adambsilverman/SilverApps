@@ -928,3 +928,8 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 
 ## 2027-01-02: Rhythm Notation step 3
 - Removed "From Kurt Knecht's notes for composers (MusicSpoke): " (sentence now starts "Professional players...").
+
+## 2027-01-02: Petaluma music font
+- build/shared/handnotes.js now calls Vex.Flow.setMusicFont("Petaluma","Bravura","Gonville","Custom") (skipped if window.SA_ENGRAVED), so clefs, accidentals, rests, time signatures and dynamics on every VexFlow staff use Petaluma; the hand-drawn noteheads/flags are unchanged.
+- Chord Figures and Symbols now inlines the full VexFlow 4.2.2 build (build/chordlab/vexflow-full.js, same as assets/shared/vexflow) because its old bravura-only build had no Petaluma.
+- Not VexFlow, so still Bravura-style: Four-Part Writing (its own SVG drawing).

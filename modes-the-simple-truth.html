@@ -12,11 +12,16 @@
 <header class="site-strip" role="banner"><a class="site-home" href="index.html" aria-label="SilverApps Interactive Music Training — all SilverApps"><img class="site-logo" src="assets/silverapps-logo-light.png?v=3" alt="" width="118" height="30"><span class="lbl-long site-sub">Interactive Music Training</span></a><span class="spacer"></span><span id="saJumpSlot" data-cls="site-btn" hidden></span><button class="site-btn" data-sfx aria-pressed="true" type="button" aria-label="Sound on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span class="lbl">Sound on</span></button></header>
 <script src="assets/shared/vexflow.b24b3b9880.js"></script><script>/* SilverApps hand-drawn notation (Adam, Dec 31 2026): every VexFlow score draws its noteheads and flags in the
    hand-drawn style of "Writing music by hand" (tilted ovals one space tall; flags as curved pen strokes on the right of
-   the stem). Clefs, accidentals, rests, time signatures and dynamics keep the engraved (Bravura) shapes.
+   the stem). Clefs, accidentals, rests, time signatures and dynamics use Petaluma, VexFlow's handwritten-style music
+   font (Adam, Jan 2 2027), with Bravura as the fallback for any glyph Petaluma lacks.
    Inserted after VexFlow in every page by build/externalize.py.   Off switch: window.SA_ENGRAVED = true before VexFlow draws. */
 (function () {
   var VF = window.Vex && Vex.Flow;
   if (!VF || !VF.NoteHead || VF.NoteHead.prototype.__hand) return;
+  try {
+    var pf = VF.Font && VF.Font.load("Petaluma");
+    if (!window.SA_ENGRAVED && pf && pf.hasData && pf.hasData() && VF.setMusicFont) VF.setMusicFont("Petaluma", "Bravura", "Gonville", "Custom");
+  } catch (e) {}
   var K = 0.5523;
   // a rotated ellipse as four cubic curves; dir -1 draws it the other way round (cuts a hole with nonzero fill)
   function ell(ctx, cx, cy, rx, ry, deg, dir, start) {

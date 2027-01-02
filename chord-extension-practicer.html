@@ -299,11 +299,16 @@ details.panel[open] summary::after { content: "−"; }
 
 <script src="assets/shared/vexflow.b24b3b9880.js"></script><script>/* SilverApps hand-drawn notation (Adam, Dec 31 2026): every VexFlow score draws its noteheads and flags in the
    hand-drawn style of "Writing music by hand" (tilted ovals one space tall; flags as curved pen strokes on the right of
-   the stem). Clefs, accidentals, rests, time signatures and dynamics keep the engraved (Bravura) shapes.
+   the stem). Clefs, accidentals, rests, time signatures and dynamics use Petaluma, VexFlow's handwritten-style music
+   font (Adam, Jan 2 2027), with Bravura as the fallback for any glyph Petaluma lacks.
    Inserted after VexFlow in every page by build/externalize.py.   Off switch: window.SA_ENGRAVED = true before VexFlow draws. */
 (function () {
   var VF = window.Vex && Vex.Flow;
   if (!VF || !VF.NoteHead || VF.NoteHead.prototype.__hand) return;
+  try {
+    var pf = VF.Font && VF.Font.load("Petaluma");
+    if (!window.SA_ENGRAVED && pf && pf.hasData && pf.hasData() && VF.setMusicFont) VF.setMusicFont("Petaluma", "Bravura", "Gonville", "Custom");
+  } catch (e) {}
   var K = 0.5523;
   // a rotated ellipse as four cubic curves; dir -1 draws it the other way round (cuts a hole with nonzero fill)
   function ell(ctx, cx, cy, rx, ry, deg, dir, start) {
