@@ -127,7 +127,7 @@
       <div class="il-row"><button type="button" class="pk" data-play="m">▶ One after the other</button><button type="button" class="pk" data-play="h">▶ Together</button><button type="button" class="pk" data-kb aria-pressed="false">Show keyboard</button><button type="button" class="pk" data-rand>🎲 Random interval</button></div>
       <div class="ilK" hidden></div>
       <div class="il-out" aria-live="polite"></div>
-      <p class="note" style="margin:0">Tip: the ↑ and ↓ arrow keys also to move the selected note, and ♭ ♮ ♯ to change it.</p></div></div>`; }
+      <p class="note" style="margin:0">Tip: the ↑ and ↓ arrow keys also move the selected note, and ♭ ♮ ♯ to change it.</p></div></div>`; }
   function wireExplorer(root) {
     const box = root.querySelector("#ilX"); if (!box || box.dataset.wired) return; box.dataset.wired = 1;
     const N = [{ p: 2, a: 0 }, { p: 6, a: 0 }]; let sel = 0, kb = false;

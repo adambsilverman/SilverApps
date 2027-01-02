@@ -143,7 +143,7 @@ window.figSplit = function (part) {
       ${dbHTML()}
       <p>Each chord provides the harmony for a <b>region</b>, from where it starts until the next chord begins. Within a region the melody also uses notes that are <i>not</i> in the chord: <b>non-chord tones</b>, usually short steps from one chord tone to the next (like the D between E and E in “boy, the pipes”). Rarely does more than one come in a row; the melody soon lands on a chord tone again. In this excerpt that happens only once, on “must go.”</p>
       ${tbl("Which melody notes fit each chord?", ["Chord", "Root", "3rd", "5th"], [[C("C"), "C", "E", "G"], [C("F"), "F", "A", "C"], [C("G"), "G", "B", "D"], [C("D"), "D", "F♯", "A"]])}
-      <p>The different kinds of non-chord tones (passing tones, neighbor tones and more) later, in <a href="harmonization-lesson.html">Harmonization</a>.</p>`
+      <p>The different kinds of non-chord tones (passing tones, neighbor tones and more) come later, in <a href="harmonization-lesson.html">Harmonization</a>.</p>`
       + H.check("A G major chord is playing. Which melody notes are chord tones?", "G, B and D", ["G, A and B", "C, E and G", "G, B♭ and D"], "G major is G–B–D; the melody can use any of them, in any octave.")
       + H.check("In a chord's region, a non-chord tone in the melody is usually…", "a short note that steps to a chord tone", ["the longest note of the phrase", "the last note of the song", "never followed by a chord tone"], "Non-chord tones are usually brief, and the melody soon lands on a chord tone again."),
     after: (root, H, k, tools) => dbWire(root, H, tools) };

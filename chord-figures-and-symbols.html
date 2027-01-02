@@ -731,13 +731,13 @@ function genDrill1(opt){
     const fam = TYPES[type].fam, inv = 1 + rnd(fam === 3 ? 2 : 3);
     const tones = tones0.slice(inv).concat(tones0.slice(0, inv)), names = tones.map(nm), s = s0 + '/' + nm(tones0[inv]);
     return { id:mkId(), drill:1, kind:'spell', bassFirst:true, slots:tones.length,
-      prompt:`Spell <span class="sym" role="img" aria-label="${escRaw(sayChord(s))}">${esc(s)}</span>`, sub:`${nm(root)} ${TYPES[type].name}, ${['','1st','2nd','3rd'][inv]} inversion — tap the notes from the bass up`,
+      prompt:`Spell <span class="sym" role="img" aria-label="${escRaw(sayChord(s))}">${esc(s)}</span>`, sub:`${nm(root)} ${TYPES[type].name}, ${['','1st','2nd','3rd'][inv]} inversion: tap the notes from the bass up`,
       answer:names, answerText:names.join(' – '),
       explain:`${s0} is ${tones0.map(nm).join(' – ')}. The slash puts ${nm(tones0[inv])} (the ${['root','3rd','5th','7th'][inv]}) in the bass, so from the bass up: ${names.join(' – ')} (${['','1st','2nd','3rd'][inv]} inversion).` };
   }
   const tones = tones0, s = s0, names = tones.map(nm);
   return { id:mkId(), drill:1, kind:'spell', slots:tones.length,
-    prompt:`Spell <span class="sym" role="img" aria-label="${escRaw(sayChord(s))}">${esc(s)}</span>`, sub:`${nm(root)} ${TYPES[type].name} — tap the notes, root first`,
+    prompt:`Spell <span class="sym" role="img" aria-label="${escRaw(sayChord(s))}">${esc(s)}</span>`, sub:`${nm(root)} ${TYPES[type].name}: tap the notes, root first`,
     answer:names, answerText:names.join(' – '),
     explain:`${s} is ${aAn(TYPES[type].name)}: ${TYPES[type].form}. Count letters first (every other letter: ${names.map(x=>x[0]).join('-')}), then adjust accidentals to get the right qualities.` };
 }
@@ -1048,24 +1048,24 @@ function drawStaff(el, spec){
 /* =====================================================================
    FEEDBACK TEXT
    ===================================================================== */
-const PRAISE = ['Nailed it!','Yes — exactly right!','Spot on. Nice work!','Correct! Theory muscles on display.','That’s it — keep that streak going!','Beautiful. Right answer!'];
-const ENCOURAGE = ['Not quite — and that’s how learning sticks. Compare with the answer below.','Close! Look at how the answer is built, then try the next one.','Good try. Every miss now is a hit on the exam.','No worries — this one trips up lots of musicians.','Almost! Take a look at how the answer is built.','That’s okay — mistakes are part of practice. On to the next one.'];
+const PRAISE = ['Correct.','Right.','Yes.','Exactly.','Nicely done.'];
+const ENCOURAGE = ['Not quite. Compare with the answer below.','Close. Look at how the answer is built, then try the next one.','Not this time. Look at how the answer is built.'];
 /* Display % without rounding to 100 (or 0) unless it truly is */
 const pctR = p => p >= 100 ? 100 : p <= 0 ? 0 : Math.min(99, Math.max(1, Math.round(p)));
 function classMsg(pct, n){
-  if (!n) return 'No answers came in this time — that’s okay. Let’s look at it together.';
-  if (pct >= 100) return 'Everyone got it — excellent work!';
-  if (pct >= 85) return 'Almost everyone got it — great work.';
+  if (!n) return 'No answers came in this time. Let’s look at it together.';
+  if (pct >= 100) return 'Everyone got it!';
+  if (pct >= 85) return 'Almost everyone got it.';
   if (pct >= 60) return 'Most of the class has this. Let’s look at it together.';
-  if (pct >= 35) return 'A split decision — a perfect one to talk through.';
-  return 'A tricky one! That’s exactly why we practice — let’s unpack it.';
+  if (pct >= 35) return 'A split decision: a good one to talk through.';
+  return 'A tricky one. Let’s look at it together.';
 }
 function endMsg(pct){
-  if (pct >= 100) return 'A perfect session — every answer correct!';
+  if (pct >= 100) return 'A perfect session: every answer correct!';
   if (pct >= 85) return 'Outstanding work, everyone!';
-  if (pct >= 65) return 'Solid session — this is really clicking.';
-  if (pct >= 45) return 'Good progress! A few more reps and these will feel automatic.';
-  return 'Great effort. Tough material — every round makes it easier.';
+  if (pct >= 65) return 'A solid session.';
+  if (pct >= 45) return 'Good progress. A few more rounds and these will feel automatic.';
+  return 'Tough material. Every round makes it easier.';
 }
 
 /* =====================================================================
@@ -1109,7 +1109,7 @@ function answerWidget(host, q, onSubmit, opts={}){
       <div class="typewrap"><input class="typein" data-type type="text" placeholder="…or type notes, e.g.  Eb G Bb" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the notes"><span class="typemsg" data-typemsg></span></div>
       <div class="keys">${[...L].map((c,i)=>`<button data-l="${i}">${c}</button>`).join('')}</div>
       <div class="accs">${[-1,0,1].map(a=>`<button data-a="${a}" title="${['flat','natural','sharp'][a+1]}">${esc(['♭','♮','♯'][a+1])}</button>`).join('')}<button data-del title="delete">⌫</button></div>
-      <p class="small muted center" style="margin:8px 0 0">Tap a letter, then an accidental — or type on the keyboard: <b>b</b> = ♭, <b>#</b> = ♯, spaces between notes, Enter to lock in.</p>${skbHTML()}
+      <p class="small muted center" style="margin:8px 0 0">Tap a letter, then an accidental, or type on the keyboard: <b>b</b> = ♭, <b>#</b> = ♯, spaces between notes, Enter to lock in.</p>${skbHTML()}
       <div class="row" style="margin-top:12px"><button class="btn primary big" data-go disabled style="flex:1">Lock in answer</button></div>`;
     const typeIn = host.querySelector('[data-type]'), typeMsg = host.querySelector('[data-typemsg]');
     let typing = false;
@@ -1150,7 +1150,7 @@ function answerWidget(host, q, onSubmit, opts={}){
       for (let i=0;i<q.slots;i++) notes[i] = out[i] || null;
       const empty = notes.findIndex(n => !n);
       cur = empty >= 0 ? empty : q.slots - 1; last = out.length ? Math.min(out.length, q.slots) - 1 : null;
-      typeMsg.textContent = bad.length ? `Didn’t recognize “${bad[0]}” — try e.g. Eb, F#, Bb` : out.length > q.slots ? `Only ${q.slots} notes needed` : '';
+      typeMsg.textContent = bad.length ? `Didn’t recognize “${bad[0]}”. Try Eb, F# or Bb, for example.` : out.length > q.slots ? `Only ${q.slots} notes needed` : '';
       typing = true; paint(); typing = false;
     });
     const me = {typeIn, go: host.querySelector('[data-go]'), justTapped:false};
@@ -1334,7 +1334,7 @@ function home(){
   <p class="lede">Four drills for triads, seventh chords, figured bass and grand-staff analysis. Run it live with a whole class on student devices (answers are anonymous), or practice solo.</p></section>
   <div class="grid3">
     <button class="mode" data-go="host"><span class="ic">📽</span><b>Host a class game</b><span>For the instructor. Everyone plays the same question together on student devices. The instructor runs the clock, stops it, and reveals the answer with the class’s % correct.</span></button>
-    <button class="mode" data-go="join"><span class="ic">📱</span><b>Join a game</b><span>For students. Enter the room code on a phone. No name needed — answers are anonymous.</span></button>
+    <button class="mode" data-go="join"><span class="ic">📱</span><b>Join a game</b><span>For students. Enter the room code on a phone. No name needed; answers are anonymous.</span></button>
     <button class="mode" data-go="solo"><span class="ic">🎧</span><b>Practice solo</b><span>Work through the drills at any pace with instant, step-by-step feedback.</span></button>
   </div>
   
@@ -1387,7 +1387,7 @@ function runSolo(setup){
     qs.length = setup.count;
     setTop(`<span class="pill">Score ${score}/${i}</span>${streak>=2?`<span class="pill">${streak} in a row</span>`:''}`);
     app.innerHTML = `<div class="card">${qHeader(q, i+1, qs.length)}<div data-ans></div><div data-res></div></div>
-      <div class="card" style="margin-top:14px" data-chips>${chipsHTML(active, 'Next questions from')}<p class="small muted" style="margin:8px 0 0">Tap to switch categories — takes effect on the next question.</p></div>${legendHTML()}`;
+      <div class="card" style="margin-top:14px" data-chips>${chipsHTML(active, 'Next questions from')}<p class="small muted" style="margin:8px 0 0">Tap to switch categories. The change takes effect on the next question.</p></div>${legendHTML()}`;
     bindChips($('[data-chips]'), () => active, a => { active = a; for (let k=i+1;k<qs.length;k++) qs[k] = undefined; });
     mountStaff(app, q);
     const w = answerWidget($('[data-ans]'), q, ans => {
@@ -1516,7 +1516,7 @@ function goalHTML(cs){
   const a = Math.round(cs.avg), met = a >= cs.goal;
   return `<div class="goal small"><div class="row" style="gap:6px"><b>Class average: ${a}%</b><span class="spacer"></span><span class="muted">Goal <span class="num">${cs.goal}%</span> ${met?'✓ on track!':''}</span></div>
     <div class="tbar"><i style="width:${a}%"></i><span class="mark" style="left:${cs.goal}%"></span></div>
-    <span class="muted">${met ? 'The class is above the goal — keep it going!' : 'Keep going together — every question is a fresh chance.'} (${cs.done} question${cs.done===1?'':'s'} so far)</span></div>`;
+    <span class="muted">${met ? 'The class is above the goal.' : 'The class is below the goal so far.'} (${cs.done} question${cs.done===1?'':'s'} so far)</span></div>`;
 }
 function hostTick(){
   if (!H || H.phase !== 'q' || !H.deadline) return;
@@ -1553,10 +1553,10 @@ function hostLobby(){
       <ol class="steps" style="margin-top:14px;font-size:18px">
         <li>On a phone, open this page${url?' — or scan the QR code':''}.</li>
         <li>Tap <b>Join a game</b> and enter <b style="font-family:var(--mono)">${H.code}</b>.</li>
-        <li>No names — answers are anonymous.</li></ol>
+        <li>No names: answers are anonymous.</li></ol>
       <div class="counter" style="margin-top:16px"><div class="n" data-ljoined>${activeCount()}</div><div class="muted">students joined</div></div>
     </div><div class="center">${qrSvg ? `<div class="qr">${qrSvg}</div><p class="small muted">Scan to join</p>` : `<p class="notice">QR code appears when the game is opened from a web address.</p>`}</div></div>
-    <div data-chips>${chipsHTML(H.active, 'Challenge categories — toggle any time during the game')}</div>
+    <div data-chips>${chipsHTML(H.active, 'Challenge categories (change them any time during the game)')}</div>
     <div class="row" style="margin-top:16px"><span class="muted">${H.setup.secs ? H.setup.secs + ' s per question' : 'No timer'} · class goal ${H.setup.goal}%</span><span class="spacer"></span><button class="btn primary big" data-begin>Start game →</button></div></div>`;
   hostChips();
   $('[data-begin]').onclick = () => hostIntro();
@@ -1565,10 +1565,10 @@ function hostLobby(){
 function howToHTML(secs, goal, student){
   const items = [
     ['Same question, same time', 'Each question appears on the big screen and on every phone at the same moment.'],
-    ['Answer on a phone', 'Tap an answer, then <b>Lock in answer</b>. For spelling, notes can also be typed — e.g. <b>Eb G Bb</b> — and press Enter.'],
-    ['Watch the clock', secs ? `Each question has <b>${secs} seconds</b>. When time runs out — or the instructor stops the clock — answers lock.` : 'The instructor decides when answering stops, so keep an eye on the screen.'],
+    ['Answer on a phone', 'Tap an answer, then <b>Lock in answer</b>. For spelling, notes can also be typed (for example <b>Eb G Bb</b>), then press Enter.'],
+    ['Watch the clock', secs ? `Each question has <b>${secs} seconds</b>. When time runs out, or the instructor stops the clock, answers lock.` : 'The instructor decides when answering stops, so keep an eye on the screen.'],
     ['See how the class did', 'The correct answer appears for everyone, with the percent of the class that got it right and a quick explanation.'],
-    ['Anonymous', 'No names. Nobody else sees the answers — each student sees only their own score.'],
+    ['Anonymous', 'No names. Nobody else sees the answers; each student sees only their own score.'],
     ['Finished early? Work ahead', `After locking in, scroll down to <b>Work ahead solo</b> to practice any of the drills privately while the class finishes. When the next class question starts, each phone jumps back to it.`],
     ['A class goal', `We’re working together toward a <b>${goal}% class average</b>.`],
   ];
@@ -1579,7 +1579,7 @@ function hostIntro(){
   H.phase = 'intro'; publishState();
   app.className = 'host'; hostTop();
   app.innerHTML = `<div class="card">${howToHTML(H.setup.secs, H.setup.goal, false)}
-    <div class="row" style="margin-top:18px"><span class="muted">Room <b style="font-family:var(--mono);letter-spacing:.08em">${H.code}</b> · <span data-ljoined>${activeCount()}</span> joined — late arrivals can still join.</span><span class="spacer"></span>
+    <div class="row" style="margin-top:18px"><span class="muted">Room <b style="font-family:var(--mono);letter-spacing:.08em">${H.code}</b> · <span data-ljoined>${activeCount()}</span> joined. Late arrivals can still join.</span><span class="spacer"></span>
     <button class="btn ghost" data-backlobby>← Back to join code</button><button class="btn primary big" data-first>Start first question →</button></div></div>`;
   $('[data-first]').onclick = () => hostNext();
   $('[data-backlobby]').onclick = () => { H.phase = 'lobby'; publishState(); hostLobby(); };
@@ -1657,7 +1657,7 @@ function practiceRender(){
   const el = practiceEl();
   el.innerHTML = `<div class="card practice">
     <div class="phead"><div><div class="label">While waiting</div><h3>Work ahead solo</h3>
-      <p class="small muted" style="margin:0">Private practice — nothing here is sent to the class.</p></div>
+      <p class="small muted" style="margin:0">Private practice. Nothing here is sent to the class.</p></div>
       <span class="pill" data-pscore ${P.n?'':'hidden'}>${P.score}/${P.n}</span></div>
     ${P.open ? `${chipsHTML(P.active, 'Practice from')}<div data-pq class="pq"></div>
       <button class="btn ghost small" data-pclose style="margin-top:10px;width:100%">Hide practice</button>`
@@ -1710,7 +1710,7 @@ function stuToast(text){
 let S = null;
 function joinScreen(prefill){
   app.className = 'narrow'; setTop('<span class="pill">Student</span>');
-  app.innerHTML = `<div class="card"><h2>Join a game</h2><p class="muted">Enter the code on the projector screen. No name needed — answers are anonymous.</p>
+  app.innerHTML = `<div class="card"><h2>Join a game</h2><p class="muted">Enter the code on the projector screen. No name needed; answers are anonymous.</p>
     <input class="codein" id="code" aria-label="Room code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" value="${escRaw(prefill||'')}">
     <div class="row" style="margin-top:14px"><button class="btn ghost" data-back>← Back</button><span class="spacer"></span><button class="btn primary big" data-join>Join</button></div><p data-msg class="small"></p></div>`;
   const inp = $('#code');
@@ -1718,7 +1718,7 @@ function joinScreen(prefill){
   $('[data-back]').onclick = home;
   const go = async () => {
     const code = inp.value.toUpperCase();
-    if (code.length !== 5 || [...code].some(c => !ALPH.includes(c))){ $('[data-msg]').textContent = 'Codes are 5 characters — check the screen.'; return; }
+    if (code.length !== 5 || [...code].some(c => !ALPH.includes(c))){ $('[data-msg]').textContent = 'Codes are 5 characters. Check the screen.'; return; }
     $('[data-join]').disabled = true; $('[data-msg]').textContent = 'Connecting…';
     try { const c = await connectTo(brokerFor(code)); startStudent(c, code); }
     catch(e){ $('[data-msg]').innerHTML = '<span class="notice err" style="display:block">Couldn’t connect. Check the internet connection (try switching Wi-Fi ↔ cellular) and tap Join again.</span>'; $('[data-join]').disabled = false; }
@@ -1741,13 +1741,13 @@ function startStudent(client, code){
     if (!S || S.client !== client) return;
     if (topic === T + '/tick'){ try { stuTick(JSON.parse(buf.toString())); } catch(e){} return; }
     if (topic !== T + '/down') return;
-    const s = buf.toString(); if (!s){ stuWait('The host’s screen disconnected — hang tight, it may reconnect.'); return; }
+    const s = buf.toString(); if (!s){ stuWait('The host’s screen disconnected. It may reconnect.'); return; }
     let st; try { st = JSON.parse(s); } catch(e){ return; }
     S.gotState = true; stuState(st);
   });
   send({t:'hi'});
   S.timers = [setInterval(() => send({t:'hb'}), 15000), setInterval(stuClock, 250)];
-  stuWait('Joined! Watch the main screen — the first question is coming.');
+  stuWait('Joined. Watch the main screen for the first question.');
   practiceRender(); practiceVis();
   setTimeout(() => { if (S && !S.gotState) stuWait(`Waiting for room <b>${esc(code)}</b>… If nothing happens, double-check the code on the screen.`, true); }, 6000);
 }
@@ -1770,7 +1770,7 @@ function stuClock(){
     S.timedOut = true; setTimeout(practiceVis, 0);
     const qid = S.curKey.split(':')[0];
     if (S.myAns[qid] == null && S.widget){ S.widget.lock(); const g = $('[data-go]'); if (g) g.textContent = 'Time’s up'; 
-      $('[data-res]').innerHTML = `<div class="result neutral center"><p class="timesup">Time’s up!</p><p class="muted small" style="margin:0">No worries — watch the screen, the answer is coming.</p></div>`; }
+      $('[data-res]').innerHTML = `<div class="result neutral center"><p class="timesup">Time’s up!</p><p class="muted small" style="margin:0">Watch the screen for the answer.</p></div>`; }
   }
 }
 function stuTop(st){ const done = Object.keys(S.mine).length, right = Object.values(S.mine).filter(Boolean).length;
@@ -1808,7 +1808,7 @@ function stuStateInner(st){
     app.className = 'narrow';
     app.innerHTML = `<div class="card center"><h2>${esc(endMsg(done ? right/done*100 : 0))}</h2>
       <div class="bigpct" style="justify-content:center"><div><div class="n g">${right}/${done||st.total}</div><div class="muted small">right</div></div><div><div class="n" style="color:var(--accent)">${Math.round(avg)}%</div><div class="muted small">class average</div></div></div>
-      ${st.cls && st.cls.avg!=null ? `<p><b>${st.cls.avg >= st.cls.goal ? `The class reached its ${st.cls.goal}% goal together!` : `Class goal was ${st.cls.goal}% — we’ll get there together next time.`}</b></p>` : ''}
+      ${st.cls && st.cls.avg!=null ? `<p><b>${st.cls.avg >= st.cls.goal ? `The class reached its ${st.cls.goal}% goal together!` : `Class goal was ${st.cls.goal}%. We’ll get there next time.`}</b></p>` : ''}
       <p class="muted">Each student sees only their own score. Keep it up!</p></div>`;
     return;
   }
@@ -1846,14 +1846,14 @@ function stuStateInner(st){
     if (g) { S.mine[q.id] = g.ok; window.SFX && SFX.play(g.ok); window.SAprogress && SAprogress.record('Class game · ' + DRILLS[q.drill].short, g.ok); }
     S.widget.mark(r.answer);
     stuTop(st);
-    const head = g == null ? (r.timeUp ? 'Time ran out — no problem! Here’s the answer.' : 'No answer this time — no problem!') : g.ok ? pick(PRAISE) : pick(ENCOURAGE);
+    const head = g == null ? (r.timeUp ? 'Time ran out. Here’s the answer.' : 'No answer this time.') : g.ok ? pick(PRAISE) : pick(ENCOURAGE);
     const partial = partsHTML(g);
     const crowd = $('[data-crowd]'); if (crowd) crowd.remove(); const tm = $('[data-stimer]'); if (tm) tm.remove();
     $('[data-res]').innerHTML = `<div class="result ${g==null?'neutral':g.ok?'good':'bad'}">${r.timeUp?'<p class="timesup" style="font-size:16px">Time’s up!</p>':''}<h3>${esc(head)}</h3>
       <p style="margin:.2em 0">Correct answer: <span class="answer" aria-label="${escRaw(sayAnswer(r.answerText))}">${esc(r.answerText)}</span></p>${partial}
       <p class="small" style="margin:.4em 0 0">${esc(r.explain)}</p>
       <div style="margin-top:12px"><div class="label">Class</div>${r.n?`${barHTML(r.pct, r.n)}<div class="small muted">${pctR(r.pct)}% of the class got this one · ${esc(classMsg(r.pct,r.n))}</div>`:`<div class="small muted">${esc(classMsg(0,0))}</div>`}${goalHTML(st.cls)}</div></div>`;
-    if (inPractice()) stuToast(`Class answer is in — tap to see`); else $('[data-res]').scrollIntoView({behavior:SMOOTH, block:'start'});
+    if (inPractice()) stuToast(`Class answer is in: tap to see`); else $('[data-res]').scrollIntoView({behavior:SMOOTH, block:'start'});
   }
 }
 
