@@ -916,3 +916,9 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 - Chord Figures and Symbols (build/chordlab/src.html): em dashes in UI text replaced; cheerleading praise/encouragement and class messages shortened to the plain style of Orchestration Foreign Terms.
 - Flagged for Adam, not changed: about-this-site says "nine" Skill Tests then "all eight" in the Skill Mastery package; distribution.js public-domain year is 2026 (1931 songs / 1926 recordings entered Jan 1, 2027); distribution "Tens of thousands of new tracks ... every day" needs a source.
 - build 0, check_voice 0; walked 11 affected pages in Chrome, no page errors.
+
+## 2027-01-02: facts updated; fewer "we"
+- Distribution and Rights: public domain updated to 2027 (songs 1931 or earlier, recordings 1926 or earlier; next: 1932/1927 on Jan 1, 2028) in text, timeline, quiz and reference; mechanical rate 13.6¢ (2027, CRB COLA); "More than 100,000 new tracks ... every day (about 106,000 a day in 2025, according to Luminate)". Timeline's last tick label right-aligned so "2027" isn't clipped.
+- About this site: Skill Mastery package "all nine" (the basics set has nine tests).
+- "We/us/our/let's" rewritten as impersonal phrasing in pitch, scales (+ assemble.py descriptions), scoring, nct, keys, romans, expect, notevalues, clefs, timbre, cadences quiz, forms (Beethoven play-by-play), Rhythm Notation Trainer, and the class-game messages in Chord Figures and Symbols and Orchestration Foreign Terms. Kept: song titles, lyrics, the conductor's "are we together?".
+- build 0, check_voice 0; walked 15 affected pages, no page errors.

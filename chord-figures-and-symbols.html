@@ -1053,12 +1053,12 @@ const ENCOURAGE = ['Not quite. Compare with the answer below.','Close. Look at h
 /* Display % without rounding to 100 (or 0) unless it truly is */
 const pctR = p => p >= 100 ? 100 : p <= 0 ? 0 : Math.min(99, Math.max(1, Math.round(p)));
 function classMsg(pct, n){
-  if (!n) return 'No answers came in this time. Let’s look at it together.';
+  if (!n) return 'No answers came in this time.';
   if (pct >= 100) return 'Everyone got it!';
   if (pct >= 85) return 'Almost everyone got it.';
-  if (pct >= 60) return 'Most of the class has this. Let’s look at it together.';
+  if (pct >= 60) return 'Most of the class has this.';
   if (pct >= 35) return 'A split decision: a good one to talk through.';
-  return 'A tricky one. Let’s look at it together.';
+  return 'A tricky one: worth a second look.';
 }
 function endMsg(pct){
   if (pct >= 100) return 'A perfect session: every answer correct!';
@@ -1512,7 +1512,7 @@ function classStats(){
 }
 const fmtT = ms => { const t = Math.ceil(ms/1000); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); };
 function goalHTML(cs){
-  if (!cs || cs.avg == null) return `<div class="goal small"><b>Class goal: ${cs?cs.goal:70}%</b> <span class="muted">— we’re all in this together. Every answer counts toward the class average.</span></div>`;
+  if (!cs || cs.avg == null) return `<div class="goal small"><b>Class goal: ${cs?cs.goal:70}%</b> <span class="muted">Every answer counts toward the class average.</span></div>`;
   const a = Math.round(cs.avg), met = a >= cs.goal;
   return `<div class="goal small"><div class="row" style="gap:6px"><b>Class average: ${a}%</b><span class="spacer"></span><span class="muted">Goal <span class="num">${cs.goal}%</span> ${met?'✓ on track!':''}</span></div>
     <div class="tbar"><i style="width:${a}%"></i><span class="mark" style="left:${cs.goal}%"></span></div>
@@ -1570,7 +1570,7 @@ function howToHTML(secs, goal, student){
     ['See how the class did', 'The correct answer appears for everyone, with the percent of the class that got it right and a quick explanation.'],
     ['Anonymous', 'No names. Nobody else sees the answers; each student sees only their own score.'],
     ['Finished early? Work ahead', `After locking in, scroll down to <b>Work ahead solo</b> to practice any of the drills privately while the class finishes. When the next class question starts, each phone jumps back to it.`],
-    ['A class goal', `We’re working together toward a <b>${goal}% class average</b>.`],
+    ['A class goal', `The class is working toward a <b>${goal}% average</b>.`],
   ];
   return `<div class="howto ${student?'stu':''}"><div class="label">How it works</div><h2>${student ? 'Here’s how the game works' : 'How the game works'}</h2>
     <ol class="howlist">${items.map(([t,d],i) => `<li><span class="hn">${i+1}</span><div><b class="ht">${t}</b><span class="hd">${d}</span></div></li>`).join('')}</ol></div>`;
@@ -1808,7 +1808,7 @@ function stuStateInner(st){
     app.className = 'narrow';
     app.innerHTML = `<div class="card center"><h2>${esc(endMsg(done ? right/done*100 : 0))}</h2>
       <div class="bigpct" style="justify-content:center"><div><div class="n g">${right}/${done||st.total}</div><div class="muted small">right</div></div><div><div class="n" style="color:var(--accent)">${Math.round(avg)}%</div><div class="muted small">class average</div></div></div>
-      ${st.cls && st.cls.avg!=null ? `<p><b>${st.cls.avg >= st.cls.goal ? `The class reached its ${st.cls.goal}% goal together!` : `Class goal was ${st.cls.goal}%. We’ll get there next time.`}</b></p>` : ''}
+      ${st.cls && st.cls.avg!=null ? `<p><b>${st.cls.avg >= st.cls.goal ? `The class reached its ${st.cls.goal}% goal together!` : `Class goal was ${st.cls.goal}%.`}</b></p>` : ''}
       <p class="muted">Each student sees only their own score. Keep it up!</p></div>`;
     return;
   }

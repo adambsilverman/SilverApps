@@ -2890,7 +2890,7 @@ function connectTo(url){
   });
 }
 const fmtT=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
-function classMsg(p,n){if(!n)return "No answers this time.";p=pctR(p);return p>=90?"Nearly everyone got it.":p>=70?"Most of the class has this one.":p>=40?"About half the class. Worth a second look.":"A tricky one. Let’s review it."}
+function classMsg(p,n){if(!n)return "No answers this time.";p=pctR(p);return p>=90?"Nearly everyone got it.":p>=70?"Most of the class has this one.":p>=40?"About half the class. Worth a second look.":"A tricky one: worth a second look."}
 function endMsg(p){p=pctR(p);return p>=90?"Outstanding round!":p>=75?"Great work, everyone.":p>=50?"Solid progress.":"Good practice. These terms will stick with repetition."}
 function goalHTML(cs){
   if(!cs||cs.avg==null) return `<div class="goal"><b>Class goal: ${cs?cs.goal:70}%</b><span class="muted">Every answer counts toward the class average.</span></div>`;
@@ -2908,7 +2908,7 @@ function howToHTML(secs,goal,student){
     ["See how the class did","The correct answer appears for everyone, with the percent of the class that got it right and the term in all four languages."],
     ["Anonymous","No names. Each student sees only their own score."],
     ["Finished early? Work ahead",`After locking in, scroll down to <b>Work ahead solo</b> for private practice. Each phone jumps back when the next class question starts.`],
-    ["A class goal",`We’re working together toward a <b>${goal}% class average</b>.`],
+    ["A class goal",`The class is working toward a <b>${goal}% average</b>.`],
   ];
   return `<div style="display:flex;flex-direction:column;gap:12px"><span class="label-sm">How it works</span><h2>${student?"Here’s how the game works":"How the game works"}</h2>
     <ol class="howlist">${items.map(([t,d],i)=>`<li><span class="hn">${i+1}</span><div><b>${t}</b><span class="hd">${d}</span></div></li>`).join("")}</ol></div>`;
@@ -3163,7 +3163,7 @@ function stuInner(st){
     const rs=(st.recap||[]).filter(r=>r.n),avg=rs.length?rs.reduce((a,r)=>a+r.pct,0)/rs.length:0;
     app.innerHTML=`<div class="card center"><h2>${esc(endMsg(done?right/done*100:0))}</h2>
       <div class="actions" style="justify-content:center;gap:36px"><div><div class="big-pct">${right}/${done}</div><div class="muted small">right</div></div><div><div class="big-pct" style="color:var(--gold)">${pctR(avg)}%</div><div class="muted small">class average</div></div></div>
-      ${st.cls&&st.cls.avg!=null?`<p style="margin:0"><b>${st.cls.avg>=st.cls.goal?`The class reached its ${st.cls.goal}% goal together!`:`Class goal was ${st.cls.goal}%. We’ll get there next time.`}</b></p>`:""}
+      ${st.cls&&st.cls.avg!=null?`<p style="margin:0"><b>${st.cls.avg>=st.cls.goal?`The class reached its ${st.cls.goal}% goal together!`:`Class goal was ${st.cls.goal}%.`}</b></p>`:""}
       <p class="muted" style="margin:0">Each student sees only their own score.</p></div>`;
     return;
   }

@@ -716,7 +716,7 @@ window.FAM = (() => {
         ["Circle the notes outside Fm", "atgb-circled-fm.png", "The same melody with the notes outside F minor circled in the two F minor bars: the G and E-flat in bar 1 and the B-flat and G in bar 2."],
         ["Circle every non-chord tone", "atgb-circled-all.png", "The same melody with every non-chord tone circled: also the G before bar 2 under B-flat 7, and in the last bar the D, C and the final C under E-flat."]],
         "Step through the analysis. Fm7 is F–A♭–C–E♭; B♭7 is B♭–D–F–A♭; E♭ is E♭–G–B♭.")}
-      <p>The two Fm bars have the tones F–A♭–C–E♭, so we circle each pitch that does not belong to that chord. The same comparison works for B♭7 (B♭–D–F–A♭) and E♭ (E♭–G–B♭). This melody has many non-chord tones, though fewer than chord tones.</p>` , after: root => wireSW(root) },
+      <p>The two Fm bars have the tones F–A♭–C–E♭, so each pitch that does not belong to that chord is circled. The same comparison works for B♭7 (B♭–D–F–A♭) and E♭ (E♭–G–B♭). This melody has many non-chord tones, though fewer than chord tones.</p>` , after: root => wireSW(root) },
 
     { title: "Finding them in a full score", kick: "Harmonic rhythm first", render: (H) => `
       <p>In fully notated music the chord symbols are not given above the staff, so the harmony has to be worked out from the notes. Here is a possible keyboard version of “As Time Goes By.”</p>
