@@ -922,3 +922,6 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 - About this site: Skill Mastery package "all nine" (the basics set has nine tests).
 - "We/us/our/let's" rewritten as impersonal phrasing in pitch, scales (+ assemble.py descriptions), scoring, nct, keys, romans, expect, notevalues, clefs, timbre, cadences quiz, forms (Beethoven play-by-play), Rhythm Notation Trainer, and the class-game messages in Chord Figures and Symbols and Orchestration Foreign Terms. Kept: song titles, lyrics, the conductor's "are we together?".
 - build 0, check_voice 0; walked 15 affected pages, no page errors.
+
+## 2027-01-02: Intervals: Introduction, step 8
+- Leap labels now plain sizes: Step (1–2 half steps), Skip (3–4), Leap (5–7), Big leap (8 or more); heading "Steps and leaps in the voice" (was "Steps are easy, leaps are dramatic").

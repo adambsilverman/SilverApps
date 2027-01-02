@@ -198,7 +198,7 @@ label.sl{font:700 14px var(--fi-ui);text-transform:uppercase;letter-spacing:.06e
   </section>
 
   <section class="slide" data-title="Singing" hidden>
-    <p class="kick">8 · Why: singing</p><h2>Steps are easy, leaps are dramatic</h2>
+    <p class="kick">8 · Why: singing</p><h2>Steps and leaps in the voice</h2>
     <p>Steps and small skips sit easily in the voice. A big leap is harder to tune, and it gets noticed, which is often the point.</p>
     <div class="fig"><svg id="singSvg" viewBox="0 0 640 230" role="img" aria-labelledby="singDesc"><desc id="singDesc"></desc></svg></div>
     <div class="row">
@@ -394,7 +394,7 @@ label.sl{font:700 14px var(--fi-ui);text-transform:uppercase;letter-spacing:.06e
     el("path", { d: `M${left - 30} ${ground - 40} Q320 ${ground - rise - 70 - n * 4} ${right + 30} ${ground - rise - 40}`, fill: "none", stroke: css("--fi-ink"), "stroke-width": 2, "stroke-dasharray": "6 6" }, svg);
     const fig = (x, y) => { const g = el("g", { transform: `translate(${x},${y})` }, svg); el("circle", { cx: 0, cy: -34, r: 8, fill: css("--fi-ink") }, g); el("path", { d: "M0 -26 L0 -6 M0 -18 L-10 -10 M0 -18 L10 -12 M0 -6 L-8 8 M0 -6 L8 8", stroke: css("--fi-ink"), "stroke-width": 3, "stroke-linecap": "round", fill: "none" }, g); };
     fig(left - 30, ground - 8); fig(right + 30, ground - rise - 8);
-    const lvl = n <= 2 ? "Step: smooth and easy" : n <= 4 ? "Skip: comfortable" : n <= 7 ? "Leap: takes aim" : "Big leap: dramatic and tricky";
+    const lvl = n <= 2 ? "Step (1–2 half steps)" : n <= 4 ? "Skip (3–4 half steps)" : n <= 7 ? "Leap (5–7 half steps)" : "Big leap (8 or more half steps)";
     el("text", { x: 320, y: 30, "text-anchor": "middle", "font-size": 24, "font-family": "League Gothic, sans-serif", fill: css("--fi-ink") }, svg).textContent = lvl;
     $("singDesc").textContent = `${IV[n]}: ${lvl}. ${n <= 2 ? "The drawing shows stepping stones across a small gap." : "The drawing shows a gap too wide to step across; the singer has to jump."}`;
   }
