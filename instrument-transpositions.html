@@ -357,7 +357,22 @@ details.panel[open] summary::after { content: "−"; }
   if (!VF || !VF.NoteHead || VF.NoteHead.prototype.__hand) return;
   try {
     var pf = VF.Font && VF.Font.load("Petaluma");
-    if (!window.SA_ENGRAVED && pf && pf.hasData && pf.hasData() && VF.setMusicFont) VF.setMusicFont("Petaluma", "Bravura", "Gonville", "Custom");
+    if (!window.SA_ENGRAVED && pf && pf.hasData && pf.hasData() && VF.setMusicFont) {
+      // Petaluma's time-signature digits are up to twice as tall as Bravura's and stick out of the staff (Adam wants
+      // them inside it): scale each one to the height of the Bravura glyph of the same name.
+      var bf = VF.Font.load("Bravura"), pg = pf.getGlyphs(), bg = bf.hasData() ? bf.getGlyphs() : {};
+      Object.keys(pg).forEach(function (k) {
+        var p = pg[k], b = bg[k];
+        if (!/^timeSig/.test(k) || !b || p.__fit) return;
+        var f = Math.min(1, (b.y_max - b.y_min) / (p.y_max - p.y_min));
+        if (f < 0.999) {
+          p.o = p.o.replace(/-?\d+(\.\d+)?/g, function (v) { return String(Math.round(parseFloat(v) * f)); });
+          ["x_min", "x_max", "y_min", "y_max", "ha"].forEach(function (a) { if (typeof p[a] === "number") p[a] = Math.round(p[a] * f); });
+        }
+        p.__fit = 1;
+      });
+      VF.setMusicFont("Petaluma", "Bravura", "Gonville", "Custom");
+    }
   } catch (e) {}
   var K = 0.5523;
   // a rotated ellipse as four cubic curves; dir -1 draws it the other way round (cuts a hole with nonzero fill)
