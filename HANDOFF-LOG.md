@@ -925,3 +925,6 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 
 ## 2027-01-02: Intervals: Introduction, step 8
 - Leap labels now plain sizes: Step (1–2 half steps), Skip (3–4), Leap (5–7), Big leap (8 or more); heading "Steps and leaps in the voice" (was "Steps are easy, leaps are dramatic").
+
+## 2027-01-02: Rhythm Notation step 3
+- Removed "From Kurt Knecht's notes for composers (MusicSpoke): " (sentence now starts "Professional players...").
