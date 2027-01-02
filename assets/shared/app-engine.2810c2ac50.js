@@ -1284,7 +1284,7 @@
   // every lesson ends on a page that leads to its drills
   if (!window.SA_EMBED && window.SA_PAGE && SA_PAGE.view === "lesson" && !QUIZ_PAGE && SA_PAGE.other && L && L.steps && !/^Practice/.test(L.steps[L.steps.length - 1].title)) {
     const modes = (FAM.modes || []).map(m => m.kicker).filter(Boolean);
-    L.steps.push({ title: "Practice", kick: "On to the drills", render: () => `<p>That's the whole lesson. Now practice it in the <b>${esc(SA_PAGE.otherName || "drills")}</b>${modes.length ? ":" : "."}</p>${modes.length ? `<ul>${modes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    L.steps.push({ title: "Practice", kick: "On to the drills", render: () => `<p>End of the lesson. Practice it in the <b>${esc(SA_PAGE.otherName || "drills")}</b>${modes.length ? ":" : "."}</p>${modes.length ? `<ul>${modes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
       <p>Each question explains its answer, and missed items come back for review. Progress is saved in this browser, and a completion report can be printed for the professor. ${SA_PAGE.cls !== false ? "Teachers can also host the drills as a <b>class game</b>: students join on their own devices." : ""}</p>
       <p class="note">The numbered buttons above return to any page of this lesson.</p>` });
   }

@@ -209,14 +209,14 @@ window.FAM = (() => {
     ["h", "The recapitulation"],
     ["p", "The recapitulation brings back the primary theme, almost exactly the same as it was before (this piece has an intriguing digression – a small oboe “cadenza” has been inserted where there was none before)."],
     ["x", 12, 237.74, 266.16, "Primary theme returns, with the oboe cadenza"],
-    ["p", "The transition in the recapitulation is always a pivotal point in the sonata form. Remember: this was the point in the exposition when a modulation occurred, bringing the music to its secondary key. But in the recapitulation, both themes are in the same key."],
+    ["p", "In sonata form, the transition in the recapitulation is where the plan changes: in the exposition, this was where a modulation occurred, bringing the music to its secondary key. But in the recapitulation, both themes are in the same key."],
     ["p", "Because of this, many sonata form movements have an interesting “feint” at this point, using harmonies that sound like they are modulating, but that in fact return to the primary key."],
     ["x", 13, 266.16, 280.97, "The transition in the recapitulation"],
     ["p", "And, as the excerpt shows, this music is just like what we had before (the piano transcription has some textural differences, but the melody and harmony are identical)."],
     ["p", "But examine that last chord… what originally was Adim7/C is now spelled as F♯dim7/C. These two chords are enharmonically the same; remember that this chord in the exposition had a dual “meaning” – it could have been used as a leading-tone chord to G (V in the primary key), but instead was used as the leading-tone chord to B♭ (V in the secondary key)."],
     ["x", 14, 280.97, 284.29, "F♯dim7/C moves to G/B"],
     ["p", "Here in the recapitulation, the dim7 chord progresses to G/B, which is the dominant chord in the primary key. The music is staying in C minor…"],
-    ["p", "…or so we expected! Beethoven decided at this point to not only maintain the primary key’s tonic, but also the secondary theme’s mode. The music actually progresses in C major."],
+    ["p", "…or so we expected! Beethoven keeps both the primary key’s tonic and the secondary theme’s mode. The music actually progresses in C major."],
     ["x", 15, 284.29, 324.31, "Secondary theme in C major"],
     ["p", "And this brings the symphony to (what sounds like) a conclusion."],
     ["p", "But the music actually continues for quite a bit more, back in the key of C minor, leading to an emphatic conclusion."],
@@ -227,7 +227,7 @@ window.FAM = (() => {
   const SONATA_PART = (() => { try { return new URLSearchParams(location.search).get("sonata") || ""; } catch (e) { return ""; } })();
   function b5HTML(alone) {
     return `<style>.b5-box p{margin:0 0 .9em}.b5-box h4{margin:1.4em 0 .5em}.b5-box .b5-fig{margin:.4em 0 1.1em}</style><section class="b5-box">${alone ? "" : "<h3>Play by play: Beethoven, Symphony No. 5, movement 1</h3>"}
-      <p>The first movement of Beethoven’s Symphony No. 5 is a great example of the classic structure of sonata form. Let’s begin by enjoying the whole thing before delving deeply into how this piece embodies that form so well.</p>
+      <p>The first movement of Beethoven’s Symphony No. 5 follows the standard structure of sonata form. Listen to the whole movement first, then look at how each section works.</p>
       <audio controls preload="none" class="b5-audio" src="assets/audio/forms/beethoven5-i.mp3" aria-label="Beethoven, Symphony No. 5 in C minor, movement 1 (whole movement)" style="width:100%"></audio>
       ${B5.map(([k, a, t0, t1, cap]) => k === "h" ? `<h4>${a}</h4>` : k === "p" ? `<p>${a}</p>`
         : `<figure class="lfig b5-fig"><img data-lb="1" loading="lazy" src="assets/img/beethoven5-i/${String(a).padStart(2, "0")}.png" width="1240" style="max-width:100%;height:auto;display:block;margin:0 auto" alt="Beethoven, Symphony No. 5, movement 1, piano transcription: ${cap}"><figcaption><button type="button" class="play b5-play" data-t0="${t0}" data-t1="${t1}" aria-pressed="false">▶ Play ${mmss(t0)}–${mmss(t1)}</button> ${cap}</figcaption></figure>`).join("")}</section>`;

@@ -414,7 +414,7 @@ window.FAM = (() => {
       <p class="pbtr-note"></p>
       ${pbHTML(k.mode, "pbTr", true)}
       <div class="pbtr-tbl"></div>
-      <p>This is why numerals are so useful: learn a progression once, and it can be played, recognized or written in any key. A singer who needs a song lower can ask for it "down a whole step", and a band that thinks in numbers just plays the same numbers from a new tonic.</p>`
+      <p>With numerals, a progression learned once can be played, recognized or written in any key. A singer who needs a song lower can ask for it "down a whole step", and a band that thinks in numbers just plays the same numbers from a new tonic.</p>`
       + H.check(`I–IV–V–I in G major is G–C–D–G. What is it in E♭ major?`, "E♭–A♭–B♭–E♭", ["E♭–A–B♭–E♭", "E♭–A♭–B–E♭", "E♭–F–G–E♭"], "Same numerals from the new tonic: I = E♭, IV = A♭, V = B♭."); },
       after: (root, H, k) => pbTrans(root, H, k) },
     { title: "Applied chords", kick: "V of V and friends", keyed: "major", nokeys: true, render: (H, k, U) => {

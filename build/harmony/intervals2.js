@@ -63,7 +63,7 @@ window.FAM = (() => {
       <p>The <b>perfect consonances</b> are the unison, the octave and the 5th. They blend so completely that they can sound almost like one note. The <b>imperfect consonances</b>, 3rds and 6ths, are stable too, but sweeter and fuller, which is why so much harmony is built from them. Everything else is <b>dissonant</b>: 2nds, 7ths, and the tritone (the augmented 4th or diminished 5th).</p>`
       + U.fig(consSpec(), "Above C: perfect consonances, imperfect consonances, dissonances.", { play: { chords: CONS.flatMap(([, ivs]) => ivs.map(([t]) => t === "C4" ? [60] : [60, H.midi(H.parse(t))])), gap: 1.1 } })
       + `<p>The perfect 4th is the odd one out. On its own it sounds open and consonant, but in common-practice harmony a 4th above the bass is treated as a dissonance. That's why a ⁶₄ chord usually resolves.</p>
-      <p>Dissonant doesn't mean wrong. It means unstable. A dominant 7th chord is full of dissonance, and that's exactly what pushes it toward home.</p>`
+      <p>Dissonant means unstable, not wrong: the dissonances in a dominant 7th chord are what push it toward the tonic.</p>`
       + H.check("Which of these is a dissonance?", "a major 7th", ["a perfect 5th", "a minor 6th", "a major 3rd"], "2nds, 7ths and the tritone are dissonant; 3rds and 6ths are imperfect consonances.")
       + H.check("Which pair are both imperfect consonances?", "a minor 3rd and a major 6th", ["a perfect 5th and an octave", "a major 2nd and a minor 7th", "a perfect 4th and a tritone"], "3rds and 6ths, major or minor.") },
 

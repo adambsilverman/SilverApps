@@ -321,7 +321,7 @@ window.FAM = (() => {
 
   const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { steps: [
-    { title: "What film music does", kick: "Functions", render: () => { wire(); return `<p>Music in a film is rarely just background. It does at least one of these jobs, often several at once:</p>`
+    { title: "What film music does", kick: "Functions", render: () => { wire(); return `<p>Film music does at least one of these jobs, often several at once:</p>`
       + fcards([["heart", "Emotion", "Tells the audience how to feel, or what a character feels but doesn't say."], ["globe", "Place and time", "Instruments, styles and scales that suggest where and when we are."], ["link", "Continuity", "Smooths cuts and montages and carries us across scenes."], ["pulse", "Pacing and tension", "Builds suspense, releases it, marks the climax."], ["note", "Identity: leitmotifs", "Recurring themes for characters, places or ideas, developed as the story changes. Wagner developed the technique in opera."], ["masks", "Irony", "Music that contrasts with the image can comment on it."]])
       + `<div class="sc-two"><div class="sc-side"><h4>${film("reel")} In the story: diegetic</h4><p>Source music the characters can hear: a car radio, a band on stage, someone humming.</p></div><div class="sc-side"><h4>${film("eye")} For the audience: non-diegetic</h4><p>Underscore heard only by us, outside the story world. Moving music from one to the other is a classic storytelling device.</p></div></div>`
       + dieHTML()
