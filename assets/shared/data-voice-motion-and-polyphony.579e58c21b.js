@@ -297,7 +297,7 @@ window.FAM = (() => {
       if (!p) return null;
       const spec = voicesSpec(p.k, [{ t: [H.nmO(p.s1)], b: [H.nmO(p.b1)] }, { t: [H.nmO(p.s2)], b: [H.nmO(p.b2)] }]);
       const iv1 = step(H, p.s1) - step(H, p.b1), iv2 = step(H, p.s2) - step(H, p.b2);
-      return H.mc("What kind of motion is this between the two voices?", MOT[want], Object.values(MOT), `Upper voice: ${descMove(H, p.s1, p.s2)}. Lower voice: ${descMove(H, p.b1, p.b2)}. The interval between them goes from a ${ivName(iv1)} to a ${ivName(iv2)}. That's ${want} motion: ${MOTWHY[want]}.`, { kicker: "Motion types", staff: spec, playQ: { chords: [[H.midi(p.s1), H.midi(p.b1)], [H.midi(p.s2), H.midi(p.b2)]], timbre: "voice" }, playQLabel: "Play", topic: "motion" });
+      return H.mc("What kind of motion is this between the two voices?", MOT[want], Object.values(MOT), `Upper voice: ${descMove(H, p.s1, p.s2)}. Lower voice: ${descMove(H, p.b1, p.b2)}. The interval between them goes from a ${ivName(iv1)} to a ${ivName(iv2)}. That's ${want} motion: ${MOTWHY[want]}.`, { kicker: "Motion types", staff: spec, playQ: { chords: [[H.midi(p.s1), H.midi(p.b1)], [H.midi(p.s2), H.midi(p.b2)]], timbre: "organ" }, playQLabel: "Play", topic: "motion" });
     }
     if (mode === "parallels") {
       const want = H.rnd(["5", "8", "none", "none"]), p = passage(H, want);
@@ -306,7 +306,7 @@ window.FAM = (() => {
       const ans = { "5": "Parallel 5ths", "8": "Parallel octaves", none: "No forbidden parallels" }[want];
       const ivs = p.S.map((s, i) => ivName(step(H, s) - step(H, p.B[i]))).join(", ");
       const done = voicesSpec(p.k, cols.map((c, i) => Object.assign({}, c, { hl: p.hit && (i === p.hit.at || i === p.hit.at - 1), lab: String(i + 1) })));
-      return H.mc("Does this two-voice passage have forbidden parallels?", ans, ["Parallel 5ths", "Parallel octaves", "No forbidden parallels"], `Intervals between the voices: ${ivs}. ${p.hit ? `From note ${p.hit.at} to note ${p.hit.at + 1} both voices move the same way from a perfect ${p.hit.kind === "5" ? "5th" : "octave"} to another perfect ${p.hit.kind === "5" ? "5th" : "octave"}: parallel ${p.hit.kind === "5" ? "5ths" : "octaves"}, which part-writing avoids.` : "No perfect 5th or octave moves in parallel to another one. (Parallel 3rds and 6ths are fine.)"}`, { kicker: "Parallels", staff: voicesSpec(p.k, cols), staffAns: done, playQ: { chords: p.S.map((s, i) => [H.midi(s), H.midi(p.B[i])]), timbre: "voice", gap: .8 }, playQLabel: "Play", topic: "voice" });
+      return H.mc("Does this two-voice passage have forbidden parallels?", ans, ["Parallel 5ths", "Parallel octaves", "No forbidden parallels"], `Intervals between the voices: ${ivs}. ${p.hit ? `From note ${p.hit.at} to note ${p.hit.at + 1} both voices move the same way from a perfect ${p.hit.kind === "5" ? "5th" : "octave"} to another perfect ${p.hit.kind === "5" ? "5th" : "octave"}: parallel ${p.hit.kind === "5" ? "5ths" : "octaves"}, which part-writing avoids.` : "No perfect 5th or octave moves in parallel to another one. (Parallel 3rds and 6ths are fine.)"}`, { kicker: "Parallels", staff: voicesSpec(p.k, cols), staffAns: done, playQ: { chords: p.S.map((s, i) => [H.midi(s), H.midi(p.B[i])]), timbre: "organ", gap: .8 }, playQLabel: "Play", topic: "voice" });
     }
     if (mode === "satb") {
       const want = H.rnd(["cross", "space", "range", "ok"]), x = satb(H, want);
@@ -316,7 +316,7 @@ window.FAM = (() => {
       const why = want === "cross" ? `${v.S.m < v.A.m ? "The alto is above the soprano" : v.A.m < v.T.m ? "The tenor is above the alto" : "The bass is above the tenor"}: voice crossing hides the independence of the parts.`
         : want === "space" ? `${Math.abs(v.S.m - v.A.m) > 12 ? "Soprano and alto" : "Alto and tenor"} are more than an octave apart. Keep adjacent upper voices within an octave (the bass and tenor may be farther apart).`
         : want === "range" ? `The ${VNAME[x.out[0]]} (${H.nmO(v[x.out[0]].n)}) is outside its range, ${RANGE_TXT[x.out[0]]}.` : "Every voice is in range, no voices cross, and the upper voices are within an octave of each other.";
-      return H.mc(`This ${x.c.sym} chord is written for SATB choir (stems: soprano and tenor up, alto and bass down). What's wrong with it?`, SATBA[want], Object.values(SATBA), `${names}. ${why}`, { kicker: "Ranges & spacing", staff: spec, playQ: { chords: [[v.S.m, v.A.m, v.T.m, v.B.m]], timbre: "voice", dur: 1.6 }, playQLabel: "Play", topic: "voice" });
+      return H.mc(`This ${x.c.sym} chord is written for SATB choir (stems: soprano and tenor up, alto and bass down). What's wrong with it?`, SATBA[want], Object.values(SATBA), `${names}. ${why}`, { kicker: "Ranges & spacing", staff: spec, playQ: { chords: [[v.S.m, v.A.m, v.T.m, v.B.m]], timbre: "organ", dur: 1.6 }, playQLabel: "Play", topic: "voice" });
     }
     // texture
     if (Math.random() < .55) {
@@ -335,7 +335,7 @@ window.FAM = (() => {
       <p class="legend">Textures: monophony (one line) · homophony (melody + chords) · polyphony (independent lines: imitative or non-imitative) · heterophony (one melody, varied at once).</p>`;
   }
 
-  const ex2 = (H, k, s1, s2, b1, b2) => ({ spec: voicesSpec(k, [{ t: [s1], b: [b1] }, { t: [s2], b: [b2] }]), play: { chords: [[H.midi(H.parse(s1)), H.midi(H.parse(b1))], [H.midi(H.parse(s2)), H.midi(H.parse(b2))]], timbre: "voice" } });
+  const ex2 = (H, k, s1, s2, b1, b2) => ({ spec: voicesSpec(k, [{ t: [s1], b: [b1] }, { t: [s2], b: [b2] }]), play: { chords: [[H.midi(H.parse(s1)), H.midi(H.parse(b1))], [H.midi(H.parse(s2)), H.midi(H.parse(b2))]], timbre: "organ" } });
   const { icon, BIG, CARDS, TIP } = window.LV;
   const lesson = { intro: { kick: "Several melodies at once", html: "<p>Music with several parts is really several melodies sounding at once. How those lines move against each other (together, in contrast, or one imitating another) shapes the sound as much as the chords they make.</p><p>This lesson starts with four-voice writing and the kinds of motion between voices, then the guidelines for smooth voice leading, and widens out to textures and the history of polyphony, from early church music to imitation.</p>" }, steps: [
     { title: "Four voices", kick: "Ranges and stems", render: (H, k, U) => {
@@ -343,7 +343,7 @@ window.FAM = (() => {
       const sp = voicesSpec(C, [{ t: ["B4"], a: ["G4"], tn: ["D4"], b: ["G2"] }, { t: ["C5"], a: ["G4"], tn: ["E4"], b: ["C3"] }], { maxScale: .9 });
       return `<p>In <b>part-writing</b>, each line (“part” or “voice”) is imagined as a section of a choir: <b>soprano, alto, tenor, bass</b>. The bass is always the lowest voice; the others are the <i>upper voices</i>.</p>
       <div class="ltable-wrap"><table class="ltable"><thead><tr><th scope="col">Voice</th><th scope="col">Practical range</th><th scope="col">Staff</th><th scope="col">Stems</th></tr></thead><tbody>${["S", "A", "T", "B"].map(v => `<tr><td>${VNAME[v]}</td><td>${RANGE_TXT[v]}</td><td>${v === "S" || v === "A" ? "treble" : "bass"}</td><td>${v === "S" || v === "T" ? "up" : "down"}</td></tr>`).join("")}</tbody></table></div>`
-      + U.fig(sp, "Soprano and alto share the treble staff, tenor and bass the bass staff. Never write three voices on one staff.", { play: { chords: [[71, 67, 62, 43], [72, 67, 64, 48]], timbre: "voice", dur: 1.5 } });
+      + U.fig(sp, "Soprano and alto share the treble staff, tenor and bass the bass staff. Never write three voices on one staff.", { play: { chords: [[71, 67, 62, 43], [72, 67, 64, 48]], timbre: "organ", dur: 1.5 } });
     } },
     { title: "Four kinds of motion", kick: "Two voices at a time", render: (H, k, U) => {
       const C = H.key("C", "major");
@@ -361,11 +361,11 @@ window.FAM = (() => {
       const G = H.key("G", "major");
       const sp = voicesSpec(G, [{ t: ["B4"], a: ["G4"], tn: ["D4"], b: ["G2"] }, { t: ["C5"], a: ["G4"], tn: ["E4"], b: ["C3"] }, { t: ["A4"], a: ["F♯4"], tn: ["D4"], b: ["D3"] }, { t: ["B4"], a: ["G4"], tn: ["D4"], b: ["G2"] }]);
       return `<ul><li>Move each voice to its <b>nearest</b> possible chord tone.</li><li>Keep <b>common tones</b> in the same voice.</li><li>Look hard at any leap in an upper voice; keep necessary leaps small (a 3rd or 4th). Leaps are more common in the bass.</li><li>Avoid the melodic <b>augmented 2nd</b> (le to ti in harmonic minor) and the augmented 4th.</li></ul>`
-      + U.fig(sp, "I – IV – V – I in G major: the upper voices move by step or hold common tones, and move down against the rising bass from IV to V.", { play: { chords: [[71, 67, 62, 43], [72, 67, 64, 48], [69, 66, 62, 50], [71, 67, 62, 43]], timbre: "voice", gap: 1 } });
+      + U.fig(sp, "I – IV – V – I in G major: the upper voices move by step or hold common tones, and move down against the rising bass from IV to V.", { play: { chords: [[71, 67, 62, 43], [72, 67, 64, 48], [69, 66, 62, 50], [71, 67, 62, 43]], timbre: "organ", gap: 1 } });
     } },
     { title: "Forbidden parallels", kick: "5ths and octaves", render: (H, k, U) => {
       const C = H.key("C", "major");
-      const ex4 = (cols) => ({ spec: voicesSpec(C, cols.map(([s, a, tn, b]) => ({ t: [s], a: [a], tn: [tn], b: [b] })), { light: ["a", "tn"] }), play: { chords: cols.map(c => c.map(x => H.midi(H.parse(x)))), vels: cols.map(() => [1.25, .45, .45, 1.25]), timbre: "voice" } });
+      const ex4 = (cols) => ({ spec: voicesSpec(C, cols.map(([s, a, tn, b]) => ({ t: [s], a: [a], tn: [tn], b: [b] })), { light: ["a", "tn"] }), play: { chords: cols.map(c => c.map(x => H.midi(H.parse(x)))), vels: cols.map(() => [1.25, .45, .45, 1.25]), timbre: "organ" } });
       const p5 = ex4([["G4", "E4", "C4", "C3"], ["A4", "F4", "A3", "D3"]]), p8 = ex4([["C5", "G4", "E4", "C3"], ["D5", "F4", "A3", "D3"]]), fix = ex4([["E4", "C4", "G3", "C3"], ["D4", "B3", "G3", "G2"]]);
       return `<p>The strongest rule in part-writing: avoid <b>parallel perfect unisons, fifths and octaves</b>, even at the expense of normal doubling, spacing or voice leading. Perfect intervals moving in parallel make two voices sound like one, and the independence of the parts is lost. Parallel 3rds and 6ths are fine.</p>
       <p>In these four-voice examples the soprano and bass are dark and loud; the inner voices are lighter and quieter so the outer pair is easy to follow.</p>
@@ -379,7 +379,7 @@ window.FAM = (() => {
       const good = voicesSpec(G, [{ t: ["D5"], a: ["B4"], tn: ["G4"], b: ["G2"] }]), cross = voicesSpec(G, [{ t: ["B4"], a: ["D5"], tn: ["G4"], b: ["G2"] }]), space = voicesSpec(G, [{ t: ["D5"], a: ["G4"], tn: ["B3"], b: ["G2"] }].map(c => c)), wide = voicesSpec(G, [{ t: ["G5"], a: ["B4"], tn: ["D3"], b: ["G2"] }]);
       return `<ul class="pp-cards ly-cards"><li><span class="pp-cic">${icon("chord")}</span><div><b>Doubling</b><p>A triad in four voices doubles one note. In root position, double the <b>root</b> (or the 5th); double the 3rd only rarely.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Voicing (spacing)</b><p>A wide gap between bass and tenor is normal, but keep adjacent <i>upper</i> voices within an octave. Close voicing: soprano, alto and tenor as close as possible. Open voicing: a chord tone is skipped between them.</p></div></li><li><span class="pp-cic">${icon("stairs")}</span><div><b>Voice crossing</b><p>When a voice goes below the next lower voice (soprano under alto). Avoid it: it hides the independence of the parts.</p></div></li></ul>
       ${U.fig(voicesSpec(G, [good, space, cross, wide].flatMap(x => x.cols), { groups: [1, 1, 1, 1], glabs: ["Close", "Open", "Crossing", "Too wide"], maxScale: 1, colW: 104 }), "Close voicing with the root doubled; open voicing; voice crossing (alto above soprano); too wide (more than an octave between alto and tenor)", { play: false })}
-      <div class="play-row vm-plays">${U.sound({ chords: [[74, 71, 67, 43]], timbre: "voice", dur: 1.5 }, "Play close")}${U.sound({ chords: [[74, 67, 59, 43]], timbre: "voice", dur: 1.5 }, "Play open")}${U.sound({ chords: [[71, 74, 67, 43]], timbre: "voice", dur: 1.5 }, "Play crossing")}${U.sound({ chords: [[79, 71, 50, 43]], timbre: "voice", dur: 1.5 }, "Play too wide")}</div>`;
+      <div class="play-row vm-plays">${U.sound({ chords: [[74, 71, 67, 43]], timbre: "organ", dur: 1.5 }, "Play close")}${U.sound({ chords: [[74, 67, 59, 43]], timbre: "organ", dur: 1.5 }, "Play open")}${U.sound({ chords: [[71, 74, 67, 43]], timbre: "organ", dur: 1.5 }, "Play crossing")}${U.sound({ chords: [[79, 71, 50, 43]], timbre: "organ", dur: 1.5 }, "Play too wide")}</div>`;
     } },
     { title: "Beyond SATB", kick: "Melody and bass in pop", render: (H, k, U) => {
       const mel = ["G4", "G4", "A4", "B4", "C5", "C5", "B4", "B4", "C5"], bas = ["C3", "B2", "A2", "G2", "F2", "E2", "D2", "G2", "C3"], sy = ["C", "G/B", "Am", "Em/G", "F", "C/E", "Dm", "G", "C"];

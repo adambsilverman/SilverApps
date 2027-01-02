@@ -112,6 +112,18 @@
         p.__fit = 1;
       });
       VF.setMusicFont("Petaluma", "Bravura", "Gonville", "Custom");
+      // match the pen weight of Petaluma's clefs and accidentals: thicker stems, and a pen stroke around the
+      // (shrunken) time-signature digits so they aren't lighter than the clef beside them
+      VF.STEM_WIDTH = 2.2;
+      if (VF.TimeSignature && !VF.TimeSignature.prototype.__pen) {
+        var drawTS = VF.TimeSignature.prototype.draw;
+        VF.TimeSignature.prototype.draw = function () {
+          var st = this.checkStave(), ctx = st.checkContext(), fill = ctx.fill, sp = st.getSpacingBetweenLines ? st.getSpacingBetweenLines() : 10;
+          ctx.fill = function () { var r = fill.apply(this, arguments); this.save(); this.setLineWidth(0.13 * sp); this.setStrokeStyle(this.attributes && this.attributes.fill || "#000"); this.stroke(); this.restore(); return r; };
+          try { return drawTS.apply(this, arguments); } finally { ctx.fill = fill; }
+        };
+        VF.TimeSignature.prototype.__pen = true;
+      }
     }
   } catch (e) {}
   var K = 0.5523;
@@ -149,11 +161,11 @@
     if (code === "noteheadWhole") {
       var ry = 0.5 * sp, rx = w / 2, deg = -14;
       ell(ctx, cx, y, rxFor(rx, ry, deg), ry, deg, 1, true);
-      ell(ctx, cx, y, rxFor(rx, ry, deg) - 0.30 * sp, ry - 0.17 * sp, deg + 4, -1);
+      ell(ctx, cx, y, rxFor(rx, ry, deg) - 0.36 * sp, ry - 0.25 * sp, deg + 4, -1);
     } else {
       var ry2 = 0.47 * sp, deg2 = -22, rx2 = rxFor(w / 2, ry2, deg2);
       ell(ctx, cx, y, rx2, ry2, deg2, 1, true);
-      if (code === "noteheadHalf") ell(ctx, cx, y, rx2 - 0.2 * sp, ry2 - 0.17 * sp, deg2, -1);
+      if (code === "noteheadHalf") ell(ctx, cx, y, rx2 - 0.27 * sp, ry2 - 0.23 * sp, deg2, -1);
     }
     ctx.fill();
   };
@@ -197,7 +209,7 @@
 <script src="assets/site.js?v=1ab5d4a2"></script>
 <script src="assets/skilltest.js?v=24dc6185"></script>
 <script>var __SA_APP = {"id": "meter-lesson", "name": "Understanding Meter and Beaming"};</script>
-<script src="assets/shared/app-engine.2810c2ac50.js"></script>
+<script src="assets/shared/app-engine.fc932fd3de.js"></script>
 
 <footer class="fi-credit"><a href="https://adambsilverman.com" target="_blank" rel="noopener"><span class="mk" aria-hidden="true">♮</span>Made by <b>Adam Silverman</b><span class="sr-only"> (opens adambsilverman.com in a new tab)</span></a><p class="fi-fair">Musical excerpts are included for teaching under fair use (educational use, 17 U.S.C. § 107). All rights remain with the artists and copyright holders. <a href="about-this-site.html">About this site</a> · <a href="feedback.html">Send feedback</a></p></footer><div class="fi-filmstrip" aria-hidden="true"></div>
 </body>

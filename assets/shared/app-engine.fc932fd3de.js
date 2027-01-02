@@ -803,11 +803,19 @@
       g.gain.setValueAtTime(lv, t); g.gain.setValueAtTime(lv, end); g.gain.setTargetAtTime(0, end, m < 48 ? .16 : .1);
       src.start(t); src.stop(Math.min(end + 1, t + buf.duration / src.playbackRate.value)); return;
     }
-    if (timbre === "organ") {   // the Multitrack Studio organ: sine drawbars on harmonics 1, 2, 3, 4 and 6, instant attack, full sustain
-      const fo = 440 * Math.pow(2, (m - 69) / 12), pk = .2 * Math.min(vel, 1);
-      [1, 2, 3, 4, 6].forEach((h, i) => { if (fo * h > 12000) return; const o = AC.createOscillator(), og = AC.createGain(); o.type = "sine"; o.frequency.value = fo * h; o.detune.value = (Math.random() - .5) * 3;
-        og.gain.value = [1, .6, .35, .25, .15][i] * .42; o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + dur + .4); });
-      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(pk, t0 + .01); g.gain.setValueAtTime(pk, t0 + dur); g.gain.setTargetAtTime(0, t0 + dur, .03);
+    if (timbre === "organ") {   // a small church organ, as in Four-Part Writing: principal 8' + 4' pipe recipe, two slightly detuned ranks, a breath of "chiff" at each note, extra reverb
+      if (!AC._organ) { const N = 64, re = new Float32Array(N), im = new Float32Array(N);
+        [[1, 1], [2, .62], [3, .3], [4, .34], [5, .1], [6, .12], [8, .14], [10, .03], [12, .04], [16, .03]].forEach(([h, a]) => { im[h] = a; });
+        const nb = AC.createBuffer(1, Math.floor(AC.sampleRate * .08), AC.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        AC._organ = { wave: AC.createPeriodicWave(re, im), noise: nb }; }
+      const fo = 440 * Math.pow(2, (m - 69) / 12), lvl = .16 * Math.min(vel, 1.2), lp = AC.createBiquadFilter(), { wave, noise } = AC._organ;
+      lp.type = "lowpass"; lp.frequency.value = Math.min(6500, fo * 14); lp.Q.value = .3; lp.connect(g);
+      if (AC._rev) { const wet = AC.createGain(); wet.gain.value = .45; g.connect(wet); wet.connect(AC._rev); }
+      [0, 3.5].forEach((det, k) => { const o = AC.createOscillator(), og = AC.createGain(); o.setPeriodicWave(wave); o.frequency.value = fo; o.detune.value = det; og.gain.value = k ? .45 : 1; o.connect(og); og.connect(lp); o.start(t0); o.stop(t0 + dur + .5); });
+      const ns = AC.createBufferSource(), bp = AC.createBiquadFilter(), ng = AC.createGain(); ns.buffer = noise;
+      bp.type = "bandpass"; bp.frequency.value = Math.min(8000, fo * 2.2); bp.Q.value = 6; ng.gain.setValueAtTime(lvl * .5, t0); ng.gain.exponentialRampToValueAtTime(.0005, t0 + .07);
+      ns.connect(bp); bp.connect(ng); ng.connect(out._in || out); ns.start(t0); ns.stop(t0 + .08);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(lvl, t0 + .045); g.gain.setValueAtTime(lvl, t0 + dur); g.gain.linearRampToValueAtTime(0, t0 + dur + .09);
       return;
     }
     const f = 440 * Math.pow(2, (m - 69) / 12), lp = AC.createBiquadFilter(), voice = timbre === "voice", reed = timbre === "reed", sus = voice || reed || timbre === "organ" || timbre === "strings";

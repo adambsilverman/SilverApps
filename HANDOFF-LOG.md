@@ -936,3 +936,8 @@ Adam's request: MTC 110 Week 11 becomes a seventh-chord groove + melody; Weeks 1
 
 ## 2027-01-02: Petaluma time signatures fit the staff
 - handnotes.js scales each Petaluma timeSig* glyph to the height of the Bravura glyph of the same name, so time signatures stay inside the staff.
+
+## 2027-01-02: organ for SATB; Petaluma everywhere; matching pen weight
+- engine.js `tone()` timbre "organ" is now the Four-Part Writing church organ (principal 8'+4' PeriodicWave, two detuned ranks, pipe chiff, extra reverb send), replacing the Multitrack drawbar sine organ. Voice Motion and Polyphony: its SATB/two-voice examples, drills and the close/open spacing buttons use "organ" (were "voice"); the texture generator's melody voice is unchanged. Keyboard-texture (grand-staff) figures already play on the sampled piano.
+- What Chord Is This? and Four-Part Writing: `GLY` clefs and accidentals are now Petaluma outlines (converted from VexFlow's Petaluma data: SMuFL units = outline/1.44; G origin +250, F +625, accidentals scaled to the 3.7-space em plus GREF, so gly()/GREF are unchanged). Four-Part Writing's 4/4 is Petaluma's 4 (`T4` path, with a pen stroke) instead of Times text; its noteheads (stroke 3.1/2.7) and stems (2) are heavier.
+- handnotes.js: VF.STEM_WIDTH = 2.2; time signatures get a 0.13-space pen stroke (the shrunken digits were lighter than the clefs); hollow whole/half noteheads have thicker rims.
